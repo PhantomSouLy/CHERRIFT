@@ -145,8 +145,8 @@ test('Holdfátyol draws both claw phases and keeps the veil and shield behind th
  g.drawBullet(c,{succubusV095:true,style:'succubus_soul_v095',x:0,y:0,vx:-1,vy:0,life:1,maxLife:2.35});
  assert.deepEqual(calls.map(x=>x.args[0].key),['moonveilWave','moonveilWisp']);
  calls.length=0;g.effects.push({type:'succubus_skill_burst_v095',x:0,y:-12,t:.2,life:.64});
- g.player.__succubusShieldFxStartV095=0;g.player.__succubusShieldFxUntilV095=1;g.t=.3;
- g.drawPlayer(c,g.player);assert.equal(calls[0].args[0].key,'moonveilVeil');assert.equal(calls.at(-2).args[0].key,'crimsonAtlas');
+ g.player.soulShield=5;g.player.__succubusShieldFxStartV095=0;g.player.__succubusShieldFxUntilV095=1;g.t=.3;
+ g.drawPlayer(c,g.player);assert.equal(calls[0].args[0].key,'moonveilVeil');assert.equal(calls.at(-2).args[0].key,'moonveilShield');
  assert(calls.at(-1).args[0].key.startsWith('player_succubus_cherry_'),'sprite draws after VFX');assert.equal(c.globalAlpha,1);
  calls.length=0;g.drawEffect(c,{type:'succubus_skill_burst_v095'});assert.equal(calls.length,0,'vortex does not cover the sprite');
  for(const strikePhase of [0,1]){
@@ -155,7 +155,7 @@ test('Holdfátyol draws both claw phases and keeps the veil and shield behind th
   assert(calls.slice(first).every(x=>x.args[0].key==='moonveilClaws'&&Math.floor(x.args[1]/576)===strikePhase));
  }
  for(const type of ['succubus_claw_mark_v095','succubus_ranged_hit_v095','succubus_heal_v095'])g.drawEffect(c,{type,x:0,y:0,t:.1,life:.4,angle:0});
- assert(calls.some(x=>x.args[0].key==='moonveilHit'));
+ assert(calls.some(x=>x.args[0].key==='moonveilBasicHit'));assert(calls.some(x=>x.args[0].key==='moonveilHeal'));
  const before=g.drawPlayer;vm.runInContext(readFileSync('src/cherrift_succubus_crimson_hunger.js','utf8'),f.context);assert.equal(g.drawPlayer,before);
 });
 test('walking marks follow actual distance, freeze on pause, and use both Base and Ninja loaders',()=>{
@@ -183,7 +183,7 @@ test('full-health Soul Drain creates the original bounded shield and a single si
 test('generated Holdfátyol art is loaded before assets are ready',async()=>{
  const f=fixture(true,true),loader=vm.runInContext('new ImageAssets()',f.context);await loader.loadAll();
  assert(loader.bootReady);
- for(const key of ['moonveilClaws','moonveilWave','moonveilWisp','moonveilRibbon','moonveilVeil','moonveilHit']){
+ for(const key of ['moonveilClaws','moonveilWave','moonveilWisp','moonveilRibbon','moonveilVeil','moonveilHit','moonveilBasicHit','moonveilSoulHit','moonveilHeal','moonveilShield']){
   const item=loader.loaded.find(x=>x.key===key);assert(item,key);assert(item.src.includes('succubus_moonveil/'));
   assert.ok(existsSync(item.src.split('?')[0]));
  }
@@ -221,5 +221,41 @@ test('Holdfátyol trails follow real bullet travel and return life from the actu
  g.drawEffect(c,{...drain,t:drain.life/2});
  assert.ok(calls.length>2);
  assert.ok(calls.every(call=>call.args[0].key==='moonveilRibbon'));
+ assert.equal(c.globalAlpha,1);
+});
+
+test('Holdfátyol routes each hit to its own art, and a real shield animates until depleted',()=>{
+ const {game:g}=fixture(true,true),{c,calls}=crimsonCanvas();
+ const event={x:55,y:12,t:.12,life:.34,angle:.5};
+ g.drawEffect(c,{...event,type:'succubus_claw_mark_v095'});
+ const melee=calls.at(-1).args;
+ g.drawEffect(c,{...event,type:'succubus_ranged_hit_v095'});
+ const shot=calls.at(-1).args;
+ assert.equal(melee[0].key,'moonveilBasicHit');
+ assert.equal(shot[0].key,'moonveilBasicHit');
+ assert.ok(melee[1]<576&&shot[1]>=576);
+ g.drawEffect(c,{...event,type:'succubus_ranged_hit_v095',soul:true});
+ assert.equal(calls.at(-1).args[0].key,'moonveilSoulHit');
+ g.drawEffect(c,{...event,type:'succubus_heal_v095'});
+ assert.equal(calls.at(-1).args[0].key,'moonveilHeal');
+ const shieldFrames=()=>{
+  calls.length=0;
+  g.drawPlayer(c,g.player);
+  return calls.filter(call=>call.args[0].key==='moonveilShield').map(call=>call.args[1]);
+ };
+ assert.deepEqual(shieldFrames(),[]);
+ g.player.soulShield=7;
+ g.update(.24);
+ const first=shieldFrames();
+ assert.ok(first.length);
+ g.update(.46);
+ assert.notDeepEqual(shieldFrames(),first);
+ g.update(.50);
+ assert.ok(shieldFrames().length,'remaining shield beyond the initial flash');
+ g.player.soulShield=0;
+ g.update(.11);
+ assert.ok(shieldFrames().length,'smooth break fade');
+ g.update(.20);
+ assert.deepEqual(shieldFrames(),[]);
  assert.equal(c.globalAlpha,1);
 });

@@ -4,7 +4,8 @@
   if (!window.CherriftGame || window.CHERRIFT_SUCCUBUS_CRIMSON_HUNGER) return;
 
   const ID = 'succubus_cherry';
-  const VERSION = '1129-succubus-moonveil';
+  const VERSION = '1130-succubus-moonveil-buffs';
+  const COMBAT_ART_VERSION = '1129-succubus-moonveil';
   const ROOT = 'assets/effects/succubus_moonveil/';
   const sources = {
     crimsonAtlas: 'assets/effects/succubus_crimson_hunger/atlas.png?v=1028-succubus-crimson1',
@@ -14,6 +15,12 @@
     moonveilRibbon: ROOT + 'spirit_ribbon.png',
     moonveilVeil: ROOT + 'ground_veil.png',
     moonveilHit: ROOT + 'spirit_impact.png'
+  };
+  const statuses = {
+    moonveilBasicHit: ROOT + 'basic_hit_combo.png',
+    moonveilSoulHit: ROOT + 'soul_drain_hit.png',
+    moonveilHeal: ROOT + 'healing_bloom.png',
+    moonveilShield: ROOT + 'soul_shield_loop.png'
   };
   const proto = window.CherriftGame.prototype;
   const states = new WeakMap();
@@ -26,8 +33,11 @@
     const loadAll = ImageAssets.prototype.loadAll;
     ImageAssets.prototype.loadAll = async function loadMoonveil(...args) {
       const result = await loadAll.apply(this, args);
-      await Promise.all(Object.entries(sources).map(([key, path]) =>
-        this.loadImage(key, key === 'crimsonAtlas' ? path : path + '?v=' + VERSION)));
+      await Promise.all([
+        ...Object.entries(sources).map(([key, path]) =>
+          this.loadImage(key, key === 'crimsonAtlas' ? path : path + '?v=' + COMBAT_ART_VERSION)),
+        ...Object.entries(statuses).map(([key, path]) => this.loadImage(key, path + '?v=' + VERSION))
+      ]);
       return result;
     };
   }
@@ -35,7 +45,7 @@
   function state(game) {
     let visual = states.get(game);
     if (visual?.player !== game.player) {
-      visual = {player: game.player, distance: 0, foot: 1, prints: []};
+      visual = {player: game.player, distance: 0, foot: 1, prints: [], shieldAge: 0, shieldFade: 0};
       states.set(game, visual);
     }
     return visual;
@@ -130,6 +140,9 @@
     if (!playing || this.mode !== 'playing' || this.player !== player || !(dt > 0)) return result;
     siphons(this, old, hp, shield);
     const visual = state(this);
+    const shielded = (player.soulShield || 0) > 0;
+    visual.shieldFade = clamp(visual.shieldFade + dt * (shielded ? 1 / .15 : -1 / .24));
+    visual.shieldAge = visual.shieldFade > 0 ? visual.shieldAge + dt : 0;
     const distance = Math.hypot(player.x - x, player.y - y);
     visual.prints = visual.prints.filter(mark => (mark.age += dt) < mark.life);
     if (player.moving && distance > .01) {
@@ -178,7 +191,8 @@
   proto.drawPlayer = function drawMoonveilPlayer(ctx, player) {
     if (player?.skin !== ID) return drawPlayer.call(this, ctx, player);
 
-    for (const mark of state(this).prints) {
+    const visual = state(this);
+    for (const mark of visual.prints) {
       drawAtlas(ctx, this, 'footprint', mark.x, mark.y, 33, 12, mark.angle, (1 - mark.age / mark.life) * .68);
     }
     const veil = this.assets?.get?.('moonveilVeil');
@@ -189,11 +203,20 @@
       animate(ctx, veil, effect.x, effect.y + 36, 184 + progress * 31, 96 + progress * 18,
         0, fade * .92, progress);
     }
-    const remaining = (player.__succubusShieldFxUntilV095 || 0) - (this.t || 0);
-    if (remaining > 0) {
-      const age = Math.max(0, (this.t || 0) - (player.__succubusShieldFxStartV095 || 0));
-      drawAtlas(ctx, this, 'shield', player.x, player.y - 24, 135, 145, 0,
-        .65 * clamp(Math.min(age / .16, remaining / .28)));
+    const shielded = (player.soulShield || 0) > 0;
+    const envelope = Math.max(visual.shieldFade, shielded ? .16 : 0);
+    if (envelope > 0) {
+      const charge = clamp(((player.__succubusShieldFxUntilV095 || 0) - (this.t || 0)) / .9);
+      const phase = ((visual.shieldAge * 6) % 6) / 5;
+      const image = this.assets?.get?.('moonveilShield');
+      const opacity = envelope * (.56 + .24 * charge);
+      // Crossfade the last painted pose back to the first on the gameplay clock.
+      const wrap = Math.max(0, phase * 5 - 5);
+      if (animate(ctx, image, player.x, player.y - 24, 132, 145, 0, opacity * (1 - wrap), phase)) {
+        if (wrap > .001) paint(ctx, image, player.x, player.y - 24, 132, 145, 0, opacity * wrap, 0, 6);
+      } else {
+        drawAtlas(ctx, this, 'shield', player.x, player.y - 24, 135, 145, 0, opacity);
+      }
     }
     return drawPlayer.call(this, ctx, player);
   };
@@ -248,13 +271,25 @@
         131 + 13 * progress, 96 + 8 * progress, tilt, clamp((1 - progress) / .28), phase,
         3, side ? 3 : 0, 6)) return;
     }
-    if (type === 'succubus_claw_mark_v095' || type === 'succubus_ranged_hit_v095' || type === 'succubus_heal_v095') {
-      const heal = type === 'succubus_heal_v095';
-      const size = (heal ? 27 : effect.soul ? 51 : 40) + progress * 18;
-      const x = effect.x - Math.cos(angle) * size * .22;
-      const y = effect.y - Math.sin(angle) * size * .22 - (heal ? progress * 14 : 4);
-      if (animate(ctx, assets?.get?.('moonveilHit'), x, y, size, size, angle,
-        clamp((1 - progress) / .27) * (heal ? .65 : 1), progress)) return;
+    if (type === 'succubus_heal_v095') {
+      const player = this.player;
+      const x = player?.skin === ID ? player.x : effect.x;
+      const y = player?.skin === ID ? player.y - 26 : effect.y;
+      if (animate(ctx, assets?.get?.('moonveilHeal'), x, y - progress * 42,
+        46 + progress * 18, 54 + progress * 12, 0, .85 * clamp((1 - progress) / .22), progress)) return;
+    }
+    if (type === 'succubus_claw_mark_v095' || type === 'succubus_ranged_hit_v095') {
+      const soul = effect.soul === true;
+      const melee = type === 'succubus_claw_mark_v095';
+      const size = (soul ? 57 : melee ? 47 : 43) + progress * 17;
+      const alpha = clamp((1 - progress) / .24);
+      const phase = progress < .32 ? progress * 1.42 : .455 + (progress - .32) * .80;
+      const image = assets?.get?.(soul ? 'moonveilSoulHit' : 'moonveilBasicHit');
+      const contactOffset = soul || melee ? 0 : size * .19;
+      if (animate(ctx, image, effect.x - Math.cos(angle) * contactOffset,
+        effect.y - 4 - Math.sin(angle) * contactOffset, size, size * (melee ? .76 : .89), angle, alpha,
+        phase, soul ? 6 : 3, soul || melee ? 0 : 3, 6)) return;
+      if (animate(ctx, assets?.get?.('moonveilHit'), effect.x, effect.y - 4, size, size, angle, alpha, phase)) return;
     }
     if (type === 'crimsonSiphon') {
       const ribbon = assets?.get?.('moonveilRibbon');
@@ -270,5 +305,5 @@
     return drawEffect.call(this, ctx, effect);
   };
 
-  window.CHERRIFT_SUCCUBUS_CRIMSON_HUNGER = Object.freeze({version: VERSION,sources: {...sources}});
+  window.CHERRIFT_SUCCUBUS_CRIMSON_HUNGER = Object.freeze({version: VERSION,sources: {...sources, ...statuses}});
 })();
