@@ -1,11 +1,11 @@
 {
   "files": [
     {
-      "file": "warrior_slash_effects_true_rgba.png",
+      "file": "attack_1.png",
       "mode": "RGBA",
       "size": [
-        1448,
-        1086
+        400,
+        400
       ],
       "alpha_extrema": [
         0,
@@ -19,11 +19,11 @@
       ]
     },
     {
-      "file": "warrior_whirlwind_effects_true_rgba.png",
+      "file": "skill_effect_1.png",
       "mode": "RGBA",
       "size": [
-        1448,
-        1086
+        480,
+        310
       ],
       "alpha_extrema": [
         0,
@@ -35,7 +35,77 @@
         0,
         0
       ]
+    },
+    {
+      "file": "skill_effect_2.png",
+      "mode": "RGBA",
+      "size": [
+        480,
+        310
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "corner_alpha": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "whirlwind_ring.png",
+      "mode": "RGBA",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "corner_alpha": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "steel_edge_attack.webp",
+      "mode": "RGBA",
+      "size": [
+        1000,
+        864
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "frames": 20,
+      "grid": [
+        5,
+        4
+      ]
+    },
+    {
+      "file": "steel_edge_whirlwind.webp",
+      "mode": "RGBA",
+      "size": [
+        1032,
+        984
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "frames": 32,
+      "grid": [
+        4,
+        8
+      ]
     }
   ],
-  "method": "pure black background removal with masking/de-black cleanup"
+  "method": "Compact steel edge atlases with dust, sparks and depth-split Whirlwind"
 }

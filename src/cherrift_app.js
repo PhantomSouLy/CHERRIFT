@@ -304,6 +304,16 @@ class ImageAssets {
   get(key) { return this.images[key] || null; }
 }
 
+const MAGE_SPRITE_DIRECTIONS = Object.freeze([
+  "right", "down_right", "down", "down_left", "left", "up_left", "up", "up_right"
+]);
+
+function mageFacing(dx, dy, fallback = "down") {
+  if (dx === 0 && dy === 0) return fallback;
+  const sector = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
+  return MAGE_SPRITE_DIRECTIONS[(sector + MAGE_SPRITE_DIRECTIONS.length) % MAGE_SPRITE_DIRECTIONS.length];
+}
+
 class CherriftGame {
   constructor(canvas, input, save) {
     this.canvas = canvas;
@@ -456,7 +466,9 @@ class CherriftGame {
     const mv = this.input.getMoveVector();
     p.moving = !!(Math.abs(mv.x) > .04 || Math.abs(mv.y) > .04);
     if (p.moving) {
-      p.lastDir = Math.abs(mv.x) > Math.abs(mv.y) ? (mv.x < 0 ? "left" : "right") : (mv.y < 0 ? "up" : "down");
+      p.lastDir = p.skin === "mage_cherry"
+        ? mageFacing(mv.x, mv.y, p.lastDir)
+        : Math.abs(mv.x) > Math.abs(mv.y) ? (mv.x < 0 ? "left" : "right") : (mv.y < 0 ? "up" : "down");
     }
     this.movePlayer(mv, dt);
 
@@ -5501,10 +5513,13 @@ proto.autoFire = function autoFireV0553() {
         dmg:p.damage * .82,
         life:1.35,
         style:"ninja_shuriken",
+        ninjaEpicThrow:true,
         poisonRate:.05,
         spin:Math.random()*Math.PI*2
       });
     });
+    this.effects.push({type:"ninjaBasicThrowFlash",x:p.x+nx*29,y:p.y-8+ny*29,
+      angle:Math.atan2(ny,nx),t:0,life:.19});
     return;
   }
 
@@ -5523,6 +5538,65 @@ proto.autoFire = function autoFireV0553() {
     });
   });
 };
+
+// Keep the rendered turn and the radial projectile sequence on the same cast clock.
+const NINJA_SPIN_DIRECTIONS = ["right", "down_right", "down", "down_left", "left", "up_left", "up", "up_right"];
+proto.ninjaShurikenSpinPhase = function(player) {
+  const duration = player.skillCastDuration;
+  if (!(duration > 0)) return 0;
+  const progress = 1 - player.skillCastTimer / duration;
+  return Math.max(0, Math.min(1, (progress - .08) / .80));
+};
+
+proto.ninjaUsesKatana = function(target) {
+  if (!target || target.dead) return false;
+  const player = this.player;
+  const range = player.ninjaMeleeRange ?? this.activeSkinConfig().meleeRange ?? 132;
+  return Math.hypot(target.x - player.x, target.y - player.y) <= range + (target.r || 0);
+};
+
+proto.ninjaSpinStartAngle = function(player) {
+  const index = NINJA_SPIN_DIRECTIONS.indexOf(player.ninjaChibiSkillFacing || player.skillDir);
+  return Math.max(0, index) * Math.PI / 4;
+};
+
+const NINJA_SPIN_TURN = Math.PI * 2;
+
+function advanceNinjaSpin(game, player) {
+  const cast = player.ninjaSpinCast;
+  if (!cast) return;
+  const phase = game.ninjaShurikenSpinPhase(player);
+  if (!(phase > 0)) return;
+  const start = game.ninjaSpinStartAngle(player);
+
+  if (cast.kind === "katana") {
+    for (const enemy of game.enemies) {
+      if (enemy.dead || cast.hits.has(enemy)) continue;
+      const dx = enemy.x - player.x, dy = enemy.y - player.y;
+      const distance = Math.hypot(dx,dy);
+      if (distance > 145 + (enemy.r || 0)) continue;
+      const angle = (Math.atan2(dy,dx) - start + 2 * NINJA_SPIN_TURN) % NINJA_SPIN_TURN;
+      const turn = angle / NINJA_SPIN_TURN;
+      if (distance > 0 && (turn > phase + 1e-8 || turn < cast.phase - 1e-8)) continue;
+      cast.hits.add(enemy);
+      game.damageEnemy(enemy,cast.damage);
+      enemy.poisonDamageV0553 = (enemy.poisonDamageV0553 || 0) + cast.poison;
+      enemy.poisonTimeV0553 = Math.max(enemy.poisonTimeV0553 || 0,2);
+      game.effects.push({type:"ninjaEpicHit",x:enemy.x,y:enemy.y,angle:start+angle,t:0,life:.24});
+    }
+    cast.phase = phase;
+  } else {
+    while (cast.next < cast.count && cast.next / cast.count <= phase + 1e-8) {
+      const angle = start + (cast.next++ / cast.count) * NINJA_SPIN_TURN;
+      spawnCustomBullet(game,{
+        vx:Math.cos(angle)*650,
+        vy:Math.sin(angle)*650,
+        r:10,dmg:cast.damage,life:1.25,style:"ninja_shuriken",poisonRate:.05,spin:angle
+      });
+    }
+  }
+  if (phase === 1) player.ninjaSpinCast = null;
+}
 
 const oldSkill = proto.skill;
 proto.skill = function skillV0553() {
@@ -5545,21 +5619,14 @@ proto.skill = function skillV0553() {
     p.ninjaSpeedBuff = skin.skillSpeedDuration || 3;
     p.skillBuff = Math.max(p.skillBuff || 0, skin.skillSpeedDuration || 3);
 
-    const count = skin.skillShurikenCount || 12;
-    for (let i=0;i<count;i++) {
-      const angle = i / count * Math.PI * 2;
-      spawnCustomBullet(this,{
-        vx:Math.cos(angle)*650,
-        vy:Math.sin(angle)*650,
-        r:10,
-        dmg:p.damage*1.05,
-        life:1.25,
-        style:"ninja_shuriken",
-        poisonRate:.05,
-        spin:angle
-      });
-    }
-    this.effects.push({type:"shuriken_storm",x:p.x,y:p.y,t:0,life:.55});
+    const target = this.nearest();
+    const katana = this.ninjaUsesKatana(target);
+    p.ninjaSkillKind = katana ? "katana" : "shuriken";
+    p.ninjaSpinCast = katana
+      ? {kind:"katana",target,damage:p.damage * 1.75,poison:p.damage * .05,hits:new Set(),phase:0}
+      : {kind:"shuriken",next:0,count:skin.skillShurikenCount || 12,damage:p.damage * 1.05};
+    if (katana) p.ninjaKatanaCombo = null;
+    else this.effects.push({type:"shuriken_storm",x:p.x,y:p.y,t:0,life:.55});
     return;
   }
 
@@ -5588,12 +5655,16 @@ proto.skill = function skillV0553() {
 const oldUpdate = proto.update;
 proto.update = function updateV0553(dt) {
   const p = this.player;
-  if (p?.skin === "ninja_cherry" && p.ninjaSpeedBuff > 0) {
+  if (p?.skin === "ninja_cherry" && this.mode === "playing" && dt > 0) {
     const originalSpeed = p.speed;
-    p.speed = originalSpeed * 1.35;
-    p.ninjaSpeedBuff = Math.max(0,p.ninjaSpeedBuff-dt);
+    const boosted = p.ninjaSpeedBuff > 0;
+    if (boosted) {
+      p.speed = originalSpeed * 1.35;
+      p.ninjaSpeedBuff = Math.max(0,p.ninjaSpeedBuff-dt);
+    }
     const result = oldUpdate.call(this,dt);
-    p.speed = originalSpeed;
+    if (boosted) p.speed = originalSpeed;
+    if (this.mode === "playing" && this.player === p) advanceNinjaSpin(this,p);
     return result;
   }
   return oldUpdate.call(this,dt);
@@ -5623,6 +5694,9 @@ proto.updateBullets = function updateBulletsV0553(dt) {
     bullet.y += bullet.vy*dt;
     bullet.life -= dt;
     bullet.spin = (bullet.spin || 0) + dt*12;
+    if (bullet.style === "ninja_shuriken") {
+      bullet.ninjaTravel=Math.min(145,(bullet.ninjaTravel || 0)+Math.hypot(bullet.vx,bullet.vy)*dt);
+    }
 
     if (bullet.dead || bullet.life <= 0) continue;
 
@@ -5649,8 +5723,9 @@ proto.updateBullets = function updateBulletsV0553(dt) {
       }
 
       this.effects.push({
-        type:bullet.style === "ninja_shuriken" ? "poison_hit" : "soul_hit",
-        x:enemy.x,y:enemy.y,t:0,life:.32
+        type:bullet.ninjaEpicThrow ? "ninjaEpicHit" : bullet.style === "ninja_shuriken" ? "poison_hit" : "soul_hit",
+        x:enemy.x,y:enemy.y,t:0,life:.32,
+        ...(bullet.ninjaEpicThrow ? {angle:Math.atan2(bullet.vy,bullet.vx)} : {})
       });
 
       bullet.pierce = (bullet.pierce || 1)-1;
@@ -5993,26 +6068,34 @@ function dirFromVector(dx,dy){
   return Math.abs(dx)>Math.abs(dy)?(dx<0?"left":"right"):(dy<0?"up":"down");
 }
 
-function meleeSlash(game,target){
-  const p=game.player;
-  const dx=target.x-p.x,dy=target.y-p.y,len=Math.hypot(dx,dy)||1;
-  p.lastDir=dirFromVector(dx,dy);
-  p.attackDir=p.lastDir;
-  p.attackCastDuration=.34;
-  p.attackCastTimer=.34;
-  p.fireTimer=Math.max(.34,p.fireInterval);
+const NINJA_SLASHES = [
+  {phase:2/6,side:-1},
+  {phase:4/6,side:1}
+];
+const NINJA_SLASH_ANGLE=.28;
+const NINJA_SLASH_DOT=Math.cos(Math.acos(.28)-NINJA_SLASH_ANGLE);
 
-  const nx=dx/len,ny=dy/len;
+function startNinjaKatanaCombo(player,target){
+  const dx=target.x-player.x,dy=target.y-player.y;
+  player.lastDir=dirFromVector(dx,dy);
+  player.attackDir=player.lastDir;
+  player.attackCastDuration=.34;
+  player.attackCastTimer=player.attackCastDuration;
+  player.fireTimer=Math.max(player.attackCastDuration,player.fireInterval);
+  player.ninjaKatanaCombo={angle:Math.atan2(dy,dx),elapsed:0,next:0,duration:player.attackCastDuration};
+}
+
+function hitNinjaKatana(game,player,combo,side){
+  const angle=combo.angle+side*NINJA_SLASH_ANGLE;
+  const nx=Math.cos(angle),ny=Math.sin(angle);
+  game.effects.push({type:"ninja_melee_arc",x:player.x,y:player.y,angle,side,t:0,life:.225});
   for(const enemy of game.enemies){
-    if(enemy.dead)continue;
-    const ex=enemy.x-p.x,ey=enemy.y-p.y,d=Math.hypot(ex,ey)||1;
-    if(d>145+enemy.r)continue;
-    const dot=(ex/d)*nx+(ey/d)*ny;
-    if(dot<.28)continue;
-    game.damageEnemy(enemy,p.damage*1.25);
-    enemy.poisonDamageV0553=(enemy.poisonDamageV0553||0)+p.damage*.05;
+    if(enemy.dead) continue;
+    const dx=enemy.x-player.x,dy=enemy.y-player.y,distance=Math.hypot(dx,dy);
+    if(distance>145+enemy.r || (distance>0 && (dx*nx+dy*ny)/distance<NINJA_SLASH_DOT)) continue;
+    game.damageEnemy(enemy,player.damage*.625);
+    enemy.poisonDamageV0553=(enemy.poisonDamageV0553||0)+player.damage*.025;
     enemy.poisonTimeV0553=Math.max(enemy.poisonTimeV0553||0,2);
-    game.effects.push({type:"ninja_melee_arc",x:p.x,y:p.y,angle:Math.atan2(ny,nx),t:0,life:.28});
   }
 }
 
@@ -6020,15 +6103,31 @@ const oldAutoFire=proto.autoFire;
 proto.autoFire=function(){
   const p=this.player;
   if(!p||p.skin!=="ninja_cherry")return oldAutoFire.call(this);
-  if(p.fireTimer>0)return;
+  if(p.fireTimer>0 || p.skillCastTimer>0 || p.ninjaKatanaCombo)return;
   const target=this.nearest();
   if(!target)return;
-  const distance=Math.hypot(target.x-p.x,target.y-p.y);
-  if(distance<=p.ninjaMeleeRange+target.r){
-    meleeSlash(this,target);
+  if(this.ninjaUsesKatana(target)){
+    startNinjaKatanaCombo(p,target);
     return;
   }
   return oldAutoFire.call(this);
+};
+
+const updateNinjaKatana=proto.update;
+proto.update=function(dt){
+  const player=this.player;
+  const combo=player?.ninjaKatanaCombo;
+  const playing=this.mode==="playing";
+  const result=updateNinjaKatana.call(this,dt);
+  if(!playing || this.mode!=="playing" || this.player!==player || player?.skin!=="ninja_cherry" ||
+      !combo || player.ninjaKatanaCombo!==combo || !(dt>0)) return result;
+  combo.elapsed+=dt;
+  while(combo.next<NINJA_SLASHES.length && combo.elapsed+1e-8>=combo.duration*NINJA_SLASHES[combo.next].phase){
+    const {side}=NINJA_SLASHES[combo.next++];
+    hitNinjaKatana(this,player,combo,side);
+  }
+  if(combo.next===NINJA_SLASHES.length) player.ninjaKatanaCombo=null;
+  return result;
 };
 
 const oldDrawPlayer=proto.drawPlayer;
@@ -18121,6 +18220,18 @@ const skinData = [
   }
 ];
 
+const mageConfig = CHERRIFT_CONFIG.player.skins.mage_cherry;
+mageConfig.states.attackMove = state("mage_cherry", "walk_attack", 6, 8);
+for (const [stateName, sheetName] of Object.entries({
+  idle:"idle", walk:"walk", attack:"ranged", attackMove:"walk_attack", skill:"skill"
+})) {
+  mageConfig.states[stateName].dirs = Object.fromEntries(
+    MAGE_SPRITE_DIRECTIONS.map(direction => [
+      direction, `assets/player/skins/mage_cherry/mage_cherry_${sheetName}_${direction}.png?v=mage-profile-7`
+    ])
+  );
+}
+
 for (const skin of skinData) {
   const index = CHERRIFT_DATA.skins.findIndex(item => item.id === skin.id);
   if (index >= 0) CHERRIFT_DATA.skins[index] = skin;
@@ -18153,13 +18264,6 @@ proto.start = async function startV087(...args) {
   const result = await previousStart.apply(this, args);
   if (this.player?.skin === "archer_cherry") this.player.crit = Math.min(.95, (this.player.crit || 0) + .10);
   if (this.player?.skin === "mage_cherry") this.player.regen = (this.player.regen || 0) + this.player.maxHp * .005;
-  if (this.player?.skin === "archer_cherry" && !this.__archerVfxV087) {
-    this.__archerVfxV087 = true;
-    await Promise.all(DIRECTIONS.flatMap(direction => [
-      this.assets.loadImage(`archer_vfx_attack_${direction}`, `assets/player/skins/archer_cherry/vfx/attack/archer_arrow_${direction}_sheet.png?v=090`),
-      this.assets.loadImage(`archer_vfx_skill_${direction}`, `assets/player/skins/archer_cherry/vfx/skill/archer_four_arrow_shot_${direction}_sheet.png?v=090`)
-    ]));
-  }
   return result;
 };
 
@@ -18168,6 +18272,10 @@ function direction(dx, dy) {
 }
 
 function vectorFromDirection(value) {
+  if (value === "down_left") return {x:-1,y:1};
+  if (value === "down_right") return {x:1,y:1};
+  if (value === "up_left") return {x:-1,y:-1};
+  if (value === "up_right") return {x:1,y:-1};
   if (value === "left") return {x:-1,y:0};
   if (value === "right") return {x:1,y:0};
   if (value === "up") return {x:0,y:-1};
@@ -18196,6 +18304,7 @@ const previousAutoFire = proto.autoFire;
 proto.autoFire = function autoFireV087() {
   const player = this.player;
   if (!player || !SKINS.includes(player.skin)) return previousAutoFire.call(this);
+  if (player.skin === "mage_cherry") return updateMageShot(this, player);
   if (player.fireTimer > 0 || player.skillCastTimer > 0) return;
   const target = livingTargets(this, 760)[0];
   if (!target) return;
@@ -18204,18 +18313,19 @@ proto.autoFire = function autoFireV087() {
   player.fireTimer = player.fireInterval * (player.skillBuff > 0 ? .55 : 1);
   player.attackCastDuration = config.states.attack.duration;
   player.attackCastTimer = player.attackCastDuration;
-  player.attackDir = direction(dx,dy);
+  player.attackDir = direction(dx, dy);
   player.lastDir = player.attackDir;
   spawn(this,{
     vx:dx/length*player.bulletSpeed,
     vy:dy/length*player.bulletSpeed,
     dmg:player.damage,
-    style:player.skin === "archer_cherry" ? "archer_arrow" : "mage_orb",
-    target:player.skin === "mage_cherry" ? target : null,
-    turnRate:player.skin === "mage_cherry" ? 2.4 : 0,
+    style:"archer_arrow",
+    archerAim:{x:target.x,y:target.y,originX:player.x,originY:player.y},
+    target:null,
+    turnRate:0,
     phase:Math.random()*Math.PI*2
   });
-  if (player.skin === "archer_cherry") this.effects.push({type:"archerShotV087",x:player.x,y:player.y,dir:player.attackDir,t:0,life:.40});
+  this.effects.push({type:"archerGoldRelease",x:player.x,y:player.y-10,angle:Math.atan2(dy,dx),t:0,life:.16});
 };
 
 const previousSkill = proto.skill;
@@ -18227,31 +18337,33 @@ proto.skill = function skillV087() {
   const targets = livingTargets(this, 980);
   const primary = targets[0];
   const fallback = vectorFromDirection(player.lastDir || "down");
-  const base = primary ? Math.atan2(primary.y-player.y,primary.x-player.x) : Math.atan2(fallback.y,fallback.x);
+  const mageSector = player.skin === "mage_cherry" ? MAGE_SPRITE_DIRECTIONS.indexOf(player.lastDir) : -1;
+  const base = primary
+    ? Math.atan2(primary.y - player.y, primary.x - player.x)
+    : mageSector >= 0 ? mageSector * Math.PI / 4 : Math.atan2(fallback.y, fallback.x);
   player.skillTimer = player.skillCooldown;
   player.skillCastDuration = config.states.skill.duration;
   player.skillCastTimer = player.skillCastDuration;
-  player.skillDir = primary ? direction(primary.x-player.x,primary.y-player.y) : player.lastDir || "down";
+  const facing = player.lastDir || "down";
+  const aim = player.skin === "mage_cherry" ? mageFacing : direction;
+  player.skillDir = primary ? aim(primary.x - player.x, primary.y - player.y, facing) : facing;
   player.lastDir = player.skillDir;
+  if (player.skin === "mage_cherry") {
+    player.mageAttackPose = null;
+    if (!player.mageWalking) player.mageVisualFacing = player.skillDir;
+  }
   if (player.skin === "archer_cherry") {
+    const archerAim = primary ? {x:primary.x,y:primary.y,originX:player.x,originY:player.y} : null;
     const offsets = [-.27,-.09,.09,.27];
     for (const offset of offsets) {
       const angle = base + offset;
-      spawn(this,{vx:Math.cos(angle)*player.bulletSpeed*1.08,vy:Math.sin(angle)*player.bulletSpeed*1.08,dmg:player.damage*.92,style:"archer_arrow_skill",life:1.55,phase:offset});
+      spawn(this,{vx:Math.cos(angle)*player.bulletSpeed*1.08,vy:Math.sin(angle)*player.bulletSpeed*1.08,dmg:player.damage*.92,style:"archer_arrow_skill",archerAim,life:1.55,phase:offset});
     }
-    this.effects.push({type:"archerVolleyV087",x:player.x,y:player.y,a:base,dir:player.skillDir,t:0,life:.46});
+    this.effects.push({type:"archerGoldRelease",x:player.x,y:player.y-10,angle:base,skill:true,t:0,life:.20});
+    this.__shakeV085 = Math.max(this.__shakeV085 || 0,.35);
   } else {
-    const focus = targets.length === 1;
-    for (let index=0;index<5;index++) {
-      const offset = (index-2)*.12;
-      const angle = base+offset;
-      const target = focus ? targets[0] : targets[index % Math.max(1,targets.length)] || null;
-      spawn(this,{vx:Math.cos(angle)*player.bulletSpeed*.78,vy:Math.sin(angle)*player.bulletSpeed*.78,dmg:player.damage*.72,style:"mage_orb_skill",target,turnRate:6.3,life:2.35,phase:index});
-    }
-    this.effects.push({type:"mageCastV087",x:player.x,y:player.y,t:0,life:.52});
+    player.mageSkillShot = {base, targets};
   }
-  this.effects.push({type:"skillPulseV085",x:player.x,y:player.y,t:0,life:.38});
-  this.__shakeV085 = Math.max(this.__shakeV085 || 0,.35);
 };
 
 const previousUpdateBullets = proto.updateBullets;
@@ -18268,6 +18380,10 @@ proto.updateBullets = function updateBulletsV087(dt) {
       bullet.vy+=(dy/length*speed-bullet.vy)*turn;
     }
     bullet.x+=bullet.vx*dt;bullet.y+=bullet.vy*dt;bullet.life-=dt;
+    if (bullet.mageTrail) sampleMageTrail(bullet, dt);
+    else if (bullet.style === "archer_arrow" || bullet.style === "archer_arrow_skill") {
+      bullet.archerTravel=(bullet.archerTravel || 0)+Math.hypot(bullet.vx,bullet.vy)*dt;
+    }
     bullet.spin=(bullet.spin||0)+dt*8;
     if (bullet.dead || bullet.life<=0) continue;
     for (const enemy of this.enemies || []) {
@@ -18279,7 +18395,16 @@ proto.updateBullets = function updateBulletsV087(dt) {
         this.effects.push({type:"crit",x:enemy.x,y:enemy.y,t:0,life:.35});
       }
       this.damageEnemy(enemy,damage);
-      this.effects.push({type:bullet.style.startsWith("archer")?"arrowImpactV087":"mageImpactV087",x:enemy.x,y:enemy.y,t:0,life:.30});
+      if (bullet.mageTrail) {
+        this.effects.push({
+          type:"mageStarImpact", x:bullet.x, y:bullet.y, angle:Math.atan2(bullet.vy, bullet.vx),
+          skill:bullet.style === "mage_orb_skill", t:0, life:.23
+        });
+      } else {
+        this.effects.push({
+          type:"archerGoldImpact",x:bullet.x,y:bullet.y,angle:Math.atan2(bullet.vy,bullet.vx),t:0,life:.19
+        });
+      }
       bullet.dead=true;
       break;
     }
@@ -18290,55 +18415,461 @@ proto.updateBullets = function updateBulletsV087(dt) {
 const previousDrawBullet = proto.drawBullet;
 proto.drawBullet = function drawBulletV087(context, bullet) {
   if (!bullet?.customV087) return previousDrawBullet.call(this, context, bullet);
+  if (bullet.mageTrail) return drawMageStarOrb(context, bullet);
+  if (bullet.style === "archer_arrow" || bullet.style === "archer_arrow_skill") {
+    return drawArcherArrow(context,bullet);
+  }
   const angle=Math.atan2(bullet.vy||0,bullet.vx||1);
   context.save();
   context.translate(bullet.x,bullet.y);
   context.rotate(angle);
-  if (bullet.style.startsWith("archer")) {
-    context.shadowColor="#ff6cbb";context.shadowBlur=bullet.style.endsWith("skill")?13:7;
-    context.strokeStyle=bullet.style.endsWith("skill")?"#ffd1eb":"#f6e6d6";context.lineWidth=3;context.lineCap="round";
-    context.beginPath();context.moveTo(-14,0);context.lineTo(13,0);context.stroke();
-    context.fillStyle="#ff76b9";context.beginPath();context.moveTo(16,0);context.lineTo(8,-5);context.lineTo(8,5);context.closePath();context.fill();
-    context.beginPath();context.moveTo(-11,0);context.lineTo(-17,-5);context.lineTo(-15,0);context.lineTo(-17,5);context.closePath();context.fill();
-  } else {
-    const pulse=1+Math.sin(this.t*13+(bullet.phase||0))*.12;
-    context.scale(pulse,pulse);context.shadowColor="#ff73d0";context.shadowBlur=16;
-    context.fillStyle=bullet.style.endsWith("skill")?"#ff8ce0":"#ffd0f2";
-    context.beginPath();context.arc(0,0,bullet.style.endsWith("skill")?9:7,0,Math.PI*2);context.fill();
-    context.strokeStyle="rgba(255,226,248,.65)";context.lineWidth=2;context.beginPath();context.moveTo(-6,0);context.lineTo(-22,0);context.stroke();
-  }
+  const pulse=1+Math.sin(this.t*13+(bullet.phase||0))*.12;
+  context.scale(pulse,pulse);context.shadowColor="#ff73d0";context.shadowBlur=16;
+  context.fillStyle=bullet.style.endsWith("skill")?"#ff8ce0":"#ffd0f2";
+  context.beginPath();context.arc(0,0,bullet.style.endsWith("skill")?9:7,0,Math.PI*2);context.fill();
+  context.strokeStyle="rgba(255,226,248,.65)";context.lineWidth=2;context.beginPath();context.moveTo(-6,0);context.lineTo(-22,0);context.stroke();
   context.restore();
 };
 
 const previousDrawEffect = proto.drawEffect;
 proto.drawEffect = function drawEffectV087(context, effect) {
-  if (!["archerShotV087","archerVolleyV087","mageCastV087","arrowImpactV087","mageImpactV087"].includes(effect?.type)) {
-    return previousDrawEffect.call(this,context,effect);
+  if (effect?.type === "mageStarLaunch" || effect?.type === "mageStarImpact") {
+    return drawMageStarBurst(context, effect);
   }
-  const alpha=Math.max(0,1-effect.t/effect.life);
-  context.save();context.globalAlpha=alpha;context.translate(effect.x,effect.y);
-  if (effect.type==="archerShotV087"||effect.type==="archerVolleyV087") {
-    const skill=effect.type==="archerVolleyV087";
-    const frames=skill?8:6;
-    const image=this.assets.get(`archer_vfx_${skill?"skill":"attack"}_${effect.dir||"down"}`);
-    if(image){
-      const frame=Math.min(frames-1,Math.floor(Math.min(.999,effect.t/effect.life)*frames));
-      context.imageSmoothingEnabled=false;
-      context.drawImage(image,frame*192,0,192,192,-96,-112,192,192);
-      context.restore();
-      return;
+  if (effect?.type === "archerGoldRelease" || effect?.type === "archerGoldImpact") {
+    return drawArcherGoldEffect(context,effect);
+  }
+  return previousDrawEffect.call(this,context,effect);
+};
+
+function drawArcherArrow(context, bullet) {
+  const skill=bullet.style === "archer_arrow_skill";
+  const travel=bullet.archerTravel || 0;
+  const trailStart=-Math.min(travel, skill ? 242 : 194);
+  context.save();
+  context.translate(bullet.x,bullet.y);
+  context.rotate(Math.atan2(bullet.vy,bullet.vx));
+  if (trailStart < -12) {
+    context.save();
+    context.globalAlpha*=.74;
+    if ("filter" in context) context.filter="blur(1.35px)";
+    const trail=context.createLinearGradient(trailStart,0,-12,0);
+    trail.addColorStop(0,"rgba(230,144,43,0)");
+    trail.addColorStop(.32,"rgba(245,163,55,.28)");
+    trail.addColorStop(.77,"rgba(255,190,74,.76)");
+    trail.addColorStop(1,"#ffde96");
+    context.strokeStyle=trail;
+    context.lineCap="round";
+    context.lineWidth=skill ? 2.7 : 3;
+    context.beginPath();
+    context.moveTo(trailStart,0);
+    context.lineTo(-12,0);
+    context.stroke();
+    context.fillStyle="#ffda84";
+    context.beginPath();
+    for (let i=0;i<5;i++) {
+      const age=((travel + i*43 + (bullet.phase || 0)*80)%190+190)%190;
+      if (age+16 >= -trailStart) continue;
+      const drift=(i%2 ? 1 : -1)*(2+age*.026);
+      context.rect(-age-16,drift,1.7-age*.005,1);
     }
-    context.rotate(effect.a||0);context.strokeStyle="#ff9bd0";context.lineWidth=4;
-    for(const offset of [-10,-3,3,10]){context.beginPath();context.moveTo(10,offset);context.lineTo(42+(1-alpha)*34,offset*1.5);context.stroke();}
-  } else if (effect.type==="mageCastV087") {
-    context.strokeStyle="#ff8add";context.shadowColor="#ff5fc5";context.shadowBlur=15;context.lineWidth=4;
-    context.beginPath();context.arc(0,0,24+(1-alpha)*58,0,Math.PI*2);context.stroke();
-    for(let i=0;i<5;i++){const a=i/5*Math.PI*2+this.t*2;context.beginPath();context.arc(Math.cos(a)*32,Math.sin(a)*20,3,0,Math.PI*2);context.stroke();}
+    context.fill();
+    context.restore();
+  }
+
+  // Wood shaft, pale gold feathers and a two-tone metal point.
+  context.lineCap="butt";
+  context.strokeStyle="#51301b";
+  context.lineWidth=3;
+  context.beginPath();
+  context.moveTo(-17,0);
+  context.lineTo(11,0);
+  context.stroke();
+  context.strokeStyle="#dea56b";
+  context.lineWidth=1;
+  context.beginPath();
+  context.moveTo(-16,-.6);
+  context.lineTo(10,-.6);
+  context.stroke();
+  context.fillStyle="#ffe4a3";
+  context.strokeStyle="#8c5c2d";
+  context.lineWidth=.8;
+  for (const side of [-1,1]) {
+    context.beginPath();
+    context.moveTo(-18,0);
+    context.lineTo(-21,side*4);
+    context.lineTo(-14,side*4);
+    context.lineTo(-8,0);
+    context.closePath();
+    context.fill();
+    context.stroke();
+  }
+  context.fillStyle="#eed08b";
+  context.strokeStyle="#6d4828";
+  context.beginPath();
+  context.moveTo(8,-4);
+  context.lineTo(19,0);
+  context.lineTo(8,4);
+  context.lineTo(6,0);
+  context.closePath();
+  context.fill();
+  context.stroke();
+  context.fillStyle="#fff4ce";
+  context.beginPath();
+  context.moveTo(8,-3.1);
+  context.lineTo(17,-.4);
+  context.lineTo(7.5,-.4);
+  context.fill();
+  context.restore();
+}
+
+function drawArcherGoldEffect(context,effect) {
+  const progress=Math.min(1,Math.max(0,effect.t/effect.life));
+  const alpha=1-progress;
+  context.save();
+  context.translate(effect.x,effect.y);
+  context.rotate(effect.angle || 0);
+  context.globalAlpha*=alpha;
+  context.lineCap="round";
+  if (effect.type==="archerGoldRelease") {
+    const height=(effect.skill ? 23 : 18)*(1+progress*.22);
+    if ("filter" in context) context.filter="blur(2.8px)";
+    context.strokeStyle="#ffda8b";
+    context.lineWidth=3.5*alpha+1.25;
+    context.beginPath();
+    context.moveTo(-5,-height);
+    context.quadraticCurveTo(16,0,-5,height);
+    context.stroke();
+    if ("filter" in context) context.filter="blur(1.9px)";
+    context.fillStyle="#fff4c5";
+    const length=(effect.skill ? 14 : 10)*alpha+2;
+    context.beginPath();
+    context.moveTo(-length,0);
+    context.lineTo(-2.6,-2.6);
+    context.lineTo(0,-length*.65);
+    context.lineTo(2.6,-2.6);
+    context.lineTo(length,0);
+    context.lineTo(2.6,2.6);
+    context.lineTo(0,length*.65);
+    context.lineTo(-2.6,2.6);
+    context.closePath();
+    context.fill();
   } else {
-    context.strokeStyle=effect.type==="arrowImpactV087"?"#ffd6e9":"#ff7bd3";context.lineWidth=4;
-    for(let i=0;i<5;i++){const a=i/5*Math.PI*2;context.beginPath();context.moveTo(Math.cos(a)*5,Math.sin(a)*5);context.lineTo(Math.cos(a)*(15+(1-alpha)*24),Math.sin(a)*(15+(1-alpha)*24));context.stroke();}
+    context.strokeStyle="#ffd282";
+    context.lineWidth=1.4;
+    for (const angle of [-1.35,-.7,.18,.82,1.48]) {
+      const x=Math.cos(angle), y=Math.sin(angle);
+      const radius=3+16*progress;
+      const tail=radius+4*alpha;
+      context.beginPath();
+      context.moveTo(x*radius,y*radius);
+      context.lineTo(x*tail,y*tail);
+      context.stroke();
+    }
   }
   context.restore();
+}
+
+const MAGE_SKILL_RELEASE_FRAME = 3;
+const MAGE_SKILL_TIPS = {
+  right:[169,124], down_right:[158,169], down:[96,164], down_left:[27,168],
+  left:[22,124], up_left:[23,63], up:[101,31], up_right:[161,80]
+};
+
+function mageStaffOrigin(player, tip) {
+  const config = CHERRIFT_CONFIG.player;
+  return {
+    x:player.x + (tip[0] - 96) * config.displayWidth * .95 / 192,
+    y:player.y + 30 + (tip[1] - 184) * config.displayHeight * .95 / 192
+  };
+}
+
+function spawnMageOrb(game, origin, angle, speed, data) {
+  spawn(game, {
+    ...origin, vx:Math.cos(angle) * speed, vy:Math.sin(angle) * speed,
+    mageTrail:[{...origin, time:0}], trailTime:0, ...data
+  });
+}
+
+function releaseMageSkill(game, player) {
+  const state = mageConfig.states.skill;
+  const elapsed = player.skillCastDuration - player.skillCastTimer;
+  if (elapsed * state.fps < MAGE_SKILL_RELEASE_FRAME) return;
+
+  const cast = player.mageSkillShot;
+  player.mageSkillShot = null;
+  const targets = cast.targets.filter(enemy => !enemy.dead);
+  const primary = targets[0];
+  if (primary) {
+    player.skillDir = mageFacing(primary.x - player.x, primary.y - player.y, player.skillDir);
+    if (!player.moving) {
+      player.lastDir = player.skillDir;
+      player.mageVisualFacing = player.skillDir;
+    }
+  }
+  const origin = mageStaffOrigin(player, MAGE_SKILL_TIPS[player.skillDir] || MAGE_SKILL_TIPS.down);
+  const base = primary ? Math.atan2(primary.y - origin.y, primary.x - origin.x) : cast.base;
+  const targetCount = targets.length;
+  for (let index = 0; index < 5; index++) {
+    spawnMageOrb(game, origin, base + (index - 2) * .12, player.bulletSpeed * .78, {
+      dmg:player.damage * .72, style:"mage_orb_skill",
+      target:targetCount ? targets[index % targetCount] : null, turnRate:6.3, life:2.35, phase:index, spreadAngle:base
+    });
+  }
+  game.effects.push({type:"mageStarLaunch", ...origin, angle:base, skill:true, t:0, life:.25});
+  game.__shakeV085 = Math.max(game.__shakeV085 || 0, .18);
+}
+
+function sampleMageTrail(bullet, dt) {
+  const trail = bullet.mageTrail;
+  const duration = bullet.style === "mage_orb_skill" ? .25 : .16;
+  bullet.trailTime += dt;
+  const latest = trail[trail.length - 1];
+  let lane = 0, stagger = 0;
+  if (bullet.style === "mage_orb_skill") {
+    const target = bullet.target;
+    const separation = target && !target.dead
+      ? Math.max(0, Math.min(1, (Math.hypot(target.x - bullet.x, target.y - bullet.y) - (target.r || 0) - 14) / 74))
+      : 1;
+    const flare = Math.min(1, bullet.trailTime / .15) * separation;
+    lane = (bullet.phase - 2) * 7.5 * flare;
+    stagger = (1 - Math.abs(bullet.phase - 2)) * 8 * flare;
+  }
+  const angle = bullet.spreadAngle || 0;
+  bullet.mageDrawX = bullet.x + Math.cos(angle) * stagger - Math.sin(angle) * lane;
+  bullet.mageDrawY = bullet.y + Math.sin(angle) * stagger + Math.cos(angle) * lane;
+  if (bullet.trailTime - latest.time >= .019) {
+    trail.push({x:bullet.mageDrawX, y:bullet.mageDrawY, time:bullet.trailTime});
+  }
+  while (trail.length > 1 && (trail.length > 15 || bullet.trailTime - trail[0].time > duration)) {
+    trail.shift();
+  }
+}
+
+function drawMageGlint(ctx, x, y, size, alpha) {
+  ctx.fillStyle = `rgba(255,235,172,${alpha})`;
+  ctx.beginPath();
+  ctx.moveTo(x, y-size);
+  ctx.lineTo(x+size*.24, y-size*.24);
+  ctx.lineTo(x+size*.75, y);
+  ctx.lineTo(x+size*.24, y+size*.24);
+  ctx.lineTo(x, y+size);
+  ctx.lineTo(x-size*.24, y+size*.24);
+  ctx.lineTo(x-size*.75, y);
+  ctx.lineTo(x-size*.24, y-size*.24);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawMageStarOrb(ctx, bullet) {
+  const skill = bullet.style === "mage_orb_skill";
+  const duration = skill ? .25 : .16;
+  const path = bullet.mageTrail;
+  const phase = bullet.phase || 0;
+  ctx.save();
+  ctx.lineCap = "round";
+  const head = {x:bullet.mageDrawX ?? bullet.x, y:bullet.mageDrawY ?? bullet.y};
+  for (let i = 0; i < path.length; i++) {
+    const from = path[i];
+    const to = path[i+1] || head;
+    const strength = Math.max(0, 1 - (bullet.trailTime - from.time) / duration);
+    ctx.beginPath();
+    ctx.moveTo(from.x, from.y);
+    ctx.lineTo(to.x, to.y);
+    ctx.strokeStyle = `rgba(255,105,154,${strength * .40})`;
+    ctx.lineWidth = .6 + strength * (skill ? 7 : 5);
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(255,216,146,${strength * .96})`;
+    ctx.lineWidth = .45 + strength * (skill ? 2.65 : 2.0);
+    ctx.stroke();
+    if (i % 5 === 1 && strength < .8) {
+      const offset = Math.sin(phase + from.time * 17) * 5;
+      drawMageGlint(ctx, from.x, from.y + offset, 1.8 + strength, strength * .7);
+    }
+  }
+
+  ctx.translate(head.x, head.y);
+  ctx.rotate(Math.atan2(bullet.vy, bullet.vx));
+  const radius = (skill ? 8.3 : 6.6) + Math.sin(bullet.trailTime * 16 + phase) * .32;
+  const aura = ctx.createRadialGradient(0, 0, radius * .45, 0, 0, radius * 2.1);
+  aura.addColorStop(0, "rgba(255,139,187,.62)");
+  aura.addColorStop(1, "rgba(255,114,174,0)");
+  ctx.fillStyle = aura;
+  ctx.beginPath(); ctx.arc(0, 0, radius * 2.1, 0, Math.PI * 2); ctx.fill();
+  const core = ctx.createRadialGradient(-radius*.21, -radius*.23, .2, 0, 0, radius);
+  core.addColorStop(0, "#fff3da");
+  core.addColorStop(.34, "#ffd3e7");
+  core.addColorStop(.72, "#fa85bb");
+  core.addColorStop(1, "#bd4c83");
+  ctx.fillStyle = core;
+  ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "rgba(255,228,238,.78)";
+  ctx.lineWidth = .8;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * .57, bullet.trailTime * 7, bullet.trailTime * 7 + Math.PI * 1.55);
+  ctx.stroke();
+
+  const crescent = radius + 3.1;
+  ctx.strokeStyle = "rgba(255,165,110,.55)";
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(-.3, 0, crescent, -1.85, 1.85); ctx.stroke();
+  ctx.strokeStyle = "#ffe9ad";
+  ctx.lineWidth = 1.35;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawMageStarBurst(ctx, effect) {
+  const progress = Math.min(1, Math.max(0, effect.t / effect.life));
+  const strength = 1 - progress;
+  if (strength === 0) return;
+  const radius = (effect.skill ? 16 : 10) * (.58 + progress * .72);
+  ctx.save();
+  ctx.translate(effect.x, effect.y);
+  ctx.rotate(effect.angle);
+  ctx.lineCap = "round";
+  ctx.strokeStyle = `rgba(255,140,152,${strength * .45})`;
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(0, 0, radius, -1.45, 1.45); ctx.stroke();
+  ctx.strokeStyle = `rgba(255,232,166,${strength})`;
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  for (let i = 0; i < (effect.skill ? 6 : 4); i++) {
+    const angle = (i - 1.6) * .68;
+    const distance = radius * (1.13 + (i % 2) * .5);
+    drawMageGlint(ctx, Math.cos(angle) * distance, Math.sin(angle) * distance, 2.8 * strength, strength);
+  }
+  ctx.restore();
+}
+
+
+const MAGE_CAST_MAX = .46;
+const MAGE_WINDUP = .12;
+// Physical staff gem in the standing release frame, followed by the six stride frames.
+const MAGE_STAFF_TIPS = {
+  right:[[146,104],[144,106],[147,105],[136,106],[135,107],[139,106],[138,107]],
+  down_right:[[132,155],[147,146],[145,146],[146,147],[144,146],[144,146],[137,150]],
+  down:[[85,165],[77,156],[77,157],[76,156],[77,155],[77,158],[78,156]],
+  down_left:[[38,102],[46,155],[45,155],[45,156],[46,151],[46,155],[45,153]],
+  left:[[45,104],[47,106],[44,105],[55,106],[56,107],[52,106],[53,107]],
+  up_left:[[46,83],[48,88],[50,92],[52,90],[49,88],[48,90],[49,89]],
+  up:[[139,64],[137,87],[136,85],[137,81],[137,82],[137,91],[137,92]],
+  up_right:[[148,77],[137,88],[133,91],[131,94],[130,99],[131,98],[133,94]]
+};
+
+function mageStrideFrame(player) {
+  const state = mageConfig.states.attackMove;
+  return Math.floor((player.mageStride || 0) * state.fps) % state.frames;
+}
+
+function updateMageShot(game, player) {
+  if (player.mageSkillShot) return releaseMageSkill(game, player);
+  if (player.skillCastTimer > 0) return;
+  const now = game.time || 0;
+  const cast = player.mageAttackPose;
+  if (cast && cast.releaseTime === null) {
+    if (now - cast.start < cast.windup) return;
+    let target = cast.target;
+    if (target.dead || !game.enemies?.includes(target) || Math.hypot(target.x-player.x,target.y-player.y) > 760) {
+      target = livingTargets(game, 760)[0];
+    }
+    if (!target) {
+      player.mageAttackPose = null;
+      player.fireTimer = 0;
+      return;
+    }
+    cast.releaseTime = now;
+    cast.facing = mageFacing(target.x - player.x, target.y - player.y, cast.facing);
+    player.attackDir = cast.facing;
+    if (!player.moving) {
+      player.lastDir = cast.facing;
+      player.mageVisualFacing = cast.facing;
+    }
+    const tip = MAGE_STAFF_TIPS[cast.facing][player.mageWalking ? 1 + mageStrideFrame(player) : 0];
+    const origin = mageStaffOrigin(player, tip);
+    const angle = Math.atan2(target.y - origin.y, target.x - origin.x);
+    spawnMageOrb(game, origin, angle, player.bulletSpeed, {
+      dmg:player.damage, style:"mage_orb", target, turnRate:2.4, phase:Math.random() * 6
+    });
+    game.effects.push({type:"mageStarLaunch", ...origin, angle, t:0, life:.18});
+    return;
+  }
+  if (player.fireTimer > 0) return;
+  const target = livingTargets(game, 760)[0];
+  if (!target) return;
+  const interval = player.fireInterval * (player.skillBuff > 0 ? .55 : 1);
+  const facing = mageFacing(target.x - player.x, target.y - player.y, player.lastDir);
+  player.fireTimer = interval;
+  player.attackDir = facing;
+  const duration = Math.min(MAGE_CAST_MAX, interval);
+  player.mageAttackPose = {
+    start:now, facing, target, releaseTime:null,
+    duration, windup:Math.min(MAGE_WINDUP, duration * .55)
+  };
+  if (!player.moving) {
+    player.lastDir = facing;
+    player.mageVisualFacing = facing;
+  }
+}
+const mageMovePlayer = proto.movePlayer;
+proto.movePlayer = function moveMageCherry(vector, dt) {
+  const p = this.player;
+  if (p?.skin !== "mage_cherry") return mageMovePlayer.call(this, vector, dt);
+  const {x, y} = p;
+  const result = mageMovePlayer.call(this, vector, dt);
+  const distance = Math.hypot(p.x - x, p.y - y);
+  p.mageWalking = distance > .01;
+  if (p.mageWalking) {
+    p.mageVisualFacing = mageFacing(vector.x, vector.y, p.mageVisualFacing);
+    p.mageStride = (p.mageStride || 0) + Math.min(dt, distance / Math.max(1, p.speed));
+  } else {
+    p.mageStride = 0;
+  }
+  return result;
+};
+
+const mageDrawPlayer = proto.drawPlayer;
+proto.drawPlayer = function drawMageCherry(ctx, p) {
+  if (p?.skin !== "mage_cherry") return mageDrawPlayer.call(this, ctx, p);
+  // Combat owns projectile timing. The visual cast has its own clock because
+  // legacy update wrappers can decrement attackCastTimer in the same tick.
+  const now = this.time || 0;
+  const cast = p.mageAttackPose;
+  const elapsed = now - (cast?.start ?? -Infinity);
+  const attacking = cast && (cast.releaseTime === null || now - cast.releaseTime < cast.duration - cast.windup);
+  const casting = p.skillCastTimer > 0;
+  const facing = p.mageVisualFacing || p.lastDir || "down";
+  const stateName = casting ? "skill" : attacking ? (p.mageWalking ? "attackMove" : "attack")
+    : p.mageWalking ? "walk" : "idle";
+  const dir = casting ? p.skillDir || facing : attacking ? cast.facing : facing;
+  const state = mageConfig.states[stateName];
+  const image = this.assets.get(`player_mage_cherry_${stateName}_${dir}`);
+  if (!image) return mageDrawPlayer.call(this, ctx, p);
+
+  const duration = p.skillCastDuration || mageConfig.states.skill.duration;
+  let phase;
+  if (casting) {
+    phase = (duration - p.skillCastTimer) * state.fps;
+  } else if (stateName === "attack") {
+    phase = cast.releaseTime === null ? Math.min(2, elapsed * 3 / cast.windup)
+      : 3 + (now - cast.releaseTime) * 3 / (cast.duration - cast.windup);
+  } else if (p.mageWalking) {
+    phase = mageStrideFrame(p);
+  } else {
+    phase = ((this.t || 0) * state.fps) % state.frames;
+  }
+  const frame = Math.min(state.frames - 1, Math.max(0, Math.floor(phase)));
+  const width = CHERRIFT_CONFIG.player.displayWidth * .95;
+  const height = CHERRIFT_CONFIG.player.displayHeight * .95;
+  ctx.save();
+  ctx.globalAlpha *= .22;
+  ctx.fillStyle = "#000";
+  ctx.beginPath();
+  ctx.ellipse(p.x, p.y + 25, 27, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.drawImage(image, frame * 192, 0, 192, 192,
+    p.x - width / 2, p.y + 30 - 184 * height / 192, width, height);
 };
 
 ensureCss();
@@ -26454,6 +26985,7 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
       y:player.y - 8,
       angle,
       variant:randomMeleeVariantV095(player),
+      strikePhase:phase,
       connected:hits > 0,
       life:phase === 0 ? .28 : .34
     });
@@ -26710,6 +27242,7 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
             x:enemy.x,
             y:enemy.y,
             soul:bullet.style === "succubus_soul_v095",
+            angle:Math.atan2(bullet.vy,bullet.vx),
             life:.34
           });
           bullet.pierce = (Number(bullet.pierce) || 1) - 1;

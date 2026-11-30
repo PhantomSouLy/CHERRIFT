@@ -20,26 +20,39 @@
     "idle": {
       "frames": 4,
       "suggested_fps": 3,
-      "sheet_size": [768, 192]
+      "sheet_size": [
+        768,
+        192
+      ]
     },
     "walk": {
       "frames": 6,
       "suggested_fps": 8,
-      "sheet_size": [1152, 192]
+      "sheet_size": [
+        1152,
+        192
+      ]
     },
     "ranged": {
       "frames": 6,
       "suggested_fps": 15,
-      "sheet_size": [1152, 192],
+      "sheet_size": [
+        1152,
+        192
+      ],
       "type": "single_magic_orb_staff_shot",
       "projectile_count": 1,
-      "release_frame": 5
+      "release_frame": 5,
+      "projectile_visible_in_sheet": false
     },
     "skill": {
       "name": "Magical Shot",
       "frames": 6,
       "suggested_fps": 16,
-      "sheet_size": [1152, 192],
+      "sheet_size": [
+        1152,
+        192
+      ],
       "type": "five_magic_orb_cone",
       "projectile_count": 5,
       "release_frame": 5,
@@ -49,16 +62,34 @@
         "single_enemy": "all five home to the same enemy",
         "no_enemy": "continue along initial fan vectors"
       },
-      "released_orbs_visible_in_sheet": true
+      "released_orbs_visible_in_sheet": false
+    },
+    "walk_attack": {
+      "frames": 6,
+      "suggested_fps": 8,
+      "sheet_size": [
+        1152,
+        192
+      ],
+      "loop": true
     }
   },
-  "directions": ["down", "up", "left", "right"],
-  "horizontal_mirroring": "left_is_exact_per_cell_mirror_of_right",
-  "canonical_file_count": 16,
+  "directions": [
+    "down",
+    "down_left",
+    "left",
+    "up_left",
+    "up",
+    "up_right",
+    "right",
+    "down_right"
+  ],
+  "canonical_file_count": 40,
   "compatibility_aliases": {
     "attack": "ranged"
   },
   "validation": "mage_cherry_validation.json",
   "preview": "preview.png",
-  "generation_prompts": "generation_prompts.md"
+  "generation_prompts": "generation_prompts.md",
+  "horizontal_mirroring": "right_is_exact_per_cell_mirror_of_left"
 }

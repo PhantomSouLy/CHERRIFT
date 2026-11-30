@@ -1,17 +1,8 @@
 {
   "skin": "mage_cherry",
-  "cell_size": [
-    192,
-    192
-  ],
-  "pivot": [
-    96,
-    184
-  ],
-  "canonical_files": 16,
-  "missing": [],
-  "mirror_errors": [],
-  "valid": true,
+  "status": "passed",
+  "files_expected": 40,
+  "files_passed": 40,
   "files": [
     {
       "file": "mage_cherry_idle_down.png",
@@ -20,164 +11,98 @@
         768,
         192
       ],
-      "mode": "RGBA",
-      "alpha_extrema": [
-        0,
-        255
-      ],
-      "errors": [],
-      "frame_details": [
+      "sha256": "84a376e3a0f03f298fa1e80fdb54b925793280c5bf96174c553fa1d9cf834d7e",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            37,
-            6,
-            156,
+          "bbox": [
+            35,
+            29,
+            161,
             184
           ],
-          "character_bbox": [
-            37,
-            6,
-            156,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 12889
         },
         {
           "frame": 2,
-          "alpha_bbox": [
-            39,
-            6,
-            154,
+          "bbox": [
+            36,
+            27,
+            161,
             184
           ],
-          "character_bbox": [
-            39,
-            6,
-            154,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 13091
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            39,
-            6,
-            154,
+          "bbox": [
+            35,
+            27,
+            161,
             184
           ],
-          "character_bbox": [
-            39,
-            6,
-            154,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 13070
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            39,
-            6,
-            154,
+          "bbox": [
+            35,
+            28,
+            161,
             184
           ],
-          "character_bbox": [
-            39,
-            6,
-            154,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 13093
         }
       ]
     },
     {
-      "file": "mage_cherry_idle_up.png",
+      "file": "mage_cherry_idle_down_left.png",
       "frames": 4,
       "size": [
         768,
         192
       ],
-      "mode": "RGBA",
-      "alpha_extrema": [
-        0,
-        255
-      ],
-      "errors": [],
-      "frame_details": [
+      "sha256": "017eab171fa2e28652faf2aee7b24a483b64d3d68ee0de895d845d71beb79830",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            40,
-            6,
-            153,
+          "bbox": [
+            45,
+            24,
+            161,
             184
           ],
-          "character_bbox": [
-            40,
-            6,
-            153,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 11764
         },
         {
           "frame": 2,
-          "alpha_bbox": [
-            40,
-            6,
-            152,
+          "bbox": [
+            45,
+            23,
+            161,
             184
           ],
-          "character_bbox": [
-            40,
-            6,
-            152,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 11953
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            39,
-            6,
-            153,
+          "bbox": [
+            45,
+            23,
+            161,
             184
           ],
-          "character_bbox": [
-            39,
-            6,
-            153,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 11930
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            40,
-            6,
-            153,
+          "bbox": [
+            44,
+            23,
+            160,
             184
           ],
-          "character_bbox": [
-            40,
-            6,
-            153,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 11952
         }
       ]
     },
@@ -188,80 +113,200 @@
         768,
         192
       ],
-      "mode": "RGBA",
-      "alpha_extrema": [
-        0,
-        255
-      ],
-      "errors": [],
-      "frame_details": [
+      "sha256": "f4f01fce1cdfe2311d1a5433c30e94b0a37e337f849d82453180ffc2706c2323",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            46,
-            6,
-            145,
+          "bbox": [
+            45,
+            28,
+            168,
             184
           ],
-          "character_bbox": [
-            46,
-            6,
-            145,
-            184
-          ],
-          "character_center_x": 95.5,
-          "character_ground_y": 184
+          "visible_pixels": 10494
         },
         {
           "frame": 2,
-          "alpha_bbox": [
+          "bbox": [
             46,
-            6,
-            145,
+            27,
+            169,
             184
           ],
-          "character_bbox": [
-            46,
-            6,
-            145,
-            184
-          ],
-          "character_center_x": 95.5,
-          "character_ground_y": 184
+          "visible_pixels": 10676
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            46,
-            6,
-            145,
+          "bbox": [
+            45,
+            27,
+            168,
             184
           ],
-          "character_bbox": [
-            46,
-            6,
-            145,
-            184
-          ],
-          "character_center_x": 95.5,
-          "character_ground_y": 184
+          "visible_pixels": 10641
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            46,
-            6,
-            145,
+          "bbox": [
+            45,
+            27,
+            168,
             184
           ],
-          "character_bbox": [
-            46,
-            6,
-            145,
+          "visible_pixels": 10673
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_idle_up_left.png",
+      "frames": 4,
+      "size": [
+        768,
+        192
+      ],
+      "sha256": "857d134ce00afe600925fcb370ea7f21ee73eee56917d982c7621d1d92320ae7",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            50,
+            27,
+            172,
             184
           ],
-          "character_center_x": 95.5,
-          "character_ground_y": 184
+          "visible_pixels": 11477
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            49,
+            26,
+            173,
+            184
+          ],
+          "visible_pixels": 11653
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            50,
+            25,
+            172,
+            184
+          ],
+          "visible_pixels": 11645
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            49,
+            26,
+            172,
+            184
+          ],
+          "visible_pixels": 11645
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_idle_up.png",
+      "frames": 4,
+      "size": [
+        768,
+        192
+      ],
+      "sha256": "194e19898300482b9d5e6c8538cc30c9c007a70265ad6c97acdc5123e248c71c",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            32,
+            29,
+            157,
+            184
+          ],
+          "visible_pixels": 11960
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            32,
+            28,
+            157,
+            184
+          ],
+          "visible_pixels": 12152
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            32,
+            27,
+            157,
+            184
+          ],
+          "visible_pixels": 12131
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            31,
+            28,
+            156,
+            184
+          ],
+          "visible_pixels": 12141
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_idle_up_right.png",
+      "frames": 4,
+      "size": [
+        768,
+        192
+      ],
+      "sha256": "3a957b80f89dc5c51008e461c425a3d47f5174813812fc80cbd5c8b337fa4c3f",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            21,
+            28,
+            139,
+            185
+          ],
+          "visible_pixels": 11129
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            21,
+            26,
+            140,
+            186
+          ],
+          "visible_pixels": 11326
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            21,
+            26,
+            139,
+            186
+          ],
+          "visible_pixels": 11299
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            20,
+            26,
+            139,
+            186
+          ],
+          "visible_pixels": 11333
         }
       ]
     },
@@ -272,80 +317,98 @@
         768,
         192
       ],
-      "mode": "RGBA",
-      "alpha_extrema": [
-        0,
-        255
-      ],
-      "errors": [],
-      "frame_details": [
+      "sha256": "406239510156410fdcb78afbe24c1fbf137bc5161c4585713e2c875faabeb0a2",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            47,
-            6,
-            146,
+          "bbox": [
+            24,
+            28,
+            147,
             184
           ],
-          "character_bbox": [
-            47,
-            6,
-            146,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 10494
         },
         {
           "frame": 2,
-          "alpha_bbox": [
-            47,
-            6,
+          "bbox": [
+            23,
+            27,
             146,
             184
           ],
-          "character_bbox": [
-            47,
-            6,
-            146,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 10676
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            47,
-            6,
-            146,
+          "bbox": [
+            24,
+            27,
+            147,
             184
           ],
-          "character_bbox": [
-            47,
-            6,
-            146,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 10641
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            47,
-            6,
-            146,
+          "bbox": [
+            24,
+            27,
+            147,
             184
           ],
-          "character_bbox": [
-            47,
-            6,
-            146,
+          "visible_pixels": 10673
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_idle_down_right.png",
+      "frames": 4,
+      "size": [
+        768,
+        192
+      ],
+      "sha256": "a82dac77529b867bb21655426bbb93e229ef3bfe247f3afb48f2503f36d84ed1",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            34,
+            24,
+            148,
             184
           ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 11349
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            34,
+            23,
+            149,
+            184
+          ],
+          "visible_pixels": 11521
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            34,
+            23,
+            148,
+            184
+          ],
+          "visible_pixels": 11509
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            33,
+            23,
+            148,
+            184
+          ],
+          "visible_pixels": 11531
         }
       ]
     },
@@ -356,232 +419,138 @@
         1152,
         192
       ],
-      "mode": "RGBA",
-      "alpha_extrema": [
-        0,
-        255
-      ],
-      "errors": [],
-      "frame_details": [
+      "sha256": "95a35afa5d0dfa3b5621e4392a50c1efa2f125670fc832fe89c9383ff7625a3b",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            47,
-            6,
-            146,
+          "bbox": [
+            38,
+            29,
+            159,
             184
           ],
-          "character_bbox": [
-            47,
-            6,
-            146,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 11471
         },
         {
           "frame": 2,
-          "alpha_bbox": [
-            47,
-            6,
-            145,
-            184
+          "bbox": [
+            38,
+            29,
+            159,
+            183
           ],
-          "character_bbox": [
-            47,
-            6,
-            145,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 11463
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            47,
-            6,
-            145,
-            184
+          "bbox": [
+            38,
+            29,
+            159,
+            185
           ],
-          "character_bbox": [
-            47,
-            6,
-            145,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 11480
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            48,
-            6,
-            145,
-            184
+          "bbox": [
+            37,
+            30,
+            159,
+            185
           ],
-          "character_bbox": [
-            48,
-            6,
-            145,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 11470
         },
         {
           "frame": 5,
-          "alpha_bbox": [
-            47,
-            6,
-            146,
-            184
+          "bbox": [
+            38,
+            30,
+            159,
+            183
           ],
-          "character_bbox": [
-            47,
-            6,
-            146,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 11494
         },
         {
           "frame": 6,
-          "alpha_bbox": [
-            47,
-            6,
-            146,
-            184
+          "bbox": [
+            37,
+            30,
+            159,
+            185
           ],
-          "character_bbox": [
-            47,
-            6,
-            146,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 11513
         }
       ]
     },
     {
-      "file": "mage_cherry_walk_up.png",
+      "file": "mage_cherry_walk_down_left.png",
       "frames": 6,
       "size": [
         1152,
         192
       ],
-      "mode": "RGBA",
-      "alpha_extrema": [
-        0,
-        255
-      ],
-      "errors": [],
-      "frame_details": [
+      "sha256": "d537cbbe07dd997be60fb7e8a7b13a33458ca3d87b9b89182a10872eb4474575",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            45,
-            6,
-            147,
-            184
+          "bbox": [
+            43,
+            25,
+            157,
+            185
           ],
-          "character_bbox": [
-            45,
-            6,
-            147,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 10730
         },
         {
           "frame": 2,
-          "alpha_bbox": [
-            50,
-            6,
-            143,
+          "bbox": [
+            43,
+            25,
+            157,
             184
           ],
-          "character_bbox": [
-            50,
-            6,
-            143,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 10578
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            50,
-            6,
-            142,
-            184
+          "bbox": [
+            43,
+            25,
+            157,
+            185
           ],
-          "character_bbox": [
-            50,
-            6,
-            142,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 10649
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            49,
-            6,
-            143,
-            184
+          "bbox": [
+            43,
+            23,
+            157,
+            187
           ],
-          "character_bbox": [
-            49,
-            6,
-            143,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 10849
         },
         {
           "frame": 5,
-          "alpha_bbox": [
-            50,
-            6,
-            143,
+          "bbox": [
+            44,
+            25,
+            158,
             184
           ],
-          "character_bbox": [
-            50,
-            6,
-            143,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 10731
         },
         {
           "frame": 6,
-          "alpha_bbox": [
-            50,
-            6,
-            142,
-            184
+          "bbox": [
+            43,
+            24,
+            157,
+            186
           ],
-          "character_bbox": [
-            50,
-            6,
-            142,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 10906
         }
       ]
     },
@@ -592,114 +561,280 @@
         1152,
         192
       ],
-      "mode": "RGBA",
-      "alpha_extrema": [
-        0,
-        255
-      ],
-      "errors": [],
-      "frame_details": [
+      "sha256": "57e61447fdeba04fa5fb1b988afa5606a26b1035230a4f293a0fd4485519519e",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            41,
-            6,
-            150,
-            184
+          "bbox": [
+            44,
+            29,
+            170,
+            185
           ],
-          "character_bbox": [
-            41,
-            6,
-            150,
-            184
-          ],
-          "character_center_x": 95.5,
-          "character_ground_y": 184
+          "visible_pixels": 10881
         },
         {
           "frame": 2,
-          "alpha_bbox": [
-            40,
-            6,
-            152,
-            184
+          "bbox": [
+            44,
+            29,
+            170,
+            185
           ],
-          "character_bbox": [
-            40,
-            6,
-            152,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 10739
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            40,
-            6,
-            152,
+          "bbox": [
+            44,
+            29,
+            170,
             184
           ],
-          "character_bbox": [
-            40,
-            6,
-            152,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 10858
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            40,
-            6,
-            151,
-            184
+          "bbox": [
+            44,
+            29,
+            170,
+            185
           ],
-          "character_bbox": [
-            40,
-            6,
-            151,
-            184
-          ],
-          "character_center_x": 95.5,
-          "character_ground_y": 184
+          "visible_pixels": 10874
         },
         {
           "frame": 5,
-          "alpha_bbox": [
-            37,
-            6,
-            155,
-            184
+          "bbox": [
+            44,
+            28,
+            170,
+            185
           ],
-          "character_bbox": [
-            37,
-            6,
-            155,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 10704
         },
         {
           "frame": 6,
-          "alpha_bbox": [
-            37,
-            6,
-            155,
+          "bbox": [
+            44,
+            28,
+            170,
+            185
+          ],
+          "visible_pixels": 10899
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_walk_up_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "6642b07e748ffe0fce911470e3bd3819a14fa8e9cf048e1c46cfb3617cedb44d",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            47,
+            27,
+            170,
+            186
+          ],
+          "visible_pixels": 10957
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            47,
+            27,
+            169,
+            185
+          ],
+          "visible_pixels": 10880
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            48,
+            27,
+            170,
             184
           ],
-          "character_bbox": [
-            37,
-            6,
-            155,
+          "visible_pixels": 10928
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            47,
+            28,
+            170,
             184
           ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 11126
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            47,
+            27,
+            169,
+            183
+          ],
+          "visible_pixels": 11202
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            48,
+            27,
+            171,
+            183
+          ],
+          "visible_pixels": 11274
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_walk_up.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "eec9e004910af9b90f14168f6aa2a6459230d13a1d342aa9199179f5f4e3ef3a",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            38,
+            30,
+            153,
+            185
+          ],
+          "visible_pixels": 10514
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            39,
+            30,
+            154,
+            185
+          ],
+          "visible_pixels": 10539
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            39,
+            30,
+            154,
+            185
+          ],
+          "visible_pixels": 10567
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            38,
+            29,
+            153,
+            185
+          ],
+          "visible_pixels": 10622
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            39,
+            29,
+            154,
+            185
+          ],
+          "visible_pixels": 10495
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            39,
+            29,
+            154,
+            185
+          ],
+          "visible_pixels": 10539
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_walk_up_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "fdc4107a3c23e07e694524ef978337bbd918291fee4c4a164d7faa689dd85bcf",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            23,
+            27,
+            141,
+            184
+          ],
+          "visible_pixels": 10583
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            24,
+            27,
+            141,
+            184
+          ],
+          "visible_pixels": 10525
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            23,
+            28,
+            141,
+            185
+          ],
+          "visible_pixels": 10579
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            22,
+            27,
+            141,
+            185
+          ],
+          "visible_pixels": 10797
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            22,
+            27,
+            141,
+            185
+          ],
+          "visible_pixels": 10866
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            24,
+            27,
+            142,
+            185
+          ],
+          "visible_pixels": 10868
         }
       ]
     },
@@ -710,114 +845,138 @@
         1152,
         192
       ],
-      "mode": "RGBA",
-      "alpha_extrema": [
-        0,
-        255
-      ],
-      "errors": [],
-      "frame_details": [
+      "sha256": "a6441148ea81f6f167e1847044ef5bb51c221113d2866cc318e1d9cda13c98d0",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            42,
-            6,
-            151,
-            184
+          "bbox": [
+            22,
+            29,
+            148,
+            185
           ],
-          "character_bbox": [
-            42,
-            6,
-            151,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 10881
         },
         {
           "frame": 2,
-          "alpha_bbox": [
-            40,
-            6,
-            152,
-            184
+          "bbox": [
+            22,
+            29,
+            148,
+            185
           ],
-          "character_bbox": [
-            40,
-            6,
-            152,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 10739
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            40,
-            6,
-            152,
+          "bbox": [
+            22,
+            29,
+            148,
             184
           ],
-          "character_bbox": [
-            40,
-            6,
-            152,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 10858
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            41,
-            6,
-            152,
-            184
+          "bbox": [
+            22,
+            29,
+            148,
+            185
           ],
-          "character_bbox": [
-            41,
-            6,
-            152,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 10874
         },
         {
           "frame": 5,
-          "alpha_bbox": [
-            37,
-            6,
-            155,
-            184
+          "bbox": [
+            22,
+            28,
+            148,
+            185
           ],
-          "character_bbox": [
-            37,
-            6,
-            155,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 10704
         },
         {
           "frame": 6,
-          "alpha_bbox": [
-            37,
-            6,
-            155,
+          "bbox": [
+            22,
+            28,
+            148,
+            185
+          ],
+          "visible_pixels": 10899
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_walk_down_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "34fb4f3693a657870b4badaccb84379373e425c9efb0cd9b050d04770a062514",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            35,
+            24,
+            145,
+            185
+          ],
+          "visible_pixels": 10100
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            36,
+            24,
+            144,
             184
           ],
-          "character_bbox": [
-            37,
-            6,
-            155,
-            184
+          "visible_pixels": 9944
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            35,
+            24,
+            143,
+            183
           ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 9983
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            36,
+            24,
+            145,
+            185
+          ],
+          "visible_pixels": 10120
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            36,
+            25,
+            145,
+            185
+          ],
+          "visible_pixels": 10096
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            36,
+            24,
+            145,
+            185
+          ],
+          "visible_pixels": 10182
         }
       ]
     },
@@ -828,114 +987,209 @@
         1152,
         192
       ],
-      "mode": "RGBA",
-      "alpha_extrema": [
-        0,
-        255
-      ],
-      "errors": [],
-      "frame_details": [
+      "sha256": "e99c9aee681ac322f7ea6a71fa2f3408689820c7182978d0cfcd8986b2c4076f",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            42,
-            6,
-            149,
+          "bbox": [
+            33,
+            26,
+            162,
             184
           ],
-          "character_bbox": [
-            42,
-            6,
-            149,
-            184
-          ],
-          "character_center_x": 95.5,
-          "character_ground_y": 184
+          "visible_pixels": 13268
         },
         {
           "frame": 2,
-          "alpha_bbox": [
-            49,
-            6,
-            143,
+          "bbox": [
+            30,
+            26,
+            159,
             184
           ],
-          "character_bbox": [
-            49,
-            6,
-            143,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 13435
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            48,
-            6,
-            143,
+          "bbox": [
+            30,
+            26,
+            159,
             184
           ],
-          "character_bbox": [
-            48,
-            6,
-            143,
-            184
-          ],
-          "character_center_x": 95.5,
-          "character_ground_y": 184
+          "visible_pixels": 12907
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            48,
-            6,
-            144,
-            184
+          "bbox": [
+            34,
+            26,
+            163,
+            185
           ],
-          "character_bbox": [
-            48,
-            6,
-            143,
-            184
-          ],
-          "character_center_x": 95.5,
-          "character_ground_y": 184
+          "visible_pixels": 13161
         },
         {
           "frame": 5,
-          "alpha_bbox": [
-            48,
-            6,
-            157,
-            184
+          "bbox": [
+            38,
+            25,
+            166,
+            185
           ],
-          "character_bbox": [
-            48,
-            6,
-            145,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 13246
         },
         {
           "frame": 6,
-          "alpha_bbox": [
+          "bbox": [
+            30,
+            26,
+            159,
+            185
+          ],
+          "visible_pixels": 13212
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_ranged_down_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "dc8ae8471b75030b4d52a5cc3b70f2da6feeea7056d8ae6b439267c6c4ff3d93",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
             44,
-            6,
-            147,
+            24,
+            155,
             184
           ],
-          "character_bbox": [
-            44,
-            6,
-            147,
+          "visible_pixels": 11140
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            36,
+            24,
+            156,
             184
           ],
-          "character_center_x": 95.5,
-          "character_ground_y": 184
+          "visible_pixels": 11326
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            27,
+            24,
+            156,
+            184
+          ],
+          "visible_pixels": 11395
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            23,
+            24,
+            156,
+            184
+          ],
+          "visible_pixels": 11430
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            27,
+            24,
+            156,
+            184
+          ],
+          "visible_pixels": 11398
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            44,
+            24,
+            156,
+            184
+          ],
+          "visible_pixels": 11166
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_ranged_up_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "f342a05a993c66e139dac062da5bd8cef362402d0648d6cbb1b1b949d19b9864",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            61,
+            25,
+            175,
+            184
+          ],
+          "visible_pixels": 10930
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            57,
+            25,
+            175,
+            184
+          ],
+          "visible_pixels": 10989
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            40,
+            25,
+            175,
+            184
+          ],
+          "visible_pixels": 11281
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            33,
+            25,
+            175,
+            185
+          ],
+          "visible_pixels": 11356
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            34,
+            25,
+            175,
+            185
+          ],
+          "visible_pixels": 11323
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            56,
+            25,
+            175,
+            185
+          ],
+          "visible_pixels": 11029
         }
       ]
     },
@@ -946,232 +1200,138 @@
         1152,
         192
       ],
-      "mode": "RGBA",
-      "alpha_extrema": [
-        0,
-        255
-      ],
-      "errors": [],
-      "frame_details": [
+      "sha256": "2d1646d53f58d87b04b26549594d4bb189cca6c7f29bfc479d5ae90db51a8601",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            50,
-            6,
-            142,
-            184
+          "bbox": [
+            37,
+            27,
+            153,
+            185
           ],
-          "character_bbox": [
-            50,
-            6,
-            142,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 11782
         },
         {
           "frame": 2,
-          "alpha_bbox": [
-            48,
-            6,
-            144,
+          "bbox": [
+            37,
+            26,
+            153,
             184
           ],
-          "character_bbox": [
-            48,
-            7,
-            144,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 11627
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            53,
-            4,
-            139,
+          "bbox": [
+            37,
+            26,
+            153,
             184
           ],
-          "character_bbox": [
-            53,
-            7,
-            139,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 11692
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            54,
-            3,
-            139,
+          "bbox": [
+            37,
+            26,
+            153,
             184
           ],
-          "character_bbox": [
-            54,
-            6,
-            139,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 11719
         },
         {
           "frame": 5,
-          "alpha_bbox": [
-            54,
-            5,
-            138,
+          "bbox": [
+            37,
+            26,
+            153,
             184
           ],
-          "character_bbox": [
-            54,
-            7,
-            138,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 11639
         },
         {
           "frame": 6,
-          "alpha_bbox": [
-            50,
-            6,
-            142,
+          "bbox": [
+            37,
+            26,
+            153,
             184
           ],
-          "character_bbox": [
-            50,
-            6,
-            142,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 11693
         }
       ]
     },
     {
-      "file": "mage_cherry_ranged_left.png",
+      "file": "mage_cherry_ranged_up_right.png",
       "frames": 6,
       "size": [
         1152,
         192
       ],
-      "mode": "RGBA",
-      "alpha_extrema": [
-        0,
-        255
-      ],
-      "errors": [],
-      "frame_details": [
+      "sha256": "3bbff37904c5b06385630cf5aa5a59c81907e1a4df4cc24f98ec17e934fc1461",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            54,
-            6,
+          "bbox": [
+            19,
+            25,
             138,
-            184
+            185
           ],
-          "character_bbox": [
-            54,
-            6,
-            138,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 11206
         },
         {
           "frame": 2,
-          "alpha_bbox": [
-            31,
-            6,
-            161,
-            184
+          "bbox": [
+            21,
+            25,
+            141,
+            185
           ],
-          "character_bbox": [
-            31,
-            7,
-            161,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 10926
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            35,
-            6,
-            158,
-            184
+          "bbox": [
+            21,
+            25,
+            153,
+            185
           ],
-          "character_bbox": [
-            36,
-            6,
-            158,
-            184
-          ],
-          "character_center_x": 97.0,
-          "character_ground_y": 184
+          "visible_pixels": 11182
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            35,
-            6,
-            157,
-            184
+          "bbox": [
+            20,
+            24,
+            158,
+            185
           ],
-          "character_bbox": [
-            36,
-            6,
-            157,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 11248
         },
         {
           "frame": 5,
-          "alpha_bbox": [
-            25,
-            6,
-            166,
-            184
+          "bbox": [
+            20,
+            24,
+            157,
+            185
           ],
-          "character_bbox": [
-            43,
-            6,
-            166,
-            184
-          ],
-          "character_center_x": 104.5,
-          "character_ground_y": 184
+          "visible_pixels": 11151
         },
         {
           "frame": 6,
-          "alpha_bbox": [
-            57,
-            6,
-            136,
-            184
+          "bbox": [
+            19,
+            24,
+            138,
+            185
           ],
-          "character_bbox": [
-            57,
-            6,
-            136,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 11128
         }
       ]
     },
@@ -1182,114 +1342,138 @@
         1152,
         192
       ],
-      "mode": "RGBA",
-      "alpha_extrema": [
-        0,
-        255
-      ],
-      "errors": [],
-      "frame_details": [
+      "sha256": "6df5382376480e82f6cb5f07e33604f1068bca5e56ebe5f0e2a39511b6fafc02",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            54,
-            6,
-            138,
-            184
+          "bbox": [
+            27,
+            28,
+            140,
+            185
           ],
-          "character_bbox": [
-            54,
-            6,
-            138,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 9709
         },
         {
           "frame": 2,
-          "alpha_bbox": [
-            31,
-            6,
-            161,
-            184
+          "bbox": [
+            27,
+            28,
+            149,
+            185
           ],
-          "character_bbox": [
-            31,
-            7,
-            161,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 9744
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            34,
-            6,
-            157,
-            184
-          ],
-          "character_bbox": [
-            34,
-            6,
+          "bbox": [
+            27,
+            28,
             156,
-            184
+            185
           ],
-          "character_center_x": 95.0,
-          "character_ground_y": 184
+          "visible_pixels": 9606
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            35,
-            6,
-            157,
-            184
+          "bbox": [
+            27,
+            28,
+            163,
+            185
           ],
-          "character_bbox": [
-            35,
-            6,
-            156,
-            184
-          ],
-          "character_center_x": 95.5,
-          "character_ground_y": 184
+          "visible_pixels": 9793
         },
         {
           "frame": 5,
-          "alpha_bbox": [
-            26,
-            6,
-            167,
-            184
+          "bbox": [
+            27,
+            28,
+            156,
+            185
           ],
-          "character_bbox": [
-            26,
-            6,
-            149,
-            184
-          ],
-          "character_center_x": 87.5,
-          "character_ground_y": 184
+          "visible_pixels": 9736
         },
         {
           "frame": 6,
-          "alpha_bbox": [
-            56,
-            6,
-            135,
-            184
+          "bbox": [
+            27,
+            28,
+            144,
+            185
           ],
-          "character_bbox": [
-            56,
-            6,
-            135,
-            184
+          "visible_pixels": 9795
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_ranged_down_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "98d6c81b8ec86c1fe877372b0c0aef5774735ddc1c8fba44785a67bb0a666b2c",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            37,
+            24,
+            146,
+            185
           ],
-          "character_center_x": 95.5,
-          "character_ground_y": 184
+          "visible_pixels": 10803
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            38,
+            24,
+            147,
+            185
+          ],
+          "visible_pixels": 10685
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            38,
+            24,
+            147,
+            185
+          ],
+          "visible_pixels": 10680
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            39,
+            25,
+            149,
+            185
+          ],
+          "visible_pixels": 10841
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            39,
+            25,
+            150,
+            185
+          ],
+          "visible_pixels": 10969
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            37,
+            25,
+            146,
+            185
+          ],
+          "visible_pixels": 10755
         }
       ]
     },
@@ -1300,232 +1484,138 @@
         1152,
         192
       ],
-      "mode": "RGBA",
-      "alpha_extrema": [
-        0,
-        255
-      ],
-      "errors": [],
-      "frame_details": [
+      "sha256": "c3ea5114a729f3be501ad794e5b82dc7936cd0ada53c7886b8b0d975d88c3f78",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            40,
-            6,
-            153,
-            184
+          "bbox": [
+            26,
+            29,
+            169,
+            185
           ],
-          "character_bbox": [
-            40,
-            6,
-            153,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 14114
         },
         {
           "frame": 2,
-          "alpha_bbox": [
-            38,
-            6,
-            155,
-            184
+          "bbox": [
+            25,
+            28,
+            170,
+            185
           ],
-          "character_bbox": [
-            38,
-            6,
-            154,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 14372
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            42,
-            6,
-            150,
-            184
+          "bbox": [
+            26,
+            26,
+            170,
+            185
           ],
-          "character_bbox": [
-            42,
-            6,
-            150,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 14317
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            42,
-            6,
-            151,
-            184
+          "bbox": [
+            33,
+            18,
+            176,
+            185
           ],
-          "character_bbox": [
-            42,
-            6,
-            151,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 14419
         },
         {
           "frame": 5,
-          "alpha_bbox": [
-            31,
-            13,
-            151,
-            191
+          "bbox": [
+            33,
+            11,
+            180,
+            185
           ],
-          "character_bbox": [
-            42,
-            15,
-            150,
-            183
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 183
+          "visible_pixels": 14812
         },
         {
           "frame": 6,
-          "alpha_bbox": [
-            42,
-            6,
-            151,
-            184
+          "bbox": [
+            25,
+            27,
+            167,
+            185
           ],
-          "character_bbox": [
-            42,
-            6,
-            151,
-            183
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 183
+          "visible_pixels": 14185
         }
       ]
     },
     {
-      "file": "mage_cherry_skill_up.png",
+      "file": "mage_cherry_skill_down_left.png",
       "frames": 6,
       "size": [
         1152,
         192
       ],
-      "mode": "RGBA",
-      "alpha_extrema": [
-        0,
-        255
-      ],
-      "errors": [],
-      "frame_details": [
+      "sha256": "95964f95726a05a73c1c654946c460357637f1998ad26920f448304b9bd455d5",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            48,
+          "bbox": [
             6,
-            144,
-            184
+            30,
+            143,
+            185
           ],
-          "character_bbox": [
-            49,
-            7,
-            144,
-            184
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 13183
         },
         {
           "frame": 2,
-          "alpha_bbox": [
-            41,
-            6,
-            151,
-            184
+          "bbox": [
+            3,
+            30,
+            156,
+            185
           ],
-          "character_bbox": [
-            41,
-            6,
-            150,
-            184
-          ],
-          "character_center_x": 95.5,
-          "character_ground_y": 184
+          "visible_pixels": 13985
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            56,
-            6,
-            135,
-            184
+          "bbox": [
+            3,
+            29,
+            175,
+            185
           ],
-          "character_bbox": [
-            56,
-            7,
-            135,
-            184
-          ],
-          "character_center_x": 95.5,
-          "character_ground_y": 184
+          "visible_pixels": 14857
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            52,
-            6,
-            140,
-            186
-          ],
-          "character_bbox": [
-            54,
+          "bbox": [
             12,
-            138,
-            184
+            41,
+            189,
+            185
           ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 15872
         },
         {
           "frame": 5,
-          "alpha_bbox": [
-            58,
-            6,
-            154,
+          "bbox": [
+            3,
+            37,
+            168,
             184
           ],
-          "character_bbox": [
-            58,
-            28,
-            134,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 14251
         },
         {
           "frame": 6,
-          "alpha_bbox": [
-            48,
-            6,
-            143,
-            184
+          "bbox": [
+            19,
+            25,
+            157,
+            185
           ],
-          "character_bbox": [
-            48,
-            6,
-            143,
-            184
-          ],
-          "character_center_x": 95.5,
-          "character_ground_y": 184
+          "visible_pixels": 13834
         }
       ]
     },
@@ -1536,114 +1626,280 @@
         1152,
         192
       ],
-      "mode": "RGBA",
-      "alpha_extrema": [
-        0,
-        255
-      ],
-      "errors": [],
-      "frame_details": [
+      "sha256": "28bc620c4af0c50e90246a7202b567172a4d060925a7128fc9b52e7ea5f8f333",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            28,
-            6,
-            164,
-            184
+          "bbox": [
+            49,
+            38,
+            179,
+            185
           ],
-          "character_bbox": [
-            29,
-            6,
-            164,
-            183
-          ],
-          "character_center_x": 96.5,
-          "character_ground_y": 183
+          "visible_pixels": 11674
         },
         {
           "frame": 2,
-          "alpha_bbox": [
-            32,
-            6,
-            160,
-            184
+          "bbox": [
+            17,
+            38,
+            159,
+            185
           ],
-          "character_bbox": [
-            32,
-            7,
-            160,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 11768
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            31,
-            6,
-            156,
-            184
+          "bbox": [
+            9,
+            34,
+            162,
+            185
           ],
-          "character_bbox": [
-            35,
-            6,
-            155,
-            183
-          ],
-          "character_center_x": 95.0,
-          "character_ground_y": 183
+          "visible_pixels": 12721
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            15,
-            6,
-            151,
-            184
+          "bbox": [
+            3,
+            38,
+            176,
+            185
           ],
-          "character_bbox": [
-            41,
-            6,
-            151,
-            183
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 183
+          "visible_pixels": 12135
         },
         {
           "frame": 5,
-          "alpha_bbox": [
-            5,
-            13,
-            154,
+          "bbox": [
+            3,
+            38,
+            181,
             185
           ],
-          "character_bbox": [
-            41,
-            15,
-            153,
-            183
-          ],
-          "character_center_x": 97.0,
-          "character_ground_y": 183
+          "visible_pixels": 12256
         },
         {
           "frame": 6,
-          "alpha_bbox": [
+          "bbox": [
             35,
-            6,
-            158,
+            33,
+            171,
+            185
+          ],
+          "visible_pixels": 12104
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_skill_up_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "db0b3d674c564afe6d1de644b420ab3362bcf03137dfad6595ba72cf2e280fd8",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            42,
+            25,
+            183,
+            185
+          ],
+          "visible_pixels": 12677
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            31,
+            27,
+            188,
+            185
+          ],
+          "visible_pixels": 13168
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            32,
+            26,
+            182,
             184
           ],
-          "character_bbox": [
-            35,
-            6,
-            158,
+          "visible_pixels": 12995
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            8,
+            24,
+            181,
             184
           ],
-          "character_center_x": 96.5,
-          "character_ground_y": 184
+          "visible_pixels": 13764
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            9,
+            24,
+            184,
+            184
+          ],
+          "visible_pixels": 14194
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            34,
+            24,
+            184,
+            184
+          ],
+          "visible_pixels": 13444
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_skill_up.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "a36980905427b0177d80ea251543f91c914263654ce32acecc9fd31cba1b4027",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            26,
+            38,
+            156,
+            185
+          ],
+          "visible_pixels": 12243
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            21,
+            27,
+            160,
+            185
+          ],
+          "visible_pixels": 13119
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            20,
+            26,
+            158,
+            185
+          ],
+          "visible_pixels": 13257
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            21,
+            16,
+            146,
+            184
+          ],
+          "visible_pixels": 12683
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            20,
+            13,
+            145,
+            184
+          ],
+          "visible_pixels": 12638
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            24,
+            30,
+            159,
+            185
+          ],
+          "visible_pixels": 13012
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_skill_up_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "b7288febed7f2271ea08ce4c4aca83d3e3434e659e4f0410ae1f95b356f94eff",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            14,
+            29,
+            144,
+            184
+          ],
+          "visible_pixels": 11910
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            11,
+            32,
+            155,
+            185
+          ],
+          "visible_pixels": 12034
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            13,
+            30,
+            164,
+            184
+          ],
+          "visible_pixels": 12392
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            7,
+            30,
+            174,
+            185
+          ],
+          "visible_pixels": 13376
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            4,
+            30,
+            181,
+            184
+          ],
+          "visible_pixels": 13380
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            7,
+            29,
+            155,
+            185
+          ],
+          "visible_pixels": 12802
         }
       ]
     },
@@ -1654,114 +1910,777 @@
         1152,
         192
       ],
-      "mode": "RGBA",
-      "alpha_extrema": [
-        0,
-        255
-      ],
-      "errors": [],
-      "frame_details": [
+      "sha256": "721a8ebab8915fe8afecb9ca28c18231e4c54b0cd8a8c179a7cc780e717e30c6",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            28,
-            6,
-            164,
-            184
+          "bbox": [
+            13,
+            38,
+            143,
+            185
           ],
-          "character_bbox": [
-            28,
-            6,
-            163,
-            183
-          ],
-          "character_center_x": 95.5,
-          "character_ground_y": 183
+          "visible_pixels": 11674
         },
         {
           "frame": 2,
-          "alpha_bbox": [
-            32,
-            6,
-            160,
-            184
+          "bbox": [
+            33,
+            38,
+            175,
+            185
           ],
-          "character_bbox": [
-            32,
-            7,
-            160,
-            184
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 184
+          "visible_pixels": 11768
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            36,
-            6,
-            161,
-            184
+          "bbox": [
+            30,
+            34,
+            183,
+            185
           ],
-          "character_bbox": [
-            37,
-            6,
-            157,
-            183
-          ],
-          "character_center_x": 97.0,
-          "character_ground_y": 183
+          "visible_pixels": 12721
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            41,
-            6,
-            177,
-            184
+          "bbox": [
+            16,
+            38,
+            189,
+            185
           ],
-          "character_bbox": [
-            41,
-            6,
-            151,
-            183
-          ],
-          "character_center_x": 96.0,
-          "character_ground_y": 183
+          "visible_pixels": 12135
         },
         {
           "frame": 5,
-          "alpha_bbox": [
+          "bbox": [
+            11,
             38,
-            13,
-            187,
+            189,
             185
           ],
-          "character_bbox": [
-            39,
-            15,
-            151,
-            183
-          ],
-          "character_center_x": 95.0,
-          "character_ground_y": 183
+          "visible_pixels": 12256
         },
         {
           "frame": 6,
-          "alpha_bbox": [
-            34,
-            6,
+          "bbox": [
+            21,
+            33,
             157,
+            185
+          ],
+          "visible_pixels": 12104
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_skill_down_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "d5512618dc77b0ade4022c4b7a7dc719fed86847554b08d5f1053f4a3de079df",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            28,
+            20,
+            163,
+            185
+          ],
+          "visible_pixels": 14402
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            32,
+            22,
+            178,
             184
           ],
-          "character_bbox": [
-            34,
-            6,
-            157,
+          "visible_pixels": 14764
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            27,
+            20,
+            183,
+            185
+          ],
+          "visible_pixels": 15699
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            3,
+            33,
+            174,
+            185
+          ],
+          "visible_pixels": 16749
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            4,
+            29,
+            173,
+            185
+          ],
+          "visible_pixels": 16169
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            4,
+            17,
+            145,
             184
           ],
-          "character_center_x": 95.5,
-          "character_ground_y": 184
+          "visible_pixels": 15483
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_ranged_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "45291cf232c9df3992693c3b71fa6f1c8a689e2d27c4e4d39900f4dc2601e586",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            52,
+            28,
+            165,
+            185
+          ],
+          "visible_pixels": 9709
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            43,
+            28,
+            165,
+            185
+          ],
+          "visible_pixels": 9744
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            36,
+            28,
+            165,
+            185
+          ],
+          "visible_pixels": 9606
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            29,
+            28,
+            165,
+            185
+          ],
+          "visible_pixels": 9793
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            36,
+            28,
+            165,
+            185
+          ],
+          "visible_pixels": 9736
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            48,
+            28,
+            165,
+            185
+          ],
+          "visible_pixels": 9795
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_walk_attack_down.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "1202df3af7a05f547a2bf7956f72ddf2715b012532c129892afeb0db1a8d98c7",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            39,
+            29,
+            158,
+            185
+          ],
+          "visible_pixels": 11453
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            39,
+            30,
+            158,
+            184
+          ],
+          "visible_pixels": 11510
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            38,
+            28,
+            157,
+            185
+          ],
+          "visible_pixels": 11452
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            39,
+            28,
+            158,
+            184
+          ],
+          "visible_pixels": 11438
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            39,
+            31,
+            158,
+            185
+          ],
+          "visible_pixels": 11421
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            40,
+            29,
+            159,
+            184
+          ],
+          "visible_pixels": 11447
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_walk_attack_down_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "8b17c38008325ba43897b7d3610a157cf444c6163fdfc5c8169c42ee7b61a55d",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            30,
+            25,
+            159,
+            185
+          ],
+          "visible_pixels": 10721
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            29,
+            26,
+            159,
+            185
+          ],
+          "visible_pixels": 10541
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            29,
+            26,
+            159,
+            185
+          ],
+          "visible_pixels": 10588
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            29,
+            23,
+            158,
+            185
+          ],
+          "visible_pixels": 10663
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            31,
+            27,
+            160,
+            184
+          ],
+          "visible_pixels": 10646
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            30,
+            24,
+            158,
+            185
+          ],
+          "visible_pixels": 10818
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_walk_attack_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "802466443d949fc1a05cbade26999f833b3b9d5e7f0906b3b00738cdf7ad0ea0",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            31,
+            28,
+            173,
+            185
+          ],
+          "visible_pixels": 10519
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            29,
+            28,
+            177,
+            183
+          ],
+          "visible_pixels": 11058
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            41,
+            28,
+            168,
+            184
+          ],
+          "visible_pixels": 10114
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            43,
+            29,
+            170,
+            184
+          ],
+          "visible_pixels": 10362
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            38,
+            28,
+            175,
+            184
+          ],
+          "visible_pixels": 10713
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            39,
+            30,
+            175,
+            184
+          ],
+          "visible_pixels": 10601
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_walk_attack_up_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "e357b0018d2bc497d5f706d60e028631a20293a64f2beea8e088e97beb800d53",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            34,
+            26,
+            171,
+            187
+          ],
+          "visible_pixels": 11028
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            36,
+            30,
+            171,
+            181
+          ],
+          "visible_pixels": 10760
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            38,
+            28,
+            172,
+            183
+          ],
+          "visible_pixels": 10857
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            35,
+            27,
+            172,
+            187
+          ],
+          "visible_pixels": 11299
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            34,
+            27,
+            173,
+            185
+          ],
+          "visible_pixels": 11391
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            35,
+            28,
+            173,
+            184
+          ],
+          "visible_pixels": 11182
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_walk_attack_up.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "ed288c06cfe57884f60e58f7add45eae5fb3f5a9d599d49527c4c58c776432aa",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            35,
+            30,
+            150,
+            184
+          ],
+          "visible_pixels": 11804
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            35,
+            30,
+            151,
+            185
+          ],
+          "visible_pixels": 11310
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            36,
+            30,
+            150,
+            186
+          ],
+          "visible_pixels": 11223
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            34,
+            29,
+            150,
+            185
+          ],
+          "visible_pixels": 11447
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            33,
+            30,
+            151,
+            185
+          ],
+          "visible_pixels": 11389
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            34,
+            30,
+            151,
+            185
+          ],
+          "visible_pixels": 11509
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_walk_attack_up_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "c23fbb7b0bcb2291bbe7d7cb5c0a2f0367c6567e097f0247be684f48008ce62a",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            22,
+            27,
+            149,
+            185
+          ],
+          "visible_pixels": 10231
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            24,
+            27,
+            147,
+            185
+          ],
+          "visible_pixels": 9977
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            25,
+            28,
+            144,
+            185
+          ],
+          "visible_pixels": 9841
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            24,
+            28,
+            142,
+            185
+          ],
+          "visible_pixels": 10131
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            24,
+            28,
+            143,
+            185
+          ],
+          "visible_pixels": 10279
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            21,
+            28,
+            147,
+            185
+          ],
+          "visible_pixels": 10344
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_walk_attack_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "53707d82609b7add20240d4d68e1253a2969ad40d8f18968fa26e06945ba1c24",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            19,
+            28,
+            161,
+            185
+          ],
+          "visible_pixels": 10519
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            15,
+            28,
+            163,
+            183
+          ],
+          "visible_pixels": 11058
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            24,
+            28,
+            151,
+            184
+          ],
+          "visible_pixels": 10114
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            22,
+            29,
+            149,
+            184
+          ],
+          "visible_pixels": 10362
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            17,
+            28,
+            154,
+            184
+          ],
+          "visible_pixels": 10713
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            17,
+            30,
+            153,
+            184
+          ],
+          "visible_pixels": 10601
+        }
+      ]
+    },
+    {
+      "file": "mage_cherry_walk_attack_down_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "44e5610a0fea86c593e794b57129c4c1515c049948eb56447e6a696f2354fb0a",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            37,
+            24,
+            160,
+            184
+          ],
+          "visible_pixels": 10627
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            37,
+            25,
+            158,
+            185
+          ],
+          "visible_pixels": 10433
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            36,
+            23,
+            158,
+            184
+          ],
+          "visible_pixels": 10573
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            37,
+            25,
+            158,
+            185
+          ],
+          "visible_pixels": 10483
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            37,
+            25,
+            158,
+            184
+          ],
+          "visible_pixels": 10567
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            36,
+            25,
+            158,
+            184
+          ],
+          "visible_pixels": 10714
         }
       ]
     }

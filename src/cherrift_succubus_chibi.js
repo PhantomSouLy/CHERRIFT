@@ -7,7 +7,8 @@
   const ID='succubus_cherry', skin=CHERRIFT_CONFIG.player.skins[ID];
   if (!skin) return;
   const ROOT='assets/player/cherry_skins/succubus_cherry/sheets192';
-  const VERSION='1028-succubus-legs2';
+  const VERSION='1129-succubus-vertical-step';
+  const MOTION_ID='succubus_cherry_splash';
   const DIRS=['right','down_right','down','down_left','left','up_left','up','up_right'];
   const old=skin.states;
   const rangedDuration=old.attack_ranged.duration || 6/16;
@@ -17,7 +18,7 @@
   const burstTime=(old.skill.burstFrame || 4)/(old.skill.fps || 12);
   function state(name,fps,duration=6/fps,extra={}) {
     return {frames:6,fps,duration,pivot:{x:96,y:184},loop:['idle','walk'].includes(name),...extra,
-      dirs:Object.fromEntries(DIRS.map(dir=>[dir,`${ROOT}/${ID}_${name}_${dir}.png?v=${VERSION}`]))};
+      dirs:Object.fromEntries(DIRS.map(dir=>[dir,`${ROOT}/${ID}_${name}_${dir}_splash.png?v=${VERSION}`]))};
   }
   skin.states={
     idle:state('idle',3),idle2:state('idle2',3),idle3:state('idle3',3),walk:state('walk',8),
@@ -138,9 +139,8 @@
     // These strips are registered offline to a fixed body pivot. Never derive
     // a new x anchor from changing feet, wing/tail silhouettes or weapons.
     const moving=name==='walk'||name==='walk_attack_ranged',stride=((p.succubusStride||0)*8)%count;
-    const phase=name==='skill'?Math.min(count-1,cast.elapsed/cast.duration*count):attack&&name.includes('attack')&&name!=='walk_attack_ranged'?Math.min(count-1,attack.elapsed/attack.duration*count):name==='idle2'||name==='idle3'?Math.min(count-1,(p.succubusIdleElapsed||0)*config.fps):moving?stride:((this.t||0)*config.fps)%count;
-    const drawn=window.CHERRIFT_ANIMATION_SMOOTHING?.draw(ctx,image,ID,name,dir,phase,p,width,height,{
-      makeFrame:(c,f)=>c.drawImage(image,f*192,0,192,192,0,0,192,192),gaitPhase:stride,loop:name==='idle'||moving
+    const drawn=moving && window.CHERRIFT_ANIMATION_SMOOTHING?.draw(ctx,image,MOTION_ID,name,dir,stride,p,width,height,{
+      makeFrame:(c,f)=>c.drawImage(image,f*192,0,192,192,0,0,192,192),gaitPhase:stride,loop:true
     });
     if(!drawn)ctx.drawImage(image,frame*192,0,192,192,p.x-96*width/192,p.y+30-184*height/192,width,height);
     ctx.restore();

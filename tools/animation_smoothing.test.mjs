@@ -7,12 +7,13 @@ function fixture(walking=false){
    drawImage(src,dx=0,dy=0){for(let y=0;y<src.height;y++)for(let x=0;x<src.width;x++){const xx=x+dx,yy=y+dy;if(xx<0||xx>=self.width||yy<0||yy>=self.height)continue;const a=(y*src.width+x)*4,b=(yy*self.width+xx)*4;self.pixels.set(src.pixels.subarray(a,a+4),b);}},
    getImageData(){return {data:self.pixels.slice(),width:self.width,height:self.height};},createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4),width:w,height:h};},putImageData(d){self.pixels.set(d.data);}
   };}}
- class Flow{constructor(){this.width=64;this.height=192;this.pixels=new Uint8ClampedArray(64*192*4);for(let y=0;y<192;y++)for(let x=0;x<64;x++){const i=(y*64+x)*4;this.pixels.set([x<32?132:124,128,255,255],i);}}set src(v){queueMicrotask(()=>this.onload());}}
+ const loaded=[];
+ class Flow{constructor(){this.width=64;this.height=192;this.pixels=new Uint8ClampedArray(64*192*4);for(let y=0;y<192;y++)for(let x=0;x<64;x++){const i=(y*64+x)*4;this.pixels.set([x<32?132:124,128,255,255],i);}}set src(v){loaded.push(v);queueMicrotask(()=>this.onload());}}
  const window={CHERRIFT_ANIMATION_FLOW:{},__CHERRIFT_SMOOTH_REFERENCE_CPU__:true},meta={frames:6,offsets:Array.from({length:6},()=>[0,0]),file:'fixture.png'};
  for(let i=0;i<10;i++)window.CHERRIFT_ANIMATION_FLOW[`test${i}/idle/right`]=meta;
  if(walking)window.CHERRIFT_ANIMATION_FLOW['succubus_cherry/walk/right']=meta;
  const context=vm.createContext({window,document:{createElement:()=>new Canvas()},Image:Flow,Uint8ClampedArray,Float32Array,queueMicrotask});if(walking)vm.runInContext(readFileSync('src/cherrift_walk_cycle.js','utf8'),context);vm.runInContext(code,context);
- const make=(c,f)=>c.fillRect(42+f*3,81,12,24);return {api:window.CHERRIFT_ANIMATION_SMOOTHING,make,walk:window.CHERRIFT_WALK_CYCLE};
+ const make=(c,f)=>c.fillRect(42+f*3,81,12,24);return {api:window.CHERRIFT_ANIMATION_SMOOTHING,make,walk:window.CHERRIFT_WALK_CYCLE,flows:window.CHERRIFT_ANIMATION_FLOW,loaded};
 }
 test('motion vectors move a synthetic pose to its exact midpoint instead of ghosting two rectangles',async()=>{
  const {api,make}=fixture(),image={};assert.equal(api.sample(image,'test0','idle','right',.5,make,{loop:true}),null);await Promise.resolve();
@@ -54,12 +55,12 @@ test('the shipped entrypoint loads flow data and smoothing before every renderer
 });
 test('all five refreshed skins and all their registered states have motion data; every map exists',()=>{
  const context={window:{}};vm.runInNewContext(readFileSync('src/cherrift_animation_flow.js','utf8'),context);const maps=context.window.CHERRIFT_ANIMATION_FLOW;
- assert.equal(Object.keys(maps).length,175);let pairs=0;
+ assert.equal(Object.keys(maps).length,191);let pairs=0;
  for(const id of ['cherry_default','archer_cherry','ninja_cherry','succubus_cherry','wuxia_sakura_cherry'])for(const state of ['idle','walk','skill'])for(const dir of ['down','down_right','right','up_right','up'])assert.ok(maps[`${id}/${state}/${dir}`]);
- for(const meta of Object.values(maps)){assert.equal(meta.offsets.length,meta.frames);assert.ok(existsSync('assets/player/animation_flow/'+meta.file));pairs+=meta.frames;}assert.equal(pairs,1060);
+ for(const meta of Object.values(maps)){assert.equal(meta.offsets.length,meta.frames);assert.ok(existsSync('assets/player/animation_flow/'+meta.file));pairs+=meta.frames;}assert.equal(pairs,1156);
 });
-test('render adapters use the shared fractional sampler and leave gameplay outside the interpolation engine',()=>{
- for(const file of ['archer_chibi','ninja_chibi'])assert.match(readFileSync(`src/cherrift_${file}.js`,'utf8'),/width,height,phase/);
+test('render adapters keep complete poses and leave gameplay outside the interpolation engine',()=>{
+ for(const file of ['archer_chibi','ninja_chibi'])assert.match(readFileSync(`src/cherrift_${file}.js`,'utf8'),/drawImage\(image,frame\*192/);
  for(const file of ['sakura_dance_chibi','succubus_chibi'])assert.match(readFileSync(`src/cherrift_${file}.js`,'utf8'),/CHERRIFT_ANIMATION_SMOOTHING/);
  assert.match(readFileSync('src/cherrift_base_cherry.js','utf8'),/CHERRIFT_CHERRY_MOTION\?\.renderPose/);
  assert.doesNotMatch(code,/damageEnemy|Math\.random|fireTimer\s*=|skillTimer\s*=/);
@@ -78,4 +79,13 @@ test('a frozen original pose still alternates its two visible boots on the indep
  assert.ok(first[0][0]-opposite[0][0]>6,'first foot swings instead of sliding');
  assert.ok(opposite[1][0]-first[1][0]>6,'second foot swings in the opposite phase');
  assert.ok(lifted[0][1]<first[0][1]-2,'swinging foot lifts from the ground');
+});
+
+test('authored left directions load their exact motion map and keep mirrored fallback for older art',()=>{
+ const {api,make,flows,loaded}=fixture();
+ flows['test0/idle/left']={...flows['test0/idle/right'],file:'left-direction.png'};
+ api.sample({},'test0','idle','left',0,make);
+ api.sample({},'test1','idle','left',0,make);
+ assert.match(loaded[0],/left-direction\.png/);
+ assert.match(loaded[1],/fixture\.png/);
 });

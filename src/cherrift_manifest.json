@@ -1,8 +1,9 @@
 {
   "runtimeVersion": "0.9.8.3-structured-runtime",
   "gameVersion": "0.9.5-prebeta.1",
-  "buildId": "1126-beastclaw-render",
+  "buildId": "1129-succubus-moonveil",
   "entrypoints": {
+    "warriorCherry": "src/cherrift_warrior_cherry.js",
     "application": "src/cherrift_app.js",
     "menuAudio": "src/cherrift_menu_audio.js",
     "presentation": "src/cherrift_presentation.js",

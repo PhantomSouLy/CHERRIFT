@@ -1,15 +1,10 @@
 {
   "id": "ninja_cherry",
-  "style": "chibi-concept-03",
+  "style": "base-cherry-sprite-costume-edit",
   "frameSize": 192,
   "anchor": [
     96,
     184
-  ],
-  "individualFrameSize": 256,
-  "individualAnchor": [
-    128,
-    244
   ],
   "directions": [
     "down",
@@ -110,11 +105,11 @@
       "sheets": {
         "down": "sheets192/ninja_cherry_walk_attack_ranged_down.png",
         "down_right": "sheets192/ninja_cherry_walk_attack_ranged_down_right.png",
-        "right": "sheets192/ninja_cherry_walk_attack_ranged_right.png",
+        "right": "sheets192/ninja_cherry_walk_attack_ranged_right_stride.png",
         "up_right": "sheets192/ninja_cherry_walk_attack_ranged_up_right.png",
         "up": "sheets192/ninja_cherry_walk_attack_ranged_up.png",
         "up_left": "sheets192/ninja_cherry_walk_attack_ranged_up_left.png",
-        "left": "sheets192/ninja_cherry_walk_attack_ranged_left.png",
+        "left": "sheets192/ninja_cherry_walk_attack_ranged_left_stride.png",
         "down_left": "sheets192/ninja_cherry_walk_attack_ranged_down_left.png"
       }
     },
@@ -135,68 +130,29 @@
       }
     },
     "skill": {
-      "frames": 8,
-      "fps": 19.047619047619047,
+      "frames": 4,
+      "fps": 9.523809523809524,
       "loop": false,
       "duration": 0.42,
       "sheets": {
-        "down": "sheets192/ninja_cherry_skill_down.png",
-        "down_right": "sheets192/ninja_cherry_skill_down_right.png",
-        "right": "sheets192/ninja_cherry_skill_right.png",
-        "up_right": "sheets192/ninja_cherry_skill_up_right.png",
-        "up": "sheets192/ninja_cherry_skill_up.png",
-        "up_left": "sheets192/ninja_cherry_skill_up_left.png",
-        "left": "sheets192/ninja_cherry_skill_left.png",
-        "down_left": "sheets192/ninja_cherry_skill_down_left.png"
-      }
+        "down": "sheets192/ninja_cherry_skill_down_vortex.png",
+        "down_right": "sheets192/ninja_cherry_skill_down_right_vortex.png",
+        "right": "sheets192/ninja_cherry_skill_right_vortex.png",
+        "up_right": "sheets192/ninja_cherry_skill_up_right_vortex.png",
+        "up": "sheets192/ninja_cherry_skill_up_vortex.png",
+        "up_left": "sheets192/ninja_cherry_skill_up_left_vortex.png",
+        "left": "sheets192/ninja_cherry_skill_left_vortex.png",
+        "down_left": "sheets192/ninja_cherry_skill_down_left_vortex.png"
+      },
+      "playback": "clockwise full turn across the eight direction sheets",
+      "releasePoseFrame": 0,
+      "meleeVariant": "clockwise full turn using the katana attack poses"
     }
   },
   "mirroredDirections": {
     "left": "right",
     "up_left": "up_right",
     "down_left": "down_right"
-  },
-  "sourceAlignment": {
-    "down": {
-      "idleSourceHeight": 247.0,
-      "scales": [
-        0.8502024291497976,
-        0.6730769230769231
-      ],
-      "mode": "estimated lower-foot-band center, clamped to safe margins / soles baseline"
-    },
-    "right": {
-      "idleSourceHeight": 255.5,
-      "scales": [
-        0.821917808219178,
-        0.862453531598513
-      ],
-      "mode": "estimated lower-foot-band center, clamped to safe margins / soles baseline"
-    },
-    "up": {
-      "idleSourceHeight": 248.0,
-      "scales": [
-        0.8467741935483871,
-        0.7051671732522796
-      ],
-      "mode": "estimated lower-foot-band center, clamped to safe margins / soles baseline"
-    },
-    "down_right": {
-      "idleSourceHeight": 278.0,
-      "scales": [
-        0.7553956834532374,
-        0.6491499227202473
-      ],
-      "mode": "estimated lower-foot-band center, clamped to safe margins / soles baseline"
-    },
-    "up_right": {
-      "idleSourceHeight": 250.0,
-      "scales": [
-        0.84,
-        0.7318611987381703
-      ],
-      "mode": "estimated lower-foot-band center, clamped to safe margins / soles baseline"
-    }
   },
   "skillCycleDirections": [
     "down",
@@ -211,5 +167,224 @@
   "skillNote": "One shared set of 8 fully drawn turn poses, cyclically reordered per starting direction. Projectiles and buff are separate gameplay objects.",
   "integrated": true,
   "runtime": "src/cherrift_ninja_chibi.js",
-  "integrationNote": "Original combat, cast timers and buff are authoritative; sprite attack frames are mapped to each actual cast duration."
+  "integrationNote": "Original combat, cast timers and buff are authoritative; sprite attack frames are mapped to each actual cast duration.",
+  "artworkRevision": {
+    "updatedStates": [
+      "idle",
+      "idle2",
+      "walk",
+      "attack_ranged",
+      "walk_attack_ranged",
+      "attack_melee",
+      "walk_attack_melee"
+    ],
+    "mirroredDirections": {
+      "up_right": "up_left",
+      "right": "left",
+      "down_right": "down_left"
+    },
+    "normalization": "192x192, ground y=184, Base Cherry hair registration",
+    "skillStyle": "chibi-concept-03",
+    "closeRangeWeapon": "single short katana",
+    "independentlyDrawnStates": [
+      "attack_melee",
+      "walk_attack_melee"
+    ]
+  },
+  "validation": "ninja_epic_validation.json",
+  "meleeCombo": {
+    "zeroBasedHitFrames": [
+      2,
+      4
+    ],
+    "order": [
+      "left",
+      "right"
+    ]
+  },
+  "interpolatedMovement": {
+    "framesPerSourceFrame": 2,
+    "states": [
+      "walk",
+      "walk_attack_melee"
+    ],
+    "files": [
+      {
+        "state": "walk",
+        "direction": "down",
+        "file": "ninja_cherry_walk_down_smooth.png",
+        "frames": 12,
+        "size": [
+          2304,
+          192
+        ],
+        "sha256": "551aa364ec7bf49e6053a55fc8939ced3df394d1c5c5535072beee3e83b25149"
+      },
+      {
+        "state": "walk",
+        "direction": "down_left",
+        "file": "ninja_cherry_walk_down_left_smooth.png",
+        "frames": 12,
+        "size": [
+          2304,
+          192
+        ],
+        "sha256": "a8dc174848fa654f1fc8e298410026a51f5ba7d9a00dc540892ee41c8304551e"
+      },
+      {
+        "state": "walk",
+        "direction": "left",
+        "file": "ninja_cherry_walk_left_smooth.png",
+        "frames": 12,
+        "size": [
+          2304,
+          192
+        ],
+        "sha256": "592977e03915848c55d8a902f071bed4ec404a43679c6afe473e19a9c654745f"
+      },
+      {
+        "state": "walk",
+        "direction": "up_left",
+        "file": "ninja_cherry_walk_up_left_smooth.png",
+        "frames": 12,
+        "size": [
+          2304,
+          192
+        ],
+        "sha256": "90274ee6a22710a4cc9116e861017c65d69b2468cbf752415ea5e22d30aed031"
+      },
+      {
+        "state": "walk",
+        "direction": "up",
+        "file": "ninja_cherry_walk_up_smooth.png",
+        "frames": 12,
+        "size": [
+          2304,
+          192
+        ],
+        "sha256": "3e4b539b12165fac7131eec86ff3d465fcffb7cb2565b5493536091ac46f4d84"
+      },
+      {
+        "state": "walk",
+        "direction": "up_right",
+        "file": "ninja_cherry_walk_up_right_smooth.png",
+        "frames": 12,
+        "size": [
+          2304,
+          192
+        ],
+        "sha256": "b589225495050e6ececfed39f8e5515bda108b2bed74a89083a785d8d5ca8fe8"
+      },
+      {
+        "state": "walk",
+        "direction": "right",
+        "file": "ninja_cherry_walk_right_smooth.png",
+        "frames": 12,
+        "size": [
+          2304,
+          192
+        ],
+        "sha256": "ba2302830425ddf1e84c7faefcff38a972eaf623de333b175c1b88101d728c29"
+      },
+      {
+        "state": "walk",
+        "direction": "down_right",
+        "file": "ninja_cherry_walk_down_right_smooth.png",
+        "frames": 12,
+        "size": [
+          2304,
+          192
+        ],
+        "sha256": "5fd05a80d2ad01b3bf009d820e4adcc92e89cd238c800ed08c1266caebedd66b"
+      },
+      {
+        "state": "walk_attack_melee",
+        "direction": "down",
+        "file": "ninja_cherry_walk_attack_melee_down_smooth.png",
+        "frames": 12,
+        "size": [
+          2304,
+          192
+        ],
+        "sha256": "76229bbcc70ef0d8ab04752238dcaef7bbce026e5efde10b2384f1bc634f6d33"
+      },
+      {
+        "state": "walk_attack_melee",
+        "direction": "down_left",
+        "file": "ninja_cherry_walk_attack_melee_down_left_smooth.png",
+        "frames": 12,
+        "size": [
+          2304,
+          192
+        ],
+        "sha256": "8436c04c0414621a5167771800eebf43ec745b0566b66c3448e5047a2b8fe816"
+      },
+      {
+        "state": "walk_attack_melee",
+        "direction": "left",
+        "file": "ninja_cherry_walk_attack_melee_left_smooth.png",
+        "frames": 12,
+        "size": [
+          2304,
+          192
+        ],
+        "sha256": "7796ad9d4ac1872398ddc69488af1e85c8982a3795bd9eb538e4161de6263660"
+      },
+      {
+        "state": "walk_attack_melee",
+        "direction": "up_left",
+        "file": "ninja_cherry_walk_attack_melee_up_left_smooth.png",
+        "frames": 12,
+        "size": [
+          2304,
+          192
+        ],
+        "sha256": "80702e1caa592300921c09243f022cc472c12731236348c08dc278d26e56f169"
+      },
+      {
+        "state": "walk_attack_melee",
+        "direction": "up",
+        "file": "ninja_cherry_walk_attack_melee_up_smooth.png",
+        "frames": 12,
+        "size": [
+          2304,
+          192
+        ],
+        "sha256": "1ec313a39744c11339ae4fec9fcdcd009aeca5f55b85c651b58e25b4a6d25cc0"
+      },
+      {
+        "state": "walk_attack_melee",
+        "direction": "up_right",
+        "file": "ninja_cherry_walk_attack_melee_up_right_smooth.png",
+        "frames": 12,
+        "size": [
+          2304,
+          192
+        ],
+        "sha256": "b8756e6e2aab3fa0831d5bf8fb66cada7d8731545d67cf4bf12e9419c98610a8"
+      },
+      {
+        "state": "walk_attack_melee",
+        "direction": "right",
+        "file": "ninja_cherry_walk_attack_melee_right_smooth.png",
+        "frames": 12,
+        "size": [
+          2304,
+          192
+        ],
+        "sha256": "d9c866efcc044f2d551c36681f194bf1f16543ff9c28aed4a2481aef07c042ae"
+      },
+      {
+        "state": "walk_attack_melee",
+        "direction": "down_right",
+        "file": "ninja_cherry_walk_attack_melee_down_right_smooth.png",
+        "frames": 12,
+        "size": [
+          2304,
+          192
+        ],
+        "sha256": "dbec447d516f2e4180dad849a9a1b78f646837cfe00243d66ef1fdc6f667676f"
+      }
+    ]
+  }
 }

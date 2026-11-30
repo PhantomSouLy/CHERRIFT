@@ -37,6 +37,8 @@ function fixture(patched=true){
   const ctx={globalAlpha:1,save(){},restore(){},beginPath(){},ellipse(){},fill(){},drawImage(...args){calls.push(args)}};
   return {game,config,before,ctx,calls,context};
 }
+const angleOfVolley=arrows=>Math.atan2(arrows.reduce((y,b)=>y+b.vy,0),arrows.reduce((x,b)=>x+b.vx,0));
+const projectileStats=bullets=>Array.from(bullets, b=>[b.style,b.dmg,b.life,b.phase,Math.round(Math.hypot(b.vx,b.vy))]);
 const snapshot=g=>JSON.parse(JSON.stringify({bullets:g.bullets,effects:g.effects,fireTimer:g.player.fireTimer,attackCastTimer:g.player.attackCastTimer,
   skillTimer:g.player.skillTimer,skillCastTimer:g.player.skillCastTimer,attackDir:g.player.attackDir,skillDir:g.player.skillDir,lastDir:g.player.lastDir,
   x:g.player.x,y:g.player.y,speed:g.player.speed,crit:g.player.crit}));
@@ -55,26 +57,40 @@ test('all 48 new strips exist and configuration preserves existing Archer gamepl
   }
   assert.equal(count,48);
 });
-test('standing and moving basic attacks keep the original single arrow and cannot duplicate on cooldown',()=>{
+test('standing and moving basic attacks release on frame four and never duplicate on cooldown',()=>{
   for(const moving of [false,true]){
     const a=fixture(false).game,b=fixture().game;a.player.moving=b.player.moving=moving;
-    a.autoFire();b.autoFire();assert.deepEqual(snapshot(b),snapshot(a));assert.equal(b.bullets.length,1);
+    a.autoFire();b.autoFire();
+    assert.equal(b.bullets.length,0);assert.equal(b.effects.length,0);
+    b.autoFire();b.update(.199);assert.equal(b.bullets.length,0);
+    b.update(.001);assert.equal(b.bullets.length,1);assert.equal(b.effects.length,1);
+    assert.deepEqual(projectileStats(b.bullets),projectileStats(a.bullets));
+    assert.equal(b.effects[0].type,'archerGoldRelease');
+    assert.equal(b.effects[0].x,b.bullets[0].x);assert.equal(b.effects[0].y,b.bullets[0].y);
+    assert.equal(b.effects[0].angle,angleOfVolley(b.bullets));
     assert.equal(b.bullets[0].dmg,20);assert.equal(b.player.archerChibiAttack.dir,'down_right');
     b.autoFire();assert.equal(b.bullets.length,1);
   }
 });
 test('dead and out-of-range enemies cannot cause a false attack animation; nearest valid target wins',()=>{
   const {game}=fixture();game.enemies=[{x:10,y:0,dead:true},{x:1000,y:0}];game.autoFire();assert.equal(game.bullets.length,0);assert.equal(game.player.archerChibiAttack,undefined);
-  game.enemies.push({x:-100,y:-100},{x:400,y:0});game.autoFire();assert.equal(game.bullets.length,1);assert.equal(game.player.archerChibiAttack.dir,'up_left');
+  game.enemies.push({x:-100,y:-100},{x:400,y:0});game.autoFire();assert.equal(game.bullets.length,0);assert.equal(game.player.archerChibiAttack.dir,'up_left');
 });
 test('Four Arrow Shot keeps exactly four arrows, spread, damage, speed, effects and cooldown with/without a target',()=>{
   for(const enemies of [[{x:-300,y:300}],[]]){
     const a=fixture(false).game,b=fixture().game;
     a.enemies=structuredClone(enemies);b.enemies=structuredClone(enemies);a.skill();b.skill();
-    assert.deepEqual(snapshot(b),snapshot(a));assert.equal(b.bullets.length,4);
+    assert.equal(b.bullets.length,0);assert.equal(b.effects.length,0);
+    assert.equal(b.player.skillTimer,8);assert.equal(b.player.skillCastDuration,.4);
+    b.update(.199);assert.equal(b.bullets.length,0);
+    b.update(.001);assert.equal(b.bullets.length,4);
+    assert.deepEqual(projectileStats(b.bullets),projectileStats(a.bullets));assert.equal(b.effects.length,1);
+    assert.equal(b.effects[0].type,'archerGoldRelease');assert.equal(b.effects[0].skill,true);
+    assert.equal(b.effects[0].x,b.bullets[0].x);assert.equal(b.effects[0].y,b.bullets[0].y);
+    const mean=angleOfVolley(b.bullets);
+    assert.ok(Math.abs(b.effects[0].angle-mean)<1e-8);
     assert.deepEqual(Array.from(b.bullets,p=>p.phase),[-.27,-.09,.09,.27]);
     assert.ok(b.bullets.every(p=>Math.abs(Math.hypot(p.vx,p.vy)-540)<1e-8&&p.dmg===18.400000000000002));
-    assert.equal(b.player.skillTimer,8);assert.equal(b.player.skillCastDuration,.4);
     b.skill();assert.equal(b.bullets.length,4);
   }
 });
@@ -82,7 +98,8 @@ test('crit passive remains +10% and attack movement preserves the existing 0.68 
   const a=fixture(false).game,b=fixture().game;await a.start();await b.start();
   assert.equal(a.player.crit,.2);assert.equal(b.player.crit,.2);
   for(const g of [a,b]){g.autoFire();g.input.getMoveVector=()=>({x:1,y:0});g.movePlayer({x:1,y:0},.1);}
-  assert.deepEqual(snapshot(b),snapshot(a));assert.ok(Math.abs(b.player.x-235*.68*.1)<1e-8);assert.equal(b.player.speed,235);
+  for (const key of ['x','y','speed','crit','fireTimer','attackCastTimer']) assert.equal(snapshot(b)[key],snapshot(a)[key]);
+  assert.ok(Math.abs(b.player.x-235*.68*.1)<1e-8);assert.equal(b.player.speed,235);
 });
 test('standing/moving sprite swaps share one clock and never restart or duplicate an arrow',()=>{
   const {game,ctx,calls}=fixture(),p=game.player;game.autoFire();game.drawPlayer(ctx,p);
@@ -102,8 +119,27 @@ test('all eight idle facings, idle2, skill first/last frames and missing-frame f
   p.skillCastTimer=.001;game.drawPlayer(ctx,p);assert.equal(calls.at(-1)[1],5*192);
   game.assets.get=key=>key.includes('_idle_')?{key,width:1152,height:192}:null;game.drawPlayer(ctx,p);assert.equal(calls.at(-1)[1],0);
 });
+test('release keeps all eight attack facings and uses diagonal facing for an untargeted volley',()=>{
+  const directions=[[1,0,'right'],[1,1,'down_right'],[0,1,'down'],[-1,1,'down_left'],
+    [-1,0,'left'],[-1,-1,'up_left'],[0,-1,'up'],[1,-1,'up_right']];
+  for (const [x,y,dir] of directions) {
+    const {game,ctx,calls}=fixture(),p=game.player, length=Math.hypot(x,y);
+    game.enemies=[{x:x*250,y:y*250}];
+    game.autoFire();game.update(.2);game.drawPlayer(ctx,p);
+    assert.ok(calls.at(-1)[0].key.endsWith('_attack_'+dir));assert.equal(calls.at(-1)[1],3*192);
+    const [arrow]=game.bullets;
+    assert.ok(Math.abs(Math.hypot(arrow.vx,arrow.vy)-500)<1e-8);
+    const dx=x*250-arrow.x,dy=y*250-arrow.y;
+    assert.ok(Math.abs(dx*arrow.vy-dy*arrow.vx)<1e-6);
+    assert.ok((arrow.vx*x+arrow.vy*y)/500/length>.92);
+    assert.ok(Number.isFinite(arrow.x) && Number.isFinite(arrow.y));
+    game.enemies=[];game.movePlayer({x,y},0);game.skill();game.update(.2);game.drawPlayer(ctx,p);
+    assert.ok(calls.at(-1)[0].key.endsWith('_skill_'+dir));assert.equal(calls.at(-1)[1],3*192);
+    assert.equal(game.bullets.filter(b=>b.style==='archer_arrow_skill').length,4);
+  }
+});
 test('pause, other skins and duplicate module load remain safe',()=>{
-  const {game,ctx,context}=fixture();vm.runInContext(patch,context);game.autoFire();assert.equal(game.bullets.length,1);
+  const {game,ctx,context}=fixture();vm.runInContext(patch,context);game.autoFire();assert.equal(game.bullets.length,0);
   game.mode='paused';game.update(.1);assert.equal(game.player.archerChibiAttack.elapsed,0);
   game.player.skin='fairy_cherry';game.autoFire();assert.equal(game.delegated,'fire');game.skill();assert.equal(game.delegated,'skill');game.drawPlayer(ctx,game.player);assert.equal(game.delegated,'draw');
 });

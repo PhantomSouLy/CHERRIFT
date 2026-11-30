@@ -2,8 +2,3417 @@
   "directions": 8,
   "states": 6,
   "framesPerState": 6,
-  "png256": 288,
   "sheets192": 48,
   "empty": [],
-  "clipped": []
+  "clipped": [],
+  "files": [
+    {
+      "file": "archer_cherry_idle_down.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "4c0e18b3c7f2d3c1a56d0a242522f9184ae7d516fc1e4a257386ac668cecf2ce",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            41,
+            27,
+            151,
+            184
+          ],
+          "visible_pixels": 10700
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            39,
+            24,
+            152,
+            184
+          ],
+          "visible_pixels": 11042
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            42,
+            28,
+            152,
+            184
+          ],
+          "visible_pixels": 10684
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            39,
+            23,
+            154,
+            184
+          ],
+          "visible_pixels": 11003
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            41,
+            27,
+            151,
+            184
+          ],
+          "visible_pixels": 10765
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            41,
+            26,
+            151,
+            184
+          ],
+          "visible_pixels": 10709
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_idle_down_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "f553b65be21c9c3bdc86b7eecec1673737fb8bc7619dedf751d1e0ec7cbba221",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            37,
+            24,
+            148,
+            184
+          ],
+          "visible_pixels": 10421
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            37,
+            23,
+            149,
+            184
+          ],
+          "visible_pixels": 10538
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            38,
+            27,
+            148,
+            185
+          ],
+          "visible_pixels": 10320
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            35,
+            26,
+            146,
+            184
+          ],
+          "visible_pixels": 10175
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            38,
+            26,
+            148,
+            184
+          ],
+          "visible_pixels": 10300
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            38,
+            26,
+            149,
+            184
+          ],
+          "visible_pixels": 10277
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_idle_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "1352b99a52161755b1d75a0541904a2a1ff569d9de8671bff5a4bcb5bca323c7",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            51,
+            25,
+            152,
+            185
+          ],
+          "visible_pixels": 8799
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            49,
+            23,
+            151,
+            185
+          ],
+          "visible_pixels": 8851
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            50,
+            28,
+            152,
+            185
+          ],
+          "visible_pixels": 8787
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            51,
+            27,
+            154,
+            185
+          ],
+          "visible_pixels": 8815
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            52,
+            27,
+            153,
+            185
+          ],
+          "visible_pixels": 8781
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            52,
+            26,
+            153,
+            185
+          ],
+          "visible_pixels": 8748
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_idle_up_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "752023cbbc0ebfb71d72d5e4850e37799e76dee8a7678f8eea4fea913a91c94b",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            43,
+            25,
+            162,
+            185
+          ],
+          "visible_pixels": 10550
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            41,
+            25,
+            163,
+            185
+          ],
+          "visible_pixels": 10646
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            42,
+            28,
+            163,
+            185
+          ],
+          "visible_pixels": 10447
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            42,
+            27,
+            163,
+            185
+          ],
+          "visible_pixels": 10399
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            43,
+            26,
+            163,
+            185
+          ],
+          "visible_pixels": 10577
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            43,
+            26,
+            164,
+            185
+          ],
+          "visible_pixels": 10553
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_idle_up.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "e1692e87994701b0717ea243c6c640b342a72a4bd822e0c6b56c0099d828f2fa",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            45,
+            27,
+            149,
+            185
+          ],
+          "visible_pixels": 10023
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            47,
+            25,
+            151,
+            185
+          ],
+          "visible_pixels": 10034
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            47,
+            28,
+            149,
+            185
+          ],
+          "visible_pixels": 9912
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            45,
+            26,
+            153,
+            185
+          ],
+          "visible_pixels": 10041
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            47,
+            28,
+            150,
+            185
+          ],
+          "visible_pixels": 9920
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            46,
+            26,
+            149,
+            185
+          ],
+          "visible_pixels": 9974
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_idle_up_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "4936a88482bd384758fb5fb0dc086601917aeacd6a0ad7f24ec499800ded52e9",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            30,
+            25,
+            149,
+            185
+          ],
+          "visible_pixels": 10550
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            29,
+            25,
+            151,
+            185
+          ],
+          "visible_pixels": 10646
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            29,
+            28,
+            150,
+            185
+          ],
+          "visible_pixels": 10447
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            29,
+            27,
+            150,
+            185
+          ],
+          "visible_pixels": 10399
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            29,
+            26,
+            149,
+            185
+          ],
+          "visible_pixels": 10577
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            28,
+            26,
+            149,
+            185
+          ],
+          "visible_pixels": 10553
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_idle_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "8b21ea12c5bc38dae3fce844739dd03e41102279b8b7557dfa4cae274c416a59",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            40,
+            25,
+            141,
+            185
+          ],
+          "visible_pixels": 8799
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            41,
+            23,
+            143,
+            185
+          ],
+          "visible_pixels": 8851
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            40,
+            28,
+            142,
+            185
+          ],
+          "visible_pixels": 8787
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            38,
+            27,
+            141,
+            185
+          ],
+          "visible_pixels": 8815
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            39,
+            27,
+            140,
+            185
+          ],
+          "visible_pixels": 8781
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            39,
+            26,
+            140,
+            185
+          ],
+          "visible_pixels": 8748
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_idle_down_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "9798d648cb95629698954474e1275cc895880a1196496c5e3c7969cda4ead46b",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            44,
+            24,
+            155,
+            184
+          ],
+          "visible_pixels": 10421
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            43,
+            23,
+            155,
+            184
+          ],
+          "visible_pixels": 10538
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            44,
+            27,
+            154,
+            185
+          ],
+          "visible_pixels": 10320
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            46,
+            26,
+            157,
+            184
+          ],
+          "visible_pixels": 10175
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            44,
+            26,
+            154,
+            184
+          ],
+          "visible_pixels": 10300
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            43,
+            26,
+            154,
+            184
+          ],
+          "visible_pixels": 10277
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_idle2_down.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "7d3a5376621bb64cadb34022e497267b53a68979e727effe40e0f36c8284d297",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            39,
+            26,
+            145,
+            184
+          ],
+          "visible_pixels": 10733
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            38,
+            26,
+            144,
+            184
+          ],
+          "visible_pixels": 10793
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            35,
+            24,
+            144,
+            184
+          ],
+          "visible_pixels": 10809
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            35,
+            26,
+            144,
+            184
+          ],
+          "visible_pixels": 10841
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            38,
+            27,
+            144,
+            184
+          ],
+          "visible_pixels": 10795
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            40,
+            26,
+            146,
+            184
+          ],
+          "visible_pixels": 10806
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_idle2_down_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "7b374656c24e856dff385133508e5da05574ee5bdacd2378da3b2bf2a7a94ed7",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            40,
+            25,
+            156,
+            184
+          ],
+          "visible_pixels": 10677
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            39,
+            26,
+            158,
+            184
+          ],
+          "visible_pixels": 10671
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            38,
+            27,
+            158,
+            185
+          ],
+          "visible_pixels": 10707
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            39,
+            27,
+            159,
+            184
+          ],
+          "visible_pixels": 10539
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            37,
+            26,
+            155,
+            185
+          ],
+          "visible_pixels": 10723
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            39,
+            25,
+            157,
+            184
+          ],
+          "visible_pixels": 10770
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_idle2_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "4a763f58ecc3288351dd26075acd48527573252120491972d0c12699e3ae9f1a",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            46,
+            24,
+            159,
+            184
+          ],
+          "visible_pixels": 9543
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            48,
+            26,
+            162,
+            184
+          ],
+          "visible_pixels": 9640
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            45,
+            30,
+            162,
+            184
+          ],
+          "visible_pixels": 9618
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            48,
+            32,
+            167,
+            185
+          ],
+          "visible_pixels": 9647
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            46,
+            26,
+            161,
+            185
+          ],
+          "visible_pixels": 9558
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            46,
+            25,
+            160,
+            185
+          ],
+          "visible_pixels": 9607
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_idle2_up_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "4fc9c2a930009ba7677e48a71617d1d200691ddc8ad6592ed97cd5499c1e484a",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            46,
+            25,
+            161,
+            185
+          ],
+          "visible_pixels": 10381
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            45,
+            25,
+            160,
+            185
+          ],
+          "visible_pixels": 10353
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            46,
+            28,
+            161,
+            185
+          ],
+          "visible_pixels": 10372
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            45,
+            28,
+            163,
+            185
+          ],
+          "visible_pixels": 10422
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            45,
+            27,
+            162,
+            185
+          ],
+          "visible_pixels": 10375
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            44,
+            26,
+            162,
+            185
+          ],
+          "visible_pixels": 10569
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_idle2_up.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "568b2acc0f1e2afe8897c3686f67e0e0234118349b7ae11f111df6f742605d4b",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            42,
+            26,
+            151,
+            185
+          ],
+          "visible_pixels": 10028
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            44,
+            26,
+            157,
+            185
+          ],
+          "visible_pixels": 10044
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            45,
+            28,
+            158,
+            185
+          ],
+          "visible_pixels": 10340
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            45,
+            26,
+            153,
+            184
+          ],
+          "visible_pixels": 10366
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            42,
+            26,
+            156,
+            184
+          ],
+          "visible_pixels": 10215
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            42,
+            25,
+            154,
+            184
+          ],
+          "visible_pixels": 10123
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_idle2_up_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "a9a5bec60bfc356992799aa5b9ed7a0552fe1c3543c26e68b9ab997232eb56cb",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            31,
+            25,
+            146,
+            185
+          ],
+          "visible_pixels": 10381
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            32,
+            25,
+            147,
+            185
+          ],
+          "visible_pixels": 10353
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            31,
+            28,
+            146,
+            185
+          ],
+          "visible_pixels": 10372
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            29,
+            28,
+            147,
+            185
+          ],
+          "visible_pixels": 10422
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            30,
+            27,
+            147,
+            185
+          ],
+          "visible_pixels": 10375
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            30,
+            26,
+            148,
+            185
+          ],
+          "visible_pixels": 10569
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_idle2_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "3824762806e6d60132f619e5269a1ff34ee971bb2ad4c8c70345c2c9be56da0b",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            33,
+            24,
+            146,
+            184
+          ],
+          "visible_pixels": 9543
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            30,
+            26,
+            144,
+            184
+          ],
+          "visible_pixels": 9640
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            30,
+            30,
+            147,
+            184
+          ],
+          "visible_pixels": 9618
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            25,
+            32,
+            144,
+            185
+          ],
+          "visible_pixels": 9647
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            31,
+            26,
+            146,
+            185
+          ],
+          "visible_pixels": 9558
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            32,
+            25,
+            146,
+            185
+          ],
+          "visible_pixels": 9607
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_idle2_down_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "688386d41daab0c1fb4a3ef79c0f20e597ccea6c5ca8005ba4114877a384c8e5",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            36,
+            25,
+            152,
+            184
+          ],
+          "visible_pixels": 10677
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            34,
+            26,
+            153,
+            184
+          ],
+          "visible_pixels": 10671
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            34,
+            27,
+            154,
+            185
+          ],
+          "visible_pixels": 10707
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            33,
+            27,
+            153,
+            184
+          ],
+          "visible_pixels": 10539
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            37,
+            26,
+            155,
+            185
+          ],
+          "visible_pixels": 10723
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            35,
+            25,
+            153,
+            184
+          ],
+          "visible_pixels": 10770
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_walk_down.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "91ceb2c347ba725c647d21408dc07238e09468d63c32b5ee39502e3c2971a05f",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            40,
+            27,
+            150,
+            185
+          ],
+          "visible_pixels": 9979
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            40,
+            31,
+            152,
+            185
+          ],
+          "visible_pixels": 9970
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            40,
+            27,
+            152,
+            185
+          ],
+          "visible_pixels": 9883
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            38,
+            26,
+            152,
+            184
+          ],
+          "visible_pixels": 10115
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            40,
+            26,
+            153,
+            184
+          ],
+          "visible_pixels": 9997
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            39,
+            33,
+            151,
+            185
+          ],
+          "visible_pixels": 9778
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_walk_down_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "09b5655ae82a6ab12d4519399f5b1233d4ae393c68d2ce94212a5a0e25f74aa4",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            36,
+            26,
+            150,
+            185
+          ],
+          "visible_pixels": 9947
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            36,
+            27,
+            149,
+            185
+          ],
+          "visible_pixels": 9441
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            38,
+            27,
+            151,
+            185
+          ],
+          "visible_pixels": 9713
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            37,
+            27,
+            151,
+            185
+          ],
+          "visible_pixels": 9653
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            38,
+            27,
+            151,
+            185
+          ],
+          "visible_pixels": 9867
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            36,
+            26,
+            151,
+            185
+          ],
+          "visible_pixels": 9783
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_walk_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "e8b1680c2f44b8e8beace471d6273b3435471f841cc9b5e12d5e5d57fe4c3bc0",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            43,
+            26,
+            159,
+            184
+          ],
+          "visible_pixels": 9518
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            45,
+            27,
+            159,
+            184
+          ],
+          "visible_pixels": 9108
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            42,
+            25,
+            159,
+            184
+          ],
+          "visible_pixels": 9371
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            45,
+            27,
+            160,
+            184
+          ],
+          "visible_pixels": 9144
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            45,
+            28,
+            160,
+            184
+          ],
+          "visible_pixels": 9350
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            42,
+            26,
+            159,
+            184
+          ],
+          "visible_pixels": 9220
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_walk_up_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "426ce4e85272ee9bb50f82a8dfaebde1d8161f3ce5862c80a2a2c9e8c5c43b7f",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            44,
+            26,
+            163,
+            184
+          ],
+          "visible_pixels": 9834
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            45,
+            26,
+            163,
+            184
+          ],
+          "visible_pixels": 9307
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            47,
+            30,
+            166,
+            184
+          ],
+          "visible_pixels": 9451
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            46,
+            26,
+            165,
+            184
+          ],
+          "visible_pixels": 9325
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            46,
+            27,
+            165,
+            184
+          ],
+          "visible_pixels": 9814
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            46,
+            28,
+            164,
+            184
+          ],
+          "visible_pixels": 9536
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_walk_up.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "106df102e36bf3f331d6b7723f2f4e0676b16bd07eb45bb0846dd1d02ee86298",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            42,
+            27,
+            149,
+            185
+          ],
+          "visible_pixels": 10051
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            42,
+            25,
+            149,
+            184
+          ],
+          "visible_pixels": 9850
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            43,
+            24,
+            150,
+            184
+          ],
+          "visible_pixels": 9995
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            43,
+            26,
+            150,
+            185
+          ],
+          "visible_pixels": 9743
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            42,
+            27,
+            146,
+            184
+          ],
+          "visible_pixels": 9557
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            41,
+            28,
+            149,
+            184
+          ],
+          "visible_pixels": 10042
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_walk_up_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "3fb5b47ee45b1ee0d7322714bb3c3dd58809889eda61f33e8d2885a350d7c906",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            29,
+            26,
+            148,
+            184
+          ],
+          "visible_pixels": 9834
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            29,
+            26,
+            147,
+            184
+          ],
+          "visible_pixels": 9307
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            26,
+            30,
+            145,
+            184
+          ],
+          "visible_pixels": 9451
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            27,
+            26,
+            146,
+            184
+          ],
+          "visible_pixels": 9325
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            27,
+            27,
+            146,
+            184
+          ],
+          "visible_pixels": 9814
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            28,
+            28,
+            146,
+            184
+          ],
+          "visible_pixels": 9536
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_walk_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "69040d9797ff97ee6e06abb1722610cd1f01b5da097a38bd57490174abae7407",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            33,
+            26,
+            149,
+            184
+          ],
+          "visible_pixels": 9518
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            33,
+            27,
+            147,
+            184
+          ],
+          "visible_pixels": 9108
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            33,
+            25,
+            150,
+            184
+          ],
+          "visible_pixels": 9371
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            32,
+            27,
+            147,
+            184
+          ],
+          "visible_pixels": 9144
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            32,
+            28,
+            147,
+            184
+          ],
+          "visible_pixels": 9350
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            33,
+            26,
+            150,
+            184
+          ],
+          "visible_pixels": 9220
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_walk_down_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "2157eba418be6498f149007b24c6720ee533914d1ba70e7f14147861a70b4a24",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            42,
+            26,
+            156,
+            185
+          ],
+          "visible_pixels": 9947
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            43,
+            27,
+            156,
+            185
+          ],
+          "visible_pixels": 9441
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            41,
+            27,
+            154,
+            185
+          ],
+          "visible_pixels": 9713
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            41,
+            27,
+            155,
+            185
+          ],
+          "visible_pixels": 9653
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            41,
+            27,
+            154,
+            185
+          ],
+          "visible_pixels": 9867
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            41,
+            26,
+            156,
+            185
+          ],
+          "visible_pixels": 9783
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_attack_down.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "c32a9a314523381103bbd1f42219277ee1958c259e111f9974be1b0ac83b9e52",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            39,
+            26,
+            151,
+            184
+          ],
+          "visible_pixels": 11130
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            40,
+            26,
+            151,
+            184
+          ],
+          "visible_pixels": 10968
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            42,
+            26,
+            152,
+            184
+          ],
+          "visible_pixels": 10834
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            40,
+            26,
+            152,
+            184
+          ],
+          "visible_pixels": 10946
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            40,
+            26,
+            151,
+            184
+          ],
+          "visible_pixels": 10910
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            40,
+            27,
+            151,
+            184
+          ],
+          "visible_pixels": 10979
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_attack_down_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "ddc843ae4c8c1f7b3fbbc8ccaecfeca6f373bffd1311ce02c66a65b112517057",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            33,
+            26,
+            154,
+            184
+          ],
+          "visible_pixels": 11060
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            36,
+            26,
+            155,
+            184
+          ],
+          "visible_pixels": 11168
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            27,
+            26,
+            156,
+            184
+          ],
+          "visible_pixels": 11405
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            32,
+            26,
+            157,
+            185
+          ],
+          "visible_pixels": 11485
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            33,
+            26,
+            156,
+            185
+          ],
+          "visible_pixels": 11334
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            33,
+            26,
+            154,
+            185
+          ],
+          "visible_pixels": 11038
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_attack_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "2d166bb2356ffa5c8c6dd7fcf6cbf0de65aa780530bc8bb154e5abf1d88517bf",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            39,
+            27,
+            157,
+            185
+          ],
+          "visible_pixels": 9446
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            28,
+            27,
+            158,
+            185
+          ],
+          "visible_pixels": 9853
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            22,
+            27,
+            159,
+            185
+          ],
+          "visible_pixels": 9984
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            35,
+            27,
+            160,
+            185
+          ],
+          "visible_pixels": 10061
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            34,
+            27,
+            159,
+            185
+          ],
+          "visible_pixels": 9994
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            40,
+            27,
+            157,
+            185
+          ],
+          "visible_pixels": 9658
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_attack_up_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "a6225a2a9d6460d3003e20641b4d7c71a72777afa553ff0fea22fd50dbd0a034",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            33,
+            27,
+            167,
+            185
+          ],
+          "visible_pixels": 11032
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            33,
+            27,
+            167,
+            185
+          ],
+          "visible_pixels": 11417
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            29,
+            24,
+            168,
+            185
+          ],
+          "visible_pixels": 11772
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            34,
+            24,
+            168,
+            185
+          ],
+          "visible_pixels": 11817
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            33,
+            27,
+            168,
+            185
+          ],
+          "visible_pixels": 11712
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            32,
+            27,
+            167,
+            185
+          ],
+          "visible_pixels": 11150
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_attack_up.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "2829574274f5abbd4b0834596ee65335511b7c987de15660f9ba20b312332d52",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            45,
+            26,
+            147,
+            184
+          ],
+          "visible_pixels": 9569
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            48,
+            26,
+            147,
+            184
+          ],
+          "visible_pixels": 9505
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            49,
+            25,
+            147,
+            184
+          ],
+          "visible_pixels": 9361
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            45,
+            27,
+            148,
+            185
+          ],
+          "visible_pixels": 9742
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            46,
+            27,
+            146,
+            185
+          ],
+          "visible_pixels": 9551
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            44,
+            27,
+            146,
+            185
+          ],
+          "visible_pixels": 9531
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_attack_up_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "b314c1868241f95798477b0d79020c4c985a3b32597aafe4966aa410f0342ab6",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            25,
+            27,
+            159,
+            185
+          ],
+          "visible_pixels": 11032
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            25,
+            27,
+            159,
+            185
+          ],
+          "visible_pixels": 11417
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            24,
+            24,
+            163,
+            185
+          ],
+          "visible_pixels": 11772
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            24,
+            24,
+            158,
+            185
+          ],
+          "visible_pixels": 11817
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            24,
+            27,
+            159,
+            185
+          ],
+          "visible_pixels": 11712
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            25,
+            27,
+            160,
+            185
+          ],
+          "visible_pixels": 11150
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_attack_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "f1fec78021f11606d9dd1a896b0f7fe4e7d26a84fa6732bec1d30776a7ce1135",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            35,
+            27,
+            153,
+            185
+          ],
+          "visible_pixels": 9446
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            34,
+            27,
+            164,
+            185
+          ],
+          "visible_pixels": 9853
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            33,
+            27,
+            170,
+            185
+          ],
+          "visible_pixels": 9984
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            32,
+            27,
+            157,
+            185
+          ],
+          "visible_pixels": 10061
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            33,
+            27,
+            158,
+            185
+          ],
+          "visible_pixels": 9994
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            35,
+            27,
+            152,
+            185
+          ],
+          "visible_pixels": 9658
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_attack_down_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "c6e194970ddfb211477945db1b1204704b5fe5e050539c972d26e7001bd8d229",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            38,
+            26,
+            159,
+            184
+          ],
+          "visible_pixels": 11060
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            37,
+            26,
+            156,
+            184
+          ],
+          "visible_pixels": 11168
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            36,
+            26,
+            165,
+            184
+          ],
+          "visible_pixels": 11405
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            35,
+            26,
+            160,
+            185
+          ],
+          "visible_pixels": 11485
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            36,
+            26,
+            159,
+            185
+          ],
+          "visible_pixels": 11334
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            38,
+            26,
+            159,
+            185
+          ],
+          "visible_pixels": 11038
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_walk_attack_down.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "159c9f4f89a38e655228fa84dedab896f0bee319a174316c22ed1eef4cc00071",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            42,
+            27,
+            148,
+            185
+          ],
+          "visible_pixels": 9857
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            45,
+            30,
+            149,
+            184
+          ],
+          "visible_pixels": 9899
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            43,
+            27,
+            149,
+            185
+          ],
+          "visible_pixels": 9797
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            42,
+            25,
+            151,
+            184
+          ],
+          "visible_pixels": 10023
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            42,
+            26,
+            148,
+            184
+          ],
+          "visible_pixels": 9826
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            42,
+            30,
+            151,
+            185
+          ],
+          "visible_pixels": 10064
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_walk_attack_down_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "07a4b11b3c3b32a7de2e83ead929a85a3fa18361b78d244a3896dba4ed85ce61",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            42,
+            26,
+            153,
+            184
+          ],
+          "visible_pixels": 9858
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            42,
+            27,
+            154,
+            184
+          ],
+          "visible_pixels": 9947
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            37,
+            26,
+            155,
+            184
+          ],
+          "visible_pixels": 10103
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            34,
+            27,
+            155,
+            185
+          ],
+          "visible_pixels": 10033
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            41,
+            26,
+            156,
+            184
+          ],
+          "visible_pixels": 9859
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            42,
+            27,
+            156,
+            184
+          ],
+          "visible_pixels": 9867
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_walk_attack_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "cd4363fa51977e8e871a69390feb1d4ae1e3229676d522176b44bbc5b6bd22db",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            32,
+            26,
+            162,
+            184
+          ],
+          "visible_pixels": 10156
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            29,
+            27,
+            162,
+            184
+          ],
+          "visible_pixels": 9938
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            26,
+            27,
+            162,
+            184
+          ],
+          "visible_pixels": 10047
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            30,
+            27,
+            163,
+            185
+          ],
+          "visible_pixels": 9828
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            37,
+            27,
+            162,
+            184
+          ],
+          "visible_pixels": 9981
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            32,
+            27,
+            162,
+            184
+          ],
+          "visible_pixels": 9920
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_walk_attack_up_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "5895c3b074f511ea2e936cd263ab06555164e8141bbe477bf0dfa88673b25fc4",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            44,
+            26,
+            158,
+            185
+          ],
+          "visible_pixels": 10089
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            40,
+            27,
+            158,
+            185
+          ],
+          "visible_pixels": 10186
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            35,
+            25,
+            159,
+            185
+          ],
+          "visible_pixels": 10408
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            28,
+            28,
+            158,
+            185
+          ],
+          "visible_pixels": 10472
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            38,
+            23,
+            158,
+            185
+          ],
+          "visible_pixels": 10221
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            43,
+            29,
+            157,
+            185
+          ],
+          "visible_pixels": 10077
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_walk_attack_up.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "e57797db1fe3536a02914907d8bd278ed8f1697b9fd1e8f4b8cd9a767aa1aa87",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            43,
+            25,
+            151,
+            185
+          ],
+          "visible_pixels": 9673
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            44,
+            26,
+            150,
+            185
+          ],
+          "visible_pixels": 9368
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            46,
+            29,
+            151,
+            185
+          ],
+          "visible_pixels": 9293
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            44,
+            27,
+            152,
+            184
+          ],
+          "visible_pixels": 9673
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            44,
+            26,
+            152,
+            185
+          ],
+          "visible_pixels": 9757
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            43,
+            27,
+            152,
+            184
+          ],
+          "visible_pixels": 9570
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_walk_attack_up_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "4cb4e1809aeb9a41c9a7559180c1d7bf31ea81b9c49990fe51e3e8ce11d32ff4",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            34,
+            26,
+            148,
+            185
+          ],
+          "visible_pixels": 10089
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            34,
+            27,
+            152,
+            185
+          ],
+          "visible_pixels": 10186
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            33,
+            25,
+            157,
+            185
+          ],
+          "visible_pixels": 10408
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            34,
+            28,
+            164,
+            185
+          ],
+          "visible_pixels": 10472
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            34,
+            23,
+            154,
+            185
+          ],
+          "visible_pixels": 10221
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            35,
+            29,
+            149,
+            185
+          ],
+          "visible_pixels": 10077
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_walk_attack_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "2c7f8c3bc5585f405ac4352d5eebf3ed9c82e24c28902549e1d038b9abc80e9b",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            30,
+            26,
+            160,
+            184
+          ],
+          "visible_pixels": 10156
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            30,
+            27,
+            163,
+            184
+          ],
+          "visible_pixels": 9938
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            30,
+            27,
+            166,
+            184
+          ],
+          "visible_pixels": 10047
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            29,
+            27,
+            162,
+            185
+          ],
+          "visible_pixels": 9828
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            30,
+            27,
+            155,
+            184
+          ],
+          "visible_pixels": 9981
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            30,
+            27,
+            160,
+            184
+          ],
+          "visible_pixels": 9920
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_walk_attack_down_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "f9463e125291c3ade89e341b9b12dd383f6e9297ade9d6674c452178e5b0aea7",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            39,
+            26,
+            150,
+            184
+          ],
+          "visible_pixels": 9858
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            38,
+            27,
+            150,
+            184
+          ],
+          "visible_pixels": 9947
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            37,
+            26,
+            155,
+            184
+          ],
+          "visible_pixels": 10103
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            37,
+            27,
+            158,
+            185
+          ],
+          "visible_pixels": 10033
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            36,
+            26,
+            151,
+            184
+          ],
+          "visible_pixels": 9859
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            36,
+            27,
+            150,
+            184
+          ],
+          "visible_pixels": 9867
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_skill_down.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "4e37e5d47e1ed7f61af8bdbf7092af54ca90ae8b4a95f8635e8092bf3e931e1c",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            38,
+            26,
+            154,
+            184
+          ],
+          "visible_pixels": 10785
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            38,
+            26,
+            154,
+            184
+          ],
+          "visible_pixels": 10778
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            38,
+            26,
+            154,
+            184
+          ],
+          "visible_pixels": 10771
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            38,
+            26,
+            154,
+            184
+          ],
+          "visible_pixels": 10772
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            38,
+            26,
+            154,
+            184
+          ],
+          "visible_pixels": 10779
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            38,
+            26,
+            154,
+            184
+          ],
+          "visible_pixels": 10779
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_skill_down_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "e5cbd2d39af1c158e72aa6321407db00f07f55566635c95f55138eac10b7d8f0",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            35,
+            26,
+            151,
+            185
+          ],
+          "visible_pixels": 10276
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            38,
+            26,
+            150,
+            185
+          ],
+          "visible_pixels": 10337
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            30,
+            26,
+            149,
+            185
+          ],
+          "visible_pixels": 10339
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            35,
+            27,
+            152,
+            185
+          ],
+          "visible_pixels": 10621
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            35,
+            27,
+            153,
+            185
+          ],
+          "visible_pixels": 10603
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            35,
+            26,
+            153,
+            184
+          ],
+          "visible_pixels": 10395
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_skill_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "e2eca717c460c52971544e3746cbc4a374d6962c8273b1b0b38bdfb18b61a7f8",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            39,
+            26,
+            163,
+            185
+          ],
+          "visible_pixels": 10477
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            27,
+            26,
+            161,
+            185
+          ],
+          "visible_pixels": 10627
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            23,
+            26,
+            162,
+            185
+          ],
+          "visible_pixels": 10583
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            36,
+            27,
+            162,
+            185
+          ],
+          "visible_pixels": 10563
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            35,
+            27,
+            161,
+            185
+          ],
+          "visible_pixels": 10505
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            32,
+            27,
+            157,
+            185
+          ],
+          "visible_pixels": 10247
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_skill_up_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "15cb0178f0ff0ba5bb8fe44be6eee80262cb3cd25522766060183ab2fc2edda4",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            26,
+            28,
+            165,
+            184
+          ],
+          "visible_pixels": 10708
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            27,
+            26,
+            165,
+            185
+          ],
+          "visible_pixels": 10992
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            26,
+            26,
+            166,
+            185
+          ],
+          "visible_pixels": 11078
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            18,
+            26,
+            169,
+            184
+          ],
+          "visible_pixels": 11167
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            32,
+            27,
+            168,
+            184
+          ],
+          "visible_pixels": 11126
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            38,
+            28,
+            166,
+            184
+          ],
+          "visible_pixels": 10614
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_skill_up.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "e10c1c027452dfbe99a93aba2ebf5cf700343550d17bcac3b3d1f93face3e9ae",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            48,
+            26,
+            147,
+            185
+          ],
+          "visible_pixels": 9467
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            47,
+            27,
+            145,
+            185
+          ],
+          "visible_pixels": 9476
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            48,
+            26,
+            144,
+            185
+          ],
+          "visible_pixels": 9139
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            47,
+            26,
+            147,
+            185
+          ],
+          "visible_pixels": 9375
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            47,
+            27,
+            146,
+            185
+          ],
+          "visible_pixels": 9579
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            47,
+            26,
+            146,
+            185
+          ],
+          "visible_pixels": 9465
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_skill_up_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "559fd854df5fc6c1d51c6c4372d31e96bc0db18f4e802230c0c079cc586113ee",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            27,
+            28,
+            166,
+            184
+          ],
+          "visible_pixels": 10708
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            27,
+            26,
+            165,
+            185
+          ],
+          "visible_pixels": 10992
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            26,
+            26,
+            166,
+            185
+          ],
+          "visible_pixels": 11078
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            23,
+            26,
+            174,
+            184
+          ],
+          "visible_pixels": 11167
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            24,
+            27,
+            160,
+            184
+          ],
+          "visible_pixels": 11126
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            26,
+            28,
+            154,
+            184
+          ],
+          "visible_pixels": 10614
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_skill_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "8995f3f09c369966400dbc967d4706e423b00a4449148fd58fafce436ebae595",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            29,
+            26,
+            153,
+            185
+          ],
+          "visible_pixels": 10477
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            31,
+            26,
+            165,
+            185
+          ],
+          "visible_pixels": 10627
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            30,
+            26,
+            169,
+            185
+          ],
+          "visible_pixels": 10583
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            30,
+            27,
+            156,
+            185
+          ],
+          "visible_pixels": 10563
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            31,
+            27,
+            157,
+            185
+          ],
+          "visible_pixels": 10505
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            35,
+            27,
+            160,
+            185
+          ],
+          "visible_pixels": 10247
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_skill_down_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "9c0c04553b5d87d672297f091948cdc3fb07c5475978cc820a0c9dd7f91defea",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            41,
+            26,
+            157,
+            185
+          ],
+          "visible_pixels": 10276
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            42,
+            26,
+            154,
+            185
+          ],
+          "visible_pixels": 10337
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            43,
+            26,
+            162,
+            185
+          ],
+          "visible_pixels": 10339
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            40,
+            27,
+            157,
+            185
+          ],
+          "visible_pixels": 10621
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            39,
+            27,
+            157,
+            185
+          ],
+          "visible_pixels": 10603
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            39,
+            26,
+            157,
+            184
+          ],
+          "visible_pixels": 10395
+        }
+      ]
+    }
+  ]
 }

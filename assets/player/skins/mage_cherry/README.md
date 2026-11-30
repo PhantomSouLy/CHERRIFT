@@ -1,7 +1,6 @@
 # Mage Cherry sprite pack
 
-Game-ready RGBA sprite sheets for `mage_cherry`, based on the supplied Mage
-Cherry splash art and clean chibi character reference.
+Game-ready RGBA sprite sheets for `mage_cherry`, based on the active in-game Base Cherry sprites. Mage artwork supplies the clothing and Bloom Staff design.
 
 ## Canonical set
 
@@ -10,28 +9,22 @@ Cherry splash art and clean chibi character reference.
 - Idle: 4 frames, 768×192 px, suggested 3 fps
 - Walk: 6 frames, 1152×192 px, suggested 8 fps
 - Ranged Attack: 6 frames, 1152×192 px, suggested 15 fps
+- Walking Attack: 6 frames, 1152×192 px, 8 fps stride loop
 - Skill: 6 frames, 1152×192 px, suggested 16 fps
-- Directions: down, up, left, right
+- Directions: down, down_left, left, up_left, up, up_right, right, down_right
 - Format: true RGBA PNG with a fully transparent background
 
-All Left sheets are exact per-cell mirrors of their Right counterparts. Walk
-uses a real alternating step cycle; the staff, cape, hair and spellbook have
-controlled secondary motion.
+The source poses have eight camera angles. Right-profile frames mirror the left profile cell by cell. The walk cycle uses alternating steps with the staff carried in hand. Idle uses four breathing frames from its direction's complete redraw.
 
 ## Combat animation
 
 ### Ranged Attack — single magical shot
 
-Cherry aims the crescent staff, charges its crystal, fires one compact pink
-magical projectile, then recovers. Feet and legs remain planted throughout the
-attack. Trigger the gameplay projectile on frame 5. In the Up sheet the shot
-leaves through the top of the cell, so its departure is represented by the
-bright release state of the raised staff crystal.
+Cherry draws back, aims the Bloom Staff along the shot direction, extends her grip and recovers.
 
 ### Skill — Magical Shot
 
-Cherry gathers and releases exactly five separately readable pink magical
-spheres in a fan/cone. Frame 5 is the projectile-spawn frame.
+Cherry raises the Bloom Staff, gathers with her free hand, then extends the staff in the cast direction.
 
 Recommended gameplay targeting:
 
@@ -39,8 +32,7 @@ Recommended gameplay targeting:
 - Exactly one enemy: all five home toward that same enemy.
 - No enemy: continue along the initial visual fan directions.
 
-The changing homing path belongs to gameplay code; the sprite sheets show the
-shared five-projectile launch animation.
+The character sheets contain Cherry and the Bloom Staff. The game draws the projectiles and spell effects separately.
 
 ## Gameplay metadata
 
@@ -70,7 +62,6 @@ of the canonical Ranged sheets for loaders that call the normal attack state
 
 ## Validation
 
-`mage_cherry_validation.json` records checks for all 16 canonical files. Every
-frame is non-empty, stays inside its cell, follows the specified pivot/ground
-contract, and uses a genuinely transparent background. Left/Right mirror
-equality is also verified.
+`mage_cherry_validation.json` records all 40 canonical files and their SHA-256 hashes. Each frame fits inside a 192×192 RGBA cell and is aligned to the ground pivot.
+
+

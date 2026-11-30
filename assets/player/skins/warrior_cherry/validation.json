@@ -9,18 +9,18 @@
     96,
     184
   ],
-  "files_expected": 16,
-  "files_passed": 16,
+  "files_expected": 32,
+  "files_passed": 32,
   "status": "passed",
   "files": [
     {
       "file": "warrior_cherry_idle_down.png",
       "mode": "RGBA",
       "size": [
-        768,
+        3456,
         192
       ],
-      "frames": 4,
+      "frames": 18,
       "cell_size": [
         192,
         192
@@ -29,67 +29,874 @@
         0,
         255
       ],
-      "transparent_pixels": 102974,
-      "partially_transparent_pixels": 11283,
-      "green_spill_pixels": 0,
+      "transparent_pixels": 435455,
+      "partially_transparent_pixels": 35652,
       "frames_detail": [
         {
           "frame": 1,
           "bbox": [
-            39,
-            6,
-            153,
+            27,
+            24,
+            155,
             184
           ],
-          "visible_pixels": 10393,
+          "visible_pixels": 12700,
           "touches_edge": false
         },
         {
           "frame": 2,
           "bbox": [
-            41,
-            6,
-            152,
+            28,
+            24,
+            156,
             184
           ],
-          "visible_pixels": 10187,
+          "visible_pixels": 12700,
           "touches_edge": false
         },
         {
           "frame": 3,
           "bbox": [
-            39,
-            6,
-            154,
+            28,
+            24,
+            156,
             184
           ],
-          "visible_pixels": 10431,
+          "visible_pixels": 12715,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            28,
+            24,
+            156,
+            184
+          ],
+          "visible_pixels": 12714,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            28,
+            24,
+            156,
+            185
+          ],
+          "visible_pixels": 12741,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            28,
+            24,
+            155,
+            184
+          ],
+          "visible_pixels": 12613,
+          "touches_edge": false
+        },
+        {
+          "frame": 7,
+          "bbox": [
+            28,
+            24,
+            155,
+            184
+          ],
+          "visible_pixels": 12625,
+          "touches_edge": false
+        },
+        {
+          "frame": 8,
+          "bbox": [
+            28,
+            25,
+            155,
+            185
+          ],
+          "visible_pixels": 12639,
+          "touches_edge": false
+        },
+        {
+          "frame": 9,
+          "bbox": [
+            28,
+            25,
+            156,
+            185
+          ],
+          "visible_pixels": 12643,
+          "touches_edge": false
+        },
+        {
+          "frame": 10,
+          "bbox": [
+            28,
+            25,
+            156,
+            185
+          ],
+          "visible_pixels": 12647,
+          "touches_edge": false
+        },
+        {
+          "frame": 11,
+          "bbox": [
+            28,
+            25,
+            156,
+            185
+          ],
+          "visible_pixels": 12645,
+          "touches_edge": false
+        },
+        {
+          "frame": 12,
+          "bbox": [
+            28,
+            25,
+            156,
+            185
+          ],
+          "visible_pixels": 12637,
+          "touches_edge": false
+        },
+        {
+          "frame": 13,
+          "bbox": [
+            28,
+            24,
+            156,
+            184
+          ],
+          "visible_pixels": 12627,
+          "touches_edge": false
+        },
+        {
+          "frame": 14,
+          "bbox": [
+            28,
+            24,
+            156,
+            184
+          ],
+          "visible_pixels": 12606,
+          "touches_edge": false
+        },
+        {
+          "frame": 15,
+          "bbox": [
+            29,
+            24,
+            157,
+            185
+          ],
+          "visible_pixels": 12734,
+          "touches_edge": false
+        },
+        {
+          "frame": 16,
+          "bbox": [
+            28,
+            24,
+            157,
+            184
+          ],
+          "visible_pixels": 12712,
+          "touches_edge": false
+        },
+        {
+          "frame": 17,
+          "bbox": [
+            27,
+            24,
+            156,
+            184
+          ],
+          "visible_pixels": 12704,
+          "touches_edge": false
+        },
+        {
+          "frame": 18,
+          "bbox": [
+            27,
+            24,
+            156,
+            184
+          ],
+          "visible_pixels": 12695,
+          "touches_edge": false
+        }
+      ]
+    },
+    {
+      "file": "warrior_cherry_idle_down_left.png",
+      "mode": "RGBA",
+      "size": [
+        3456,
+        192
+      ],
+      "frames": 18,
+      "cell_size": [
+        192,
+        192
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 426635,
+      "partially_transparent_pixels": 34675,
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            37,
+            24,
+            167,
+            185
+          ],
+          "visible_pixels": 13259,
+          "touches_edge": false
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            37,
+            24,
+            167,
+            185
+          ],
+          "visible_pixels": 13257,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            37,
+            24,
+            167,
+            185
+          ],
+          "visible_pixels": 13253,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            37,
+            24,
+            167,
+            186
+          ],
+          "visible_pixels": 13261,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            36,
+            24,
+            166,
+            185
+          ],
+          "visible_pixels": 13161,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            36,
+            24,
+            166,
+            185
+          ],
+          "visible_pixels": 13169,
+          "touches_edge": false
+        },
+        {
+          "frame": 7,
+          "bbox": [
+            36,
+            24,
+            165,
+            184
+          ],
+          "visible_pixels": 13054,
+          "touches_edge": false
+        },
+        {
+          "frame": 8,
+          "bbox": [
+            36,
+            24,
+            165,
+            184
+          ],
+          "visible_pixels": 13070,
+          "touches_edge": false
+        },
+        {
+          "frame": 9,
+          "bbox": [
+            36,
+            24,
+            165,
+            184
+          ],
+          "visible_pixels": 13078,
+          "touches_edge": false
+        },
+        {
+          "frame": 10,
+          "bbox": [
+            36,
+            24,
+            165,
+            184
+          ],
+          "visible_pixels": 13074,
+          "touches_edge": false
+        },
+        {
+          "frame": 11,
+          "bbox": [
+            36,
+            24,
+            165,
+            184
+          ],
+          "visible_pixels": 13059,
+          "touches_edge": false
+        },
+        {
+          "frame": 12,
+          "bbox": [
+            36,
+            24,
+            165,
+            184
+          ],
+          "visible_pixels": 13041,
+          "touches_edge": false
+        },
+        {
+          "frame": 13,
+          "bbox": [
+            37,
+            24,
+            165,
+            184
+          ],
+          "visible_pixels": 13036,
+          "touches_edge": false
+        },
+        {
+          "frame": 14,
+          "bbox": [
+            36,
+            24,
+            165,
+            185
+          ],
+          "visible_pixels": 13173,
+          "touches_edge": false
+        },
+        {
+          "frame": 15,
+          "bbox": [
+            36,
+            24,
+            165,
+            185
+          ],
+          "visible_pixels": 13155,
+          "touches_edge": false
+        },
+        {
+          "frame": 16,
+          "bbox": [
+            36,
+            24,
+            166,
+            186
+          ],
+          "visible_pixels": 13288,
+          "touches_edge": false
+        },
+        {
+          "frame": 17,
+          "bbox": [
+            36,
+            24,
+            166,
+            185
+          ],
+          "visible_pixels": 13266,
+          "touches_edge": false
+        },
+        {
+          "frame": 18,
+          "bbox": [
+            36,
+            24,
+            166,
+            185
+          ],
+          "visible_pixels": 13263,
+          "touches_edge": false
+        }
+      ]
+    },
+    {
+      "file": "warrior_cherry_idle_left.png",
+      "mode": "RGBA",
+      "size": [
+        3456,
+        192
+      ],
+      "frames": 18,
+      "cell_size": [
+        192,
+        192
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 454975,
+      "partially_transparent_pixels": 30864,
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            39,
+            24,
+            169,
+            185
+          ],
+          "visible_pixels": 11671,
+          "touches_edge": false
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            39,
+            24,
+            169,
+            185
+          ],
+          "visible_pixels": 11676,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            38,
+            23,
+            168,
+            184
+          ],
+          "visible_pixels": 11557,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            38,
+            23,
+            168,
+            184
+          ],
+          "visible_pixels": 11570,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            38,
+            23,
+            168,
+            184
+          ],
+          "visible_pixels": 11585,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            39,
+            23,
+            169,
+            184
+          ],
+          "visible_pixels": 11582,
+          "touches_edge": false
+        },
+        {
+          "frame": 7,
+          "bbox": [
+            39,
+            23,
+            169,
+            185
+          ],
+          "visible_pixels": 11601,
+          "touches_edge": false
+        },
+        {
+          "frame": 8,
+          "bbox": [
+            39,
+            23,
+            169,
+            185
+          ],
+          "visible_pixels": 11616,
+          "touches_edge": false
+        },
+        {
+          "frame": 9,
+          "bbox": [
+            39,
+            23,
+            168,
+            184
+          ],
+          "visible_pixels": 11506,
+          "touches_edge": false
+        },
+        {
+          "frame": 10,
+          "bbox": [
+            38,
+            23,
+            167,
+            184
+          ],
+          "visible_pixels": 11516,
+          "touches_edge": false
+        },
+        {
+          "frame": 11,
+          "bbox": [
+            38,
+            23,
+            167,
+            184
+          ],
+          "visible_pixels": 11508,
+          "touches_edge": false
+        },
+        {
+          "frame": 12,
+          "bbox": [
+            39,
+            23,
+            168,
+            185
+          ],
+          "visible_pixels": 11620,
+          "touches_edge": false
+        },
+        {
+          "frame": 13,
+          "bbox": [
+            39,
+            23,
+            168,
+            185
+          ],
+          "visible_pixels": 11611,
+          "touches_edge": false
+        },
+        {
+          "frame": 14,
+          "bbox": [
+            39,
+            23,
+            168,
+            184
+          ],
+          "visible_pixels": 11587,
+          "touches_edge": false
+        },
+        {
+          "frame": 15,
+          "bbox": [
+            39,
+            23,
+            168,
+            184
+          ],
+          "visible_pixels": 11578,
+          "touches_edge": false
+        },
+        {
+          "frame": 16,
+          "bbox": [
+            39,
+            23,
+            168,
+            184
+          ],
+          "visible_pixels": 11558,
+          "touches_edge": false
+        },
+        {
+          "frame": 17,
+          "bbox": [
+            39,
+            23,
+            168,
+            184
+          ],
+          "visible_pixels": 11555,
+          "touches_edge": false
+        },
+        {
+          "frame": 18,
+          "bbox": [
+            39,
+            23,
+            169,
+            185
+          ],
+          "visible_pixels": 11680,
+          "touches_edge": false
+        }
+      ]
+    },
+    {
+      "file": "warrior_cherry_idle_up_left.png",
+      "mode": "RGBA",
+      "size": [
+        3456,
+        192
+      ],
+      "frames": 18,
+      "cell_size": [
+        192,
+        192
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 456043,
+      "partially_transparent_pixels": 30565,
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            41,
+            25,
+            165,
+            185
+          ],
+          "visible_pixels": 11514,
+          "touches_edge": false
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            40,
+            25,
+            165,
+            185
+          ],
+          "visible_pixels": 11525,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            40,
+            25,
+            165,
+            185
+          ],
+          "visible_pixels": 11539,
           "touches_edge": false
         },
         {
           "frame": 4,
           "bbox": [
             40,
-            6,
-            153,
+            25,
+            165,
+            185
+          ],
+          "visible_pixels": 11547,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            40,
+            25,
+            165,
+            185
+          ],
+          "visible_pixels": 11571,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            41,
+            25,
+            166,
+            185
+          ],
+          "visible_pixels": 11578,
+          "touches_edge": false
+        },
+        {
+          "frame": 7,
+          "bbox": [
+            41,
+            25,
+            166,
+            185
+          ],
+          "visible_pixels": 11593,
+          "touches_edge": false
+        },
+        {
+          "frame": 8,
+          "bbox": [
+            41,
+            24,
+            165,
             184
           ],
-          "visible_pixels": 10309,
+          "visible_pixels": 11471,
+          "touches_edge": false
+        },
+        {
+          "frame": 9,
+          "bbox": [
+            41,
+            24,
+            165,
+            185
+          ],
+          "visible_pixels": 11477,
+          "touches_edge": false
+        },
+        {
+          "frame": 10,
+          "bbox": [
+            40,
+            24,
+            165,
+            185
+          ],
+          "visible_pixels": 11477,
+          "touches_edge": false
+        },
+        {
+          "frame": 11,
+          "bbox": [
+            41,
+            24,
+            165,
+            185
+          ],
+          "visible_pixels": 11474,
+          "touches_edge": false
+        },
+        {
+          "frame": 12,
+          "bbox": [
+            41,
+            24,
+            165,
+            184
+          ],
+          "visible_pixels": 11472,
+          "touches_edge": false
+        },
+        {
+          "frame": 13,
+          "bbox": [
+            41,
+            25,
+            166,
+            185
+          ],
+          "visible_pixels": 11582,
+          "touches_edge": false
+        },
+        {
+          "frame": 14,
+          "bbox": [
+            41,
+            25,
+            166,
+            185
+          ],
+          "visible_pixels": 11568,
+          "touches_edge": false
+        },
+        {
+          "frame": 15,
+          "bbox": [
+            41,
+            25,
+            166,
+            185
+          ],
+          "visible_pixels": 11563,
+          "touches_edge": false
+        },
+        {
+          "frame": 16,
+          "bbox": [
+            41,
+            25,
+            166,
+            185
+          ],
+          "visible_pixels": 11533,
+          "touches_edge": false
+        },
+        {
+          "frame": 17,
+          "bbox": [
+            41,
+            25,
+            166,
+            185
+          ],
+          "visible_pixels": 11518,
+          "touches_edge": false
+        },
+        {
+          "frame": 18,
+          "bbox": [
+            41,
+            25,
+            166,
+            185
+          ],
+          "visible_pixels": 11507,
           "touches_edge": false
         }
-      ],
-      "errors": [],
-      "warnings": [],
-      "status": "passed"
+      ]
     },
     {
       "file": "warrior_cherry_idle_up.png",
       "mode": "RGBA",
       "size": [
-        768,
+        3456,
         192
       ],
-      "frames": 4,
+      "frames": 18,
       "cell_size": [
         192,
         192
@@ -98,67 +905,217 @@
         0,
         255
       ],
-      "transparent_pixels": 106242,
-      "partially_transparent_pixels": 11469,
-      "green_spill_pixels": 0,
+      "transparent_pixels": 439048,
+      "partially_transparent_pixels": 35149,
       "frames_detail": [
         {
           "frame": 1,
           "bbox": [
-            41,
-            6,
-            151,
-            184
+            30,
+            25,
+            154,
+            185
           ],
-          "visible_pixels": 9344,
+          "visible_pixels": 12576,
           "touches_edge": false
         },
         {
           "frame": 2,
           "bbox": [
-            39,
-            6,
+            30,
+            25,
+            154,
+            185
+          ],
+          "visible_pixels": 12586,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            30,
+            25,
+            153,
+            185
+          ],
+          "visible_pixels": 12592,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            30,
+            25,
             153,
             184
           ],
-          "visible_pixels": 9575,
+          "visible_pixels": 12476,
           "touches_edge": false
         },
         {
-          "frame": 3,
+          "frame": 5,
           "bbox": [
-            41,
-            6,
-            152,
+            30,
+            25,
+            153,
             184
           ],
-          "visible_pixels": 9518,
+          "visible_pixels": 12502,
           "touches_edge": false
         },
         {
-          "frame": 4,
+          "frame": 6,
           "bbox": [
-            41,
-            6,
+            31,
+            26,
+            153,
+            184
+          ],
+          "visible_pixels": 12384,
+          "touches_edge": false
+        },
+        {
+          "frame": 7,
+          "bbox": [
+            31,
+            26,
+            153,
+            185
+          ],
+          "visible_pixels": 12398,
+          "touches_edge": false
+        },
+        {
+          "frame": 8,
+          "bbox": [
+            31,
+            26,
+            153,
+            185
+          ],
+          "visible_pixels": 12403,
+          "touches_edge": false
+        },
+        {
+          "frame": 9,
+          "bbox": [
+            30,
+            26,
+            152,
+            185
+          ],
+          "visible_pixels": 12419,
+          "touches_edge": false
+        },
+        {
+          "frame": 10,
+          "bbox": [
+            30,
+            26,
+            152,
+            185
+          ],
+          "visible_pixels": 12426,
+          "touches_edge": false
+        },
+        {
+          "frame": 11,
+          "bbox": [
+            30,
+            26,
+            152,
+            185
+          ],
+          "visible_pixels": 12421,
+          "touches_edge": false
+        },
+        {
+          "frame": 12,
+          "bbox": [
+            30,
+            26,
+            152,
+            185
+          ],
+          "visible_pixels": 12405,
+          "touches_edge": false
+        },
+        {
+          "frame": 13,
+          "bbox": [
+            30,
+            26,
+            152,
+            185
+          ],
+          "visible_pixels": 12392,
+          "touches_edge": false
+        },
+        {
+          "frame": 14,
+          "bbox": [
+            30,
+            26,
             152,
             184
           ],
-          "visible_pixels": 9430,
+          "visible_pixels": 12375,
+          "touches_edge": false
+        },
+        {
+          "frame": 15,
+          "bbox": [
+            30,
+            25,
+            153,
+            184
+          ],
+          "visible_pixels": 12497,
+          "touches_edge": false
+        },
+        {
+          "frame": 16,
+          "bbox": [
+            30,
+            25,
+            153,
+            184
+          ],
+          "visible_pixels": 12468,
+          "touches_edge": false
+        },
+        {
+          "frame": 17,
+          "bbox": [
+            31,
+            25,
+            154,
+            185
+          ],
+          "visible_pixels": 12600,
+          "touches_edge": false
+        },
+        {
+          "frame": 18,
+          "bbox": [
+            30,
+            25,
+            154,
+            185
+          ],
+          "visible_pixels": 12584,
           "touches_edge": false
         }
-      ],
-      "errors": [],
-      "warnings": [],
-      "status": "passed"
+      ]
     },
     {
-      "file": "warrior_cherry_idle_left.png",
+      "file": "warrior_cherry_idle_up_right.png",
       "mode": "RGBA",
       "size": [
-        768,
+        3456,
         192
       ],
-      "frames": 4,
+      "frames": 18,
       "cell_size": [
         192,
         192
@@ -167,67 +1124,217 @@
         0,
         255
       ],
-      "transparent_pixels": 105461,
-      "partially_transparent_pixels": 10712,
-      "green_spill_pixels": 0,
+      "transparent_pixels": 452421,
+      "partially_transparent_pixels": 29352,
       "frames_detail": [
         {
           "frame": 1,
           "bbox": [
-            34,
-            6,
-            158,
+            26,
+            24,
+            153,
             184
           ],
-          "visible_pixels": 9687,
+          "visible_pixels": 11730,
           "touches_edge": false
         },
         {
           "frame": 2,
           "bbox": [
-            34,
-            6,
-            158,
+            25,
+            24,
+            153,
             184
           ],
-          "visible_pixels": 9703,
+          "visible_pixels": 11729,
           "touches_edge": false
         },
         {
           "frame": 3,
           "bbox": [
-            34,
-            6,
-            158,
+            25,
+            24,
+            153,
             184
           ],
-          "visible_pixels": 9685,
+          "visible_pixels": 11735,
           "touches_edge": false
         },
         {
           "frame": 4,
           "bbox": [
-            34,
-            6,
-            158,
+            25,
+            24,
+            153,
             184
           ],
-          "visible_pixels": 9693,
+          "visible_pixels": 11737,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            25,
+            24,
+            152,
+            184
+          ],
+          "visible_pixels": 11741,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            25,
+            24,
+            152,
+            184
+          ],
+          "visible_pixels": 11768,
+          "touches_edge": false
+        },
+        {
+          "frame": 7,
+          "bbox": [
+            25,
+            24,
+            153,
+            185
+          ],
+          "visible_pixels": 11794,
+          "touches_edge": false
+        },
+        {
+          "frame": 8,
+          "bbox": [
+            25,
+            25,
+            152,
+            185
+          ],
+          "visible_pixels": 11685,
+          "touches_edge": false
+        },
+        {
+          "frame": 9,
+          "bbox": [
+            25,
+            25,
+            152,
+            185
+          ],
+          "visible_pixels": 11684,
+          "touches_edge": false
+        },
+        {
+          "frame": 10,
+          "bbox": [
+            25,
+            25,
+            152,
+            185
+          ],
+          "visible_pixels": 11688,
+          "touches_edge": false
+        },
+        {
+          "frame": 11,
+          "bbox": [
+            26,
+            25,
+            152,
+            185
+          ],
+          "visible_pixels": 11669,
+          "touches_edge": false
+        },
+        {
+          "frame": 12,
+          "bbox": [
+            26,
+            25,
+            152,
+            185
+          ],
+          "visible_pixels": 11667,
+          "touches_edge": false
+        },
+        {
+          "frame": 13,
+          "bbox": [
+            26,
+            24,
+            153,
+            185
+          ],
+          "visible_pixels": 11789,
+          "touches_edge": false
+        },
+        {
+          "frame": 14,
+          "bbox": [
+            26,
+            24,
+            153,
+            184
+          ],
+          "visible_pixels": 11763,
+          "touches_edge": false
+        },
+        {
+          "frame": 15,
+          "bbox": [
+            25,
+            24,
+            152,
+            184
+          ],
+          "visible_pixels": 11747,
+          "touches_edge": false
+        },
+        {
+          "frame": 16,
+          "bbox": [
+            25,
+            24,
+            152,
+            184
+          ],
+          "visible_pixels": 11742,
+          "touches_edge": false
+        },
+        {
+          "frame": 17,
+          "bbox": [
+            25,
+            24,
+            152,
+            184
+          ],
+          "visible_pixels": 11735,
+          "touches_edge": false
+        },
+        {
+          "frame": 18,
+          "bbox": [
+            25,
+            24,
+            152,
+            184
+          ],
+          "visible_pixels": 11728,
           "touches_edge": false
         }
-      ],
-      "errors": [],
-      "warnings": [],
-      "status": "passed"
+      ]
     },
     {
       "file": "warrior_cherry_idle_right.png",
       "mode": "RGBA",
       "size": [
-        768,
+        3456,
         192
       ],
-      "frames": 4,
+      "frames": 18,
       "cell_size": [
         192,
         192
@@ -236,58 +1343,427 @@
         0,
         255
       ],
-      "transparent_pixels": 105959,
-      "partially_transparent_pixels": 10521,
-      "green_spill_pixels": 0,
+      "transparent_pixels": 461982,
+      "partially_transparent_pixels": 27858,
       "frames_detail": [
         {
           "frame": 1,
           "bbox": [
-            38,
-            6,
-            154,
-            184
+            22,
+            25,
+            137,
+            185
           ],
-          "visible_pixels": 9595,
+          "visible_pixels": 11340,
           "touches_edge": false
         },
         {
           "frame": 2,
           "bbox": [
-            38,
-            6,
-            154,
+            22,
+            25,
+            136,
             184
           ],
-          "visible_pixels": 9579,
+          "visible_pixels": 11219,
           "touches_edge": false
         },
         {
           "frame": 3,
           "bbox": [
-            38,
-            6,
-            154,
+            22,
+            25,
+            136,
             184
           ],
-          "visible_pixels": 9592,
+          "visible_pixels": 11238,
           "touches_edge": false
         },
         {
           "frame": 4,
           "bbox": [
-            38,
-            6,
-            154,
+            22,
+            26,
+            136,
+            185
+          ],
+          "visible_pixels": 11248,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            21,
+            26,
+            135,
+            185
+          ],
+          "visible_pixels": 11149,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            21,
+            26,
+            135,
+            185
+          ],
+          "visible_pixels": 11166,
+          "touches_edge": false
+        },
+        {
+          "frame": 7,
+          "bbox": [
+            22,
+            26,
+            136,
+            185
+          ],
+          "visible_pixels": 11172,
+          "touches_edge": false
+        },
+        {
+          "frame": 8,
+          "bbox": [
+            23,
+            26,
+            136,
+            185
+          ],
+          "visible_pixels": 11172,
+          "touches_edge": false
+        },
+        {
+          "frame": 9,
+          "bbox": [
+            23,
+            26,
+            136,
+            185
+          ],
+          "visible_pixels": 11177,
+          "touches_edge": false
+        },
+        {
+          "frame": 10,
+          "bbox": [
+            22,
+            26,
+            135,
+            185
+          ],
+          "visible_pixels": 11180,
+          "touches_edge": false
+        },
+        {
+          "frame": 11,
+          "bbox": [
+            22,
+            26,
+            135,
+            185
+          ],
+          "visible_pixels": 11184,
+          "touches_edge": false
+        },
+        {
+          "frame": 12,
+          "bbox": [
+            22,
+            26,
+            136,
+            185
+          ],
+          "visible_pixels": 11173,
+          "touches_edge": false
+        },
+        {
+          "frame": 13,
+          "bbox": [
+            22,
+            26,
+            136,
+            185
+          ],
+          "visible_pixels": 11170,
+          "touches_edge": false
+        },
+        {
+          "frame": 14,
+          "bbox": [
+            22,
+            26,
+            136,
+            185
+          ],
+          "visible_pixels": 11158,
+          "touches_edge": false
+        },
+        {
+          "frame": 15,
+          "bbox": [
+            22,
+            26,
+            136,
+            185
+          ],
+          "visible_pixels": 11145,
+          "touches_edge": false
+        },
+        {
+          "frame": 16,
+          "bbox": [
+            22,
+            26,
+            136,
+            185
+          ],
+          "visible_pixels": 11234,
+          "touches_edge": false
+        },
+        {
+          "frame": 17,
+          "bbox": [
+            22,
+            25,
+            136,
             184
           ],
-          "visible_pixels": 9561,
+          "visible_pixels": 11227,
+          "touches_edge": false
+        },
+        {
+          "frame": 18,
+          "bbox": [
+            22,
+            25,
+            136,
+            184
+          ],
+          "visible_pixels": 11218,
           "touches_edge": false
         }
+      ]
+    },
+    {
+      "file": "warrior_cherry_idle_down_right.png",
+      "mode": "RGBA",
+      "size": [
+        3456,
+        192
       ],
-      "errors": [],
-      "warnings": [],
-      "status": "passed"
+      "frames": 18,
+      "cell_size": [
+        192,
+        192
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 430112,
+      "partially_transparent_pixels": 34310,
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            25,
+            25,
+            154,
+            185
+          ],
+          "visible_pixels": 12982,
+          "touches_edge": false
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            25,
+            25,
+            154,
+            185
+          ],
+          "visible_pixels": 12981,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            25,
+            25,
+            154,
+            185
+          ],
+          "visible_pixels": 12978,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            25,
+            25,
+            153,
+            185
+          ],
+          "visible_pixels": 12991,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            25,
+            25,
+            153,
+            185
+          ],
+          "visible_pixels": 13007,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            25,
+            25,
+            153,
+            185
+          ],
+          "visible_pixels": 13022,
+          "touches_edge": false
+        },
+        {
+          "frame": 7,
+          "bbox": [
+            25,
+            25,
+            153,
+            184
+          ],
+          "visible_pixels": 12920,
+          "touches_edge": false
+        },
+        {
+          "frame": 8,
+          "bbox": [
+            25,
+            25,
+            153,
+            184
+          ],
+          "visible_pixels": 12928,
+          "touches_edge": false
+        },
+        {
+          "frame": 9,
+          "bbox": [
+            25,
+            25,
+            153,
+            184
+          ],
+          "visible_pixels": 12941,
+          "touches_edge": false
+        },
+        {
+          "frame": 10,
+          "bbox": [
+            25,
+            25,
+            153,
+            185
+          ],
+          "visible_pixels": 12924,
+          "touches_edge": false
+        },
+        {
+          "frame": 11,
+          "bbox": [
+            25,
+            25,
+            153,
+            184
+          ],
+          "visible_pixels": 12914,
+          "touches_edge": false
+        },
+        {
+          "frame": 12,
+          "bbox": [
+            25,
+            25,
+            153,
+            184
+          ],
+          "visible_pixels": 12909,
+          "touches_edge": false
+        },
+        {
+          "frame": 13,
+          "bbox": [
+            25,
+            25,
+            153,
+            184
+          ],
+          "visible_pixels": 12903,
+          "touches_edge": false
+        },
+        {
+          "frame": 14,
+          "bbox": [
+            25,
+            25,
+            154,
+            185
+          ],
+          "visible_pixels": 13036,
+          "touches_edge": false
+        },
+        {
+          "frame": 15,
+          "bbox": [
+            25,
+            25,
+            154,
+            185
+          ],
+          "visible_pixels": 13025,
+          "touches_edge": false
+        },
+        {
+          "frame": 16,
+          "bbox": [
+            24,
+            25,
+            153,
+            185
+          ],
+          "visible_pixels": 13000,
+          "touches_edge": false
+        },
+        {
+          "frame": 17,
+          "bbox": [
+            25,
+            25,
+            154,
+            185
+          ],
+          "visible_pixels": 12993,
+          "touches_edge": false
+        },
+        {
+          "frame": 18,
+          "bbox": [
+            25,
+            25,
+            154,
+            185
+          ],
+          "visible_pixels": 12986,
+          "touches_edge": false
+        }
+      ]
     },
     {
       "file": "warrior_cherry_walk_down.png",
@@ -305,83 +1781,79 @@
         0,
         255
       ],
-      "transparent_pixels": 158044,
-      "partially_transparent_pixels": 16940,
-      "green_spill_pixels": 0,
+      "transparent_pixels": 152046,
+      "partially_transparent_pixels": 10579,
       "frames_detail": [
         {
           "frame": 1,
           "bbox": [
-            42,
-            6,
-            151,
+            27,
+            23,
+            152,
             184
           ],
-          "visible_pixels": 9630,
+          "visible_pixels": 11670,
           "touches_edge": false
         },
         {
           "frame": 2,
           "bbox": [
-            41,
-            6,
-            152,
+            30,
+            25,
+            154,
             184
           ],
-          "visible_pixels": 10057,
+          "visible_pixels": 11279,
           "touches_edge": false
         },
         {
           "frame": 3,
           "bbox": [
-            42,
-            6,
-            151,
+            29,
+            23,
+            154,
             184
           ],
-          "visible_pixels": 9661,
+          "visible_pixels": 11647,
           "touches_edge": false
         },
         {
           "frame": 4,
           "bbox": [
-            43,
-            6,
-            149,
+            28,
+            24,
+            152,
             184
           ],
-          "visible_pixels": 9374,
+          "visible_pixels": 11473,
           "touches_edge": false
         },
         {
           "frame": 5,
           "bbox": [
-            39,
-            6,
+            29,
+            24,
             153,
             184
           ],
-          "visible_pixels": 10308,
+          "visible_pixels": 11481,
           "touches_edge": false
         },
         {
           "frame": 6,
           "bbox": [
-            42,
-            6,
-            150,
+            29,
+            23,
+            154,
             184
           ],
-          "visible_pixels": 9454,
+          "visible_pixels": 11588,
           "touches_edge": false
         }
-      ],
-      "errors": [],
-      "warnings": [],
-      "status": "passed"
+      ]
     },
     {
-      "file": "warrior_cherry_walk_up.png",
+      "file": "warrior_cherry_walk_down_left.png",
       "mode": "RGBA",
       "size": [
         1152,
@@ -396,80 +1868,76 @@
         0,
         255
       ],
-      "transparent_pixels": 164907,
-      "partially_transparent_pixels": 16963,
-      "green_spill_pixels": 0,
+      "transparent_pixels": 150769,
+      "partially_transparent_pixels": 9750,
       "frames_detail": [
         {
           "frame": 1,
           "bbox": [
-            43,
-            6,
-            149,
-            184
+            59,
+            25,
+            178,
+            185
           ],
-          "visible_pixels": 8440,
+          "visible_pixels": 11552,
           "touches_edge": false
         },
         {
           "frame": 2,
           "bbox": [
-            44,
-            6,
-            148,
-            184
+            58,
+            25,
+            180,
+            185
           ],
-          "visible_pixels": 8477,
+          "visible_pixels": 12089,
           "touches_edge": false
         },
         {
           "frame": 3,
           "bbox": [
-            43,
-            6,
-            149,
+            60,
+            24,
+            178,
             184
           ],
-          "visible_pixels": 8402,
+          "visible_pixels": 11602,
           "touches_edge": false
         },
         {
           "frame": 4,
           "bbox": [
-            44,
-            6,
-            148,
+            60,
+            24,
+            181,
             184
           ],
-          "visible_pixels": 8682,
+          "visible_pixels": 11518,
           "touches_edge": false
         },
         {
           "frame": 5,
           "bbox": [
-            44,
-            6,
-            148,
+            59,
+            24,
+            185,
             184
           ],
-          "visible_pixels": 8768,
+          "visible_pixels": 11804,
           "touches_edge": false
         },
         {
           "frame": 6,
           "bbox": [
-            44,
-            6,
-            148,
-            184
+            58,
+            25,
+            185,
+            185
           ],
-          "visible_pixels": 8583,
+          "visible_pixels": 11850,
           "touches_edge": false
         }
-      ],
-      "errors": [],
-      "warnings": [],
-      "status": "passed"
+      ]
     },
     {
       "file": "warrior_cherry_walk_left.png",
@@ -487,80 +1955,337 @@
         0,
         255
       ],
-      "transparent_pixels": 157814,
-      "partially_transparent_pixels": 16306,
-      "green_spill_pixels": 0,
+      "transparent_pixels": 153386,
+      "partially_transparent_pixels": 10468,
       "frames_detail": [
         {
           "frame": 1,
           "bbox": [
-            36,
-            6,
-            156,
+            60,
+            26,
+            181,
+            185
+          ],
+          "visible_pixels": 11303,
+          "touches_edge": false
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            59,
+            23,
+            183,
+            185
+          ],
+          "visible_pixels": 11378,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            60,
+            24,
+            185,
             184
           ],
-          "visible_pixels": 9941,
+          "visible_pixels": 11363,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            60,
+            26,
+            184,
+            185
+          ],
+          "visible_pixels": 11305,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            60,
+            23,
+            184,
+            184
+          ],
+          "visible_pixels": 11278,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            60,
+            26,
+            184,
+            185
+          ],
+          "visible_pixels": 11171,
+          "touches_edge": false
+        }
+      ]
+    },
+    {
+      "file": "warrior_cherry_walk_up_left.png",
+      "mode": "RGBA",
+      "size": [
+        1152,
+        192
+      ],
+      "frames": 6,
+      "cell_size": [
+        192,
+        192
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 151221,
+      "partially_transparent_pixels": 10690,
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            48,
+            23,
+            176,
+            185
+          ],
+          "visible_pixels": 12059,
+          "touches_edge": false
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            49,
+            24,
+            176,
+            185
+          ],
+          "visible_pixels": 11322,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            49,
+            25,
+            179,
+            185
+          ],
+          "visible_pixels": 11365,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            48,
+            25,
+            179,
+            185
+          ],
+          "visible_pixels": 11733,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            46,
+            24,
+            183,
+            185
+          ],
+          "visible_pixels": 11919,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            48,
+            24,
+            183,
+            185
+          ],
+          "visible_pixels": 11565,
+          "touches_edge": false
+        }
+      ]
+    },
+    {
+      "file": "warrior_cherry_walk_up.png",
+      "mode": "RGBA",
+      "size": [
+        1152,
+        192
+      ],
+      "frames": 6,
+      "cell_size": [
+        192,
+        192
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 154402,
+      "partially_transparent_pixels": 10745,
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            37,
+            24,
+            156,
+            185
+          ],
+          "visible_pixels": 10968,
           "touches_edge": false
         },
         {
           "frame": 2,
           "bbox": [
             37,
-            6,
-            156,
-            184
+            23,
+            157,
+            185
           ],
-          "visible_pixels": 9532,
+          "visible_pixels": 11096,
           "touches_edge": false
         },
         {
           "frame": 3,
           "bbox": [
-            36,
-            6,
+            37,
+            24,
             156,
             184
           ],
-          "visible_pixels": 9619,
+          "visible_pixels": 10977,
           "touches_edge": false
         },
         {
           "frame": 4,
           "bbox": [
-            36,
-            6,
-            157,
+            35,
+            23,
+            155,
             184
           ],
-          "visible_pixels": 10128,
+          "visible_pixels": 11144,
           "touches_edge": false
         },
         {
           "frame": 5,
           "bbox": [
-            37,
-            6,
-            156,
-            184
+            34,
+            23,
+            154,
+            185
           ],
-          "visible_pixels": 9507,
+          "visible_pixels": 11448,
           "touches_edge": false
         },
         {
           "frame": 6,
           "bbox": [
-            36,
-            6,
-            157,
+            35,
+            23,
+            155,
             184
           ],
-          "visible_pixels": 9971,
+          "visible_pixels": 11149,
           "touches_edge": false
         }
+      ]
+    },
+    {
+      "file": "warrior_cherry_walk_up_right.png",
+      "mode": "RGBA",
+      "size": [
+        1152,
+        192
       ],
-      "errors": [],
-      "warnings": [],
-      "status": "passed"
+      "frames": 6,
+      "cell_size": [
+        192,
+        192
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 151221,
+      "partially_transparent_pixels": 10690,
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            17,
+            23,
+            145,
+            185
+          ],
+          "visible_pixels": 12059,
+          "touches_edge": false
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            17,
+            24,
+            144,
+            185
+          ],
+          "visible_pixels": 11322,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            14,
+            25,
+            144,
+            185
+          ],
+          "visible_pixels": 11365,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            13,
+            25,
+            144,
+            185
+          ],
+          "visible_pixels": 11733,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            10,
+            24,
+            147,
+            185
+          ],
+          "visible_pixels": 11919,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            10,
+            24,
+            145,
+            185
+          ],
+          "visible_pixels": 11565,
+          "touches_edge": false
+        }
+      ]
     },
     {
       "file": "warrior_cherry_walk_right.png",
@@ -578,80 +2303,163 @@
         0,
         255
       ],
-      "transparent_pixels": 157319,
-      "partially_transparent_pixels": 17536,
-      "green_spill_pixels": 0,
+      "transparent_pixels": 150669,
+      "partially_transparent_pixels": 10617,
       "frames_detail": [
         {
           "frame": 1,
           "bbox": [
-            35,
-            6,
-            157,
-            184
+            9,
+            24,
+            135,
+            185
           ],
-          "visible_pixels": 9748,
+          "visible_pixels": 11976,
           "touches_edge": false
         },
         {
           "frame": 2,
           "bbox": [
-            36,
-            6,
-            156,
-            184
+            9,
+            24,
+            134,
+            185
           ],
-          "visible_pixels": 9829,
+          "visible_pixels": 11586,
           "touches_edge": false
         },
         {
           "frame": 3,
           "bbox": [
-            35,
-            6,
-            157,
+            8,
+            24,
+            133,
             184
           ],
-          "visible_pixels": 9861,
+          "visible_pixels": 11532,
           "touches_edge": false
         },
         {
           "frame": 4,
           "bbox": [
-            35,
             6,
-            157,
-            184
+            24,
+            134,
+            185
           ],
-          "visible_pixels": 9741,
+          "visible_pixels": 12025,
           "touches_edge": false
         },
         {
           "frame": 5,
           "bbox": [
-            36,
             6,
-            157,
-            184
+            24,
+            133,
+            185
           ],
-          "visible_pixels": 9825,
+          "visible_pixels": 11666,
           "touches_edge": false
         },
         {
           "frame": 6,
           "bbox": [
-            36,
             6,
-            157,
-            184
+            24,
+            132,
+            185
           ],
-          "visible_pixels": 9920,
+          "visible_pixels": 11730,
           "touches_edge": false
         }
+      ]
+    },
+    {
+      "file": "warrior_cherry_walk_down_right.png",
+      "mode": "RGBA",
+      "size": [
+        1152,
+        192
       ],
-      "errors": [],
-      "warnings": [],
-      "status": "passed"
+      "frames": 6,
+      "cell_size": [
+        192,
+        192
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 152267,
+      "partially_transparent_pixels": 9850,
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            17,
+            25,
+            132,
+            185
+          ],
+          "visible_pixels": 11146,
+          "touches_edge": false
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            13,
+            25,
+            133,
+            184
+          ],
+          "visible_pixels": 11640,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            14,
+            25,
+            134,
+            185
+          ],
+          "visible_pixels": 11499,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            12,
+            24,
+            132,
+            184
+          ],
+          "visible_pixels": 11283,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            9,
+            24,
+            132,
+            185
+          ],
+          "visible_pixels": 11613,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            8,
+            25,
+            132,
+            185
+          ],
+          "visible_pixels": 11736,
+          "touches_edge": false
+        }
+      ]
     },
     {
       "file": "warrior_cherry_melee_down.png",
@@ -669,83 +2477,79 @@
         0,
         255
       ],
-      "transparent_pixels": 158251,
-      "partially_transparent_pixels": 15419,
-      "green_spill_pixels": 0,
+      "transparent_pixels": 143038,
+      "partially_transparent_pixels": 11757,
       "frames_detail": [
         {
           "frame": 1,
           "bbox": [
-            41,
-            6,
-            151,
-            184
+            17,
+            26,
+            153,
+            185
           ],
-          "visible_pixels": 10227,
+          "visible_pixels": 12643,
           "touches_edge": false
         },
         {
           "frame": 2,
           "bbox": [
-            39,
-            6,
-            153,
+            18,
+            25,
+            154,
             184
           ],
-          "visible_pixels": 10181,
+          "visible_pixels": 12781,
           "touches_edge": false
         },
         {
           "frame": 3,
           "bbox": [
-            34,
-            6,
-            159,
+            17,
+            24,
+            161,
             184
           ],
-          "visible_pixels": 10196,
+          "visible_pixels": 13414,
           "touches_edge": false
         },
         {
           "frame": 4,
           "bbox": [
-            27,
-            6,
-            166,
+            18,
+            24,
+            161,
             184
           ],
-          "visible_pixels": 10097,
+          "visible_pixels": 13337,
           "touches_edge": false
         },
         {
           "frame": 5,
           "bbox": [
-            45,
-            6,
-            148,
+            30,
+            24,
+            159,
             184
           ],
-          "visible_pixels": 9700,
+          "visible_pixels": 12990,
           "touches_edge": false
         },
         {
           "frame": 6,
           "bbox": [
-            40,
-            6,
-            153,
+            28,
+            24,
+            157,
             184
           ],
-          "visible_pixels": 10255,
+          "visible_pixels": 12981,
           "touches_edge": false
         }
-      ],
-      "errors": [],
-      "warnings": [],
-      "status": "passed"
+      ]
     },
     {
-      "file": "warrior_cherry_melee_up.png",
+      "file": "warrior_cherry_melee_down_left.png",
       "mode": "RGBA",
       "size": [
         1152,
@@ -760,80 +2564,76 @@
         0,
         255
       ],
-      "transparent_pixels": 162742,
-      "partially_transparent_pixels": 15319,
-      "green_spill_pixels": 0,
+      "transparent_pixels": 138545,
+      "partially_transparent_pixels": 12115,
       "frames_detail": [
         {
           "frame": 1,
           "bbox": [
-            41,
-            6,
-            152,
+            39,
+            29,
+            187,
             184
           ],
-          "visible_pixels": 9358,
+          "visible_pixels": 13755,
           "touches_edge": false
         },
         {
           "frame": 2,
           "bbox": [
             39,
-            6,
-            153,
+            29,
+            187,
             184
           ],
-          "visible_pixels": 9299,
+          "visible_pixels": 13761,
           "touches_edge": false
         },
         {
           "frame": 3,
           "bbox": [
-            38,
-            6,
-            154,
-            184
+            13,
+            31,
+            188,
+            185
           ],
-          "visible_pixels": 9295,
+          "visible_pixels": 13794,
           "touches_edge": false
         },
         {
           "frame": 4,
           "bbox": [
+            13,
             31,
-            6,
-            162,
-            184
+            188,
+            185
           ],
-          "visible_pixels": 9159,
+          "visible_pixels": 13810,
           "touches_edge": false
         },
         {
           "frame": 5,
           "bbox": [
             35,
-            6,
-            158,
-            184
+            25,
+            171,
+            185
           ],
-          "visible_pixels": 8950,
+          "visible_pixels": 13700,
           "touches_edge": false
         },
         {
           "frame": 6,
           "bbox": [
-            41,
-            6,
-            152,
-            184
+            34,
+            24,
+            171,
+            185
           ],
-          "visible_pixels": 9369,
+          "visible_pixels": 13819,
           "touches_edge": false
         }
-      ],
-      "errors": [],
-      "warnings": [],
-      "status": "passed"
+      ]
     },
     {
       "file": "warrior_cherry_melee_left.png",
@@ -851,80 +2651,337 @@
         0,
         255
       ],
-      "transparent_pixels": 159077,
-      "partially_transparent_pixels": 16115,
-      "green_spill_pixels": 0,
+      "transparent_pixels": 144235,
+      "partially_transparent_pixels": 10583,
       "frames_detail": [
         {
           "frame": 1,
           "bbox": [
-            35,
-            6,
-            158,
+            49,
+            26,
+            183,
             184
           ],
-          "visible_pixels": 9978,
+          "visible_pixels": 12379,
           "touches_edge": false
         },
         {
           "frame": 2,
           "bbox": [
-            37,
-            6,
-            156,
+            49,
+            26,
+            183,
             184
           ],
-          "visible_pixels": 9791,
+          "visible_pixels": 12361,
           "touches_edge": false
         },
         {
           "frame": 3,
           "bbox": [
-            29,
-            6,
-            164,
-            184
+            11,
+            28,
+            188,
+            185
           ],
-          "visible_pixels": 9260,
+          "visible_pixels": 13288,
           "touches_edge": false
         },
         {
           "frame": 4,
           "bbox": [
-            31,
-            6,
-            168,
+            8,
+            30,
+            187,
             184
           ],
-          "visible_pixels": 9372,
+          "visible_pixels": 13136,
           "touches_edge": false
         },
         {
           "frame": 5,
           "bbox": [
-            34,
-            6,
-            158,
-            184
+            37,
+            23,
+            178,
+            185
           ],
-          "visible_pixels": 9616,
+          "visible_pixels": 12892,
           "touches_edge": false
         },
         {
           "frame": 6,
           "bbox": [
             34,
-            6,
-            158,
-            184
+            23,
+            175,
+            185
           ],
-          "visible_pixels": 10010,
+          "visible_pixels": 12893,
           "touches_edge": false
         }
+      ]
+    },
+    {
+      "file": "warrior_cherry_melee_up_left.png",
+      "mode": "RGBA",
+      "size": [
+        1152,
+        192
       ],
-      "errors": [],
-      "warnings": [],
-      "status": "passed"
+      "frames": 6,
+      "cell_size": [
+        192,
+        192
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 153296,
+      "partially_transparent_pixels": 10743,
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            42,
+            25,
+            176,
+            184
+          ],
+          "visible_pixels": 11291,
+          "touches_edge": false
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            42,
+            26,
+            175,
+            185
+          ],
+          "visible_pixels": 11266,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            37,
+            28,
+            176,
+            185
+          ],
+          "visible_pixels": 11265,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            38,
+            28,
+            174,
+            185
+          ],
+          "visible_pixels": 11270,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            33,
+            23,
+            159,
+            184
+          ],
+          "visible_pixels": 11553,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            43,
+            24,
+            164,
+            185
+          ],
+          "visible_pixels": 11243,
+          "touches_edge": false
+        }
+      ]
+    },
+    {
+      "file": "warrior_cherry_melee_up.png",
+      "mode": "RGBA",
+      "size": [
+        1152,
+        192
+      ],
+      "frames": 6,
+      "cell_size": [
+        192,
+        192
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 148302,
+      "partially_transparent_pixels": 11970,
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            31,
+            29,
+            157,
+            185
+          ],
+          "visible_pixels": 11397,
+          "touches_edge": false
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            31,
+            29,
+            156,
+            185
+          ],
+          "visible_pixels": 11334,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            23,
+            25,
+            159,
+            184
+          ],
+          "visible_pixels": 12497,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            21,
+            25,
+            161,
+            184
+          ],
+          "visible_pixels": 12697,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            31,
+            25,
+            159,
+            184
+          ],
+          "visible_pixels": 12570,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            30,
+            25,
+            155,
+            184
+          ],
+          "visible_pixels": 12387,
+          "touches_edge": false
+        }
+      ]
+    },
+    {
+      "file": "warrior_cherry_melee_up_right.png",
+      "mode": "RGBA",
+      "size": [
+        1152,
+        192
+      ],
+      "frames": 6,
+      "cell_size": [
+        192,
+        192
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 152226,
+      "partially_transparent_pixels": 11328,
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            20,
+            25,
+            147,
+            184
+          ],
+          "visible_pixels": 11239,
+          "touches_edge": false
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            19,
+            25,
+            147,
+            184
+          ],
+          "visible_pixels": 11473,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            18,
+            29,
+            155,
+            185
+          ],
+          "visible_pixels": 11341,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            18,
+            28,
+            155,
+            184
+          ],
+          "visible_pixels": 11488,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            33,
+            23,
+            159,
+            185
+          ],
+          "visible_pixels": 11899,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            28,
+            25,
+            151,
+            185
+          ],
+          "visible_pixels": 11518,
+          "touches_edge": false
+        }
+      ]
     },
     {
       "file": "warrior_cherry_melee_right.png",
@@ -942,89 +2999,172 @@
         0,
         255
       ],
-      "transparent_pixels": 160392,
-      "partially_transparent_pixels": 14512,
-      "green_spill_pixels": 0,
+      "transparent_pixels": 148457,
+      "partially_transparent_pixels": 10747,
       "frames_detail": [
         {
           "frame": 1,
           "bbox": [
-            39,
-            6,
-            154,
-            184
+            8,
+            28,
+            138,
+            185
           ],
-          "visible_pixels": 9272,
+          "visible_pixels": 12122,
           "touches_edge": false
         },
         {
           "frame": 2,
           "bbox": [
-            49,
-            6,
-            144,
-            184
+            7,
+            28,
+            137,
+            185
           ],
-          "visible_pixels": 9251,
+          "visible_pixels": 12122,
           "touches_edge": false
         },
         {
           "frame": 3,
           "bbox": [
-            26,
             6,
-            166,
-            184
+            35,
+            174,
+            185
           ],
-          "visible_pixels": 9591,
+          "visible_pixels": 12244,
           "touches_edge": false
         },
         {
           "frame": 4,
           "bbox": [
-            23,
             6,
-            170,
+            35,
+            173,
             184
           ],
-          "visible_pixels": 10016,
+          "visible_pixels": 12102,
           "touches_edge": false
         },
         {
           "frame": 5,
           "bbox": [
-            26,
-            6,
-            166,
-            184
+            17,
+            25,
+            140,
+            185
           ],
-          "visible_pixels": 9984,
+          "visible_pixels": 12220,
           "touches_edge": false
         },
         {
           "frame": 6,
           "bbox": [
-            39,
-            6,
-            154,
+            20,
+            24,
+            139,
             184
           ],
-          "visible_pixels": 9248,
+          "visible_pixels": 11917,
           "touches_edge": false
         }
+      ]
+    },
+    {
+      "file": "warrior_cherry_melee_down_right.png",
+      "mode": "RGBA",
+      "size": [
+        1152,
+        192
       ],
-      "errors": [],
-      "warnings": [],
-      "status": "passed"
+      "frames": 6,
+      "cell_size": [
+        192,
+        192
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 139798,
+      "partially_transparent_pixels": 11824,
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            8,
+            29,
+            151,
+            185
+          ],
+          "visible_pixels": 13547,
+          "touches_edge": false
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            7,
+            30,
+            151,
+            185
+          ],
+          "visible_pixels": 13525,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            5,
+            31,
+            171,
+            184
+          ],
+          "visible_pixels": 13232,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            4,
+            32,
+            171,
+            185
+          ],
+          "visible_pixels": 13340,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            21,
+            24,
+            158,
+            184
+          ],
+          "visible_pixels": 13956,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            22,
+            23,
+            157,
+            184
+          ],
+          "visible_pixels": 13786,
+          "touches_edge": false
+        }
+      ]
     },
     {
       "file": "warrior_cherry_ranged_down.png",
       "mode": "RGBA",
       "size": [
-        1152,
+        1536,
         192
       ],
-      "frames": 6,
+      "frames": 8,
       "cell_size": [
         192,
         192
@@ -1033,180 +3173,216 @@
         0,
         255
       ],
-      "transparent_pixels": 158975,
-      "partially_transparent_pixels": 14923,
-      "green_spill_pixels": 0,
+      "transparent_pixels": 191849,
+      "partially_transparent_pixels": 16596,
       "frames_detail": [
         {
           "frame": 1,
           "bbox": [
-            38,
-            6,
-            154,
-            184
-          ],
-          "visible_pixels": 10343,
-          "touches_edge": false
-        },
-        {
-          "frame": 2,
-          "bbox": [
-            45,
-            6,
-            148,
-            184
-          ],
-          "visible_pixels": 9943,
-          "touches_edge": false
-        },
-        {
-          "frame": 3,
-          "bbox": [
-            39,
-            6,
-            154,
-            184
-          ],
-          "visible_pixels": 9912,
-          "touches_edge": false
-        },
-        {
-          "frame": 4,
-          "bbox": [
-            45,
-            6,
-            148,
-            184
-          ],
-          "visible_pixels": 9807,
-          "touches_edge": false
-        },
-        {
-          "frame": 5,
-          "bbox": [
-            45,
-            6,
-            147,
-            184
-          ],
-          "visible_pixels": 9787,
-          "touches_edge": false
-        },
-        {
-          "frame": 6,
-          "bbox": [
-            40,
-            6,
-            152,
-            184
-          ],
-          "visible_pixels": 10157,
-          "touches_edge": false
-        }
-      ],
-      "errors": [],
-      "warnings": [],
-      "status": "passed"
-    },
-    {
-      "file": "warrior_cherry_ranged_up.png",
-      "mode": "RGBA",
-      "size": [
-        1152,
-        192
-      ],
-      "frames": 6,
-      "cell_size": [
-        192,
-        192
-      ],
-      "alpha_extrema": [
-        0,
-        255
-      ],
-      "transparent_pixels": 163010,
-      "partially_transparent_pixels": 16166,
-      "green_spill_pixels": 0,
-      "frames_detail": [
-        {
-          "frame": 1,
-          "bbox": [
-            41,
-            6,
-            151,
-            184
-          ],
-          "visible_pixels": 9235,
-          "touches_edge": false
-        },
-        {
-          "frame": 2,
-          "bbox": [
-            48,
-            6,
-            144,
-            184
-          ],
-          "visible_pixels": 9089,
-          "touches_edge": false
-        },
-        {
-          "frame": 3,
-          "bbox": [
-            43,
-            6,
-            150,
-            184
-          ],
-          "visible_pixels": 9256,
-          "touches_edge": false
-        },
-        {
-          "frame": 4,
-          "bbox": [
-            34,
-            6,
+            20,
+            24,
             158,
             184
           ],
-          "visible_pixels": 9101,
+          "visible_pixels": 13009,
+          "touches_edge": false
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            24,
+            32,
+            187,
+            185
+          ],
+          "visible_pixels": 13066,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            17,
+            28,
+            186,
+            184
+          ],
+          "visible_pixels": 13240,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            35,
+            28,
+            176,
+            184
+          ],
+          "visible_pixels": 12375,
           "touches_edge": false
         },
         {
           "frame": 5,
           "bbox": [
-            37,
-            6,
-            155,
-            184
+            20,
+            25,
+            161,
+            185
           ],
-          "visible_pixels": 9044,
+          "visible_pixels": 12895,
           "touches_edge": false
         },
         {
           "frame": 6,
           "bbox": [
-            42,
-            6,
-            151,
+            17,
+            28,
+            157,
             184
           ],
-          "visible_pixels": 9257,
+          "visible_pixels": 12337,
+          "touches_edge": false
+        },
+        {
+          "frame": 7,
+          "bbox": [
+            8,
+            34,
+            173,
+            184
+          ],
+          "visible_pixels": 12744,
+          "touches_edge": false
+        },
+        {
+          "frame": 8,
+          "bbox": [
+            5,
+            31,
+            171,
+            184
+          ],
+          "visible_pixels": 13397,
           "touches_edge": false
         }
+      ]
+    },
+    {
+      "file": "warrior_cherry_ranged_down_left.png",
+      "mode": "RGBA",
+      "size": [
+        1536,
+        192
       ],
-      "errors": [],
-      "warnings": [],
-      "status": "passed"
+      "frames": 8,
+      "cell_size": [
+        192,
+        192
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 191849,
+      "partially_transparent_pixels": 16596,
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            24,
+            32,
+            187,
+            185
+          ],
+          "visible_pixels": 13066,
+          "touches_edge": false
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            17,
+            28,
+            186,
+            184
+          ],
+          "visible_pixels": 13240,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            35,
+            28,
+            176,
+            184
+          ],
+          "visible_pixels": 12375,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            20,
+            25,
+            161,
+            185
+          ],
+          "visible_pixels": 12895,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            17,
+            28,
+            157,
+            184
+          ],
+          "visible_pixels": 12337,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            8,
+            34,
+            173,
+            184
+          ],
+          "visible_pixels": 12744,
+          "touches_edge": false
+        },
+        {
+          "frame": 7,
+          "bbox": [
+            5,
+            31,
+            171,
+            184
+          ],
+          "visible_pixels": 13397,
+          "touches_edge": false
+        },
+        {
+          "frame": 8,
+          "bbox": [
+            20,
+            24,
+            158,
+            184
+          ],
+          "visible_pixels": 13009,
+          "touches_edge": false
+        }
+      ]
     },
     {
       "file": "warrior_cherry_ranged_left.png",
       "mode": "RGBA",
       "size": [
-        1152,
+        1536,
         192
       ],
-      "frames": 6,
+      "frames": 8,
       "cell_size": [
         192,
         192
@@ -1215,89 +3391,434 @@
         0,
         255
       ],
-      "transparent_pixels": 159692,
-      "partially_transparent_pixels": 16360,
-      "green_spill_pixels": 0,
+      "transparent_pixels": 191849,
+      "partially_transparent_pixels": 16596,
       "frames_detail": [
         {
           "frame": 1,
           "bbox": [
-            35,
-            6,
-            157,
+            17,
+            28,
+            186,
             184
           ],
-          "visible_pixels": 9664,
+          "visible_pixels": 13240,
           "touches_edge": false
         },
         {
           "frame": 2,
           "bbox": [
-            49,
-            6,
-            144,
+            35,
+            28,
+            176,
             184
           ],
-          "visible_pixels": 9277,
+          "visible_pixels": 12375,
           "touches_edge": false
         },
         {
           "frame": 3,
           "bbox": [
             20,
-            6,
-            172,
-            184
+            25,
+            161,
+            185
           ],
-          "visible_pixels": 9526,
+          "visible_pixels": 12895,
           "touches_edge": false
         },
         {
           "frame": 4,
           "bbox": [
-            16,
-            6,
-            176,
+            17,
+            28,
+            157,
             184
           ],
-          "visible_pixels": 9577,
+          "visible_pixels": 12337,
           "touches_edge": false
         },
         {
           "frame": 5,
           "bbox": [
-            25,
-            6,
-            168,
+            8,
+            34,
+            173,
             184
           ],
-          "visible_pixels": 9521,
+          "visible_pixels": 12744,
           "touches_edge": false
         },
         {
           "frame": 6,
           "bbox": [
+            5,
+            31,
+            171,
+            184
+          ],
+          "visible_pixels": 13397,
+          "touches_edge": false
+        },
+        {
+          "frame": 7,
+          "bbox": [
+            20,
+            24,
+            158,
+            184
+          ],
+          "visible_pixels": 13009,
+          "touches_edge": false
+        },
+        {
+          "frame": 8,
+          "bbox": [
+            24,
+            32,
+            187,
+            185
+          ],
+          "visible_pixels": 13066,
+          "touches_edge": false
+        }
+      ]
+    },
+    {
+      "file": "warrior_cherry_ranged_up_left.png",
+      "mode": "RGBA",
+      "size": [
+        1536,
+        192
+      ],
+      "frames": 8,
+      "cell_size": [
+        192,
+        192
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 191849,
+      "partially_transparent_pixels": 16596,
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
             35,
-            6,
+            28,
+            176,
+            184
+          ],
+          "visible_pixels": 12375,
+          "touches_edge": false
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            20,
+            25,
+            161,
+            185
+          ],
+          "visible_pixels": 12895,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            17,
+            28,
             157,
             184
           ],
-          "visible_pixels": 9671,
+          "visible_pixels": 12337,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            8,
+            34,
+            173,
+            184
+          ],
+          "visible_pixels": 12744,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            5,
+            31,
+            171,
+            184
+          ],
+          "visible_pixels": 13397,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            20,
+            24,
+            158,
+            184
+          ],
+          "visible_pixels": 13009,
+          "touches_edge": false
+        },
+        {
+          "frame": 7,
+          "bbox": [
+            24,
+            32,
+            187,
+            185
+          ],
+          "visible_pixels": 13066,
+          "touches_edge": false
+        },
+        {
+          "frame": 8,
+          "bbox": [
+            17,
+            28,
+            186,
+            184
+          ],
+          "visible_pixels": 13240,
           "touches_edge": false
         }
+      ]
+    },
+    {
+      "file": "warrior_cherry_ranged_up.png",
+      "mode": "RGBA",
+      "size": [
+        1536,
+        192
       ],
-      "errors": [],
-      "warnings": [],
-      "status": "passed"
+      "frames": 8,
+      "cell_size": [
+        192,
+        192
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 191849,
+      "partially_transparent_pixels": 16596,
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            20,
+            25,
+            161,
+            185
+          ],
+          "visible_pixels": 12895,
+          "touches_edge": false
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            17,
+            28,
+            157,
+            184
+          ],
+          "visible_pixels": 12337,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            8,
+            34,
+            173,
+            184
+          ],
+          "visible_pixels": 12744,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            5,
+            31,
+            171,
+            184
+          ],
+          "visible_pixels": 13397,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            20,
+            24,
+            158,
+            184
+          ],
+          "visible_pixels": 13009,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            24,
+            32,
+            187,
+            185
+          ],
+          "visible_pixels": 13066,
+          "touches_edge": false
+        },
+        {
+          "frame": 7,
+          "bbox": [
+            17,
+            28,
+            186,
+            184
+          ],
+          "visible_pixels": 13240,
+          "touches_edge": false
+        },
+        {
+          "frame": 8,
+          "bbox": [
+            35,
+            28,
+            176,
+            184
+          ],
+          "visible_pixels": 12375,
+          "touches_edge": false
+        }
+      ]
+    },
+    {
+      "file": "warrior_cherry_ranged_up_right.png",
+      "mode": "RGBA",
+      "size": [
+        1536,
+        192
+      ],
+      "frames": 8,
+      "cell_size": [
+        192,
+        192
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 191849,
+      "partially_transparent_pixels": 16596,
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            17,
+            28,
+            157,
+            184
+          ],
+          "visible_pixels": 12337,
+          "touches_edge": false
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            8,
+            34,
+            173,
+            184
+          ],
+          "visible_pixels": 12744,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            5,
+            31,
+            171,
+            184
+          ],
+          "visible_pixels": 13397,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            20,
+            24,
+            158,
+            184
+          ],
+          "visible_pixels": 13009,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            24,
+            32,
+            187,
+            185
+          ],
+          "visible_pixels": 13066,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            17,
+            28,
+            186,
+            184
+          ],
+          "visible_pixels": 13240,
+          "touches_edge": false
+        },
+        {
+          "frame": 7,
+          "bbox": [
+            35,
+            28,
+            176,
+            184
+          ],
+          "visible_pixels": 12375,
+          "touches_edge": false
+        },
+        {
+          "frame": 8,
+          "bbox": [
+            20,
+            25,
+            161,
+            185
+          ],
+          "visible_pixels": 12895,
+          "touches_edge": false
+        }
+      ]
     },
     {
       "file": "warrior_cherry_ranged_right.png",
       "mode": "RGBA",
       "size": [
-        1152,
+        1536,
         192
       ],
-      "frames": 6,
+      "frames": 8,
       "cell_size": [
         192,
         192
@@ -1306,80 +3827,207 @@
         0,
         255
       ],
-      "transparent_pixels": 160629,
-      "partially_transparent_pixels": 15838,
-      "green_spill_pixels": 0,
+      "transparent_pixels": 191849,
+      "partially_transparent_pixels": 16596,
       "frames_detail": [
         {
           "frame": 1,
           "bbox": [
-            40,
-            6,
-            153,
+            8,
+            34,
+            173,
             184
           ],
-          "visible_pixels": 9384,
+          "visible_pixels": 12744,
           "touches_edge": false
         },
         {
           "frame": 2,
           "bbox": [
-            52,
-            6,
-            141,
+            5,
+            31,
+            171,
             184
           ],
-          "visible_pixels": 9029,
+          "visible_pixels": 13397,
           "touches_edge": false
         },
         {
           "frame": 3,
           "bbox": [
-            25,
-            6,
-            167,
+            20,
+            24,
+            158,
             184
           ],
-          "visible_pixels": 9425,
+          "visible_pixels": 13009,
           "touches_edge": false
         },
         {
           "frame": 4,
           "bbox": [
-            15,
-            6,
-            178,
-            184
+            24,
+            32,
+            187,
+            185
           ],
-          "visible_pixels": 9540,
+          "visible_pixels": 13066,
           "touches_edge": false
         },
         {
           "frame": 5,
           "bbox": [
-            20,
-            6,
-            173,
+            17,
+            28,
+            186,
             184
           ],
-          "visible_pixels": 9541,
+          "visible_pixels": 13240,
           "touches_edge": false
         },
         {
           "frame": 6,
           "bbox": [
-            39,
-            6,
-            153,
+            35,
+            28,
+            176,
             184
           ],
-          "visible_pixels": 9439,
+          "visible_pixels": 12375,
+          "touches_edge": false
+        },
+        {
+          "frame": 7,
+          "bbox": [
+            20,
+            25,
+            161,
+            185
+          ],
+          "visible_pixels": 12895,
+          "touches_edge": false
+        },
+        {
+          "frame": 8,
+          "bbox": [
+            17,
+            28,
+            157,
+            184
+          ],
+          "visible_pixels": 12337,
           "touches_edge": false
         }
+      ]
+    },
+    {
+      "file": "warrior_cherry_ranged_down_right.png",
+      "mode": "RGBA",
+      "size": [
+        1536,
+        192
       ],
-      "errors": [],
-      "warnings": [],
-      "status": "passed"
+      "frames": 8,
+      "cell_size": [
+        192,
+        192
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 191849,
+      "partially_transparent_pixels": 16596,
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            5,
+            31,
+            171,
+            184
+          ],
+          "visible_pixels": 13397,
+          "touches_edge": false
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            20,
+            24,
+            158,
+            184
+          ],
+          "visible_pixels": 13009,
+          "touches_edge": false
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            24,
+            32,
+            187,
+            185
+          ],
+          "visible_pixels": 13066,
+          "touches_edge": false
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            17,
+            28,
+            186,
+            184
+          ],
+          "visible_pixels": 13240,
+          "touches_edge": false
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            35,
+            28,
+            176,
+            184
+          ],
+          "visible_pixels": 12375,
+          "touches_edge": false
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            20,
+            25,
+            161,
+            185
+          ],
+          "visible_pixels": 12895,
+          "touches_edge": false
+        },
+        {
+          "frame": 7,
+          "bbox": [
+            17,
+            28,
+            157,
+            184
+          ],
+          "visible_pixels": 12337,
+          "touches_edge": false
+        },
+        {
+          "frame": 8,
+          "bbox": [
+            8,
+            34,
+            173,
+            184
+          ],
+          "visible_pixels": 12744,
+          "touches_edge": false
+        }
+      ]
     }
   ]
 }

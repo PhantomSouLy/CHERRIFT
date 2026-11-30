@@ -38,7 +38,8 @@ test('64 eight-direction RGBA strips replace art while preserving Legendary comb
   if(['attack','attackMove'].includes(name))continue;
   assert.equal(state.frames,6);
   for(const path of Object.values(state.dirs)){
-   const file=path.split('?')[0];assert.ok(existsSync(file),file);const png=readFileSync(file);
+   const file=path.split('?')[0];assert.ok(file.endsWith('_splash.png'),file);
+   assert.ok(existsSync(file),file);const png=readFileSync(file);
    assert.equal(png.readUInt32BE(16),1152);assert.equal(png.readUInt32BE(20),192);assert.equal(png[25],6,'RGBA');count++;
   }
  }
@@ -109,6 +110,7 @@ test('moving ranged casts smooth the complete pose on the travel clock',()=>{
  p.moving=true;p.succubusStride=.4;p.succubusFacing='down_right';
  game.drawPlayer(ctx,p);assert.equal(requests.at(-1)[3],'walk');assert.equal(requests.at(-1)[5],3.2);
  game.autoFire();game.drawPlayer(ctx,p);assert.equal(requests.at(-1)[3],'walk_attack_ranged');assert.equal(requests.at(-1)[5],3.2);
+ assert.equal(requests.at(-1)[2],'succubus_cherry_splash');
  assert.equal(requests.at(-1)[9].makeLower,undefined);assert.equal(requests.at(-1)[9].gaitPhase,3.2);
  context.window.CHERRIFT_ANIMATION_SMOOTHING=null;game.drawPlayer(ctx,p);assert.match(calls.at(-1)[0].key,/_walk_attack_ranged_/);assert.equal(calls.at(-1)[1],3*192);
 });
@@ -137,18 +139,23 @@ test('Crimson Hunger preserves actual melee, ranged, Soul Drain and lifesteal ga
  Object.assign(full.bullets[0],{x:full.enemies[0].x,y:full.enemies[0].y,vx:0,vy:0});full.updateBullets(0);
  assert.equal(full.effects.filter(e=>e.type==='crimsonSiphon').length,0,'no drain visual if health and shield do not increase');
 });
-test('Crimson Hunger renders attack art and keeps the cast and shield behind the body',()=>{
+test('Holdfátyol draws both claw phases and keeps the veil and shield behind the body',()=>{
  const f=fixture(true,true),g=f.game,{c,calls}=crimsonCanvas();
  g.drawBullet(c,{succubusV095:true,style:'succubus_ranged_v095',x:0,y:0,vx:0,vy:-1,life:.5,maxLife:.72});
  g.drawBullet(c,{succubusV095:true,style:'succubus_soul_v095',x:0,y:0,vx:-1,vy:0,life:1,maxLife:2.35});
- assert.deepEqual(calls.map(x=>x.args[0].key),['crimsonWave','crimsonSoul']);
+ assert.deepEqual(calls.map(x=>x.args[0].key),['moonveilWave','moonveilWisp']);
  calls.length=0;g.effects.push({type:'succubus_skill_burst_v095',x:0,y:-12,t:.2,life:.64});
  g.player.__succubusShieldFxStartV095=0;g.player.__succubusShieldFxUntilV095=1;g.t=.3;
- g.drawPlayer(c,g.player);assert.equal(calls[0].args[0].key,'crimsonAtlas');assert.equal(calls[1].args[0].key,'crimsonAtlas');
+ g.drawPlayer(c,g.player);assert.equal(calls[0].args[0].key,'moonveilVeil');assert.equal(calls.at(-2).args[0].key,'crimsonAtlas');
  assert(calls.at(-1).args[0].key.startsWith('player_succubus_cherry_'),'sprite draws after VFX');assert.equal(c.globalAlpha,1);
  calls.length=0;g.drawEffect(c,{type:'succubus_skill_burst_v095'});assert.equal(calls.length,0,'vortex does not cover the sprite');
- for(const type of ['succubus_melee_slash_v095','succubus_claw_mark_v095','succubus_ranged_hit_v095','succubus_heal_v095'])g.drawEffect(c,{type,x:0,y:0,t:.1,life:.4,angle:0});
- assert(calls.some(x=>x.args[0].key==='crimsonMelee'));assert(calls.some(x=>x.args[0].key==='crimsonAtlas'));
+ for(const strikePhase of [0,1]){
+  const first=calls.length;
+  g.drawEffect(c,{type:'succubus_melee_slash_v095',x:0,y:0,t:.1,life:.4,angle:0,strikePhase});
+  assert(calls.slice(first).every(x=>x.args[0].key==='moonveilClaws'&&Math.floor(x.args[1]/576)===strikePhase));
+ }
+ for(const type of ['succubus_claw_mark_v095','succubus_ranged_hit_v095','succubus_heal_v095'])g.drawEffect(c,{type,x:0,y:0,t:.1,life:.4,angle:0});
+ assert(calls.some(x=>x.args[0].key==='moonveilHit'));
  const before=g.drawPlayer;vm.runInContext(readFileSync('src/cherrift_succubus_crimson_hunger.js','utf8'),f.context);assert.equal(g.drawPlayer,before);
 });
 test('walking marks follow actual distance, freeze on pause, and use both Base and Ninja loaders',()=>{
@@ -173,9 +180,46 @@ test('full-health Soul Drain creates the original bounded shield and a single si
  assert.equal(b.effects.filter(e=>e.type==='crimsonSiphon').length,1);
 });
 
-test('generated Crimson Hunger art is loaded before assets are ready',async()=>{
+test('generated Holdfátyol art is loaded before assets are ready',async()=>{
  const f=fixture(true,true),loader=vm.runInContext('new ImageAssets()',f.context);await loader.loadAll();
- assert(loader.bootReady);for(const key of ['crimsonAtlas','crimsonWave','crimsonMelee','crimsonSoul']){
-  const item=loader.loaded.find(x=>x.key===key);assert(item,key);assert(item.src.includes('succubus_crimson_hunger/'));
+ assert(loader.bootReady);
+ for(const key of ['moonveilClaws','moonveilWave','moonveilWisp','moonveilRibbon','moonveilVeil','moonveilHit']){
+  const item=loader.loaded.find(x=>x.key===key);assert(item,key);assert(item.src.includes('succubus_moonveil/'));
+  assert.ok(existsSync(item.src.split('?')[0]));
  }
+});
+
+test('Succubus walk maps are registered separately for all eight painted directions',()=>{
+ const context={window:{}};
+ vm.runInNewContext(readFileSync('src/cherrift_animation_flow.js','utf8'),context);
+ const maps=context.window.CHERRIFT_ANIMATION_FLOW;
+ for(const state of ['walk','walk_attack_ranged']){
+  for(const dir of ['right','down_right','down','down_left','left','up_left','up','up_right']){
+   const row=maps['succubus_cherry_splash/'+state+'/'+dir];
+   assert.equal(row.frames,6);
+   assert.ok(row.file.endsWith('__'+dir+'.png'));
+   assert.ok(existsSync('assets/player/animation_flow/'+row.file));
+  }
+ }
+});
+
+test('Holdfátyol trails follow real bullet travel and return life from the actual hit',()=>{
+ const {game:g}=fixture(true,true),{c,calls}=crimsonCanvas();
+ g.autoFire();
+ g.update(.25);
+ const bullet=g.bullets[0];
+ for(let n=0;n<4;n++)g.updateBullets(.04);
+ g.drawBullet(c,bullet);
+ assert.equal(calls.at(-1).args[0].key,'moonveilWave');
+ assert.ok(calls.slice(0,-1).some(call=>call.args[0].key==='moonveilRibbon'));
+ const enemy=g.enemies[0];
+ Object.assign(bullet,{x:enemy.x,y:enemy.y,vx:0,vy:0});
+ g.updateBullets(0);
+ const drain=g.effects.find(e=>e.type==='crimsonSiphon');
+ assert.ok(drain);
+ calls.length=0;
+ g.drawEffect(c,{...drain,t:drain.life/2});
+ assert.ok(calls.length>2);
+ assert.ok(calls.every(call=>call.args[0].key==='moonveilRibbon'));
+ assert.equal(c.globalAlpha,1);
 });

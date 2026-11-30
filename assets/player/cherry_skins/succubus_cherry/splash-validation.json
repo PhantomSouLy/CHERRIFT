@@ -1,0 +1,2830 @@
+{
+  "directions": 8,
+  "states": 8,
+  "sheets": 64,
+  "frameSlots": 384,
+  "sourcePoses": 256,
+  "stripDimensions": [
+    1152,
+    192
+  ],
+  "files": {
+    "succubus_cherry_idle_down_splash.png": {
+      "sha256": "5134d0b87c346f3b9fb91a500edac177c92d3a2b79040cab9f0956d6e7f10171",
+      "state": "idle",
+      "direction": "down",
+      "imagegen": "exec-17c6f991-737d-473c-842e-a075cf670170.png",
+      "bounds": [
+        [
+          28,
+          29,
+          166,
+          185
+        ],
+        [
+          28,
+          29,
+          166,
+          185
+        ],
+        [
+          26,
+          28,
+          167,
+          184
+        ],
+        [
+          24,
+          28,
+          168,
+          184
+        ],
+        [
+          24,
+          28,
+          168,
+          184
+        ],
+        [
+          28,
+          30,
+          165,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_idle2_down_splash.png": {
+      "sha256": "8504e95c728bb4320efd45453bdedf092f60fc5ae2f89cf32399e88d96cdfdec",
+      "state": "idle2",
+      "direction": "down",
+      "imagegen": "exec-17c6f991-737d-473c-842e-a075cf670170.png",
+      "bounds": [
+        [
+          28,
+          29,
+          166,
+          185
+        ],
+        [
+          29,
+          28,
+          168,
+          184
+        ],
+        [
+          29,
+          28,
+          168,
+          184
+        ],
+        [
+          31,
+          28,
+          174,
+          185
+        ],
+        [
+          31,
+          28,
+          174,
+          185
+        ],
+        [
+          28,
+          28,
+          166,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_idle3_down_splash.png": {
+      "sha256": "9d7c1fcdebddcfc4762c1eb04249117456cff119708521befb67da0d11884789",
+      "state": "idle3",
+      "direction": "down",
+      "imagegen": "exec-17c6f991-737d-473c-842e-a075cf670170.png",
+      "bounds": [
+        [
+          49,
+          33,
+          143,
+          184
+        ],
+        [
+          27,
+          34,
+          164,
+          185
+        ],
+        [
+          27,
+          34,
+          164,
+          185
+        ],
+        [
+          15,
+          33,
+          176,
+          185
+        ],
+        [
+          15,
+          33,
+          176,
+          185
+        ],
+        [
+          27,
+          35,
+          163,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_walk_down_splash.png": {
+      "sha256": "86946b62b9e75c8c0c1405d7d4a33f95875c5cbff07a55be94f059e11950c106",
+      "state": "walk",
+      "direction": "down",
+      "imagegen": "exec-17c6f991-737d-473c-842e-a075cf670170.png",
+      "bounds": [
+        [
+          30,
+          29,
+          161,
+          184
+        ],
+        [
+          30,
+          29,
+          161,
+          184
+        ],
+        [
+          27,
+          29,
+          167,
+          184
+        ],
+        [
+          29,
+          28,
+          167,
+          184
+        ],
+        [
+          29,
+          28,
+          167,
+          184
+        ],
+        [
+          28,
+          29,
+          166,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_attack_ranged_down_splash.png": {
+      "sha256": "3143b6fc69840ba2e9d093fdafc4e246180e5e359df6cc9101fd959c447c45ad",
+      "state": "attack_ranged",
+      "direction": "down",
+      "imagegen": "exec-9dedea2d-a058-4863-b454-01de86000d78.png",
+      "bounds": [
+        [
+          26,
+          30,
+          168,
+          185
+        ],
+        [
+          26,
+          30,
+          168,
+          184
+        ],
+        [
+          26,
+          30,
+          168,
+          184
+        ],
+        [
+          26,
+          30,
+          168,
+          184
+        ],
+        [
+          26,
+          30,
+          168,
+          184
+        ],
+        [
+          26,
+          30,
+          168,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_attack_melee_down_splash.png": {
+      "sha256": "aa9d70488661819c33085a34f9583856ce6923ec7ed86ee6c4445b8d7adf0837",
+      "state": "attack_melee",
+      "direction": "down",
+      "imagegen": "exec-9dedea2d-a058-4863-b454-01de86000d78.png",
+      "bounds": [
+        [
+          26,
+          30,
+          168,
+          184
+        ],
+        [
+          26,
+          30,
+          168,
+          184
+        ],
+        [
+          26,
+          30,
+          168,
+          184
+        ],
+        [
+          26,
+          30,
+          168,
+          184
+        ],
+        [
+          26,
+          30,
+          168,
+          184
+        ],
+        [
+          26,
+          30,
+          168,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_walk_attack_ranged_down_splash.png": {
+      "sha256": "4656269c30f2642334b3cff624f5c735c629f13c2c8a720e29cc4326cb751f3d",
+      "state": "walk_attack_ranged",
+      "direction": "down",
+      "imagegen": "exec-9dedea2d-a058-4863-b454-01de86000d78.png",
+      "bounds": [
+        [
+          26,
+          24,
+          167,
+          184
+        ],
+        [
+          26,
+          24,
+          167,
+          184
+        ],
+        [
+          26,
+          33,
+          167,
+          183
+        ],
+        [
+          26,
+          24,
+          167,
+          184
+        ],
+        [
+          26,
+          24,
+          167,
+          184
+        ],
+        [
+          26,
+          33,
+          167,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_skill_down_splash.png": {
+      "sha256": "48e7f1da93fe65654669ffb3e7f4fbe357e839cbf28886b7de05a69aff9744ec",
+      "state": "skill",
+      "direction": "down",
+      "imagegen": "exec-18dff391-1dec-49a2-89c0-acdab981f149.png",
+      "bounds": [
+        [
+          24,
+          30,
+          167,
+          184
+        ],
+        [
+          27,
+          30,
+          163,
+          184
+        ],
+        [
+          27,
+          30,
+          163,
+          184
+        ],
+        [
+          15,
+          29,
+          175,
+          185
+        ],
+        [
+          15,
+          29,
+          175,
+          185
+        ],
+        [
+          26,
+          30,
+          167,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_idle_down_right_splash.png": {
+      "sha256": "96b869768b43711cedf0a8364f65274a55fa9fd97e01af6abdc99ba870b46d46",
+      "state": "idle",
+      "direction": "down_right",
+      "imagegen": "exec-a1541212-79cf-4265-8156-5438b60eb2b5.png",
+      "bounds": [
+        [
+          34,
+          22,
+          168,
+          184
+        ],
+        [
+          34,
+          22,
+          168,
+          184
+        ],
+        [
+          31,
+          21,
+          168,
+          184
+        ],
+        [
+          32,
+          21,
+          173,
+          184
+        ],
+        [
+          32,
+          21,
+          173,
+          184
+        ],
+        [
+          33,
+          23,
+          170,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_idle2_down_right_splash.png": {
+      "sha256": "2af32d016ded50392d168f947cd58fcb251d9c34fe8c9e9a14c33d9b489de7b7",
+      "state": "idle2",
+      "direction": "down_right",
+      "imagegen": "exec-a1541212-79cf-4265-8156-5438b60eb2b5.png",
+      "bounds": [
+        [
+          36,
+          24,
+          167,
+          185
+        ],
+        [
+          36,
+          23,
+          171,
+          184
+        ],
+        [
+          36,
+          23,
+          171,
+          184
+        ],
+        [
+          33,
+          24,
+          168,
+          185
+        ],
+        [
+          33,
+          24,
+          168,
+          185
+        ],
+        [
+          39,
+          24,
+          171,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_idle3_down_right_splash.png": {
+      "sha256": "2f262711d07b5777c2d2478859303d45dc51c6e8f14ae5452d1f2bb86e3746ce",
+      "state": "idle3",
+      "direction": "down_right",
+      "imagegen": "exec-a1541212-79cf-4265-8156-5438b60eb2b5.png",
+      "bounds": [
+        [
+          51,
+          25,
+          154,
+          185
+        ],
+        [
+          36,
+          25,
+          170,
+          185
+        ],
+        [
+          36,
+          25,
+          170,
+          185
+        ],
+        [
+          26,
+          25,
+          181,
+          185
+        ],
+        [
+          26,
+          25,
+          181,
+          185
+        ],
+        [
+          39,
+          25,
+          164,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_walk_down_right_splash.png": {
+      "sha256": "4931e8a233dd1f521d091e1b3cd720d6686801b42bce4ce34eb59fd8804d2a24",
+      "state": "walk",
+      "direction": "down_right",
+      "imagegen": "exec-a1541212-79cf-4265-8156-5438b60eb2b5.png",
+      "bounds": [
+        [
+          38,
+          24,
+          158,
+          184
+        ],
+        [
+          38,
+          24,
+          158,
+          184
+        ],
+        [
+          37,
+          23,
+          162,
+          183
+        ],
+        [
+          39,
+          24,
+          164,
+          184
+        ],
+        [
+          39,
+          24,
+          164,
+          184
+        ],
+        [
+          37,
+          24,
+          161,
+          183
+        ]
+      ]
+    },
+    "succubus_cherry_attack_ranged_down_right_splash.png": {
+      "sha256": "3c1aa8736aeb6e6ad0287d6e525dee6e8e4d6953321b43240ec846f7fa8de248",
+      "state": "attack_ranged",
+      "direction": "down_right",
+      "imagegen": "exec-e9b0e565-754f-4f4e-91a4-2ed2401253f1.png",
+      "bounds": [
+        [
+          20,
+          21,
+          157,
+          185
+        ],
+        [
+          22,
+          21,
+          149,
+          185
+        ],
+        [
+          22,
+          21,
+          149,
+          185
+        ],
+        [
+          21,
+          21,
+          152,
+          185
+        ],
+        [
+          21,
+          21,
+          152,
+          185
+        ],
+        [
+          22,
+          21,
+          149,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_attack_melee_down_right_splash.png": {
+      "sha256": "8ce2f5b7cdb935df0fb03c5b0a89461c8da2b533ec5315bad7963c75d4016cd6",
+      "state": "attack_melee",
+      "direction": "down_right",
+      "imagegen": "exec-e9b0e565-754f-4f4e-91a4-2ed2401253f1.png",
+      "bounds": [
+        [
+          21,
+          24,
+          153,
+          184
+        ],
+        [
+          21,
+          24,
+          153,
+          184
+        ],
+        [
+          16,
+          25,
+          150,
+          185
+        ],
+        [
+          21,
+          24,
+          153,
+          184
+        ],
+        [
+          14,
+          26,
+          153,
+          184
+        ],
+        [
+          19,
+          27,
+          151,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_walk_attack_ranged_down_right_splash.png": {
+      "sha256": "aac94d40061072fca78ad37eb094c0ea078d4276e768b4def23ec816505adccb",
+      "state": "walk_attack_ranged",
+      "direction": "down_right",
+      "imagegen": "exec-e9b0e565-754f-4f4e-91a4-2ed2401253f1.png",
+      "bounds": [
+        [
+          21,
+          23,
+          151,
+          185
+        ],
+        [
+          21,
+          23,
+          151,
+          185
+        ],
+        [
+          21,
+          24,
+          152,
+          183
+        ],
+        [
+          20,
+          25,
+          155,
+          185
+        ],
+        [
+          20,
+          25,
+          155,
+          185
+        ],
+        [
+          20,
+          23,
+          155,
+          183
+        ]
+      ]
+    },
+    "succubus_cherry_skill_down_right_splash.png": {
+      "sha256": "2aaf79ae081c37c879a79fe805d3c40e978d4d9734d5fabbae62ab2854ca702d",
+      "state": "skill",
+      "direction": "down_right",
+      "imagegen": "exec-e9b0e565-754f-4f4e-91a4-2ed2401253f1.png",
+      "bounds": [
+        [
+          23,
+          24,
+          152,
+          184
+        ],
+        [
+          23,
+          25,
+          149,
+          184
+        ],
+        [
+          23,
+          25,
+          149,
+          184
+        ],
+        [
+          17,
+          24,
+          172,
+          184
+        ],
+        [
+          17,
+          24,
+          172,
+          184
+        ],
+        [
+          21,
+          24,
+          154,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_idle_right_splash.png": {
+      "sha256": "aaccc7c0c1082c7bf6f2d125b17900b7ca0d050e4ea11fc2df7e6b835d01796b",
+      "state": "idle",
+      "direction": "right",
+      "imagegen": "exec-df5baf96-d007-47cb-8954-182c1c7110f0.png",
+      "bounds": [
+        [
+          34,
+          27,
+          139,
+          184
+        ],
+        [
+          34,
+          27,
+          139,
+          184
+        ],
+        [
+          35,
+          27,
+          140,
+          184
+        ],
+        [
+          34,
+          27,
+          142,
+          184
+        ],
+        [
+          34,
+          27,
+          142,
+          184
+        ],
+        [
+          34,
+          28,
+          139,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_idle2_right_splash.png": {
+      "sha256": "aa14f991467ea26e22caf5cbedf227e230894a6088aa0393431e1a7d59e2a23f",
+      "state": "idle2",
+      "direction": "right",
+      "imagegen": "exec-df5baf96-d007-47cb-8954-182c1c7110f0.png",
+      "bounds": [
+        [
+          34,
+          28,
+          139,
+          185
+        ],
+        [
+          33,
+          28,
+          140,
+          185
+        ],
+        [
+          33,
+          28,
+          140,
+          185
+        ],
+        [
+          29,
+          29,
+          137,
+          185
+        ],
+        [
+          29,
+          29,
+          137,
+          185
+        ],
+        [
+          34,
+          28,
+          141,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_idle3_right_splash.png": {
+      "sha256": "984e268353d4de6afef5c243143cdb10a4aab43b462560af20bb23cdcef9aa73",
+      "state": "idle3",
+      "direction": "right",
+      "imagegen": "exec-df5baf96-d007-47cb-8954-182c1c7110f0.png",
+      "bounds": [
+        [
+          34,
+          29,
+          139,
+          185
+        ],
+        [
+          29,
+          29,
+          149,
+          185
+        ],
+        [
+          29,
+          29,
+          149,
+          185
+        ],
+        [
+          12,
+          28,
+          168,
+          184
+        ],
+        [
+          12,
+          28,
+          168,
+          184
+        ],
+        [
+          31,
+          28,
+          150,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_walk_right_splash.png": {
+      "sha256": "07875f76f685815d1b1599a043752977d10f0346360ff588623bdf836f62cd4d",
+      "state": "walk",
+      "direction": "right",
+      "imagegen": "exec-df5baf96-d007-47cb-8954-182c1c7110f0.png",
+      "bounds": [
+        [
+          28,
+          30,
+          136,
+          185
+        ],
+        [
+          28,
+          30,
+          136,
+          185
+        ],
+        [
+          33,
+          28,
+          140,
+          184
+        ],
+        [
+          28,
+          31,
+          137,
+          185
+        ],
+        [
+          28,
+          31,
+          137,
+          185
+        ],
+        [
+          30,
+          28,
+          136,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_attack_ranged_right_splash.png": {
+      "sha256": "424bdb5b7098f2a71b332d3d8e1fcc28ef8d0389a2b00d2ea7db0fc0246e2fba",
+      "state": "attack_ranged",
+      "direction": "right",
+      "imagegen": "exec-e620da06-0fa2-42c9-bd5c-622aad5cf1e5.png",
+      "bounds": [
+        [
+          19,
+          25,
+          133,
+          184
+        ],
+        [
+          20,
+          25,
+          136,
+          184
+        ],
+        [
+          20,
+          25,
+          136,
+          184
+        ],
+        [
+          17,
+          25,
+          147,
+          184
+        ],
+        [
+          17,
+          25,
+          147,
+          184
+        ],
+        [
+          23,
+          25,
+          136,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_attack_melee_right_splash.png": {
+      "sha256": "b6fe5b53691df83d6af0bbd16080764231f455ae9c803a4c68ef18a0dbd64542",
+      "state": "attack_melee",
+      "direction": "right",
+      "imagegen": "exec-e620da06-0fa2-42c9-bd5c-622aad5cf1e5.png",
+      "bounds": [
+        [
+          18,
+          31,
+          136,
+          186
+        ],
+        [
+          18,
+          31,
+          136,
+          186
+        ],
+        [
+          18,
+          32,
+          147,
+          185
+        ],
+        [
+          18,
+          31,
+          136,
+          186
+        ],
+        [
+          17,
+          32,
+          147,
+          185
+        ],
+        [
+          21,
+          32,
+          138,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_walk_attack_ranged_right_splash.png": {
+      "sha256": "82398ced583651e24827cc2251cdcab9e2e888015cc79b9e7c13eb4fe057cc97",
+      "state": "walk_attack_ranged",
+      "direction": "right",
+      "imagegen": "exec-e620da06-0fa2-42c9-bd5c-622aad5cf1e5.png",
+      "bounds": [
+        [
+          24,
+          35,
+          147,
+          185
+        ],
+        [
+          24,
+          35,
+          147,
+          185
+        ],
+        [
+          25,
+          33,
+          149,
+          184
+        ],
+        [
+          23,
+          35,
+          149,
+          185
+        ],
+        [
+          23,
+          35,
+          149,
+          185
+        ],
+        [
+          25,
+          34,
+          144,
+          183
+        ]
+      ]
+    },
+    "succubus_cherry_skill_right_splash.png": {
+      "sha256": "4c64b9120ba9698c7be74c0ee2ef4a379f3c426c2c3c39f6ba4273581eb0cb82",
+      "state": "skill",
+      "direction": "right",
+      "imagegen": "exec-e620da06-0fa2-42c9-bd5c-622aad5cf1e5.png",
+      "bounds": [
+        [
+          21,
+          25,
+          136,
+          185
+        ],
+        [
+          20,
+          25,
+          133,
+          185
+        ],
+        [
+          20,
+          25,
+          133,
+          185
+        ],
+        [
+          11,
+          25,
+          168,
+          185
+        ],
+        [
+          11,
+          25,
+          168,
+          185
+        ],
+        [
+          21,
+          25,
+          135,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_idle_up_right_splash.png": {
+      "sha256": "18cae0e218a785a3ef83bcae2db0f52187b32655b5bbd3a6631366adff62ef26",
+      "state": "idle",
+      "direction": "up_right",
+      "imagegen": "exec-de3ad7e6-9f52-4be7-b312-3b3c04c38134.png",
+      "bounds": [
+        [
+          24,
+          26,
+          134,
+          185
+        ],
+        [
+          24,
+          26,
+          134,
+          185
+        ],
+        [
+          25,
+          26,
+          135,
+          185
+        ],
+        [
+          25,
+          27,
+          134,
+          185
+        ],
+        [
+          25,
+          27,
+          134,
+          185
+        ],
+        [
+          26,
+          27,
+          136,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_idle2_up_right_splash.png": {
+      "sha256": "76f20abbb1f33ae1484367b67e3197f5028ba12ef5ca4b3bccc63e39c0740236",
+      "state": "idle2",
+      "direction": "up_right",
+      "imagegen": "exec-de3ad7e6-9f52-4be7-b312-3b3c04c38134.png",
+      "bounds": [
+        [
+          25,
+          28,
+          132,
+          184
+        ],
+        [
+          24,
+          28,
+          136,
+          184
+        ],
+        [
+          24,
+          28,
+          136,
+          184
+        ],
+        [
+          24,
+          27,
+          136,
+          184
+        ],
+        [
+          24,
+          27,
+          136,
+          184
+        ],
+        [
+          24,
+          27,
+          134,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_idle3_up_right_splash.png": {
+      "sha256": "cca5265979bad3278b8c3a8d585ad0c0a488e879c67ebef5f5cb832fc2d9e00a",
+      "state": "idle3",
+      "direction": "up_right",
+      "imagegen": "exec-de3ad7e6-9f52-4be7-b312-3b3c04c38134.png",
+      "bounds": [
+        [
+          25,
+          27,
+          133,
+          185
+        ],
+        [
+          20,
+          28,
+          147,
+          185
+        ],
+        [
+          20,
+          28,
+          147,
+          185
+        ],
+        [
+          4,
+          27,
+          174,
+          185
+        ],
+        [
+          4,
+          27,
+          174,
+          185
+        ],
+        [
+          25,
+          27,
+          139,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_walk_up_right_splash.png": {
+      "sha256": "826d4e3acc56195a61cca3f3d70ad9c24e73977e364b2a8b6ac1c35573a376a3",
+      "state": "walk",
+      "direction": "up_right",
+      "imagegen": "exec-de3ad7e6-9f52-4be7-b312-3b3c04c38134.png",
+      "bounds": [
+        [
+          25,
+          29,
+          138,
+          185
+        ],
+        [
+          25,
+          29,
+          138,
+          185
+        ],
+        [
+          28,
+          29,
+          134,
+          184
+        ],
+        [
+          29,
+          29,
+          134,
+          185
+        ],
+        [
+          29,
+          29,
+          134,
+          185
+        ],
+        [
+          31,
+          29,
+          133,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_attack_ranged_up_right_splash.png": {
+      "sha256": "757926c9951b185608a277145a1072433a51b6b402df189c80c0e6efbe09a9b9",
+      "state": "attack_ranged",
+      "direction": "up_right",
+      "imagegen": "exec-d8f37b45-5f0a-45ad-8934-b3f069d39ec8.png",
+      "bounds": [
+        [
+          14,
+          27,
+          141,
+          184
+        ],
+        [
+          17,
+          27,
+          145,
+          184
+        ],
+        [
+          17,
+          27,
+          145,
+          184
+        ],
+        [
+          21,
+          27,
+          149,
+          184
+        ],
+        [
+          21,
+          27,
+          149,
+          184
+        ],
+        [
+          17,
+          28,
+          145,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_attack_melee_up_right_splash.png": {
+      "sha256": "073a0ecc904d92e17c42dd20c1635394c2b0f9c81121a14612c553b38167f8f8",
+      "state": "attack_melee",
+      "direction": "up_right",
+      "imagegen": "exec-d8f37b45-5f0a-45ad-8934-b3f069d39ec8.png",
+      "bounds": [
+        [
+          17,
+          27,
+          126,
+          184
+        ],
+        [
+          17,
+          27,
+          126,
+          184
+        ],
+        [
+          20,
+          27,
+          141,
+          184
+        ],
+        [
+          17,
+          27,
+          126,
+          184
+        ],
+        [
+          18,
+          28,
+          148,
+          185
+        ],
+        [
+          21,
+          28,
+          127,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_walk_attack_ranged_up_right_splash.png": {
+      "sha256": "1541ad158af36f084ed7471eec60d512b9349ed0d3dffafe011a7b8c7413f790",
+      "state": "walk_attack_ranged",
+      "direction": "up_right",
+      "imagegen": "exec-d8f37b45-5f0a-45ad-8934-b3f069d39ec8.png",
+      "bounds": [
+        [
+          16,
+          29,
+          139,
+          185
+        ],
+        [
+          16,
+          29,
+          139,
+          185
+        ],
+        [
+          17,
+          27,
+          140,
+          183
+        ],
+        [
+          18,
+          28,
+          144,
+          185
+        ],
+        [
+          18,
+          28,
+          144,
+          185
+        ],
+        [
+          21,
+          28,
+          138,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_skill_up_right_splash.png": {
+      "sha256": "d5a62db0f71f8b0387f03afaa299cac8ed153edc973fe6b12ddae297b9a7934f",
+      "state": "skill",
+      "direction": "up_right",
+      "imagegen": "exec-d8f37b45-5f0a-45ad-8934-b3f069d39ec8.png",
+      "bounds": [
+        [
+          15,
+          26,
+          141,
+          184
+        ],
+        [
+          15,
+          26,
+          135,
+          184
+        ],
+        [
+          15,
+          26,
+          135,
+          184
+        ],
+        [
+          8,
+          26,
+          166,
+          185
+        ],
+        [
+          8,
+          26,
+          166,
+          185
+        ],
+        [
+          20,
+          26,
+          145,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_idle_up_splash.png": {
+      "sha256": "3f4864512bffd9734c7f7daf7deb894306ff1f7b02930cd2199a7485ebe18112",
+      "state": "idle",
+      "direction": "up",
+      "imagegen": "exec-a4cdcdcc-a4ce-4c7f-a99a-b85a5869fd73.png",
+      "bounds": [
+        [
+          29,
+          29,
+          164,
+          185
+        ],
+        [
+          29,
+          29,
+          164,
+          185
+        ],
+        [
+          29,
+          29,
+          164,
+          185
+        ],
+        [
+          29,
+          30,
+          164,
+          185
+        ],
+        [
+          29,
+          30,
+          164,
+          185
+        ],
+        [
+          30,
+          29,
+          164,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_idle2_up_splash.png": {
+      "sha256": "a7a2d73f2d5def0f475134ae6ebf43eb893a1d2dc7b7d2adee1d60c0c09b6f32",
+      "state": "idle2",
+      "direction": "up",
+      "imagegen": "exec-a4cdcdcc-a4ce-4c7f-a99a-b85a5869fd73.png",
+      "bounds": [
+        [
+          30,
+          29,
+          165,
+          184
+        ],
+        [
+          30,
+          29,
+          165,
+          185
+        ],
+        [
+          30,
+          29,
+          165,
+          185
+        ],
+        [
+          34,
+          28,
+          167,
+          184
+        ],
+        [
+          34,
+          28,
+          167,
+          184
+        ],
+        [
+          30,
+          30,
+          164,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_idle3_up_splash.png": {
+      "sha256": "4cd78b931770c445d18d8101f4f645feb58026813aed8b07622ed3c065235b2e",
+      "state": "idle3",
+      "direction": "up",
+      "imagegen": "exec-a4cdcdcc-a4ce-4c7f-a99a-b85a5869fd73.png",
+      "bounds": [
+        [
+          43,
+          30,
+          148,
+          185
+        ],
+        [
+          29,
+          30,
+          166,
+          185
+        ],
+        [
+          29,
+          30,
+          166,
+          185
+        ],
+        [
+          19,
+          29,
+          174,
+          184
+        ],
+        [
+          19,
+          29,
+          174,
+          184
+        ],
+        [
+          29,
+          30,
+          166,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_walk_up_splash.png": {
+      "sha256": "efa5b0d0541c0eb2b3fc877a12ae81522c1ac6fca4079e768027d6c820fd41c1",
+      "state": "walk",
+      "direction": "up",
+      "imagegen": "exec-a4cdcdcc-a4ce-4c7f-a99a-b85a5869fd73.png",
+      "bounds": [
+        [
+          29,
+          28,
+          162,
+          184
+        ],
+        [
+          29,
+          28,
+          162,
+          184
+        ],
+        [
+          29,
+          27,
+          164,
+          183
+        ],
+        [
+          29,
+          28,
+          163,
+          184
+        ],
+        [
+          29,
+          28,
+          163,
+          184
+        ],
+        [
+          29,
+          27,
+          163,
+          183
+        ]
+      ]
+    },
+    "succubus_cherry_attack_ranged_up_splash.png": {
+      "sha256": "63fda52dfd2f2c6b06177100462eb4f54a3fb68718482b868dfbb3e22d71a227",
+      "state": "attack_ranged",
+      "direction": "up",
+      "imagegen": "exec-3d5cb29a-fd97-4de1-85cd-ecd2686d5e8f.png",
+      "bounds": [
+        [
+          30,
+          30,
+          162,
+          185
+        ],
+        [
+          29,
+          30,
+          161,
+          185
+        ],
+        [
+          29,
+          30,
+          161,
+          185
+        ],
+        [
+          29,
+          30,
+          161,
+          185
+        ],
+        [
+          29,
+          30,
+          161,
+          185
+        ],
+        [
+          30,
+          30,
+          162,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_attack_melee_up_splash.png": {
+      "sha256": "656aa6b54b190c0115e1bbbb95e4dc7ade1cf2bf3bbeca22568a6c505535a263",
+      "state": "attack_melee",
+      "direction": "up",
+      "imagegen": "exec-3d5cb29a-fd97-4de1-85cd-ecd2686d5e8f.png",
+      "bounds": [
+        [
+          31,
+          30,
+          162,
+          184
+        ],
+        [
+          31,
+          30,
+          162,
+          184
+        ],
+        [
+          28,
+          30,
+          162,
+          184
+        ],
+        [
+          31,
+          30,
+          162,
+          184
+        ],
+        [
+          32,
+          30,
+          163,
+          184
+        ],
+        [
+          30,
+          30,
+          162,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_walk_attack_ranged_up_splash.png": {
+      "sha256": "7d6241b1932cea1f9be22ea631fbd239f5bdba8360cdc6e767b1ad6a4178bf1f",
+      "state": "walk_attack_ranged",
+      "direction": "up",
+      "imagegen": "exec-3d5cb29a-fd97-4de1-85cd-ecd2686d5e8f.png",
+      "bounds": [
+        [
+          28,
+          18,
+          164,
+          184
+        ],
+        [
+          28,
+          18,
+          164,
+          184
+        ],
+        [
+          26,
+          26,
+          164,
+          184
+        ],
+        [
+          30,
+          18,
+          166,
+          184
+        ],
+        [
+          30,
+          18,
+          166,
+          184
+        ],
+        [
+          29,
+          27,
+          166,
+          183
+        ]
+      ]
+    },
+    "succubus_cherry_skill_up_splash.png": {
+      "sha256": "7380fd215a6ed946356919c5792ad41049c2362ef7df9ff9659bcba4a73b0616",
+      "state": "skill",
+      "direction": "up",
+      "imagegen": "exec-ca1d2165-cba8-4139-89bc-7960cf9ad82f.png",
+      "bounds": [
+        [
+          28,
+          28,
+          165,
+          184
+        ],
+        [
+          27,
+          28,
+          163,
+          185
+        ],
+        [
+          27,
+          28,
+          163,
+          185
+        ],
+        [
+          17,
+          28,
+          176,
+          184
+        ],
+        [
+          17,
+          28,
+          176,
+          184
+        ],
+        [
+          25,
+          29,
+          171,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_idle_up_left_splash.png": {
+      "sha256": "efaf04810902e6acf08b940bfc113697e63cf33171b8662bcf8cfb51f4e37756",
+      "state": "idle",
+      "direction": "up_left",
+      "imagegen": "exec-c5d75565-6d1e-48c0-afaf-fd5a02dc0849.png",
+      "bounds": [
+        [
+          41,
+          28,
+          158,
+          185
+        ],
+        [
+          41,
+          28,
+          158,
+          185
+        ],
+        [
+          35,
+          28,
+          160,
+          185
+        ],
+        [
+          32,
+          28,
+          162,
+          184
+        ],
+        [
+          32,
+          28,
+          162,
+          184
+        ],
+        [
+          37,
+          27,
+          157,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_idle2_up_left_splash.png": {
+      "sha256": "4ddb3fcbffa371cc5a34662ffc74e55f2763e9ef0292d060882c7954e3e81ee9",
+      "state": "idle2",
+      "direction": "up_left",
+      "imagegen": "exec-c5d75565-6d1e-48c0-afaf-fd5a02dc0849.png",
+      "bounds": [
+        [
+          40,
+          28,
+          156,
+          185
+        ],
+        [
+          37,
+          27,
+          160,
+          184
+        ],
+        [
+          37,
+          27,
+          160,
+          184
+        ],
+        [
+          34,
+          28,
+          162,
+          185
+        ],
+        [
+          34,
+          28,
+          162,
+          185
+        ],
+        [
+          40,
+          27,
+          155,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_idle3_up_left_splash.png": {
+      "sha256": "aec19e27b48690c86dde86e3b1d4f96d0d611c8d2ec5ee4c6a3585ad3903aec9",
+      "state": "idle3",
+      "direction": "up_left",
+      "imagegen": "exec-c5d75565-6d1e-48c0-afaf-fd5a02dc0849.png",
+      "bounds": [
+        [
+          40,
+          27,
+          149,
+          184
+        ],
+        [
+          30,
+          27,
+          159,
+          184
+        ],
+        [
+          30,
+          27,
+          159,
+          184
+        ],
+        [
+          11,
+          26,
+          182,
+          184
+        ],
+        [
+          11,
+          26,
+          182,
+          184
+        ],
+        [
+          32,
+          27,
+          161,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_walk_up_left_splash.png": {
+      "sha256": "7139e3ce132cf21500fe67fc9ac4e1b8a4e31159a43ada9966a526c3bd3ea6c5",
+      "state": "walk",
+      "direction": "up_left",
+      "imagegen": "exec-c5d75565-6d1e-48c0-afaf-fd5a02dc0849.png",
+      "bounds": [
+        [
+          43,
+          30,
+          156,
+          185
+        ],
+        [
+          43,
+          30,
+          156,
+          185
+        ],
+        [
+          43,
+          29,
+          159,
+          185
+        ],
+        [
+          39,
+          30,
+          161,
+          186
+        ],
+        [
+          39,
+          30,
+          161,
+          186
+        ],
+        [
+          44,
+          29,
+          156,
+          183
+        ]
+      ]
+    },
+    "succubus_cherry_attack_ranged_up_left_splash.png": {
+      "sha256": "eb69db7adf59f1bc7a86e2f60591966fa4d99905974c7d1741d40bd3d33ef336",
+      "state": "attack_ranged",
+      "direction": "up_left",
+      "imagegen": "exec-9059b5c0-d153-4810-b438-de8b9e94c206.png",
+      "bounds": [
+        [
+          46,
+          27,
+          164,
+          185
+        ],
+        [
+          44,
+          27,
+          162,
+          185
+        ],
+        [
+          44,
+          27,
+          162,
+          185
+        ],
+        [
+          46,
+          27,
+          163,
+          185
+        ],
+        [
+          46,
+          27,
+          163,
+          185
+        ],
+        [
+          49,
+          27,
+          163,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_attack_melee_up_left_splash.png": {
+      "sha256": "cc07ce44d83abd3e7cb1b23d231ccd4f2310acbc3c0cf4c932d9bbeeacfcbfb0",
+      "state": "attack_melee",
+      "direction": "up_left",
+      "imagegen": "exec-9059b5c0-d153-4810-b438-de8b9e94c206.png",
+      "bounds": [
+        [
+          51,
+          27,
+          164,
+          184
+        ],
+        [
+          51,
+          27,
+          164,
+          184
+        ],
+        [
+          48,
+          27,
+          166,
+          184
+        ],
+        [
+          51,
+          27,
+          164,
+          184
+        ],
+        [
+          44,
+          28,
+          165,
+          185
+        ],
+        [
+          51,
+          28,
+          166,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_walk_attack_ranged_up_left_splash.png": {
+      "sha256": "1e02f283cb06fef461ec7cafcc8e42d11e8380f83aeb9a5387c79b528022aa3d",
+      "state": "walk_attack_ranged",
+      "direction": "up_left",
+      "imagegen": "exec-9059b5c0-d153-4810-b438-de8b9e94c206.png",
+      "bounds": [
+        [
+          54,
+          30,
+          166,
+          186
+        ],
+        [
+          54,
+          30,
+          166,
+          186
+        ],
+        [
+          54,
+          28,
+          167,
+          184
+        ],
+        [
+          49,
+          29,
+          165,
+          184
+        ],
+        [
+          49,
+          29,
+          165,
+          184
+        ],
+        [
+          57,
+          27,
+          168,
+          183
+        ]
+      ]
+    },
+    "succubus_cherry_skill_up_left_splash.png": {
+      "sha256": "8da6962b7a7eb6add524f4a8b1f214ea904f93cb53897535985ac21bf0bb9b4d",
+      "state": "skill",
+      "direction": "up_left",
+      "imagegen": "exec-9059b5c0-d153-4810-b438-de8b9e94c206.png",
+      "bounds": [
+        [
+          45,
+          27,
+          162,
+          184
+        ],
+        [
+          46,
+          27,
+          164,
+          185
+        ],
+        [
+          46,
+          27,
+          164,
+          185
+        ],
+        [
+          28,
+          27,
+          172,
+          184
+        ],
+        [
+          28,
+          27,
+          172,
+          184
+        ],
+        [
+          41,
+          27,
+          166,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_idle_left_splash.png": {
+      "sha256": "5e7f8ce77d22c20c69d35a17e84955a0234f67433f1288b9e1f2a29b15dcc2f2",
+      "state": "idle",
+      "direction": "left",
+      "imagegen": "exec-a1a0074c-7c8a-4db2-ac77-1ec6a3b94502.png",
+      "bounds": [
+        [
+          60,
+          28,
+          151,
+          184
+        ],
+        [
+          60,
+          28,
+          151,
+          184
+        ],
+        [
+          61,
+          28,
+          150,
+          185
+        ],
+        [
+          61,
+          27,
+          149,
+          185
+        ],
+        [
+          61,
+          27,
+          149,
+          185
+        ],
+        [
+          61,
+          28,
+          151,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_idle2_left_splash.png": {
+      "sha256": "f7ccdb82237299ed5c8ac93f8269a0bd72e409e8e69b2165435e5cb8feb729aa",
+      "state": "idle2",
+      "direction": "left",
+      "imagegen": "exec-a1a0074c-7c8a-4db2-ac77-1ec6a3b94502.png",
+      "bounds": [
+        [
+          60,
+          28,
+          151,
+          184
+        ],
+        [
+          61,
+          28,
+          152,
+          185
+        ],
+        [
+          61,
+          28,
+          152,
+          185
+        ],
+        [
+          63,
+          28,
+          155,
+          184
+        ],
+        [
+          63,
+          28,
+          155,
+          184
+        ],
+        [
+          61,
+          28,
+          151,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_idle3_left_splash.png": {
+      "sha256": "ff43e497577e24f8d067097f8f7b4f999bf98d8e1946399fe99f0dd64db6cb45",
+      "state": "idle3",
+      "direction": "left",
+      "imagegen": "exec-a1a0074c-7c8a-4db2-ac77-1ec6a3b94502.png",
+      "bounds": [
+        [
+          61,
+          28,
+          150,
+          184
+        ],
+        [
+          47,
+          28,
+          157,
+          185
+        ],
+        [
+          47,
+          28,
+          157,
+          185
+        ],
+        [
+          34,
+          29,
+          169,
+          184
+        ],
+        [
+          34,
+          29,
+          169,
+          184
+        ],
+        [
+          53,
+          28,
+          152,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_walk_left_splash.png": {
+      "sha256": "c7645d09203dadbca109d63312d556faf5300a31333b7f9a24331e2a703f9907",
+      "state": "walk",
+      "direction": "left",
+      "imagegen": "exec-a1a0074c-7c8a-4db2-ac77-1ec6a3b94502.png",
+      "bounds": [
+        [
+          55,
+          29,
+          152,
+          185
+        ],
+        [
+          55,
+          29,
+          152,
+          185
+        ],
+        [
+          61,
+          28,
+          152,
+          183
+        ],
+        [
+          59,
+          29,
+          153,
+          184
+        ],
+        [
+          59,
+          29,
+          153,
+          184
+        ],
+        [
+          61,
+          28,
+          153,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_attack_ranged_left_splash.png": {
+      "sha256": "799a5de60b54dfa16b3e7e6ad7d3073d011c2bcb972f706dea08f74c551f1a44",
+      "state": "attack_ranged",
+      "direction": "left",
+      "imagegen": "exec-63a8b426-6862-4952-a41f-12735c14ddc8.png",
+      "bounds": [
+        [
+          59,
+          25,
+          161,
+          184
+        ],
+        [
+          60,
+          25,
+          166,
+          184
+        ],
+        [
+          60,
+          25,
+          166,
+          184
+        ],
+        [
+          40,
+          25,
+          161,
+          184
+        ],
+        [
+          40,
+          25,
+          161,
+          184
+        ],
+        [
+          49,
+          26,
+          159,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_attack_melee_left_splash.png": {
+      "sha256": "92aed95651fac4950835ed87289e00c3f56a1587eeff831a42d57b07cd671b47",
+      "state": "attack_melee",
+      "direction": "left",
+      "imagegen": "exec-63a8b426-6862-4952-a41f-12735c14ddc8.png",
+      "bounds": [
+        [
+          56,
+          29,
+          166,
+          185
+        ],
+        [
+          56,
+          29,
+          166,
+          185
+        ],
+        [
+          37,
+          28,
+          165,
+          184
+        ],
+        [
+          56,
+          29,
+          166,
+          185
+        ],
+        [
+          40,
+          29,
+          167,
+          185
+        ],
+        [
+          56,
+          29,
+          165,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_walk_attack_ranged_left_splash.png": {
+      "sha256": "7831f2c00cd8c0e006048f08db08ed4d32cf89d53f62e4f56ce63880722dc756",
+      "state": "walk_attack_ranged",
+      "direction": "left",
+      "imagegen": "exec-63a8b426-6862-4952-a41f-12735c14ddc8.png",
+      "bounds": [
+        [
+          41,
+          33,
+          168,
+          185
+        ],
+        [
+          41,
+          33,
+          168,
+          185
+        ],
+        [
+          42,
+          31,
+          165,
+          184
+        ],
+        [
+          40,
+          31,
+          163,
+          185
+        ],
+        [
+          40,
+          31,
+          163,
+          185
+        ],
+        [
+          39,
+          31,
+          166,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_skill_left_splash.png": {
+      "sha256": "d610d7005fe5f8f3ff9b3b586f5925c1f3ff4a9bb7a321e63e928d4b2e9eeadd",
+      "state": "skill",
+      "direction": "left",
+      "imagegen": "exec-63a8b426-6862-4952-a41f-12735c14ddc8.png",
+      "bounds": [
+        [
+          60,
+          29,
+          165,
+          185
+        ],
+        [
+          61,
+          27,
+          164,
+          185
+        ],
+        [
+          61,
+          27,
+          164,
+          185
+        ],
+        [
+          20,
+          28,
+          173,
+          184
+        ],
+        [
+          20,
+          28,
+          173,
+          184
+        ],
+        [
+          36,
+          28,
+          166,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_idle_down_left_splash.png": {
+      "sha256": "2359f8af91823c28d16b8e8a32329a49155a45d27bca0e1541fbd027f29c0916",
+      "state": "idle",
+      "direction": "down_left",
+      "imagegen": "exec-68ddc483-980b-417a-9144-5c16497317d9.png",
+      "bounds": [
+        [
+          24,
+          24,
+          148,
+          184
+        ],
+        [
+          24,
+          24,
+          148,
+          184
+        ],
+        [
+          21,
+          25,
+          148,
+          185
+        ],
+        [
+          19,
+          24,
+          147,
+          185
+        ],
+        [
+          19,
+          24,
+          147,
+          185
+        ],
+        [
+          22,
+          25,
+          147,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_idle2_down_left_splash.png": {
+      "sha256": "972b25bb97270a44d6ea4e6bd31bdc9218b73d7000d7c05634fcfb3f37cf4356",
+      "state": "idle2",
+      "direction": "down_left",
+      "imagegen": "exec-68ddc483-980b-417a-9144-5c16497317d9.png",
+      "bounds": [
+        [
+          28,
+          26,
+          149,
+          185
+        ],
+        [
+          26,
+          24,
+          151,
+          185
+        ],
+        [
+          26,
+          24,
+          151,
+          185
+        ],
+        [
+          26,
+          23,
+          151,
+          185
+        ],
+        [
+          26,
+          23,
+          151,
+          185
+        ],
+        [
+          24,
+          25,
+          147,
+          184
+        ]
+      ]
+    },
+    "succubus_cherry_idle3_down_left_splash.png": {
+      "sha256": "41245cbdb5f7f391965f1b867c57fbba56be3b29b64326409c3687bf2802696c",
+      "state": "idle3",
+      "direction": "down_left",
+      "imagegen": "exec-68ddc483-980b-417a-9144-5c16497317d9.png",
+      "bounds": [
+        [
+          34,
+          29,
+          134,
+          185
+        ],
+        [
+          27,
+          27,
+          147,
+          185
+        ],
+        [
+          27,
+          27,
+          147,
+          185
+        ],
+        [
+          4,
+          26,
+          170,
+          184
+        ],
+        [
+          4,
+          26,
+          170,
+          184
+        ],
+        [
+          27,
+          27,
+          148,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_walk_down_left_splash.png": {
+      "sha256": "e9877181f738b94574f14a795c58a41a48c73a4d0ec2fc8d3aaf688c3b8c1ff2",
+      "state": "walk",
+      "direction": "down_left",
+      "imagegen": "exec-68ddc483-980b-417a-9144-5c16497317d9.png",
+      "bounds": [
+        [
+          28,
+          24,
+          146,
+          185
+        ],
+        [
+          28,
+          24,
+          146,
+          185
+        ],
+        [
+          26,
+          23,
+          149,
+          184
+        ],
+        [
+          26,
+          24,
+          152,
+          185
+        ],
+        [
+          26,
+          24,
+          152,
+          185
+        ],
+        [
+          27,
+          23,
+          149,
+          183
+        ]
+      ]
+    },
+    "succubus_cherry_attack_ranged_down_left_splash.png": {
+      "sha256": "799002c3b745d1dd017a6bb619256c5c58f4311bae6376b55d726f61acd0f0c8",
+      "state": "attack_ranged",
+      "direction": "down_left",
+      "imagegen": "exec-6dd95670-5026-431d-bb91-f6b151a6c9bd.png",
+      "bounds": [
+        [
+          21,
+          24,
+          155,
+          184
+        ],
+        [
+          22,
+          24,
+          157,
+          185
+        ],
+        [
+          22,
+          24,
+          157,
+          185
+        ],
+        [
+          21,
+          24,
+          156,
+          185
+        ],
+        [
+          21,
+          24,
+          156,
+          185
+        ],
+        [
+          24,
+          24,
+          159,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_attack_melee_down_left_splash.png": {
+      "sha256": "86f9bf58c1b0b4e38c6c0d456cfc78a5fac5ff83dd587c42ef7ebcfcc6b4ed45",
+      "state": "attack_melee",
+      "direction": "down_left",
+      "imagegen": "exec-6dd95670-5026-431d-bb91-f6b151a6c9bd.png",
+      "bounds": [
+        [
+          24,
+          24,
+          158,
+          185
+        ],
+        [
+          24,
+          24,
+          158,
+          185
+        ],
+        [
+          19,
+          25,
+          162,
+          184
+        ],
+        [
+          24,
+          24,
+          158,
+          185
+        ],
+        [
+          26,
+          25,
+          161,
+          185
+        ],
+        [
+          24,
+          23,
+          160,
+          185
+        ]
+      ]
+    },
+    "succubus_cherry_walk_attack_ranged_down_left_splash.png": {
+      "sha256": "1280237f1bab2e2badcd57c5e22f36a39abd723c4eef912cfbbbbb69ffe670c3",
+      "state": "walk_attack_ranged",
+      "direction": "down_left",
+      "imagegen": "exec-e4e15259-0173-43bd-8942-29bc32a6953d.png",
+      "bounds": [
+        [
+          24,
+          23,
+          155,
+          184
+        ],
+        [
+          24,
+          23,
+          155,
+          184
+        ],
+        [
+          25,
+          27,
+          156,
+          183
+        ],
+        [
+          24,
+          22,
+          156,
+          184
+        ],
+        [
+          24,
+          22,
+          156,
+          184
+        ],
+        [
+          24,
+          27,
+          156,
+          183
+        ]
+      ]
+    },
+    "succubus_cherry_skill_down_left_splash.png": {
+      "sha256": "32a6fab425569204065e0a8f385622537acb0d19e1085a6fd8cd1580bd74aed1",
+      "state": "skill",
+      "direction": "down_left",
+      "imagegen": "exec-6dd95670-5026-431d-bb91-f6b151a6c9bd.png",
+      "bounds": [
+        [
+          22,
+          22,
+          158,
+          185
+        ],
+        [
+          19,
+          22,
+          151,
+          185
+        ],
+        [
+          19,
+          22,
+          151,
+          185
+        ],
+        [
+          5,
+          23,
+          166,
+          185
+        ],
+        [
+          5,
+          23,
+          166,
+          185
+        ],
+        [
+          21,
+          22,
+          158,
+          184
+        ]
+      ]
+    }
+  },
+  "sourceSeamObservations": []
+}

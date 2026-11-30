@@ -6,12 +6,14 @@
  const entries=new Map(),MAX=6;let backend;
  function canvas(w=256,h=256){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
  function entry(image,id,state,dir,makeFrame){
-  const canonical=mirrors[dir]||dir,meta=window.CHERRIFT_ANIMATION_FLOW?.[`${id}/${state}/${canonical}`];if(!meta)return null;
-  const key=`${id}/${state}/${dir}`;let e=entries.get(key);
+  const key=`${id}/${state}/${dir}`,flows=window.CHERRIFT_ANIMATION_FLOW;
+  const mirror=mirrors[dir],exact=flows?.[key],meta=exact || (mirror && flows?.[`${id}/${state}/${mirror}`]);
+  if(!meta)return null;
+  let e=entries.get(key);
   if(e&&e.image===image){entries.delete(key);entries.set(key,e);return e;}
   if(e)release(e);
   if(entries.size>=MAX){const first=entries.keys().next().value;release(entries.get(first));entries.delete(first);}
-  const atlas=canvas(meta.frames*SIZE,SIZE),ctx=atlas.getContext('2d'),flip=!!mirrors[dir];
+  const atlas=canvas(meta.frames*SIZE,SIZE),ctx=atlas.getContext('2d'),flip=!exact&&!!mirror;
   for(let f=0;f<meta.frames;f++){
    const pose=canvas(),p=pose.getContext('2d');p.save();p.translate(64,64);p.scale(2/3,2/3);makeFrame(p,f);p.restore();
    const [dx,dy]=meta.offsets[f]||[0,0];ctx.save();ctx.beginPath();ctx.rect(f*SIZE,0,SIZE,SIZE);ctx.clip();ctx.drawImage(pose,f*SIZE+(flip?-dx:dx),dy);ctx.restore();

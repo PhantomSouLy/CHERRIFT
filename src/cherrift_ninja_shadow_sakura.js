@@ -1,181 +1,267 @@
-/* Epic Ninja Cherry / Shadow Sakura. Cosmetic only: existing combat owns
-   katana hits, two thrown stars, 12-star skill, poison and the speed buff. */
+/* Ninja Cherry's generated effects. Combat still supplies the hit times and shot directions. */
 (() => {
   'use strict';
   if (!window.CherriftGame || window.CHERRIFT_NINJA_SHADOW_SAKURA) return;
-  const ID='ninja_cherry', VERSION='1028-ninja-shadow1';
-  const proto=window.CherriftGame.prototype, states=new WeakMap();
-  const low=g=>g.save?.settings?.effectQuality==='low';
-  // Imagegen texture atlas; normalized source bounds keep all motifs isolated.
-  // Decode is non-blocking; the procedural shapes remain a cold-load fallback.
-  const atlas=typeof Image==='function'?new Image():null;
-  if(atlas){atlas.decoding='async';atlas.src='assets/effects/ninja_shadow_sakura/shadow_sakura_atlas.png?v=1028-ninja-shadow1';}
-  const regions={smoke:[0,.07,.57,.39],petal:[.63,.075,.32,.35],impact:[.05,.55,.45,.36],sole:[.56,.63,.41,.22]};
-  function texture(c,key,x,y,w,h,angle=0,alpha=1) {
-    const iw=atlas?.naturalWidth||0,ih=atlas?.naturalHeight||0;
-    if(!atlas?.complete || !iw || !ih)return false;
-    const [sx,sy,sw,sh]=regions[key];
-    c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha*=alpha;
-    c.drawImage(atlas,sx*iw,sy*ih,sw*iw,sh*ih,-w/2,-h/2,w,h);c.restore();return true;
+
+  const ID = 'ninja_cherry';
+  const VERSION = '1128-ninja-vortex';
+  const proto = window.CherriftGame.prototype;
+  const states = new WeakMap();
+  const low = game => game.save?.settings?.effectQuality === 'low';
+  const clamp = value => Math.max(0, Math.min(1, value));
+  const ready = image => image?.complete && image.naturalWidth && image.naturalHeight;
+  const assets = {};
+
+  if (typeof Image === 'function') {
+    for (const name of ['katana', 'vortex', 'ground', 'shuriken', 'trail', 'impact']) {
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = 'assets/effects/ninja_shadow_sakura/shadow_vortex_' + name + '.png?v=' + VERSION;
+      assets[name] = image;
+    }
   }
 
-  function state(g) {
-    let s=states.get(g);
-    if(!s || s.player!==g.player) {
-      s={player:g.player,ghosts:[],prints:[],distance:0,echoDistance:0,foot:1};states.set(g,s);
-    }
-    return s;
-  }
-  function petal(c,x,y,r,angle,a=1) {
-    if(texture(c,'petal',x,y,r*2.6,r*2.6,angle,a))return;
-    c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha*=a;
-    c.fillStyle='#ff91c5';c.beginPath();c.moveTo(-r,0);
-    c.bezierCurveTo(-r*.3,-r*.8,r*.7,-r*.8,r,0);
-    c.bezierCurveTo(r*.3,r*.75,-r*.5,r*.6,-r,0);c.fill();
-    c.strokeStyle='#ffd4e9';c.lineWidth=.6;c.beginPath();c.moveTo(-r*.5,0);c.lineTo(r*.6,0);c.stroke();c.restore();
-  }
-  function smoke(c,x,y,r,a) {
-    if(texture(c,'smoke',x+r*.5,y,r*4,r*2.6,0,a))return;
-    c.save();c.globalAlpha*=a;c.fillStyle='#32273f';
-    for(let i=0;i<3;i++){c.beginPath();c.ellipse(x+i*r*.65,y-Math.sin(i*2)*r*.3,r*(1-i*.15),r*.5,0,0,Math.PI*2);c.fill();}
+  function paint(c, name, x, y, width, height, angle, opacity, frame = 0, count = 1) {
+    const image = assets[name];
+    if (!ready(image) || opacity <= 0) return;
+    const cell = image.naturalWidth / count;
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.globalAlpha *= opacity;
+    c.drawImage(image, frame * cell, 0, cell, image.naturalHeight,
+      -width / 2, -height / 2, width, height);
     c.restore();
   }
-  function cleanLegacy(g,start,skill=false) {
-    let slash=false;
-    g.effects=(g.effects||[]).filter((e,i)=>{
-      if(i<start)return true;
-      if(e.type==='skillPulseV085' && skill)return false;
-      if(e.type==='ninja_melee_arc') {
-        // Legacy melee emits an arc per hit enemy. One sweep per attack is enough.
-        if(slash)return false;slash=true;e.type='ninjaShadowSlash';
-      }
-      if(e.type==='shuriken_storm')e.type='ninjaShadowStorm';
+
+  function animate(c, name, offset, frames, total, progress, x, y, width, height, angle, opacity) {
+    const phase = clamp(progress) * (frames - 1);
+    const frame = Math.floor(phase);
+    const blend = phase - frame;
+    paint(c, name, x, y, width, height, angle, opacity * (1 - blend), offset + frame, total);
+    if (blend > .001) {
+      paint(c, name, x, y, width, height, angle, opacity * blend, offset + frame + 1, total);
+    }
+  }
+
+  const katanaRing = typeof Image === 'function' ? new Image() : null;
+  if (katanaRing) {
+    katanaRing.decoding = 'async';
+    katanaRing.src = 'assets/effects/ninja_shadow_sakura/katana_spin_ring192.png?v=1129-ninja-ring';
+    assets.katanaRing = katanaRing;
+    for (const [key, file] of Object.entries({
+      basicSlash: 'katana_double_cut192.png',
+      throwFlash: 'shuriken_release_flash.png'
+    })) {
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = 'assets/effects/ninja_shadow_sakura/' + file + '?v=1129-ninja-attacks';
+      assets[key] = image;
+    }
+  }
+
+  function getState(game) {
+    let state = states.get(game);
+    if (state?.player !== game.player) {
+      state = {player: game.player, dust: [], ghosts: [], step: 0, echo: 0, foot: 1};
+      states.set(game, state);
+    }
+    return state;
+  }
+
+  const skill = proto.skill;
+  proto.skill = function skillShadowVortex(...args) {
+    const player = this.player;
+    if (player?.skin !== ID) return skill.apply(this, args);
+    const readyToCast = !(player.skillTimer > 0);
+    const start = this.effects.length;
+    const result = skill.apply(this, args);
+    this.effects = this.effects.filter((effect, index) => {
+      if (index < start) return true;
+      if (effect.type === 'skillPulseV085') return false;
+      if (effect.type === 'shuriken_storm') effect.type = 'ninjaShadowStorm';
       return true;
     });
+    if (readyToCast && player === this.player && player.ninjaSkillKind === 'katana' && player.skillCastTimer > 0) {
+      const closeAt = player.skillCastDuration * .88;
+      this.effects.push({type: 'ninjaKatanaRing', x: player.x, y: player.y, t: 0,
+        closeAt, life: closeAt + .43});
+    }
+    return result;
+  };
+
+  const update = proto.update;
+  proto.update = function updateShadowVortex(dt) {
+    const player = this.player;
+    const playing = this.mode === 'playing';
+    const x = player?.x, y = player?.y;
+    const result = update.call(this, dt);
+    if (!playing || this.mode !== 'playing' || player?.skin !== ID || player !== this.player || !(dt > 0)) return result;
+
+    const state = getState(this);
+    const ring = this.effects.find(effect => effect.type === 'ninjaKatanaRing');
+    if (ring && player.skillCastTimer > 0) {
+      ring.x = player.x;
+      ring.y = player.y;
+    }
+    state.ghosts = state.ghosts.filter(ghost => (ghost.age += dt) < .18);
+    state.dust = state.dust.filter(puff => (puff.age += dt) < .36);
+    this.effects = this.effects.filter(effect => effect.type !== 'motionTrailV085' && effect.type !== 'skillPulseV085');
+
+    const dx = player.x - x, dy = player.y - y;
+    const distance = Math.hypot(dx, dy);
+    if (!player.moving || distance < .01 || distance > 130) {
+      state.step = 0;
+      state.echo = 0;
+      return result;
+    }
+
+    const boosted = player.ninjaSpeedBuff > 0;
+    const step = 28;
+    const angle = Math.atan2(dy, dx);
+    const quality = low(this);
+    for (let offset = step - state.step; offset <= distance; offset += step) {
+      state.foot *= -1;
+      const f = offset / distance;
+      state.dust.push({
+        x: x + dx * f - dy / distance * state.foot * 5,
+        y: y + dy * f + 26 + dx / distance * state.foot * 4,
+        angle: Math.sin(angle) * .14, age: dt * (1 - f), boosted
+      });
+    }
+    state.step = (state.step + distance) % step;
+    state.dust = state.dust.slice(quality ? -4 : -8);
+
+    const spacing = boosted ? 20 : 31;
+    state.echo += distance;
+    if (state.echo >= spacing) {
+      state.echo %= spacing;
+      state.ghosts.push({age: 0, opacity: boosted ? .20 : .10, player: {...player, x, y,
+        ninjaChibiAttack: player.ninjaChibiAttack ? {...player.ninjaChibiAttack} : null}});
+      state.ghosts = state.ghosts.slice(quality ? -1 : -2);
+    }
+    return result;
+  };
+
+  function groundEffects(game, c, player, state) {
+    for (const effect of game.effects) {
+      if (effect.type !== 'ninjaShadowStorm') continue;
+      const progress = clamp(effect.t / effect.life);
+      const size = 255 * (.55 + .60 * progress);
+      const opacity = clamp((1 - progress) * 2.6) * (low(game) ? .83 : 1);
+      animate(c, 'vortex', 0, 6, 6, progress, effect.x, effect.y + 24,
+        size, size * .56, 0, opacity);
+      animate(c, 'vortex', 0, 6, 6, clamp(progress * 1.13 + .10), effect.x, effect.y + 24,
+        size * .47, size * .26, 0, opacity * .84);
+    }
+    for (const puff of state.dust) {
+      const progress = clamp(puff.age / .36);
+      const size = (puff.boosted ? 43 : 34) * (.65 + progress * .58);
+      animate(c, 'ground', 0, 3, 6, progress, puff.x, puff.y, size, size * .64,
+        puff.angle, (puff.boosted ? .85 : .69) * (1 - progress));
+    }
+    const idle = (player.ninjaChibiIdle || 0) % 3.8;
+    if (idle >= 1.25 && idle < 2.03) {
+      const progress = (idle - 1.25) / .78;
+      animate(c, 'ground', 3, 3, 6, progress, player.x + 12, player.y + 24,
+        46, 34, 0, Math.sin(progress * Math.PI) * (low(game) ? .41 : .65));
+    }
   }
-  const fire=proto.autoFire;
-  proto.autoFire=function fireShadowSakura(...args) {
-    if(this.player?.skin!==ID)return fire.apply(this,args);
-    const n=this.effects?.length||0,result=fire.apply(this,args);cleanLegacy(this,n);return result;
+
+  const drawGround = proto.drawGround;
+  proto.drawGround = function drawGroundShadowVortex(c, ...args) {
+    const result = drawGround.call(this, c, ...args);
+    const player = this.player;
+    if (player?.skin === ID) groundEffects(this, c, player, getState(this));
+    return result;
   };
-  const skill=proto.skill;
-  proto.skill=function skillShadowSakura(...args) {
-    if(this.player?.skin!==ID)return skill.apply(this,args);
-    const n=this.effects?.length||0,result=skill.apply(this,args);cleanLegacy(this,n,true);return result;
-  };
-  const update=proto.update;
-  proto.update=function updateShadowSakura(dt) {
-    const p=this.player,playing=this.mode==='playing',x=p?.x,y=p?.y;
-    const result=update.call(this,dt);
-    if(!playing || this.mode!=='playing' || p?.skin!==ID || p!==this.player || !(dt>0))return result;
-    const s=state(this),distance=Math.hypot(p.x-x,p.y-y);
-    s.ghosts=s.ghosts.filter(g=>(g.age+=dt)<.22);
-    s.prints=s.prints.filter(f=>(f.age+=dt)<f.life);
-    // Old generic movement dots/pulse are replaced, rather than layered on top.
-    this.effects=(this.effects||[]).filter(e=>e.type!=='motionTrailV085' && e.type!=='skillPulseV085');
-    if(!(distance>.01) || !p.moving){s.distance=0;s.echoDistance=0;return result;}
-    const buff=p.ninjaSpeedBuff>0,angle=Math.atan2(p.y-y,p.x-x);
-    s.distance+=distance;s.echoDistance+=distance;
-    if(s.distance>=28) {
-      s.distance%=28;s.foot*=-1;
-      s.prints.push({x:p.x-Math.sin(angle)*s.foot*6,y:p.y+28+Math.cos(angle)*s.foot*6,
-        angle,age:0,life:buff?.8:.65,foot:s.foot,buff});
-      s.prints=s.prints.slice(low(this)?-5:-10);
-    }
-    if(s.echoDistance>=(buff?20:27)) {
-      s.echoDistance=0;
-      // Freeze cast and gait clocks; echoes cannot fire or advance gameplay.
-      s.ghosts.push({age:0,alpha:buff?.22:.13,player:{...p,x,y,
-        ninjaChibiAttack:p.ninjaChibiAttack?{...p.ninjaChibiAttack}:null}});
-      s.ghosts=s.ghosts.slice(low(this)?-1:-2);
-    }
-  };
-  function footprint(c,f) {
-    const t=f.age/f.life,a=(1-t)**1.5;
-    c.save();c.translate(f.x,f.y);c.rotate(f.angle);c.globalAlpha*=a;
-    if(texture(c,'sole',0,0,14,7,0,1)) {
-      smoke(c,-7-t*4,0,3+t*4,.4);c.restore();return;
-    }
-    // Toe faces travel (+x); both sole and heel remain recognisable at game scale.
-    c.fillStyle='#231d30';c.strokeStyle=f.buff?'#ff77bd':'#cb5e99';c.lineWidth=.7;
-    c.beginPath();c.ellipse(1,0,4.5,2.5,f.foot*.12,0,Math.PI*2);c.fill();c.stroke();
-    c.fillStyle='#110f1d';c.fillRect(-5,-1.8,2,3.6);
-    smoke(c,-6-t*4,0,3+t*4,.4);
-    if(f.buff || t<.4)petal(c,-5-t*9,f.foot*(3+t*3),1.8,-f.angle+t*2,.8);
+
+  function drawKatanaRing(c, ring, front) {
+    if (!ready(assets.katanaRing) || ring.t >= ring.life) return;
+    const age = ring.t;
+    const holdUntil = ring.closeAt + .10;
+    const dissolve = clamp((age - holdUntil) / (ring.life - holdUntil));
+    const progress = age < ring.closeAt ? .6 * age / ring.closeAt : .6 + .4 * dissolve;
+    const opacity = clamp(age / .030) * clamp((ring.life - age) / .13);
+    const width = 312 * (1 + .065 * dissolve);
+    const height = 154 * (1 + .065 * dissolve);
+    const y = ring.y + 10;
+    // Put the far edge behind the character and the near edge in front.
+    c.save();
+    c.beginPath();
+    c.rect(ring.x - width / 2, front ? y : y - height / 2, width, height / 2);
+    c.clip();
+    animate(c, 'katanaRing', 0, 6, 6, progress, ring.x, y, width, height, 0, opacity);
     c.restore();
   }
-  const drawPlayer=proto.drawPlayer;
-  proto.drawPlayer=function drawPlayerShadowSakura(c,p) {
-    if(p?.skin!==ID)return drawPlayer.call(this,c,p);
-    const s=state(this);
-    for(const f of s.prints)footprint(c,f);
-    for(const g of s.ghosts){c.save();c.globalAlpha*=g.alpha*(1-g.age/.22);drawPlayer.call(this,c,g.player);c.restore();}
-    if(p.moving && s.ghosts.length) {
-      const g=s.ghosts.at(-1).player,angle=Math.atan2(p.y-g.y,p.x-g.x),buff=p.ninjaSpeedBuff>0;
-      c.save();c.translate(p.x,p.y+24);c.rotate(angle);
-      const trail=c.createLinearGradient(-58,0,-8,0);trail.addColorStop(0,'rgba(255,80,164,0)');trail.addColorStop(1,buff?'rgba(255,100,179,.7)':'rgba(255,100,179,.35)');
-      c.strokeStyle=trail;c.lineWidth=buff?2:1;c.beginPath();c.moveTo(-58,2);c.quadraticCurveTo(-29,7,-8,0);c.stroke();
-      for(let i=0;i<(low(this)?1:3);i++) {
-        smoke(c,-23-i*14,Math.sin((this.t||0)*9+i)*3,6+i*2,.48);
-        petal(c,-18-i*15,(i%2?1:-1)*7,2.5,Math.sin((this.t||0)*7+i),.7-i*.12);
+
+  const drawPlayer = proto.drawPlayer;
+  proto.drawPlayer = function drawPlayerShadowVortex(c, player) {
+    if (player === this.player && player?.skin === ID) {
+      for (const ghost of getState(this).ghosts) {
+        c.save();
+        c.globalAlpha *= ghost.opacity * (1 - ghost.age / .18);
+        drawPlayer.call(this, c, ghost.player);
+        c.restore();
       }
-      c.restore();
     }
-    return drawPlayer.call(this,c,p);
+    const ring = player === this.player && player?.skin === ID
+      ? this.effects.find(effect => effect.type === 'ninjaKatanaRing') : null;
+    if (ring) drawKatanaRing(c, ring, false);
+    const result = drawPlayer.call(this, c, player);
+    if (ring) drawKatanaRing(c, ring, true);
+    return result;
   };
-  const drawBullet=proto.drawBullet;
-  proto.drawBullet=function drawBulletShadowSakura(c,b) {
-    if(b?.style!=='ninja_shuriken')return drawBullet.call(this,c,b);
-    c.save();c.translate(b.x,b.y);c.rotate(Math.atan2(b.vy||0,b.vx||0));
-    c.globalAlpha*=Math.min(1,Math.max(0,b.life)/.12);
-    smoke(c,-26,0,7,.5);
-    const trail=c.createLinearGradient(-42,0,-3,0);trail.addColorStop(0,'rgba(255,65,157,0)');trail.addColorStop(1,'rgba(255,119,191,.8)');
-    c.strokeStyle=trail;c.lineWidth=2;c.beginPath();c.moveTo(-42,3);c.quadraticCurveTo(-23,-7,-3,-2);c.stroke();
-    for(let i=0;i<(low(this)?1:2);i++)petal(c,-17-i*13,Math.sin((b.spin||0)+i*2)*5,2.5,(b.spin||0)*.3+i,.75);
-    c.rotate((b.spin||0)-Math.atan2(b.vy||0,b.vx||0));
-    c.fillStyle='#292438';c.strokeStyle='#ff8cc4';c.lineWidth=1.2;c.beginPath();
-    for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?3.5:10;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?c.lineTo(x,y):c.moveTo(x,y);}c.closePath();c.fill();c.stroke();
-    c.strokeStyle='#fff0f8';c.lineWidth=.8;c.beginPath();c.moveTo(-9,0);c.lineTo(-2,-1);c.lineTo(0,-9);c.stroke();
-    c.fillStyle='#131120';c.beginPath();c.arc(0,0,2,0,Math.PI*2);c.fill();c.restore();
-  };
-  const drawEffect=proto.drawEffect;
-  proto.drawEffect=function drawEffectShadowSakura(c,e) {
-    const owned=['ninjaShadowSlash','ninjaShadowStorm'].includes(e?.type);
-    const hit=e?.type==='poison_hit' && this.player?.skin===ID;
-    if(!owned && !hit)return drawEffect.call(this,c,e);
-    const t=Math.min(1,Math.max(0,e.t/Math.max(.001,e.life))),a=1-t;
-    c.save();c.translate(e.x,e.y);c.globalAlpha*=a;
-    if(e.type==='ninjaShadowSlash') {
-      c.rotate(e.angle||0);c.translate(0,-10);
-      const r=54+Math.sin(t*Math.PI)*12,sweep=-1.2+t*.45;
-      const end=sweep+2.1;
-      const glow=c.createLinearGradient(0,-r,0,r);
-      glow.addColorStop(0,'rgba(255,70,157,.1)');glow.addColorStop(.48,'rgba(255,105,181,.95)');glow.addColorStop(1,'rgba(255,70,157,.05)');
-      c.fillStyle=glow;c.beginPath();c.arc(0,0,r,sweep,end);
-      c.quadraticCurveTo(Math.cos(end-.02)*(r-5),Math.sin(end-.02)*(r-5),Math.cos(end-.15)*(r-12),Math.sin(end-.15)*(r-12));
-      c.arc(0,0,r-12,end-.15,sweep+.15,true);
-      c.quadraticCurveTo(Math.cos(sweep+.02)*(r-5),Math.sin(sweep+.02)*(r-5),Math.cos(sweep)*r,Math.sin(sweep)*r);c.closePath();c.fill();
-      c.strokeStyle='#fff0f9';c.lineWidth=1.4*a+.4;c.beginPath();c.arc(0,0,r,sweep+.08,end-.08);c.stroke();
-      c.strokeStyle='rgba(255,97,174,.4)';c.lineWidth=1;c.beginPath();c.arc(0,0,r+4,sweep+.2,end-.2);c.stroke();
-      smoke(c,r*.7,-r*.45,8,.5);
-      for(let i=0;i<(low(this)?2:4);i++){const ang=sweep+i*.55;petal(c,Math.cos(ang)*(r+10+t*10),Math.sin(ang)*(r+10+t*10),3,ang+t*2);}
-    } else if(e.type==='ninjaShadowStorm') {
-      c.translate(0,18);c.scale(1,.55);
-      const r=22+t*73,count=low(this)?4:8;
-      for(let i=0;i<count;i++) {
-        const ang=i/count*Math.PI*2+t*.6;
-        smoke(c,Math.cos(ang)*r,Math.sin(ang)*r,9+t*7,.6);
-        petal(c,Math.cos(ang)*(r+5),Math.sin(ang)*(r+5),4,ang+t*2);
-      }
-      c.strokeStyle='#ff8dc5';c.lineWidth=2*a+1;
-      for(let i=0;i<3;i++){c.beginPath();c.arc(0,0,r,i*2.1+t*.3,i*2.1+1.3+t*.3);c.stroke();}
-    } else {
-      if(texture(c,'impact',0,0,33+t*16,29+t*14,t*.25,1)){c.restore();return;}
-      smoke(c,0,0,8+t*5,.5);
-      c.strokeStyle='#ffe1f1';c.lineWidth=1.5*a;c.beginPath();c.moveTo(-5-a*6,0);c.lineTo(5+a*6,0);c.moveTo(0,-4-a*6);c.lineTo(0,4+a*6);c.stroke();
-      for(let i=0;i<(low(this)?2:3);i++){const ang=i*2.1;petal(c,Math.cos(ang)*(5+t*18),Math.sin(ang)*(5+t*18),3,ang+t*2);}
+
+  const drawBullet = proto.drawBullet;
+  proto.drawBullet = function drawBulletShadowVortex(c, bullet) {
+    if (bullet?.style !== 'ninja_shuriken' || !ready(assets.shuriken)) return drawBullet.call(this, c, bullet);
+
+    const basic = bullet.ninjaEpicThrow;
+    const angle = Math.atan2(bullet.vy, bullet.vx);
+    const opacity = clamp(bullet.life / .12);
+    const length = Math.min(basic ? 76 : 137, bullet.ninjaTravel || 0);
+    if (length > 8) {
+      const offset = length / 2 + 3;
+      paint(c, 'trail', bullet.x - Math.cos(angle) * offset, bullet.y - Math.sin(angle) * offset,
+        length, basic ? 13 : 17, angle, opacity * (basic ? .76 : .90));
     }
-    c.restore();
+    const size = basic ? 27 : 30;
+    paint(c, 'shuriken', bullet.x, bullet.y, size, size, bullet.spin || 0, opacity);
   };
-  window.CHERRIFT_NINJA_SHADOW_SAKURA=Object.freeze({version:VERSION});
+
+  const drawEffect = proto.drawEffect;
+  proto.drawEffect = function drawEffectShadowVortex(c, effect) {
+    if (effect?.type === 'ninjaShadowStorm' || effect?.type === 'ninjaKatanaRing') return;
+    if (effect?.type === 'ninja_melee_arc') {
+      const angle = effect.angle || 0;
+      const progress = clamp(effect.t / effect.life);
+      const reach = 51 + progress * 9;
+      const newSheet = ready(assets.basicSlash);
+      const frames = newSheet ? 6 : 3;
+      const offset = effect.side === 1 ? frames : 0;
+      // Reach the bright cut early so its smoke is already fading at the next hit.
+      const phase = progress < .26 ? .4 * progress / .26 : .4 + .6 * (progress - .26) / .74;
+      animate(c, newSheet ? 'basicSlash' : 'katana', offset, frames, frames * 2, phase,
+        effect.x + Math.cos(angle) * reach, effect.y - 10 + Math.sin(angle) * reach,
+        126 + progress * 12, 106 + progress * 8, angle, clamp((1 - progress) / .26));
+      return;
+    }
+    if (effect?.type === 'ninjaBasicThrowFlash') {
+      const progress = clamp(effect.t / effect.life);
+      animate(c, 'throwFlash', 0, 6, 6, progress, effect.x, effect.y,
+        52 + 12 * progress, 27 + 8 * progress, effect.angle, .9 * clamp((1 - progress) / .25));
+      return;
+    }
+    if ((effect?.type === 'ninjaEpicHit' || (effect?.type === 'poison_hit' && this.player?.skin === ID)) &&
+        ready(assets.impact)) {
+      const progress = clamp(effect.t / effect.life);
+      const size = 23 + progress * 19;
+      paint(c, 'impact', effect.x, effect.y - 5, size, size * .7, effect.angle || 0, (1 - progress) ** 1.5);
+      return;
+    }
+    return drawEffect.call(this, c, effect);
+  };
+
+  window.CHERRIFT_NINJA_SHADOW_SAKURA = Object.freeze({version: VERSION});
 })();

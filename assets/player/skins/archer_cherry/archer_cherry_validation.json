@@ -1,15 +1,8 @@
 {
   "skin": "archer_cherry",
-  "cell_size": [
-    192,
-    192
-  ],
-  "pivot": [
-    96,
-    184
-  ],
-  "canonical_files": 16,
-  "valid": true,
+  "status": "passed",
+  "files_expected": 16,
+  "files_passed": 16,
   "files": [
     {
       "file": "archer_cherry_idle_down.png",
@@ -18,176 +11,47 @@
         768,
         192
       ],
-      "mode": "RGBA",
-      "errors": [],
-      "frame_details": [
+      "sha256": "c7b9b7cc9bee3daa9449d2767ca7cd8606a610da41db019c97c1d45772e08e29",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            46,
-            6,
-            146,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 2,
-          "alpha_bbox": [
-            45,
-            6,
-            146,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 3,
-          "alpha_bbox": [
-            43,
-            6,
-            148,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 4,
-          "alpha_bbox": [
-            37,
-            6,
-            155,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        }
-      ]
-    },
-    {
-      "file": "archer_cherry_idle_left.png",
-      "frames": 4,
-      "size": [
-        768,
-        192
-      ],
-      "mode": "RGBA",
-      "errors": [],
-      "frame_details": [
-        {
-          "frame": 1,
-          "alpha_bbox": [
+          "bbox": [
             41,
-            6,
-            152,
-            184
-          ],
-          "center_x": 96.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 2,
-          "alpha_bbox": [
-            41,
-            6,
+            27,
             151,
             184
           ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 3,
-          "alpha_bbox": [
-            40,
-            6,
-            153,
-            184
-          ],
-          "center_x": 96.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 4,
-          "alpha_bbox": [
-            40,
-            6,
-            152,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        }
-      ]
-    },
-    {
-      "file": "archer_cherry_idle_right.png",
-      "frames": 4,
-      "size": [
-        768,
-        192
-      ],
-      "mode": "RGBA",
-      "errors": [],
-      "frame_details": [
-        {
-          "frame": 1,
-          "alpha_bbox": [
-            40,
-            6,
-            152,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 10700
         },
         {
           "frame": 2,
-          "alpha_bbox": [
+          "bbox": [
             39,
-            6,
+            24,
             152,
             184
           ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 11042
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            41,
-            6,
-            151,
+          "bbox": [
+            42,
+            28,
+            152,
             184
           ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 10684
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            40,
-            6,
-            151,
+          "bbox": [
+            39,
+            23,
+            154,
             184
           ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 11003
         }
       ]
     },
@@ -198,728 +62,149 @@
         768,
         192
       ],
-      "mode": "RGBA",
-      "errors": [],
-      "frame_details": [
+      "sha256": "8df281cfa6c5d7bfce2dd4c9605f039918518130077137a4d10dcd38055fe17b",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            39,
-            6,
-            152,
-            184
+          "bbox": [
+            45,
+            27,
+            149,
+            185
           ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 10023
         },
         {
           "frame": 2,
-          "alpha_bbox": [
-            35,
-            6,
-            156,
-            184
+          "bbox": [
+            47,
+            25,
+            151,
+            185
           ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 10034
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            40,
-            6,
-            152,
-            184
+          "bbox": [
+            47,
+            28,
+            149,
+            185
           ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 9912
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            39,
-            6,
+          "bbox": [
+            45,
+            26,
             153,
-            184
+            185
           ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 10041
         }
       ]
     },
     {
-      "file": "archer_cherry_ranged_down.png",
-      "frames": 6,
+      "file": "archer_cherry_idle_left.png",
+      "frames": 4,
       "size": [
-        1152,
+        768,
         192
       ],
-      "mode": "RGBA",
-      "errors": [],
-      "frame_details": [
+      "sha256": "aabb10c4ffa160db59913887df59575bb4d0408a70786ef3059beda22faeeacc",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            46,
-            6,
-            146,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 2,
-          "alpha_bbox": [
-            45,
-            6,
-            146,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 3,
-          "alpha_bbox": [
-            43,
-            6,
-            148,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 4,
-          "alpha_bbox": [
-            37,
-            6,
-            155,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 5,
-          "alpha_bbox": [
-            35,
-            6,
-            156,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 6,
-          "alpha_bbox": [
-            46,
-            6,
-            145,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        }
-      ]
-    },
-    {
-      "file": "archer_cherry_ranged_left.png",
-      "frames": 6,
-      "size": [
-        1152,
-        192
-      ],
-      "mode": "RGBA",
-      "errors": [],
-      "frame_details": [
-        {
-          "frame": 1,
-          "alpha_bbox": [
-            52,
-            6,
-            140,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 2,
-          "alpha_bbox": [
-            52,
-            6,
-            141,
-            184
-          ],
-          "center_x": 96.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 3,
-          "alpha_bbox": [
-            52,
-            6,
-            141,
-            184
-          ],
-          "center_x": 96.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 4,
-          "alpha_bbox": [
-            52,
-            6,
-            141,
-            184
-          ],
-          "center_x": 96.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 5,
-          "alpha_bbox": [
-            54,
-            6,
-            139,
-            184
-          ],
-          "center_x": 96.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 6,
-          "alpha_bbox": [
-            55,
-            6,
-            137,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        }
-      ]
-    },
-    {
-      "file": "archer_cherry_ranged_right.png",
-      "frames": 6,
-      "size": [
-        1152,
-        192
-      ],
-      "mode": "RGBA",
-      "errors": [],
-      "frame_details": [
-        {
-          "frame": 1,
-          "alpha_bbox": [
-            55,
-            6,
-            137,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 2,
-          "alpha_bbox": [
-            53,
-            6,
-            138,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 3,
-          "alpha_bbox": [
+          "bbox": [
             51,
-            6,
-            140,
-            184
+            25,
+            152,
+            185
           ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 4,
-          "alpha_bbox": [
-            51,
-            6,
-            140,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 5,
-          "alpha_bbox": [
-            51,
-            6,
-            140,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 6,
-          "alpha_bbox": [
-            52,
-            6,
-            140,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        }
-      ]
-    },
-    {
-      "file": "archer_cherry_ranged_up.png",
-      "frames": 6,
-      "size": [
-        1152,
-        192
-      ],
-      "mode": "RGBA",
-      "errors": [],
-      "frame_details": [
-        {
-          "frame": 1,
-          "alpha_bbox": [
-            48,
-            6,
-            144,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 8799
         },
         {
           "frame": 2,
-          "alpha_bbox": [
-            45,
-            6,
-            146,
-            184
+          "bbox": [
+            49,
+            23,
+            151,
+            185
           ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 8851
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            37,
-            6,
-            154,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 4,
-          "alpha_bbox": [
-            43,
-            6,
-            148,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 5,
-          "alpha_bbox": [
-            24,
-            6,
-            168,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 6,
-          "alpha_bbox": [
-            38,
-            6,
-            154,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        }
-      ]
-    },
-    {
-      "file": "archer_cherry_skill_down.png",
-      "frames": 6,
-      "size": [
-        1152,
-        192
-      ],
-      "mode": "RGBA",
-      "errors": [],
-      "frame_details": [
-        {
-          "frame": 1,
-          "alpha_bbox": [
-            46,
-            6,
-            146,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 2,
-          "alpha_bbox": [
-            45,
-            6,
-            146,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 3,
-          "alpha_bbox": [
-            43,
-            6,
-            148,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 4,
-          "alpha_bbox": [
-            37,
-            6,
-            155,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 5,
-          "alpha_bbox": [
-            35,
-            6,
-            156,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 6,
-          "alpha_bbox": [
-            46,
-            6,
-            145,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        }
-      ]
-    },
-    {
-      "file": "archer_cherry_skill_left.png",
-      "frames": 6,
-      "size": [
-        1152,
-        192
-      ],
-      "mode": "RGBA",
-      "errors": [],
-      "frame_details": [
-        {
-          "frame": 1,
-          "alpha_bbox": [
-            52,
-            6,
-            140,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 2,
-          "alpha_bbox": [
-            52,
-            6,
-            141,
-            184
-          ],
-          "center_x": 96.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 3,
-          "alpha_bbox": [
-            52,
-            6,
-            141,
-            184
-          ],
-          "center_x": 96.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 4,
-          "alpha_bbox": [
-            52,
-            6,
-            141,
-            184
-          ],
-          "center_x": 96.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 5,
-          "alpha_bbox": [
-            54,
-            6,
-            139,
-            184
-          ],
-          "center_x": 96.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 6,
-          "alpha_bbox": [
-            55,
-            6,
-            137,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        }
-      ]
-    },
-    {
-      "file": "archer_cherry_skill_right.png",
-      "frames": 6,
-      "size": [
-        1152,
-        192
-      ],
-      "mode": "RGBA",
-      "errors": [],
-      "frame_details": [
-        {
-          "frame": 1,
-          "alpha_bbox": [
-            55,
-            6,
-            137,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 2,
-          "alpha_bbox": [
-            53,
-            6,
-            138,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 3,
-          "alpha_bbox": [
-            51,
-            6,
-            140,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 4,
-          "alpha_bbox": [
-            51,
-            6,
-            140,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 5,
-          "alpha_bbox": [
-            51,
-            6,
-            140,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 6,
-          "alpha_bbox": [
-            52,
-            6,
-            140,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        }
-      ]
-    },
-    {
-      "file": "archer_cherry_skill_up.png",
-      "frames": 6,
-      "size": [
-        1152,
-        192
-      ],
-      "mode": "RGBA",
-      "errors": [],
-      "frame_details": [
-        {
-          "frame": 1,
-          "alpha_bbox": [
-            48,
-            6,
-            143,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 2,
-          "alpha_bbox": [
-            45,
-            6,
-            147,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 3,
-          "alpha_bbox": [
-            37,
-            6,
-            155,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 4,
-          "alpha_bbox": [
-            33,
-            6,
-            159,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 5,
-          "alpha_bbox": [
+          "bbox": [
             50,
-            6,
-            141,
-            184
+            28,
+            152,
+            185
           ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 8787
         },
         {
-          "frame": 6,
-          "alpha_bbox": [
-            37,
-            6,
+          "frame": 4,
+          "bbox": [
+            51,
+            27,
             154,
-            184
+            185
           ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 8815
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_idle_right.png",
+      "frames": 4,
+      "size": [
+        768,
+        192
+      ],
+      "sha256": "6bcf50d00847fc73ddedfe4482e04ecf8f3fcb656dc6a7625fd0076fb549d0fc",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            40,
+            25,
+            141,
+            185
+          ],
+          "visible_pixels": 8799
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            41,
+            23,
+            143,
+            185
+          ],
+          "visible_pixels": 8851
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            40,
+            28,
+            142,
+            185
+          ],
+          "visible_pixels": 8787
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            38,
+            27,
+            141,
+            185
+          ],
+          "visible_pixels": 8815
         }
       ]
     },
@@ -930,248 +215,67 @@
         1152,
         192
       ],
-      "mode": "RGBA",
-      "errors": [],
-      "frame_details": [
+      "sha256": "91ceb2c347ba725c647d21408dc07238e09468d63c32b5ee39502e3c2971a05f",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            46,
-            6,
-            146,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 2,
-          "alpha_bbox": [
-            45,
-            6,
-            146,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 3,
-          "alpha_bbox": [
-            43,
-            6,
-            148,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 4,
-          "alpha_bbox": [
-            37,
-            6,
-            155,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 5,
-          "alpha_bbox": [
-            35,
-            6,
-            156,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 6,
-          "alpha_bbox": [
-            46,
-            6,
-            145,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        }
-      ]
-    },
-    {
-      "file": "archer_cherry_walk_left.png",
-      "frames": 6,
-      "size": [
-        1152,
-        192
-      ],
-      "mode": "RGBA",
-      "errors": [],
-      "frame_details": [
-        {
-          "frame": 1,
-          "alpha_bbox": [
-            42,
-            6,
-            151,
-            184
-          ],
-          "center_x": 96.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 2,
-          "alpha_bbox": [
+          "bbox": [
             40,
-            6,
-            153,
-            184
-          ],
-          "center_x": 96.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 3,
-          "alpha_bbox": [
-            40,
-            6,
-            152,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 4,
-          "alpha_bbox": [
-            40,
-            6,
-            153,
-            184
-          ],
-          "center_x": 96.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 5,
-          "alpha_bbox": [
-            39,
-            6,
-            153,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 6,
-          "alpha_bbox": [
-            44,
-            6,
-            148,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        }
-      ]
-    },
-    {
-      "file": "archer_cherry_walk_right.png",
-      "frames": 6,
-      "size": [
-        1152,
-        192
-      ],
-      "mode": "RGBA",
-      "errors": [],
-      "frame_details": [
-        {
-          "frame": 1,
-          "alpha_bbox": [
-            44,
-            6,
-            148,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 2,
-          "alpha_bbox": [
-            39,
-            6,
-            153,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 3,
-          "alpha_bbox": [
-            39,
-            6,
-            152,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 4,
-          "alpha_bbox": [
-            40,
-            6,
-            152,
-            184
-          ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 5,
-          "alpha_bbox": [
-            39,
-            6,
-            152,
-            184
-          ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
-        },
-        {
-          "frame": 6,
-          "alpha_bbox": [
-            41,
-            6,
+            27,
             150,
+            185
+          ],
+          "visible_pixels": 9979
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            40,
+            31,
+            152,
+            185
+          ],
+          "visible_pixels": 9970
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            40,
+            27,
+            152,
+            185
+          ],
+          "visible_pixels": 9883
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            38,
+            26,
+            152,
             184
           ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 10115
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            40,
+            26,
+            153,
+            184
+          ],
+          "visible_pixels": 9997
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            39,
+            33,
+            151,
+            185
+          ],
+          "visible_pixels": 9778
         }
       ]
     },
@@ -1182,80 +286,777 @@
         1152,
         192
       ],
-      "mode": "RGBA",
-      "errors": [],
-      "frame_details": [
+      "sha256": "106df102e36bf3f331d6b7723f2f4e0676b16bd07eb45bb0846dd1d02ee86298",
+      "frames_detail": [
         {
           "frame": 1,
-          "alpha_bbox": [
-            44,
-            6,
-            147,
-            184
+          "bbox": [
+            42,
+            27,
+            149,
+            185
           ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 10051
         },
         {
           "frame": 2,
-          "alpha_bbox": [
-            41,
-            6,
-            150,
+          "bbox": [
+            42,
+            25,
+            149,
             184
           ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 9850
         },
         {
           "frame": 3,
-          "alpha_bbox": [
-            44,
-            6,
-            148,
+          "bbox": [
+            43,
+            24,
+            150,
             184
           ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 9995
         },
         {
           "frame": 4,
-          "alpha_bbox": [
-            44,
-            6,
-            148,
-            184
+          "bbox": [
+            43,
+            26,
+            150,
+            185
           ],
-          "center_x": 96.0,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 9743
         },
         {
           "frame": 5,
-          "alpha_bbox": [
-            35,
-            6,
-            156,
+          "bbox": [
+            42,
+            27,
+            146,
             184
           ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 9557
         },
         {
           "frame": 6,
-          "alpha_bbox": [
-            43,
-            6,
-            148,
+          "bbox": [
+            41,
+            28,
+            149,
             184
           ],
-          "center_x": 95.5,
-          "ground_y": 184,
-          "edge_contact": false
+          "visible_pixels": 10042
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_walk_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "e8b1680c2f44b8e8beace471d6273b3435471f841cc9b5e12d5e5d57fe4c3bc0",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            43,
+            26,
+            159,
+            184
+          ],
+          "visible_pixels": 9518
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            45,
+            27,
+            159,
+            184
+          ],
+          "visible_pixels": 9108
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            42,
+            25,
+            159,
+            184
+          ],
+          "visible_pixels": 9371
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            45,
+            27,
+            160,
+            184
+          ],
+          "visible_pixels": 9144
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            45,
+            28,
+            160,
+            184
+          ],
+          "visible_pixels": 9350
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            42,
+            26,
+            159,
+            184
+          ],
+          "visible_pixels": 9220
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_walk_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "69040d9797ff97ee6e06abb1722610cd1f01b5da097a38bd57490174abae7407",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            33,
+            26,
+            149,
+            184
+          ],
+          "visible_pixels": 9518
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            33,
+            27,
+            147,
+            184
+          ],
+          "visible_pixels": 9108
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            33,
+            25,
+            150,
+            184
+          ],
+          "visible_pixels": 9371
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            32,
+            27,
+            147,
+            184
+          ],
+          "visible_pixels": 9144
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            32,
+            28,
+            147,
+            184
+          ],
+          "visible_pixels": 9350
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            33,
+            26,
+            150,
+            184
+          ],
+          "visible_pixels": 9220
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_ranged_down.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "c32a9a314523381103bbd1f42219277ee1958c259e111f9974be1b0ac83b9e52",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            39,
+            26,
+            151,
+            184
+          ],
+          "visible_pixels": 11130
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            40,
+            26,
+            151,
+            184
+          ],
+          "visible_pixels": 10968
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            42,
+            26,
+            152,
+            184
+          ],
+          "visible_pixels": 10834
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            40,
+            26,
+            152,
+            184
+          ],
+          "visible_pixels": 10946
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            40,
+            26,
+            151,
+            184
+          ],
+          "visible_pixels": 10910
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            40,
+            27,
+            151,
+            184
+          ],
+          "visible_pixels": 10979
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_ranged_up.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "2829574274f5abbd4b0834596ee65335511b7c987de15660f9ba20b312332d52",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            45,
+            26,
+            147,
+            184
+          ],
+          "visible_pixels": 9569
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            48,
+            26,
+            147,
+            184
+          ],
+          "visible_pixels": 9505
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            49,
+            25,
+            147,
+            184
+          ],
+          "visible_pixels": 9361
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            45,
+            27,
+            148,
+            185
+          ],
+          "visible_pixels": 9742
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            46,
+            27,
+            146,
+            185
+          ],
+          "visible_pixels": 9551
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            44,
+            27,
+            146,
+            185
+          ],
+          "visible_pixels": 9531
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_ranged_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "2d166bb2356ffa5c8c6dd7fcf6cbf0de65aa780530bc8bb154e5abf1d88517bf",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            39,
+            27,
+            157,
+            185
+          ],
+          "visible_pixels": 9446
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            28,
+            27,
+            158,
+            185
+          ],
+          "visible_pixels": 9853
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            22,
+            27,
+            159,
+            185
+          ],
+          "visible_pixels": 9984
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            35,
+            27,
+            160,
+            185
+          ],
+          "visible_pixels": 10061
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            34,
+            27,
+            159,
+            185
+          ],
+          "visible_pixels": 9994
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            40,
+            27,
+            157,
+            185
+          ],
+          "visible_pixels": 9658
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_ranged_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "f1fec78021f11606d9dd1a896b0f7fe4e7d26a84fa6732bec1d30776a7ce1135",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            35,
+            27,
+            153,
+            185
+          ],
+          "visible_pixels": 9446
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            34,
+            27,
+            164,
+            185
+          ],
+          "visible_pixels": 9853
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            33,
+            27,
+            170,
+            185
+          ],
+          "visible_pixels": 9984
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            32,
+            27,
+            157,
+            185
+          ],
+          "visible_pixels": 10061
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            33,
+            27,
+            158,
+            185
+          ],
+          "visible_pixels": 9994
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            35,
+            27,
+            152,
+            185
+          ],
+          "visible_pixels": 9658
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_skill_down.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "4e37e5d47e1ed7f61af8bdbf7092af54ca90ae8b4a95f8635e8092bf3e931e1c",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            38,
+            26,
+            154,
+            184
+          ],
+          "visible_pixels": 10785
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            38,
+            26,
+            154,
+            184
+          ],
+          "visible_pixels": 10778
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            38,
+            26,
+            154,
+            184
+          ],
+          "visible_pixels": 10771
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            38,
+            26,
+            154,
+            184
+          ],
+          "visible_pixels": 10772
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            38,
+            26,
+            154,
+            184
+          ],
+          "visible_pixels": 10779
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            38,
+            26,
+            154,
+            184
+          ],
+          "visible_pixels": 10779
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_skill_up.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "e10c1c027452dfbe99a93aba2ebf5cf700343550d17bcac3b3d1f93face3e9ae",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            48,
+            26,
+            147,
+            185
+          ],
+          "visible_pixels": 9467
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            47,
+            27,
+            145,
+            185
+          ],
+          "visible_pixels": 9476
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            48,
+            26,
+            144,
+            185
+          ],
+          "visible_pixels": 9139
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            47,
+            26,
+            147,
+            185
+          ],
+          "visible_pixels": 9375
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            47,
+            27,
+            146,
+            185
+          ],
+          "visible_pixels": 9579
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            47,
+            26,
+            146,
+            185
+          ],
+          "visible_pixels": 9465
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_skill_left.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "e2eca717c460c52971544e3746cbc4a374d6962c8273b1b0b38bdfb18b61a7f8",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            39,
+            26,
+            163,
+            185
+          ],
+          "visible_pixels": 10477
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            27,
+            26,
+            161,
+            185
+          ],
+          "visible_pixels": 10627
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            23,
+            26,
+            162,
+            185
+          ],
+          "visible_pixels": 10583
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            36,
+            27,
+            162,
+            185
+          ],
+          "visible_pixels": 10563
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            35,
+            27,
+            161,
+            185
+          ],
+          "visible_pixels": 10505
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            32,
+            27,
+            157,
+            185
+          ],
+          "visible_pixels": 10247
+        }
+      ]
+    },
+    {
+      "file": "archer_cherry_skill_right.png",
+      "frames": 6,
+      "size": [
+        1152,
+        192
+      ],
+      "sha256": "8995f3f09c369966400dbc967d4706e423b00a4449148fd58fafce436ebae595",
+      "frames_detail": [
+        {
+          "frame": 1,
+          "bbox": [
+            29,
+            26,
+            153,
+            185
+          ],
+          "visible_pixels": 10477
+        },
+        {
+          "frame": 2,
+          "bbox": [
+            31,
+            26,
+            165,
+            185
+          ],
+          "visible_pixels": 10627
+        },
+        {
+          "frame": 3,
+          "bbox": [
+            30,
+            26,
+            169,
+            185
+          ],
+          "visible_pixels": 10583
+        },
+        {
+          "frame": 4,
+          "bbox": [
+            30,
+            27,
+            156,
+            185
+          ],
+          "visible_pixels": 10563
+        },
+        {
+          "frame": 5,
+          "bbox": [
+            31,
+            27,
+            157,
+            185
+          ],
+          "visible_pixels": 10505
+        },
+        {
+          "frame": 6,
+          "bbox": [
+            35,
+            27,
+            160,
+            185
+          ],
+          "visible_pixels": 10247
         }
       ]
     }
