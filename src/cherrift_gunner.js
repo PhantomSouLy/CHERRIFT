@@ -105,6 +105,7 @@
   // low FPS. Keep all other projectile types on their existing update path.
   const updateBullets = proto.updateBullets;
   proto.updateBullets = function updateBulletsGunner(dt) {
+    const general = typeof window !== 'undefined' ? window.CHERRIFT_GENERAL_SKILLS : null;
     const custom = this.bullets.filter(b => b.gunner);
     if (!custom.length) return updateBullets.call(this,dt);
     this.bullets = this.bullets.filter(b => !b.gunner);
@@ -112,6 +113,17 @@
     for (const b of custom) {
       if (b.dead || b.life <= 0) continue;
       const step = Math.min(Math.max(0,dt),b.life), dx=b.vx*step, dy=b.vy*step;
+      if(general?.swept(this,b)){
+        b.x+=dx;b.y+=dy;b.life-=dt;
+        for(const enemy of general.candidates(this,b)){
+          if(!general.overlaps(this,b,enemy))continue;
+          const crit=Math.random()<(this.player.crit||0);
+          const keep=general.damageBullet(this,b,enemy,b.dmg*(crit?this.player.critDamage||1.5:1));
+          if(crit)this.effects.push({type:'crit',x:enemy.x,y:enemy.y,t:0,life:.35});
+          if(!keep){b.dead=true;break;}
+        }
+        continue;
+      }
       let hit=null, first=Infinity;
       for (const enemy of this.enemies) {
         if (enemy.dead) continue;
@@ -124,9 +136,10 @@
       b.x+=dx; b.y+=dy; b.life-=dt;
       if (hit) {
         const crit=Math.random()<(this.player.crit||0);
-        this.damageEnemy(hit,b.dmg*(crit ? this.player.critDamage||1.5 : 1));
+        const damage=b.dmg*(crit ? this.player.critDamage||1.5 : 1);
+        const keep=general?general.damageBullet(this,b,hit,damage):(this.damageEnemy(hit,damage),false);
         if (crit) this.effects.push({type:"crit",x:hit.x,y:hit.y,t:0,life:.35});
-        b.dead=true;
+        b.dead=!keep;
       }
     }
     this.bullets.push(...custom.filter(b => !b.dead && b.life>0));

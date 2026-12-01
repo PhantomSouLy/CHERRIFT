@@ -904,10 +904,11 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
       node = catalog.skills.nodes[key],
       branch = catalog.skills.branches.find((b) => b.nodes.includes(key));
     if (!node || !branch) fail("invalid_skill");
-    const previous = branch.nodes[branch.nodes.indexOf(key) - 1];
+    const previous = branch.independent ? undefined : branch.nodes[branch.nodes.indexOf(key) - 1];
+    const unlock = node.rankLevels?.[Math.min(n(ranks(s)[key]),node.max-1)] ?? node.unlock;
     const spent = Object.values(ranks(s)).reduce((sum, x) => sum + n(x), 0);
     if (
-      s.account.level < node.unlock ||
+      s.account.level < unlock ||
       n(ranks(s)[key]) >= node.max ||
       spent >= s.account.level ||
       (previous && n(ranks(s)[previous]) < catalog.skills.nodes[previous].max)

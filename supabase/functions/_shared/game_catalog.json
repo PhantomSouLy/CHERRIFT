@@ -1246,6 +1246,181 @@
         "descHu": "+1,5% extra ládaesély rangonként.",
         "descEn": "+1.5% extra chest chance per rank.",
         "unlock": 25
+      },
+      "uniqueDoubleShot": {
+        "id": "uniqueDoubleShot",
+        "icon": "⇉",
+        "nameHu": "Double Shot",
+        "nameEn": "Double Shot",
+        "max": 10,
+        "value": 0.05,
+        "unit": "%",
+        "base": 0.7,
+        "rankLevels": [
+          10,
+          10,
+          10,
+          20,
+          20,
+          20,
+          30,
+          30,
+          30,
+          35
+        ],
+        "descHu": "70% → 120% második lövés sebzése",
+        "descEn": "70% → 120% follow-up damage",
+        "unlock": 10
+      },
+      "uniqueRicochet": {
+        "id": "uniqueRicochet",
+        "icon": "↪",
+        "nameHu": "Ricochet",
+        "nameEn": "Ricochet",
+        "max": 10,
+        "value": -0.03,
+        "unit": "%",
+        "base": 0.3,
+        "rankLevels": [
+          10,
+          10,
+          10,
+          20,
+          20,
+          20,
+          30,
+          30,
+          30,
+          35
+        ],
+        "descHu": "30% → 0% sebzésvesztés pattanásonként",
+        "descEn": "30% → 0% damage loss per bounce",
+        "unlock": 10
+      },
+      "uniqueLightning": {
+        "id": "uniqueLightning",
+        "icon": "ϟ",
+        "nameHu": "Lightning Strike",
+        "nameEn": "Lightning Strike",
+        "max": 10,
+        "value": 0.03,
+        "unit": "%",
+        "base": 0.3,
+        "rankLevels": [
+          10,
+          10,
+          10,
+          20,
+          20,
+          20,
+          30,
+          30,
+          30,
+          35
+        ],
+        "descHu": "30% → 60% továbbadott sebzés",
+        "descEn": "30% → 60% chain damage",
+        "unlock": 10
+      },
+      "uniquePiercing": {
+        "id": "uniquePiercing",
+        "icon": "➤",
+        "nameHu": "Piercing Shot",
+        "nameEn": "Piercing Shot",
+        "max": 10,
+        "value": -0.025,
+        "unit": "%",
+        "base": 0.3,
+        "rankLevels": [
+          10,
+          10,
+          10,
+          20,
+          20,
+          20,
+          30,
+          30,
+          30,
+          35
+        ],
+        "descHu": "30% → 5% sebzésvesztés találatonként",
+        "descEn": "30% → 5% damage loss per hit",
+        "unlock": 10
+      },
+      "uniqueExplosive": {
+        "id": "uniqueExplosive",
+        "icon": "✹",
+        "nameHu": "Explosive Shot",
+        "nameEn": "Explosive Shot",
+        "max": 10,
+        "value": 0.035,
+        "unit": "%",
+        "base": 0.25,
+        "rankLevels": [
+          10,
+          10,
+          10,
+          20,
+          20,
+          20,
+          30,
+          30,
+          30,
+          35
+        ],
+        "descHu": "25% → 60% területi sebzés",
+        "descEn": "25% → 60% area damage",
+        "unlock": 10
+      },
+      "uniqueExecution": {
+        "id": "uniqueExecution",
+        "icon": "✕",
+        "nameHu": "Execution",
+        "nameEn": "Execution",
+        "max": 10,
+        "value": 0.01,
+        "unit": "%",
+        "base": 0.05,
+        "rankLevels": [
+          10,
+          10,
+          10,
+          20,
+          20,
+          20,
+          30,
+          30,
+          30,
+          35
+        ],
+        "descHu": "5% → 15% kivégzési HP-küszöb",
+        "descEn": "5% → 15% execute threshold",
+        "unlock": 10
+      },
+      "uniqueSecondChance": {
+        "id": "uniqueSecondChance",
+        "icon": "♥",
+        "nameHu": "Second Chance",
+        "nameEn": "Second Chance",
+        "max": 10,
+        "value": 0.035,
+        "unit": "%",
+        "base": 0.15,
+        "rankLevels": [
+          10,
+          10,
+          10,
+          20,
+          20,
+          20,
+          30,
+          30,
+          30,
+          35
+        ],
+        "descHu": "15% → 50% újjáéledési HP",
+        "descEn": "15% → 50% revive HP",
+        "unlock": 10
       }
     },
     "branches": [
@@ -1295,6 +1470,24 @@
           "coinGain",
           "itemDrop",
           "chestDrop"
+        ]
+      },
+      {
+        "id": "unique",
+        "icon": "✧",
+        "nameHu": "Unique Skills",
+        "nameEn": "Unique Skills",
+        "color": "#e3b15b",
+        "glow": "#ffe1a3",
+        "independent": true,
+        "nodes": [
+          "uniqueDoubleShot",
+          "uniqueRicochet",
+          "uniqueLightning",
+          "uniquePiercing",
+          "uniqueExplosive",
+          "uniqueExecution",
+          "uniqueSecondChance"
         ]
       }
     ]

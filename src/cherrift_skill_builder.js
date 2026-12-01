@@ -22,13 +22,20 @@
     pickup_core:5,
     crit_core:5,
     skill_flow:5,
-    multi_strike:4,
+    double_shot:1,
+    ricochet:1,
+    lightning_strike:1,
+    piercing_shot:1,
+    explosive_shot:1,
+    execution:1,
+    second_chance:1,
+    life_drain:4,
     combat_arc:5,
     thorn_aura:5
   });
   const GENERAL_BADGES = Object.freeze({
     damage_core:"ATK", quick_core:"AS", swift_core:"MOV", hp_core:"HP", pickup_core:"MAG",
-    crit_core:"CRIT", skill_flow:"CD", multi_strike:"+1", combat_arc:"ARC", thorn_aura:"AOE"
+    crit_core:"CRIT", skill_flow:"CD", double_shot:"2X", ricochet:"RICO", lightning_strike:"BOLT", piercing_shot:"PIERCE", explosive_shot:"BLAST", execution:"EXEC", second_chance:"REV", life_drain:"HEAL", combat_arc:"ARC", thorn_aura:"AOE"
   });
   const BASELINE_KEYS = Object.freeze([
     "damage", "fireInterval", "speed", "maxHp", "pickup", "crit", "skillCooldown",
@@ -111,13 +118,13 @@
     player.skillCooldown = Math.max(2.5, state.baseline.skillCooldown * Math.pow(.85, rank("skill_flow")));
 
     if (player.attackType === "melee") {
-      player.meleeRangeMult = state.baseline.meleeRangeMult * Math.pow(1.18, rank("multi_strike"));
       player.meleeConeBonus = state.baseline.meleeConeBonus + rank("combat_arc") * 14;
     } else {
-      player.projectileCount = Math.min(5, state.baseline.projectileCount + rank("multi_strike"));
       player.projectileSpread = Math.min(.34, state.baseline.projectileSpread + rank("combat_arc") * .04);
     }
     player.auraDps = state.baseline.auraDps + rank("thorn_aura") * 5;
+    const general=window.CHERRIFT_GENERAL_SKILLS;
+    for(const id of Object.keys(general?.definitions||{}))general.setLevel(player,id,rank(id));
     player.hp = clamp(player.maxHp - missingHp, 0, player.maxHp);
     window.UI?.updateHUD?.(game);
     return true;
@@ -126,6 +133,7 @@
   function getLevel(game, skillId) {
     const state = stateFor(game, false);
     if (!state) return 0;
+    if(window.CHERRIFT_GENERAL_SKILLS?.definitions[skillId])return window.CHERRIFT_GENERAL_SKILLS.level(game.player,skillId);
     if (GENERAL_LIMITS[skillId]) return integer(state.generalRanks[skillId], GENERAL_LIMITS[skillId]);
     return window.CHERRIFT_ELEMENTAL.getRunSkillLevel?.(game, skillId) || 0;
   }
@@ -140,6 +148,9 @@
     if (!state || !max) return false;
     const next = integer(value, max);
     if (GENERAL_LIMITS[skillId]) {
+      const general=window.CHERRIFT_GENERAL_SKILLS;
+      for(const id of Object.keys(general?.definitions||{}))state.generalRanks[id]=general.level(game.player,id);
+      if(general?.definitions[skillId]?.projectile && next>0 && !general.available(game,{id:skillId}) && !general.level(game.player,skillId))return false;
       state.generalRanks[skillId] = next;
       applyGeneralRanks(game);
     } else {
@@ -202,7 +213,7 @@
     const active = level > 0;
     const element = options.element ? window.CHERRIFT_ELEMENTAL.elements?.[options.element] : null;
     const name = options.name || skill.name || skillId;
-    const description = options.description || skill.desc || "";
+    const description = options.description || (window.CHERRIFT_GENERAL_SKILLS?.definitions[skillId] ? window.CHERRIFT_GENERAL_SKILLS.description(game,skillId,level<max) : skill.desc) || "";
     const icon = element
       ? `<img src="${escapeHtml(element.icon)}" alt="">`
       : `<span>${escapeHtml(GENERAL_BADGES[skillId] || "UP")}</span>`;

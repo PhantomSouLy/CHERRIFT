@@ -669,19 +669,21 @@ class CherriftGame {
   }
 
   updateBullets(dt) {
+    const general = typeof window !== "undefined" ? window.CHERRIFT_GENERAL_SKILLS : null;
     for (const b of this.bullets) { b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; }
     for (const b of this.bullets) {
       if (b.dead) continue;
-      for (const e of this.enemies) {
-        if (Math.hypot(b.x - e.x, b.y - e.y) < b.r + e.r) {
+      for (const e of general ? general.candidates(this,b) : this.enemies) {
+        if (general ? general.overlaps(this,b,e) : Math.hypot(b.x - e.x, b.y - e.y) < b.r + e.r) {
           b.dead = true;
           let dmg = b.dmg;
           if (Math.random() < this.player.crit) { dmg *= this.player.critDamage; this.effects.push({ type:"crit", x:e.x, y:e.y, t:0, life:.35 }); }
-          this.damageEnemy(e, dmg);
+          const keep = general ? general.damageBullet(this,b,e,dmg) : (this.damageEnemy(e,dmg),false);
           this.hitFx = (this.hitFx % 3) + 1;
           this.effects.push(b.style === "base_petal_trace"
             ? {type:"basePetalHit", x:b.x, y:b.y, t:0, life:.26, angle:Math.atan2(b.vy,b.vx)}
             : {type:"hit", x:b.x, y:b.y, t:0, life:.22, style:b.style, imgKey:`baseHit${this.hitFx}`});
+          if (keep) continue;
           break;
         }
       }
@@ -1680,7 +1682,7 @@ window.UI = {
       const a=Math.random()*Math.PI*2, d=Math.max(this.w,this.h)/(this.zoom||1)*.62+160, scale=1+Math.min(.9,this.time/220)+(stage.index-1)*.06+(stage.world-1)*.18;
       this.enemies.push({enemyType:type,type,name:spec.name,x:this.player.x+Math.cos(a)*d,y:this.player.y+Math.sin(a)*d,r:spec.r,hp:spec.hp*scale,maxHp:spec.hp*scale,speed:spec.speed*(1+Math.min(.35,this.time/260)),xp:spec.xp,color:spec.color,visualStyle:spec.visualStyle,isBoss:boss||!!spec.boss,hit:0,phase:Math.random()*9});
     };
-    proto.update=function(dt){ baseUpdate.call(this,dt); if(this.mode!=="playing"||!this.player||!this.stage) return; const p=this.player; p.attackCastTimer=Math.max(0,(p.attackCastTimer||0)-dt); if(p.auraDps>0){ const radius=92+Math.min(80,(p.pickup||110)*.16); for(const e of this.enemies){ if(e.dead) continue; if(Math.hypot(e.x-p.x,e.y-p.y)<=radius+e.r){ e.hp-=p.auraDps*dt; e.hit=Math.max(e.hit||0,.04); if(e.hp<=0&&!e.dead) this.damageEnemy(e,1); } } } if(!this.stageState.cleared&&this.kills>=this.stage.goalKills) this.stageClear(); UI.updateStageHUD(this); };
+    proto.update=function(dt){ baseUpdate.call(this,dt); if(this.mode!=="playing"||!this.player||!this.stage) return; const p=this.player; p.attackCastTimer=Math.max(0,(p.attackCastTimer||0)-dt); if(window.CHERRIFT_GENERAL_SKILLS)window.CHERRIFT_GENERAL_SKILLS.auraTick(this,dt); else if(p.auraDps>0){ const radius=92+Math.min(80,(p.pickup||110)*.16); for(const e of this.enemies){ if(e.dead) continue; if(Math.hypot(e.x-p.x,e.y-p.y)<=radius+e.r){ e.hp-=p.auraDps*dt; e.hit=Math.max(e.hit||0,.04); if(e.hp<=0&&!e.dead) this.damageEnemy(e,1); } } } if(!this.stageState.cleared&&this.kills>=this.stage.goalKills) this.stageClear(); UI.updateStageHUD(this); };
     proto.stageClear=function(){ if(!this.stage||this.stageState.cleared) return; this.stageState.cleared=true; this.mode="stageclear"; const stage=this.stage, next=STAGES[STAGES.findIndex(s=>s.id===stage.id)+1]||null, firstClear=!this.save.firstClearClaimed?.[stage.id]; this.save.coins+=stage.repeatReward?.coins||0; this.save.keys+=stage.repeatReward?.keys||0; if(firstClear){ this.save.coins+=stage.firstClearReward?.coins||0; this.save.keys+=stage.firstClearReward?.keys||0; this.save.firstClearClaimed[stage.id]=true; } this.save.clearedStages[stage.id]=true; this.save.stageStats[stage.id]=this.save.stageStats[stage.id]||{clears:0,bestTime:0,bestKills:0}; this.save.stageStats[stage.id].clears++; this.save.stageStats[stage.id].bestTime=this.save.stageStats[stage.id].bestTime?Math.min(this.save.stageStats[stage.id].bestTime,this.time):this.time; this.save.stageStats[stage.id].bestKills=Math.max(this.save.stageStats[stage.id].bestKills||0,this.kills); if(next&&!this.save.unlockedStages.includes(next.id)) this.save.unlockedStages.push(next.id); if(next) this.save.selectedStageId=next.id; CherriftStorage.save(this.save); UI.showStageClear(this,{firstClear,nextStage:next}); };
     proto.autoFire=function(){
       const p=this.player; if(!p) return; const skin=this.activeSkinConfig(), interval=p.fireInterval*(p.skillBuff>0?.55:1); if(p.fireTimer>0) return; const target=this.nearest(skin.attackType==="melee"?190:720); if(!target) return; p.fireTimer=interval; const dx=target.x-p.x,dy=target.y-p.y,angle=Math.atan2(dy,dx);
@@ -5763,6 +5765,7 @@ proto.update = function updateV0553(dt) {
 
 const oldUpdateBullets = proto.updateBullets;
 proto.updateBullets = function updateBulletsV0553(dt) {
+  const general = typeof window !== "undefined" ? window.CHERRIFT_GENERAL_SKILLS : null;
   const custom = this.bullets.filter(b => b.customV0553);
   this.bullets = this.bullets.filter(b => !b.customV0553);
   oldUpdateBullets.call(this,dt);
@@ -5791,9 +5794,9 @@ proto.updateBullets = function updateBulletsV0553(dt) {
 
     if (bullet.dead || bullet.life <= 0) continue;
 
-    for (const enemy of this.enemies) {
+    for (const enemy of general ? general.candidates(this,bullet) : this.enemies) {
       if (enemy.dead || bullet.hitIds.has(enemy)) continue;
-      if (Math.hypot(bullet.x-enemy.x,bullet.y-enemy.y) >= bullet.r+enemy.r) continue;
+      if (general ? !general.overlaps(this,bullet,enemy) : Math.hypot(bullet.x-enemy.x,bullet.y-enemy.y) >= bullet.r+enemy.r) continue;
 
       bullet.hitIds.add(enemy);
       let damage = bullet.dmg;
@@ -5802,7 +5805,7 @@ proto.updateBullets = function updateBulletsV0553(dt) {
         this.effects.push({type:"crit",x:enemy.x,y:enemy.y,t:0,life:.35});
       }
 
-      this.damageEnemy(enemy,damage);
+      const keep = general ? general.damageBullet(this,bullet,enemy,damage) : (this.damageEnemy(enemy,damage),false);
 
       if (bullet.poisonRate) {
         enemy.poisonDamageV0553 = (enemy.poisonDamageV0553 || 0) + damage*bullet.poisonRate;
@@ -5819,6 +5822,7 @@ proto.updateBullets = function updateBulletsV0553(dt) {
         ...(bullet.ninjaEpicThrow ? {angle:Math.atan2(bullet.vy,bullet.vx)} : {})
       });
 
+      if (keep) continue;
       bullet.pierce = (bullet.pierce || 1)-1;
       if (bullet.pierce <= 0) {
         bullet.dead = true;
@@ -6617,6 +6621,7 @@ proto.skill = function skillV0556() {
 
 const previousUpdateBullets = proto.updateBullets;
 proto.updateBullets = function updateBulletsV0556(dt) {
+  const general = typeof window !== "undefined" ? window.CHERRIFT_GENERAL_SKILLS : null;
   const succubusSouls = this.bullets.filter(b => b.customV0556);
   this.bullets = this.bullets.filter(b => !b.customV0556);
 
@@ -6654,9 +6659,9 @@ proto.updateBullets = function updateBulletsV0556(dt) {
     bullet.x += bullet.vx * dt;
     bullet.y += bullet.vy * dt;
 
-    for (const enemy of this.enemies) {
+    for (const enemy of general ? general.candidates(this,bullet) : this.enemies) {
       if (enemy.dead || bullet.hitIds.has(enemy)) continue;
-      if (Math.hypot(bullet.x - enemy.x, bullet.y - enemy.y) >= bullet.r + enemy.r) continue;
+      if (general ? !general.overlaps(this,bullet,enemy) : Math.hypot(bullet.x - enemy.x, bullet.y - enemy.y) >= bullet.r + enemy.r) continue;
 
       bullet.hitIds.add(enemy);
 
@@ -6672,7 +6677,7 @@ proto.updateBullets = function updateBulletsV0556(dt) {
         });
       }
 
-      this.damageEnemy(enemy, damage);
+      const keep = general ? general.damageBullet(this,bullet,enemy,damage) : (this.damageEnemy(enemy,damage),false);
       applyDrain(this, damage, 0.10, true);
 
       this.effects.push({
@@ -6683,6 +6688,7 @@ proto.updateBullets = function updateBulletsV0556(dt) {
         life: 0.22
       });
 
+      if (keep) continue;
       bullet.dead = true;
       break;
     }
@@ -15207,11 +15213,13 @@ const SKILL_TIERS = [
     {id:"chestDrop",icon:"◇",nameHu:"Chest drop",nameEn:"Chest Drop",max:2,value:.015,unit:"%",descHu:"+1,5% extra ládaesély rangonként.",descEn:"+1.5% extra chest chance per rank."}
   ]}
 ];
+SKILL_TIERS.push({level:10,nodes:[{"id":"uniqueDoubleShot","icon":"⇉","nameHu":"Double Shot","nameEn":"Double Shot","max":10,"value":0.05,"unit":"%","base":0.7,"rankLevels":[10,10,10,20,20,20,30,30,30,35],"descHu":"70% → 120% második lövés sebzése","descEn":"70% → 120% follow-up damage"},{"id":"uniqueRicochet","icon":"↪","nameHu":"Ricochet","nameEn":"Ricochet","max":10,"value":-0.03,"unit":"%","base":0.3,"rankLevels":[10,10,10,20,20,20,30,30,30,35],"descHu":"30% → 0% sebzésvesztés pattanásonként","descEn":"30% → 0% damage loss per bounce"},{"id":"uniqueLightning","icon":"ϟ","nameHu":"Lightning Strike","nameEn":"Lightning Strike","max":10,"value":0.03,"unit":"%","base":0.3,"rankLevels":[10,10,10,20,20,20,30,30,30,35],"descHu":"30% → 60% továbbadott sebzés","descEn":"30% → 60% chain damage"},{"id":"uniquePiercing","icon":"➤","nameHu":"Piercing Shot","nameEn":"Piercing Shot","max":10,"value":-0.025,"unit":"%","base":0.3,"rankLevels":[10,10,10,20,20,20,30,30,30,35],"descHu":"30% → 5% sebzésvesztés találatonként","descEn":"30% → 5% damage loss per hit"},{"id":"uniqueExplosive","icon":"✹","nameHu":"Explosive Shot","nameEn":"Explosive Shot","max":10,"value":0.035,"unit":"%","base":0.25,"rankLevels":[10,10,10,20,20,20,30,30,30,35],"descHu":"25% → 60% területi sebzés","descEn":"25% → 60% area damage"},{"id":"uniqueExecution","icon":"✕","nameHu":"Execution","nameEn":"Execution","max":10,"value":0.01,"unit":"%","base":0.05,"rankLevels":[10,10,10,20,20,20,30,30,30,35],"descHu":"5% → 15% kivégzési HP-küszöb","descEn":"5% → 15% execute threshold"},{"id":"uniqueSecondChance","icon":"♥","nameHu":"Second Chance","nameEn":"Second Chance","max":10,"value":0.035,"unit":"%","base":0.15,"rankLevels":[10,10,10,20,20,20,30,30,30,35],"descHu":"15% → 50% újjáéledési HP","descEn":"15% → 50% revive HP"}]});
 const SKILL_NODES = Object.fromEntries(SKILL_TIERS.flatMap(tier => tier.nodes.map(node => [node.id,{...node,unlock:tier.level}])));
 const SKILL_BRANCHES = Object.freeze([
   Object.freeze({id:"attack",icon:"⚔",nameHu:"Támadás",nameEn:"Attack",color:"#ff6f9f",glow:"#ffb8d0",nodes:Object.freeze(["damage","attackSpeed","critChance","critDamage","skillDamage","bossDamage"])}),
   Object.freeze({id:"defense",icon:"♥",nameHu:"Védelem",nameEn:"Defense",color:"#68c6e8",glow:"#c8f1ff",nodes:Object.freeze(["maxHp","movementSpeed","damageReduction","hpRegen","cooldownReduction","eliteDamage"])}),
-  Object.freeze({id:"utility",icon:"✦",nameHu:"Hasznosság",nameEn:"Utility",color:"#c58aff",glow:"#ead3ff",nodes:Object.freeze(["orbXp","luckChance","pickupRange","coinGain","itemDrop","chestDrop"])})
+  Object.freeze({id:"utility",icon:"✦",nameHu:"Hasznosság",nameEn:"Utility",color:"#c58aff",glow:"#ead3ff",nodes:Object.freeze(["orbXp","luckChance","pickupRange","coinGain","itemDrop","chestDrop"])}),
+  Object.freeze({"id":"unique","icon":"✧","nameHu":"Unique Skills","nameEn":"Unique Skills","color":"#e3b15b","glow":"#ffe1a3","independent":true,"nodes":["uniqueDoubleShot","uniqueRicochet","uniqueLightning","uniquePiercing","uniqueExplosive","uniqueExecution","uniqueSecondChance"]})
 ]);
 const SKILL_NODE_FRAMES = Object.freeze({
   locked:"assets/ui/elemental_resonance/nodes/node_locked.png",
@@ -15400,7 +15408,7 @@ function skillBranchDefinition(nodeId){
   return SKILL_BRANCHES.find(branch=>branch.nodes.includes(nodeId))||null;
 }
 function previousSkillNodeId(nodeId){
-  const branch=skillBranchDefinition(nodeId);if(!branch)return "";
+  const branch=skillBranchDefinition(nodeId);if(!branch||branch.independent)return "";
   const index=branch.nodes.indexOf(nodeId);
   return index>0?branch.nodes[index-1]:"";
 }
@@ -15408,18 +15416,19 @@ function playerSkillNodeState(save,nodeId){
   const node=SKILL_NODES[nodeId],ranks=save.account.skillTreeV082.ranks;
   if(!node)return {name:"locked",rank:0,maxed:false,levelLocked:true,sequenceLocked:false,previousId:""};
   const rank=Number(ranks[nodeId]||0),previousId=previousSkillNodeId(nodeId);
-  const levelLocked=save.account.level<node.unlock;
+  const unlock=node.rankLevels?.[Math.min(rank,node.max-1)]??node.unlock;
+  const levelLocked=save.account.level<unlock;
   const sequenceLocked=!!previousId&&Number(ranks[previousId]||0)<SKILL_NODES[previousId].max;
   const maxed=rank>=node.max;
   const name=maxed?"maxed":(levelLocked||sequenceLocked)?"locked":rank>0?"invested":"available";
-  return {name,rank,maxed,levelLocked,sequenceLocked,previousId};
+  return {name,rank,maxed,levelLocked,sequenceLocked,previousId,unlock};
 }
 
 function upgradeSkill(nodeId){
   const save=normalize(UI.save),node=SKILL_NODES[nodeId];
   if(!node)return;
   const state=playerSkillNodeState(save,nodeId);
-  if(state.levelLocked){UI.toast?.(`${t("levelNeeded")}: ${node.unlock}`);return;}
+  if(state.levelLocked){UI.toast?.(`${t("levelNeeded")}: ${state.unlock}`);return;}
   if(state.sequenceLocked){UI.toast?.(t("previousNode"));return;}
   if(state.maxed){UI.toast?.(t("nodeMax"));return;}
   if(save.account.skillPoints<1){UI.toast?.(t("notEnoughPoints"));return;}
@@ -15692,11 +15701,12 @@ function renderSkillTree(){
   if(tabs)tabs.innerHTML=SKILL_BRANCHES.map(branch=>`<button type="button" class="${branch.id===selectedBranch.id?"active":""}" data-v096-skill-branch="${branch.id}" aria-pressed="${branch.id===selectedBranch.id}" style="--skill-branch:${branch.color};--skill-glow:${branch.glow}"><span>${branch.icon}</span><b>${escapeHtml(language()==="hu"?branch.nameHu:branch.nameEn)}</b></button>`).join("");
   const nodeMarkup=(node,index)=>{
     const state=playerSkillNodeState(save,node.id),rank=state.rank;
-    const current=node.unit==="%"?formatPercent(rank*node.value):Math.round(rank*node.value*100)/100;
-    const next=node.unit==="%"?formatPercent(Math.min(node.max,rank+1)*node.value):Math.round(Math.min(node.max,rank+1)*node.value*100)/100;
-    const gateText=state.levelLocked?`${language()==="hu"?"Szükséges szint":"Required level"}: ${node.unlock}`:state.sequenceLocked?t("previousNode"):"";
+    const amount=r=>Math.round(((node.base||0)+r*node.value)*10000)/10000;
+    const current=node.unit==="%"?formatPercent(amount(rank)):Math.round(amount(rank)*100)/100;
+    const next=node.unit==="%"?formatPercent(amount(Math.min(node.max,rank+1))):Math.round(amount(Math.min(node.max,rank+1))*100)/100;
+    const gateText=state.levelLocked?`${language()==="hu"?"Szükséges szint":"Required level"}: ${state.unlock}`:state.sequenceLocked?t("previousNode"):"";
     const disabled=state.maxed||state.levelLocked||state.sequenceLocked||save.account.skillPoints<1;
-    return `${index?'<i class="skill-chain-connector-v100">↓</i>':""}<article class="skill-node-v082 skill-node-chain-v100 ${state.name}" role="group" data-v096-skill-card data-v096-name="${escapeHtml(nodeName(node))}" data-v096-desc="${escapeHtml(nodeDesc(node))}" data-v096-current="${escapeHtml(String(current))}" data-v096-next="${escapeHtml(String(next))}" data-v096-unlock="${node.unlock}" data-v096-rank="${rank}/${node.max}">
+    return `${index&&!selectedBranch.independent?'<i class="skill-chain-connector-v100">↓</i>':""}<article class="skill-node-v082 skill-node-chain-v100 ${state.name}" role="group" data-v096-skill-card data-v096-name="${escapeHtml(nodeName(node))}" data-v096-desc="${escapeHtml(nodeDesc(node))}" data-v096-current="${escapeHtml(String(current))}" data-v096-next="${escapeHtml(String(next))}" data-v096-unlock="${state.unlock}" data-v096-rank="${rank}/${node.max}">
       <button type="button" class="skill-node-action-v100" data-v082-skill="${node.id}" aria-label="${escapeHtml(nodeName(node))}: ${state.maxed?t("max"):"+"}" ${disabled?"disabled":""}>
         <img class="skill-node-frame-v100" src="${SKILL_NODE_FRAMES[state.name]}" alt="">
         <span class="skill-node-icon-v082">${node.icon}</span>
@@ -18432,6 +18442,7 @@ proto.skill = function skillV087() {
 
 const previousUpdateBullets = proto.updateBullets;
 proto.updateBullets = function updateBulletsV087(dt) {
+  const general = typeof window !== "undefined" ? window.CHERRIFT_GENERAL_SKILLS : null;
   const custom = (this.bullets || []).filter(bullet => bullet.customV087);
   this.bullets = (this.bullets || []).filter(bullet => !bullet.customV087);
   previousUpdateBullets.call(this, dt);
@@ -18450,15 +18461,15 @@ proto.updateBullets = function updateBulletsV087(dt) {
     }
     bullet.spin=(bullet.spin||0)+dt*8;
     if (bullet.dead || bullet.life<=0) continue;
-    for (const enemy of this.enemies || []) {
-      if (enemy.dead || bullet.hitIds.has(enemy) || Math.hypot(bullet.x-enemy.x,bullet.y-enemy.y)>=bullet.r+(enemy.r||0)) continue;
+    for (const enemy of general ? general.candidates(this,bullet) : (this.enemies || [])) {
+      if (enemy.dead || bullet.hitIds.has(enemy) || (general ? !general.overlaps(this,bullet,enemy) : Math.hypot(bullet.x-enemy.x,bullet.y-enemy.y)>=bullet.r+(enemy.r||0))) continue;
       bullet.hitIds.add(enemy);
       let damage=bullet.dmg;
       if (Math.random()<(this.player.crit||0)) {
         damage*=this.player.critDamage||1.5;
         this.effects.push({type:"crit",x:enemy.x,y:enemy.y,t:0,life:.35});
       }
-      this.damageEnemy(enemy,damage);
+      const keep = general ? general.damageBullet(this,bullet,enemy,damage) : (this.damageEnemy(enemy,damage),false);
       if (bullet.mageTrail) {
         this.effects.push({
           type:"mageStarImpact", x:bullet.x, y:bullet.y, angle:Math.atan2(bullet.vy, bullet.vx),
@@ -18469,6 +18480,7 @@ proto.updateBullets = function updateBulletsV087(dt) {
           type:"archerGoldImpact",x:bullet.x,y:bullet.y,angle:Math.atan2(bullet.vy,bullet.vx),t:0,life:.19
         });
       }
+      if (keep) continue;
       bullet.dead=true;
       break;
     }
@@ -27235,6 +27247,7 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
 
     const previousUpdateBullets = prototype.updateBullets;
     prototype.updateBullets = function updateBulletsSuccubusLegendaryV095(dt) {
+  const general = typeof window !== "undefined" ? window.CHERRIFT_GENERAL_SKILLS : null;
       const custom = (this.bullets || []).filter(bullet => bullet?.succubusV095);
       this.bullets = (this.bullets || []).filter(bullet => !bullet?.succubusV095);
       previousUpdateBullets.call(this, dt);
@@ -27269,16 +27282,16 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
         bullet.life -= delta;
         if (bullet.life <= 0) continue;
 
-        for (const enemy of this.enemies || []) {
+        for (const enemy of general ? general.candidates(this,bullet) : (this.enemies || [])) {
           if (!enemy || enemy.dead || bullet.hitIds.has(enemy)) continue;
-          if (Math.hypot(bullet.x - enemy.x, bullet.y - enemy.y) >= bullet.r + (enemy.r || 0)) continue;
+          if (general ? !general.overlaps(this,bullet,enemy) : Math.hypot(bullet.x - enemy.x, bullet.y - enemy.y) >= bullet.r + (enemy.r || 0)) continue;
           bullet.hitIds.add(enemy);
           let damage = bullet.dmg;
           if (Math.random() < (this.player?.crit || 0)) {
             damage *= this.player?.critDamage || 1.5;
             addEffect(this, "crit", {x:enemy.x, y:enemy.y, life:.35});
           }
-          this.damageEnemy(enemy, damage);
+          const keep = general ? general.damageBullet(this,bullet,enemy,damage) : (this.damageEnemy(enemy,damage),false);
           applyDrainV095(this, damage, bullet.drainRate, bullet.shieldOnFull);
           addEffect(this, "succubus_ranged_hit_v095", {
             x:enemy.x,
@@ -27287,6 +27300,7 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
             angle:Math.atan2(bullet.vy,bullet.vx),
             life:.34
           });
+          if (keep) continue;
           bullet.pierce = (Number(bullet.pierce) || 1) - 1;
           if (bullet.pierce <= 0) {
             bullet.dead = true;
