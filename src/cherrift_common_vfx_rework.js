@@ -1,6 +1,6 @@
-/* CHERRIFT Common VFX v1: visual-only sprite-sheet renderer.
-   Only the equipped Common skin's three sheets are loaded at run preparation.
-   All prior drawing paths stay available if the asset pack is absent. */
+/* CHERRIFT Common VFX v1: animated basic projectiles and impacts only.
+   Load two sheets for the equipped Common skin at run preparation.
+   Original skill visuals and mechanics are owned by the existing modules. */
 (() => {
   'use strict';
   if (!window.CherriftGame || window.CHERRIFT_COMMON_VFX_REWORK ||
@@ -9,24 +9,22 @@
   const root = 'assets/effects/common_vfx_rework/';
   const version = 'common-vfx-rework-preview1';
   const skins = Object.freeze({
-    cherry_default: ['base','bloom_dash'],
-    sport_cherry: ['defensive','shield'],
-    pajama_cherry: ['defensive','shield'],
-    school_uniform_cherry: ['hybrid','pink_burst'],
-    cake_deliver_cherry: ['hybrid','pink_burst'],
-    kimono_cherry: ['support','healing']
+    cherry_default: 'base',
+    sport_cherry: 'defensive',
+    pajama_cherry: 'defensive',
+    school_uniform_cherry: 'hybrid',
+    cake_deliver_cherry: 'hybrid',
+    kimono_cherry: 'support'
   });
   const roles = new Set(['base','offensive','defensive','hybrid','support']);
   const lookup = id => skins[id] || (
     window.CHERRIFT_DATA?.skins?.some(s => s.id === id && s.rarity === 'Common' && s.archetype === 'offensive')
-      ? ['offensive',null] : null);
+      ? 'offensive' : null);
   const defs = {};
   for (const role of roles) {
     defs['projectile_'+role] = [128,4,8,.4,true];
     defs['hit_'+role] = [192,4,10,.28,false];
   }
-  Object.assign(defs, {bloom_dash:[256,4,12,.35,false],shield:[256,4,12,.9,true],
-    pink_burst:[256,4,12,.72,false],healing:[256,4,12,.95,false]});
   const ready = new WeakMap(), manifestRequests = new WeakMap();
   const key = name => 'commonVfxRework_'+name;
   const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
@@ -42,7 +40,7 @@
   async function prepare(assets,id) {
     try {
       const role=lookup(id); if(!role) return;
-      const names=['projectile_'+role[0],'hit_'+role[0],role[1]].filter(Boolean);
+      const names=['projectile_'+role,'hit_'+role];
       const m=await manifest(assets); if(!m) return;
       const results=await Promise.all(names.map(async name => {
         const d=defs[name], e=m.effects?.[name];
@@ -91,7 +89,7 @@
     if(b?.style==='base_petal_trace') return 'base';
     if(b?.style==='sport_bloom_v1') return 'defensive';
     if(b?.style==='common_attack_v091') {
-      const role=b.archetype||lookup(game.player?.skin)?.[0];
+      const role=b.archetype||lookup(game.player?.skin);
       return roles.has(role)?role:null;
     }
     return null;
@@ -113,44 +111,10 @@
       clamp((Number(b.life)||0)/.12,0,1))) return;
     return bullet.call(this,c,b);
   };
-  const skill=proto.skill, pulseTypes=new WeakMap();
-  proto.skill=function(...args) {
-    const name=lookup(this.player?.skin)?.[1];
-    if(!name||!isReady(this))return skill.apply(this,args);
-    const start=this.effects?.length||0,result=skill.apply(this,args);
-    if(name!=='bloom_dash') for(const e of (this.effects||[]).slice(start)) {
-      if(e.type==='skillPulseV085') pulseTypes.set(e,name);
-    }
-    return result;
-  };
   const effect=proto.drawEffect;
   proto.drawEffect=function(c,e) {
     if(impact(this,c,e)) return;
-    const t=clamp((Number(e?.t)||0)/Math.max(.001,Number(e?.life)||.5),0,.999999);
-    if(e?.type==='commonHybridBurstV091' &&
-       frame(this,c,'pink_burst',e.x,e.y-12,(e.r||185)*2,t*.72)) return;
-    if(e?.type==='commonHealV091' &&
-       frame(this,c,'healing',this.player?.x??e.x,(this.player?.y??e.y)-25,166,t*.95)) return;
-    if(e?.type==='commonShieldCastV091' && texture(this,'shield')) return;
-    if(e?.type==='skillPulseV085' && pulseTypes.has(e) && texture(this,pulseTypes.get(e))) return;
     return effect.call(this,c,e);
   };
-  const player=proto.drawPlayer;
-  proto.drawPlayer=function(c,p) {
-    if(lookup(p?.skin)?.[1]!=='shield'||!(p.commonShieldTimer>0)||!texture(this,'shield',p.skin))
-      return player.call(this,c,p);
-    const remaining=p.commonShieldTimer;
-    let result;
-    p.commonShieldTimer=0;
-    try{result=player.call(this,c,p);}finally{p.commonShieldTimer=remaining;}
-    frame(this,c,'shield',p.x,p.y-12,156,Math.max(0,2-remaining),0,
-      clamp(remaining/.15,0,1),p.skin);
-    return result;
-  };
-  function dash(game,c,p) {
-    const v=p.dashDir||{x:0,y:1}, t=clamp(1-p.dashTimer/.34,0,.999999);
-    const angle=Math.atan2(v.y,v.x);
-    return frame(game,c,'bloom_dash',p.x-v.x*18,p.y-10-v.y*18,144,t*.35,angle,.95,p.skin);
-  }
-  window.CHERRIFT_COMMON_VFX_REWORK=Object.freeze({version,prepare,isReady,dash});
+  window.CHERRIFT_COMMON_VFX_REWORK=Object.freeze({version,prepare,isReady});
 })();
