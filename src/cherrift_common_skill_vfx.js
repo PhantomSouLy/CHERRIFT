@@ -8,6 +8,27 @@
   const load=ImageAssets.prototype.loadAll;
   ImageAssets.prototype.loadAll=async function(...args){const r=await load.apply(this,args);await this.loadImage(KEY,SOURCE);return r;};
  }
+ // Deferred run assets are normally assigned to the source folder's skin.
+ // Register the original skill atlases for every actual consumer, including
+ // Pajama (Sport's Shield) and Cake (School's Pink Burst).
+ if(typeof ImageAssets!=='undefined'&&typeof ImageAssets.onSkinPrepare==='function'){
+  const petal=['basePetalTraceAtlas','assets/effects/base_petal_trace/petal_trace_atlas.png?v=1028-base-petal-image2'];
+  const shield=['sportCherryAtlas','assets/effects/sport_cherry/sport_atlas.png?v=1030-sport-chibi1'];
+  const burst=['schoolPinkBurstAtlas',window.CHERRIFT_SCHOOL_VFX?.source||'assets/effects/school_cherry/pink_burst_atlas.png?v=1107-school-burst2'];
+  const heal=[KEY,SOURCE];
+  const atlasBySkin={cherry_default:petal,sport_cherry:shield,pajama_cherry:shield,
+    school_uniform_cherry:burst,cake_deliver_cherry:burst,kimono_cherry:heal};
+  for(const [id,[key,source]] of Object.entries(atlasBySkin)){
+   ImageAssets.onSkinPrepare(id,assets=>{
+    if(assets.get(key))return;
+    const registered=assets.runImages?.get(key);
+    // prepareSkin already awaits the native owner load. Shared consumers need
+    // an explicit load, using the same source/cache key as the original.
+    if(registered?.owner===id)return;
+    return assets.loadImage(key,registered?.src||source);
+   });
+  }
+ }
  const proto=CherriftGame.prototype,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const types=new Set(['common_heal','common_shield','common_pink_burst']);
  function skillType(game,p){return p&&window.CHERRIFT_CONFIG?.player?.skins?.[p.skin]?.skillType;}
