@@ -1,0 +1,90 @@
+/* CHERRIFT: presentation-only skill selection UI. No changes to the skill pool. */
+(() => {
+  'use strict';
+  if (window.CHERRIFT_SKILL_SELECTION) return;
+  const base = 'assets/ui/skill_selection/';
+  const types = Object.freeze(['passive','unique','blaze','tidecall','stoneveil','windborne','celestial','abyssal','legendary']);
+  const passiveRanks = new WeakMap();
+  const sessions = new WeakMap();
+  const el = (tag, cls, text) => {const node=document.createElement(tag); if(cls)node.className=cls; if(text!=null)node.textContent=text; return node;};
+  function describe(game, upgrade) {
+    const p = game.player;
+    const general = window.CHERRIFT_GENERAL_SKILLS;
+    const elemental = window.CHERRIFT_ELEMENTAL;
+    const def = general?.definitions?.[upgrade.id];
+    const skill = elemental?.skills?.[upgrade.elementalSkill];
+    const unique = !!def && def.max === 1;
+    const type = skill && types.includes(skill.element) ? skill.element : unique ? 'unique' : 'passive';
+    const old = passiveRanks.get(p)?.get(upgrade.id) || 0;
+    let level = `Level ${old+1}`;
+    let desc = upgrade.desc || '';
+    if (skill) {
+      level = `Level ${Math.min(skill.max, elemental.getRunSkillLevel(game,skill.id)+1)}/${skill.max}`;
+      desc = elemental.skillCopy(skill.id)?.description || desc;
+    } else if (unique) {
+      level = 'Unique Skill';
+    } else if (def) {
+      level = `Level ${Math.min(def.max,general.level(p,upgrade.id)+1)}/${def.max}`;
+      desc = desc.replace(/\s*·\s*\d+\/\d+\s*$/, '');
+    }
+    return {type,level,desc,countPassive:!skill&&!def};
+  }
+  function render(game, options) {
+    const list = document.getElementById('upgrades');
+    const modal = document.getElementById('levelModal');
+    if(!list||!modal||!game.player||!options.length) return false;
+    const session = {player:game.player,locked:false};
+    sessions.set(list,session);
+    list.replaceChildren();
+    modal.classList.add('cr-skill-select');
+    list.classList.add('cr-skill-select-grid');
+    for (const upgrade of options) {
+      const info = describe(game,upgrade);
+      const button = el('button','upgrade-card cr-skill-select-card');
+      button.type='button';
+      button.dataset.skillId=upgrade.id;
+      button.dataset.skillType=info.type;
+      button.setAttribute('aria-label',`${upgrade.name}, ${info.level}. ${info.desc}. Claim`);
+      const art=el('img','cr-skill-select-art');
+      art.src=`${base}cards/${info.type}.webp`; art.alt=''; art.draggable=false;
+      const content=el('span','cr-skill-select-content');
+      const heading=el('span','cr-skill-select-heading');
+      heading.append(el('strong','cr-skill-select-name',upgrade.name),el('span','cr-skill-select-level',info.level));
+      const icon=el('span','cr-skill-select-icon');
+      const iconArt=el('img','cr-skill-select-icon-base');
+      iconArt.src=`${base}icons/${info.type}.webp`; iconArt.alt=''; iconArt.draggable=false;
+      // A separate logo layer is deliberately empty until the skill logos are ready.
+      const logo=el('span','cr-skill-select-logo'); logo.dataset.skillLogo=upgrade.id;
+      icon.append(iconArt,logo);
+      const desc=el('span','cr-skill-select-desc',info.desc);
+      const claim=el('span','cr-skill-select-claim','CLAIM');
+      content.append(heading,icon,desc,claim);
+      button.append(art,content);
+      button.addEventListener('click',()=>{
+        if(session.locked||sessions.get(list)!==session||game.player!==session.player||modal.classList.contains('hidden')||game.mode!=='level')return;
+        session.locked=true;
+        for(const card of list.children){card.disabled=true;card.classList.toggle('cr-skill-rejected',card!==button);}
+        button.classList.add('cr-skill-claimed');
+        const finish=()=>{
+          if(sessions.get(list)!==session||game.player!==session.player||modal.classList.contains('hidden')||game.mode!=='level')return;
+          try {
+            game.applyUpgrade(upgrade);
+            if(modal.classList.contains('hidden')||game.mode!=='level'){
+              if(info.countPassive){let ranks=passiveRanks.get(session.player);if(!ranks){ranks=new Map();passiveRanks.set(session.player,ranks);}ranks.set(upgrade.id,(ranks.get(upgrade.id)||0)+1);}
+            }
+          } finally {
+            // If the authoritative game logic refused the claim, restore the choices.
+            if(sessions.get(list)===session&&!modal.classList.contains('hidden')&&game.mode==='level'){
+              session.locked=false;for(const card of list.children){card.disabled=false;card.classList.remove('cr-skill-claimed','cr-skill-rejected');}
+            }
+          }
+        };
+        if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)finish();else window.setTimeout(finish,230);
+      });
+      list.append(button);
+    }
+    modal.classList.remove('hidden');
+    return true;
+  }
+  window.CHERRIFT_SKILL_SELECTION=Object.freeze({render,describe});
+})();

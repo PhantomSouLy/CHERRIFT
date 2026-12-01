@@ -864,6 +864,7 @@
       const list = document.getElementById("upgrades");
       if (!list) return;
       list.innerHTML = "";
+      if (window.CHERRIFT_SKILL_SELECTION?.render(game, weightedOptions(game,3))) return;
       for (const upgrade of weightedOptions(game,3)) {
         const button = document.createElement("button");
         button.className = `upgrade-card${upgrade.elementalSkill ? " elemental-upgrade-card-v095" : ""}`;
