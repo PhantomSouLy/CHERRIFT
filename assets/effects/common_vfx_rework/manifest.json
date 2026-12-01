@@ -1,0 +1,160 @@
+{
+  "version": "common-vfx-rework-preview1",
+  "notes": "ImageGen source artwork extracted from concept panels; motion frames use eased transforms and opacity. Not installed in game. Transparent RGBA WebP. Projectiles face right. Skills preserve existing skill palettes.",
+  "effects": {
+    "projectile_base": {
+      "file": "projectile_base.webp",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "columns": 4,
+      "rows": 2,
+      "frames": 8,
+      "loop": true,
+      "durationMs": 400,
+      "bytes": 41774
+    },
+    "hit_base": {
+      "file": "hit_base.webp",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "columns": 4,
+      "rows": 3,
+      "frames": 10,
+      "loop": false,
+      "durationMs": 280,
+      "bytes": 72744
+    },
+    "projectile_offensive": {
+      "file": "projectile_offensive.webp",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "columns": 4,
+      "rows": 2,
+      "frames": 8,
+      "loop": true,
+      "durationMs": 400,
+      "bytes": 41064
+    },
+    "hit_offensive": {
+      "file": "hit_offensive.webp",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "columns": 4,
+      "rows": 3,
+      "frames": 10,
+      "loop": false,
+      "durationMs": 280,
+      "bytes": 71850
+    },
+    "projectile_defensive": {
+      "file": "projectile_defensive.webp",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "columns": 4,
+      "rows": 2,
+      "frames": 8,
+      "loop": true,
+      "durationMs": 400,
+      "bytes": 47012
+    },
+    "hit_defensive": {
+      "file": "hit_defensive.webp",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "columns": 4,
+      "rows": 3,
+      "frames": 10,
+      "loop": false,
+      "durationMs": 280,
+      "bytes": 85328
+    },
+    "projectile_hybrid": {
+      "file": "projectile_hybrid.webp",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "columns": 4,
+      "rows": 2,
+      "frames": 8,
+      "loop": true,
+      "durationMs": 400,
+      "bytes": 47434
+    },
+    "hit_hybrid": {
+      "file": "hit_hybrid.webp",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "columns": 4,
+      "rows": 3,
+      "frames": 10,
+      "loop": false,
+      "durationMs": 280,
+      "bytes": 82018
+    },
+    "projectile_support": {
+      "file": "projectile_support.webp",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "columns": 4,
+      "rows": 2,
+      "frames": 8,
+      "loop": true,
+      "durationMs": 400,
+      "bytes": 39766
+    },
+    "hit_support": {
+      "file": "hit_support.webp",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "columns": 4,
+      "rows": 3,
+      "frames": 10,
+      "loop": false,
+      "durationMs": 280,
+      "bytes": 64460
+    },
+    "bloom_dash": {
+      "file": "bloom_dash.webp",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "columns": 4,
+      "rows": 3,
+      "frames": 12,
+      "loop": false,
+      "durationMs": 350,
+      "bytes": 200466
+    },
+    "shield": {
+      "file": "shield.webp",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "columns": 4,
+      "rows": 3,
+      "frames": 12,
+      "loop": true,
+      "durationMs": 900,
+      "bytes": 275002
+    },
+    "pink_burst": {
+      "file": "pink_burst.webp",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "columns": 4,
+      "rows": 3,
+      "frames": 12,
+      "loop": false,
+      "durationMs": 720,
+      "bytes": 155230
+    },
+    "healing": {
+      "file": "healing.webp",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "columns": 4,
+      "rows": 3,
+      "frames": 12,
+      "loop": false,
+      "durationMs": 950,
+      "bytes": 195530
+    }
+  }
+}
