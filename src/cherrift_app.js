@@ -259,22 +259,102 @@ function hasTieredMeadowArt(world) {
 }
 
 class ImageAssets {
+  static skinPreparations = new Map();
+
+  static onSkinPrepare(skinId, prepare) {
+    const callbacks = this.skinPreparations.get(skinId) || [];
+    callbacks.push(prepare);
+    this.skinPreparations.set(skinId, callbacks);
+  }
+
   constructor() {
     this.images = {};
     this.ready = false;
+    this.sources = new Map();
+    this.runImages = new Map();
+  }
+
+  // Existing preload wrappers declare their combat assets during loadAll.
+  // Keep the catalogue, and fetch only the entries used by the equipped skin.
+  async initialize() {
+    this.collecting = true;
+    try {
+      await this.loadAll();
+    } finally {
+      this.collecting = false;
+    }
+  }
+
+  runImageOwner(key, source) {
+    if (key.startsWith("player_")) {
+      return Object.keys(CHERRIFT_CONFIG.player.skins).find(id => key.startsWith(`player_${id}_`));
+    }
+    if (/^fairy_rework_/.test(key)) return "fairy_cherry";
+    if (/^common_attack_/.test(key)) return "common";
+    if (key === "burst" || /^baseHit/.test(key)) return "shared";
+    const folder = source?.match(/^assets\/effects\/([^/]+)\//)?.[1];
+    if (folder === "school_cherry") return "school_uniform_cherry";
+    if (folder === "common_healing") return "kimono_cherry";
+    if (folder === "base_petal_trace") return "cherry_default";
+    if (folder === "succubus_moonveil" || /^succubus_|^crimsonAtlas$/.test(key)) return "succubus_cherry";
+    if (folder && CHERRIFT_CONFIG.player.skins[folder]) return folder;
+    return undefined;
   }
 
   loadImage(key, src) {
-    // The old shared loader also runs during boot. Its meadow textures are
-    // redundant when the active renderer has its own quality-specific cache.
     if ((hasTieredMeadowArt(1) && src?.startsWith("assets/map/world1/meadow/high/")) ||
         (hasTieredMeadowArt(2) && /^w2_/.test(key))) return Promise.resolve(false);
-    return new Promise(resolve => {
-      const img = new Image();
-      img.onload = () => { this.images[key] = img; resolve(true); };
-      img.onerror = () => { console.warn("Missing image:", key, src); resolve(false); };
-      img.src = src;
+
+    const owner = this.collecting && this.runImageOwner(key, src);
+    if (owner) {
+      if (!this.runImages.has(key)) this.runImages.set(key, {owner, src});
+      return Promise.resolve(true);
+    }
+
+    if (!this.sources.has(src)) {
+      const request = new Promise(resolve => {
+        const image = new Image();
+        const finish = result => {
+          clearTimeout(timeout);
+          image.onload = null;
+          image.onerror = null;
+          resolve(result);
+        };
+        const timeout = setTimeout(() => finish(null), 8000);
+        image.decoding = "async";
+        image.onload = () => {
+          if (image.decode) image.decode().then(() => finish(image), () => finish(image));
+          else finish(image);
+        };
+        image.onerror = () => finish(null);
+        image.src = src;
+      });
+      this.sources.set(src, request);
+      request.then(image => { if (!image) this.sources.delete(src); });
+    }
+    return this.sources.get(src).then(image => {
+      if (!image) {
+        console.warn("Missing image:", key, src);
+        return false;
+      }
+      this.images[key] = image;
+      return true;
     });
+  }
+
+  async prepareSkin(skin) {
+    const jobs = [];
+    for (const [key, {owner, src}] of this.runImages) {
+      if (this.get(key)) continue;
+      if (owner === skin.id || owner === "shared" ||
+          (owner === "common" && ["Common", "Rare"].includes(skin.rarity))) {
+        jobs.push(this.loadImage(key, src));
+      }
+    }
+    for (const prepare of ImageAssets.skinPreparations.get(skin.id) || []) {
+      jobs.push(prepare(this));
+    }
+    await Promise.all(jobs);
   }
 
   async loadAll() {
@@ -339,7 +419,7 @@ class CherriftGame {
     this.camera = { x:0, y:0 };
     this.t = 0;
     this.assets = new ImageAssets();
-    this.assetReady = this.assets.loadAll();
+    this.assetReady = this.assets.initialize();
     this.player = null;
     this.obstacles = [];
     this.enemies = [];
@@ -7411,21 +7491,14 @@ restoreClassicUi();
 const dashImages = {};
 const idleImages = {};
 
-function preloadImage(path) {
-  const image = new Image();
-  image.decoding = "async";
-  image.src = path;
-  return image;
-}
-
-for (const direction of DIRECTIONS) {
-  dashImages[direction] = preloadImage(
-    `assets/player/skins/base_cherry/base_cherry_dash_${direction}.png?v=0559`
-  );
-  idleImages[direction] = preloadImage(
-    `assets/player/skins/base_cherry/base_cherry_idle_${direction}.png?v=0559`
-  );
-}
+ImageAssets.onSkinPrepare("cherry_default", assets => Promise.all(DIRECTIONS.flatMap(direction => [
+  ["dash", dashImages], ["idle", idleImages]
+].map(async ([state, images]) => {
+  const key = `baseFallback_${state}_${direction}`;
+  if (images[direction]) return;
+  await assets.loadImage(key, `assets/player/skins/base_cherry/base_cherry_${state}_${direction}.png?v=0559`);
+  images[direction] = assets.get(key);
+}))));
 
 /* Keep config and asset loader keys synchronized with the new canonical files. */
 const baseCherry = CHERRIFT_CONFIG.player.skins.cherry_default;
@@ -9517,9 +9590,8 @@ const prototype = CherriftGame.prototype;
 
 const previousStart = prototype.start;
 prototype.start = async function startV0563(...args) {
-  const result = await previousStart.apply(this, args);
-  if (this.player?.skin === SKIN_ID) await loadWarriorVfx(this);
-  return result;
+  if (this.save?.selectedSkin === SKIN_ID) await loadWarriorVfx(this);
+  return previousStart.apply(this, args);
 };
 
 const previousUpdate = prototype.update;
@@ -12564,8 +12636,7 @@ function bindEvents() {
   }, true);
 }
 
-function isBaseMeleeSkin(game) {
-  const skinId = game?.player?.skin || game?.save?.selectedSkin;
+function isBaseMeleeSkin(game, skinId = game?.player?.skin || game?.save?.selectedSkin) {
   const data = CHERRIFT_DATA.skins.find(skin => skin.id === skinId);
   const config = CHERRIFT_CONFIG.player.skins?.[skinId];
   return skinId !== "warrior_cherry" &&
@@ -12593,8 +12664,8 @@ function patchBaseMeleeEffects() {
 
   const previousStart = prototype.start;
   prototype.start = async function startV063(...args) {
+    if (isBaseMeleeSkin(this, this.save?.selectedSkin)) await loadBaseMeleeEffects(this);
     const result = await previousStart.apply(this, args);
-    if (isBaseMeleeSkin(this)) await loadBaseMeleeEffects(this);
     return result;
   };
 
@@ -16311,23 +16382,6 @@ function t(key) { return COPY[language()][key] || COPY.en[key] || key; }
 function count(value) { return Math.max(0, Math.floor(Number(value) || 0)); }
 function safeRarity(value, fallback = "Common") { return RARITIES.has(value) ? value : fallback; }
 function normalizeAsset(value) { return typeof value === "string" && value.trim() ? value.trim() : ""; }
-function allAssetPaths() {
-  const paths = [];
-  const visit = value => {
-    if (typeof value === "string") paths.push(value);
-    else if (value && typeof value === "object") Object.values(value).forEach(visit);
-  };
-  visit(ITEM_ASSETS);
-  return [...new Set(paths)];
-}
-function preloadAssets() {
-  for (const source of allAssetPaths()) {
-    const image = new Image();
-    image.decoding = "async";
-    image.src = source;
-  }
-}
-
 function rewardSoundVolume() {
   const master = Number(window.UI?.save?.settings?.volume);
   const multiplier = Number.isFinite(master) ? Math.max(0, Math.min(1, master / 100)) : 1;
@@ -17149,7 +17203,6 @@ patchUiLifecycle();
 scheduleObtainedStoragePatch();
 bindGlobalEvents();
 patchVersion();
-preloadAssets();
 
 window.CHERRIFT_ITEM_ASSETS = ITEM_ASSETS;
 window.CHERRIFT_OBTAINED = Object.freeze({
@@ -20948,7 +21001,7 @@ function renderSkinSelector() {
           const isEquipped = UI.save.selectedSkin === entry.id;
           const isNew = entryUnlocked && !seen.has(entry.id);
           return `<button type="button" class="skin-icon-v093 rarity-${String(entry.rarity || "Common").toLowerCase()} ${entry.id === skin.id ? "active" : ""} ${entryUnlocked ? "" : "locked"}" data-v093-skin="${escapeHtml(entry.id)}" aria-label="${escapeHtml(skinName(entry))}">
-            <img src="${escapeHtml(entry.icon || entry.splash || "")}" alt="" loading="lazy" decoding="async" draggable="false">
+            <img src="${escapeHtml(window.CHERRIFT_SKIN_UI?.assetsForSkin?.(entry)?.thumbnail || entry.thumbnail || window.CHERRIFT_SKIN_UI?.assetsForSkin?.(entry)?.icon || entry.icon || "")}" alt="" loading="lazy" decoding="async" draggable="false">
             ${entryUnlocked ? "" : `<i class="skin-lock-v093">🔒</i>`}
             ${isEquipped ? `<em class="skin-equipped-v093">${escapeHtml(t("common.equipped"))}</em>` : ""}
             ${isNew ? `<b class="skin-new-v093">${escapeHtml(t("common.new"))}</b>` : ""}
@@ -21312,7 +21365,6 @@ function patchUi() {
     const selectedStage = stages().find(stage => stage.id === save.selectedStageId);
     state.world = selectedStage?.world || 1;
     state.chapterId = selectedStage?.id || null;
-    renderSkinSelector();
     renderWorldSelect();
     return result;
   };
@@ -22646,7 +22698,7 @@ function patchSuccubusClaw() {
   const previousDrawBullet = proto.drawBullet;
   proto.drawBullet = function drawBulletV0932(context, bullet) {
     if (bullet?.style !== "succubus_claw") return previousDrawBullet.call(this, context, bullet);
-    const image = cachedImage(source);
+    const image = this.assets?.get?.("succubus_claw_wave") || cachedImage(source);
     if (!image?.complete || !image.naturalWidth || !image.naturalHeight) {
       return previousDrawBullet.call(this, context, bullet);
     }
@@ -23294,11 +23346,10 @@ function patchSuccubusClaw() {
   proto.__v0933SuccubusClaw = true;
   const previousDrawBullet = proto.drawBullet;
   const source = `assets/player/skins/succubus_cherry/effects/succubus_crimson_claw_wave.png?v=${CACHE_VERSION}`;
-  cachedImage(source);
 
   proto.drawBullet = function drawBulletV0933(context, bullet) {
     if (bullet?.style !== "succubus_claw") return previousDrawBullet.call(this, context, bullet);
-    const image = cachedImage(source);
+    const image = this.assets?.get?.("succubus_claw_wave") || cachedImage(source);
     if (!image?.complete || !image.naturalWidth || !image.naturalHeight) {
       return previousDrawBullet.call(this, context, bullet);
     }
@@ -24543,7 +24594,7 @@ const previousStart = proto.start;
 proto.start = async function startV0943(...args) {
   const stage = this.getSelectedStage?.() || selectedStage(this);
   const world = Number(stage?.world);
-  if (world >= 0 && world <= 4 && !hasTieredMeadowArt(world)) await reloadGroundAsset(this, world);
+  if (world >= 0 && world <= 4 && !hasTieredMeadowArt(world) && !window.CHERRIFT_REWORK_MAPS?.[world]) await reloadGroundAsset(this, world);
 
   this.__v094PatternCache?.clear?.();
   this.__v0942GroundPatternCache?.clear?.();
@@ -26415,7 +26466,6 @@ const VALID_DIRECTIONS = new Set(["down", "up", "left", "right"]);
 const FALLBACK_PIVOT = Object.freeze({x:96, y:184});
 const stateFrames = Object.freeze({idle:4, walk:6, attack:6, skill:6});
 const stateFps = Object.freeze({idle:3, walk:8, attack:18, skill:16});
-const fallbackImages = new Map();
 const pendingLoads = new Set();
 
 function pathFor(state, direction) {
@@ -26429,22 +26479,6 @@ function keyFor(state, direction) {
 function sanitizeDirection(value) {
   const direction = String(value || "down").toLowerCase();
   return VALID_DIRECTIONS.has(direction) ? direction : "down";
-}
-
-function preloadFallbacks() {
-  if (typeof Image === "undefined") return;
-  for (const state of Object.keys(stateFrames)) {
-    for (const direction of VALID_DIRECTIONS) {
-      const key = keyFor(state, direction);
-      if (fallbackImages.has(key)) continue;
-      const image = new Image();
-      image.decoding = "async";
-      image.onload = () => fallbackImages.set(key, image);
-      image.onerror = () => fallbackImages.delete(key);
-      image.src = pathFor(state, direction);
-      fallbackImages.set(key, image);
-    }
-  }
 }
 
 function validImage(image) {
@@ -26466,13 +26500,10 @@ function resolveImage(game, state, direction) {
   if (validImage(loaded)) return loaded;
   requestAsset(game, state, direction);
 
-  const preloaded = fallbackImages.get(key);
-  if (validImage(preloaded)) return preloaded;
-
-  const idleSameDirection = game?.assets?.get?.(keyFor("idle", direction)) || fallbackImages.get(keyFor("idle", direction));
+  const idleSameDirection = game?.assets?.get?.(keyFor("idle", direction));
   if (validImage(idleSameDirection)) return idleSameDirection;
 
-  const idleDown = game?.assets?.get?.(keyFor("idle", "down")) || fallbackImages.get(keyFor("idle", "down"));
+  const idleDown = game?.assets?.get?.(keyFor("idle", "down"));
   return validImage(idleDown) ? idleDown : null;
 }
 
@@ -26579,7 +26610,6 @@ function patchPlayerRenderer() {
   };
 }
 
-preloadFallbacks();
 patchAssetLoader();
 patchPlayerRenderer();
 

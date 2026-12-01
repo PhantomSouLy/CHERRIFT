@@ -468,8 +468,18 @@
     };
     if (typeof previousStart==="function") proto.start=async function(...args){
       configureWorldStages();
-      const before=Number(this.getSelectedStage?.()?.world ?? stageWorld(this));
-      if (meadowFor(before)) await meadowFor(before).prepare(this);
+      const stage = this.getSelectedStage?.();
+      const before = Number(stage?.world ?? stageWorld(this));
+      if (stage) window.UI?.showStageLoading?.(stage);
+      try {
+        await Promise.all([
+          meadowFor(before)?.prepare(this),
+          Promise.resolve(this.assetReady).then(() => this.assets?.prepareSkin?.(this.activeSkinData()))
+        ]);
+      } catch (error) {
+        window.UI?.hideStageLoading?.();
+        throw error;
+      }
       if (WORLD_MAPS[before]) preloadWorld(before);
       const result=await previousStart.apply(this,args), world=stageWorld(this);
       if (WORLD_MAPS[world]) buildWorld(this,world);

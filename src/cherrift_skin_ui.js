@@ -200,7 +200,8 @@
       const assets = canonicalAssets(button.dataset.v093Skin);
       if (!assets) return;
       const image = q("img", button);
-      if (image && image.getAttribute("src") !== assets.icon) image.src = assets.icon;
+      const source = assets.thumbnail || assets.icon;
+      if (image && image.getAttribute("src") !== source) image.src = source;
     });
   }
 

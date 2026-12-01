@@ -22,9 +22,26 @@
   }
 
   const version = "warrior-steel-edge-7";
-  const attackVfx = loadAtlas("steel_edge_attack", 200, 216, 200, 216, 5, 20);
-  const cleanAttack = { ...attackVfx };
-  attackVfx.image.decode().then(() => {
+  const attackVfx = {frameWidth:200, frameHeight:216, width:200, height:216, columns:5, frames:20};
+  const cleanAttack = {...attackVfx};
+  const whirlwindVfx = {frameWidth:258, frameHeight:123, width:344, height:164, columns:4, frames:32};
+
+  ImageAssets.onSkinPrepare(id, async assets => {
+    await Promise.all([
+      assets.loadImage("steel_edge_attack", `assets/effects/warrior_cherry/steel_edge_attack.webp?v=${version}`),
+      assets.loadImage("steel_edge_whirlwind", `assets/effects/warrior_cherry/steel_edge_whirlwind.webp?v=${version}`)
+    ]);
+    whirlwindVfx.image = assets.get("steel_edge_whirlwind");
+    attackVfx.image = cleanAttack.image = assets.get("steel_edge_attack");
+    if (!attackVfx.image || cleanAttack.canvas) return;
+    try {
+      makeCleanAttack();
+    } catch (error) {
+      console.warn("[CHERRIFT] Warrior attack atlas processing failed:", error);
+    }
+  });
+
+  function makeCleanAttack() {
     const atlas = document.createElement("canvas");
     atlas.width = attackVfx.image.naturalWidth;
     atlas.height = attackVfx.image.naturalHeight;
@@ -73,21 +90,11 @@
     }
 
     cleanAttack.canvas = atlas;
-  }).catch(() => {});
-
-  const whirlwindVfx = loadAtlas("steel_edge_whirlwind", 258, 123, 344, 164, 4, 32);
-
-  function loadAtlas(name, frameWidth, frameHeight, width, height, columns, frames) {
-    const image = new Image();
-    image.decoding = "async";
-    image.src = `assets/effects/warrior_cherry/${name}.webp?v=${version}`;
-    image.decode?.().catch(() => {});
-    return { image, frameWidth, frameHeight, width, height, columns, frames };
   }
 
   function drawAtlas(ctx, atlas, progress, x, y, top = 0, fraction = 1) {
     const { image, frameWidth, frameHeight, width, height, columns, frames } = atlas;
-    if (!atlas.canvas && (!image.complete || !image.naturalWidth)) return;
+    if (!atlas.canvas && (!image?.complete || !image.naturalWidth)) return;
 
     const frame = Math.round(progress * (frames - 1));
     const sourceX = (frame % columns) * frameWidth;

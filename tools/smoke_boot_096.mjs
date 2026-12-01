@@ -1197,12 +1197,14 @@ try {
   assert.equal(window.CHERRIFT_SKILL_ICONS.forSkin("gunner_cherry"),
     "assets/player/skins/gunner_cherry/gunner_cherry_skill_icon.png");
   await window.UI.game.assetReady;
-  for (const [animation, definition] of Object.entries(gunner.states)) {
-    for (const direction of Object.keys(definition.dirs)) {
-      assert.ok(window.UI.game.assets.get(`player_gunner_cherry_${animation}_${direction}`),
-        `${requested}: Gunner ${animation}/${direction} is loaded`);
-    }
-  }
+  const gunnerKeys = Object.entries(gunner.states).flatMap(([state, definition]) =>
+    Object.keys(definition.dirs).map(direction => `player_gunner_cherry_${state}_${direction}`));
+  const gameAssets = window.UI.game.assets;
+  assert(gunnerKeys.every(key => !gameAssets.get(key)), "Gunner combat sprites wait until needed");
+  const gunnerSkin = window.CHERRIFT_DATA.skins.find(skin => skin.id === "gunner_cherry");
+  await gameAssets.prepareSkin(gunnerSkin);
+  assert(gunnerKeys.every(key => gameAssets.get(key)), "Gunner combat sprites are ready for a run");
+  assert(!gameAssets.get("player_ninja_cherry_idle_down"), "Preparing Gunner leaves Ninja assets deferred");
   // Exercise both meadow worlds through the fully installed production stack.
   for(const world of [1,2]) {
   const api=world===1?window.CHERRIFT_WORLD1:window.CHERRIFT_WORLD2;

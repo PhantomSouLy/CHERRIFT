@@ -12,9 +12,11 @@
   const pivot = {x:96, y:182};
   const directions = ["right", "down_right", "down", "down_left", "left", "up_left", "up", "up_right"];
   const root = "assets/player/cherry_skins/beastclaw_cherry/sheets192";
-  const steelWave = new Image();
-  steelWave.decoding = "async";
-  steelWave.src = "assets/effects/beastclaw_cherry/steel_wave.webp?v=1129";
+  let steelWave;
+  ImageAssets.onSkinPrepare(id, async assets => {
+    await assets.loadImage("beastclawSteelWave", "assets/effects/beastclaw_cherry/steel_wave.webp?v=1129");
+    steelWave = assets.get("beastclawSteelWave");
+  });
   const attackWave = {life:.30, width:.72, height:.98, sweep:.14, dust:5};
   const attackSweep = {...attackWave, sweep:-.32};
   const skillWave = {life:.61, width:.98, height:1.44, sweep:.23, dust:11};
@@ -178,7 +180,7 @@
     }
     ctx.globalAlpha = alpha * opacity;
     if (profile === attackSweep) ctx.scale(1, -1);
-    if (steelWave.complete && steelWave.naturalWidth) {
+    if (steelWave?.complete && steelWave.naturalWidth) {
       // The source faces left. Flip it so the teeth always lead along the hit angle.
       ctx.scale(-1, 1);
       ctx.drawImage(steelWave, -front, -height / 2, width, height);

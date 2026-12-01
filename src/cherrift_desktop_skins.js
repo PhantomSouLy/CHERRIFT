@@ -55,7 +55,11 @@
       if(!button.hasAttribute('data-sp-card')){
         button.dataset.spCard='';
         const art=make('span','sp-card-art',button);art.setAttribute('aria-hidden','true');
-        const image=document.createElement('img');image.src=window.CHERRIFT_SKIN_UI?.assetsForSkin?.(entry)?.thumbnail || entry.thumbnail || entry.splash || entry.icon;image.alt='';image.loading='lazy';image.decoding='async';image.draggable=false;art.append(image);
+        const assets=window.CHERRIFT_SKIN_UI?.assetsForSkin?.(entry);
+        const source=assets?.thumbnail || entry.thumbnail || assets?.icon || entry.icon || entry.splash;
+        const image=document.createElement('img');image.alt='';image.loading='lazy';image.decoding='async';image.draggable=false;
+        if(source)image.src=source;
+        art.append(image);
         const label=make('span','sp-card-label',button);const name=document.createElement('b'),rarity=document.createElement('small');name.textContent=button.getAttribute('aria-label') || entry.name;rarity.textContent=entry.rarity || '';label.append(name,rarity);
       }
       button.setAttribute('aria-pressed',String(button.dataset.v093Skin===skin.id));

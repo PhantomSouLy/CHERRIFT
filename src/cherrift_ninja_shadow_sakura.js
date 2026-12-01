@@ -12,11 +12,25 @@
   const ready = image => image?.complete && image.naturalWidth && image.naturalHeight;
   const assets = {};
 
-  if (typeof Image === 'function') {
-    for (const name of ['katana', 'vortex', 'ground', 'shuriken', 'trail', 'impact']) {
+  const sources = Object.fromEntries(['katana', 'vortex', 'ground', 'shuriken', 'trail', 'impact'].map(name =>
+    [name, 'assets/effects/ninja_shadow_sakura/shadow_vortex_' + name + '.png?v=' + VERSION]));
+  Object.assign(sources, {
+    katanaRing:'assets/effects/ninja_shadow_sakura/katana_spin_ring192.png?v=1129-ninja-ring',
+    basicSlash:'assets/effects/ninja_shadow_sakura/katana_double_cut192.png?v=1129-ninja-attacks',
+    throwFlash:'assets/effects/ninja_shadow_sakura/shuriken_release_flash.png?v=1129-ninja-attacks'
+  });
+  if (typeof ImageAssets !== 'undefined') {
+    ImageAssets.onSkinPrepare(ID, gameAssets => Promise.all(Object.entries(sources).map(async ([name, src]) => {
+      const key = 'ninjaShadow_' + name;
+      await gameAssets.loadImage(key, src);
+      assets[name] = gameAssets.get(key);
+    })));
+  } else if (typeof Image === 'function') {
+    // The standalone animation fixture supplies its own image loader.
+    for (const [name, src] of Object.entries(sources)) {
       const image = new Image();
       image.decoding = 'async';
-      image.src = 'assets/effects/ninja_shadow_sakura/shadow_vortex_' + name + '.png?v=' + VERSION;
+      image.src = src;
       assets[name] = image;
     }
   }
@@ -41,22 +55,6 @@
     paint(c, name, x, y, width, height, angle, opacity * (1 - blend), offset + frame, total);
     if (blend > .001) {
       paint(c, name, x, y, width, height, angle, opacity * blend, offset + frame + 1, total);
-    }
-  }
-
-  const katanaRing = typeof Image === 'function' ? new Image() : null;
-  if (katanaRing) {
-    katanaRing.decoding = 'async';
-    katanaRing.src = 'assets/effects/ninja_shadow_sakura/katana_spin_ring192.png?v=1129-ninja-ring';
-    assets.katanaRing = katanaRing;
-    for (const [key, file] of Object.entries({
-      basicSlash: 'katana_double_cut192.png',
-      throwFlash: 'shuriken_release_flash.png'
-    })) {
-      const image = new Image();
-      image.decoding = 'async';
-      image.src = 'assets/effects/ninja_shadow_sakura/' + file + '?v=1129-ninja-attacks';
-      assets[key] = image;
     }
   }
 
