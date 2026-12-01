@@ -253,6 +253,11 @@ window.CherriftInput = CherriftInput;
 
 
 /* ===== BEGIN src/game.js ===== */
+// World 1–2 own their terrain textures and fetch the selected quality in prepare().
+function hasTieredMeadowArt(world) {
+  return typeof (world === 1 ? window.CHERRIFT_WORLD1 : world === 2 ? window.CHERRIFT_WORLD2 : null)?.prepare === "function";
+}
+
 class ImageAssets {
   constructor() {
     this.images = {};
@@ -260,6 +265,10 @@ class ImageAssets {
   }
 
   loadImage(key, src) {
+    // The old shared loader also runs during boot. Its meadow textures are
+    // redundant when the active renderer has its own quality-specific cache.
+    if ((hasTieredMeadowArt(1) && src?.startsWith("assets/map/world1/meadow/high/")) ||
+        (hasTieredMeadowArt(2) && /^w2_/.test(key))) return Promise.resolve(false);
     return new Promise(resolve => {
       const img = new Image();
       img.onload = () => { this.images[key] = img; resolve(true); };
@@ -1738,7 +1747,7 @@ window.UI = {
   standaloneGround.decoding = "async";
   standaloneGround.onload = () => { standaloneReady = true; };
   standaloneGround.onerror = () => console.warn("[CHERRIFT v0.4.1] Missing seamless ground:", SHARED_GROUND);
-  standaloneGround.src = `${SHARED_GROUND}?v=041gec`;
+  if (!hasTieredMeadowArt(1)) standaloneGround.src = `${SHARED_GROUND}?v=041gec`;
 
   function currentStageV040i(save = UI.save) {
     normalizeSaveV040i(save);
@@ -2102,7 +2111,7 @@ window.UI = {
   groundImage.decoding = "async";
   groundImage.onload = () => { groundReady = true; };
   groundImage.onerror = () => console.warn("[CHERRIFT v0.4.1] Missing seamless ground:", SHARED_GROUND);
-  groundImage.src = `${SHARED_GROUND}?v=041gec`;
+  if (!hasTieredMeadowArt(1)) groundImage.src = `${SHARED_GROUND}?v=041gec`;
 
   if (window.ImageAssets && !ImageAssets.prototype.__v041AssetPatch) {
     const oldLoadAll = ImageAssets.prototype.loadAll;
@@ -2303,7 +2312,7 @@ window.UI = {
   groundK.onload = () => { groundKReady = true; console.info("[CHERRIFT v0.4.1] seamless ground loaded:", SHARED_GROUND_K); };
   groundK.onerror = () => { console.warn("[CHERRIFT v0.4.1] seamless ground missing:", SHARED_GROUND_K); };
   groundK.decoding = "async";
-  groundK.src = SHARED_GROUND_K + "?v=041gec";
+  if (!hasTieredMeadowArt(1)) groundK.src = SHARED_GROUND_K + "?v=041gec";
 
   function isNight(stage) {
     return !!stage && (stage.world === 2 || stage.theme === "forest_night");
@@ -3261,7 +3270,7 @@ window.UI = {
   groundImg.decoding = "async";
   groundImg.onload = () => { groundReady = true; console.info("[CHERRIFT v0.4.1e] ground loaded:", GROUND_SRC); };
   groundImg.onerror = () => { console.warn("[CHERRIFT v0.4.1e] ground missing:", GROUND_SRC); };
-  groundImg.src = `${GROUND_SRC}?v=041g`;
+  if (!hasTieredMeadowArt(1)) groundImg.src = `${GROUND_SRC}?v=041g`;
 
   if (window.ImageAssets && !ImageAssets.prototype.__v041eGroundLoad) {
     const oldLoadAll2 = ImageAssets.prototype.loadAll;
@@ -3522,7 +3531,7 @@ window.UI = {
   groundImg.decoding = "async";
   groundImg.onload = () => { groundReady = true; };
   groundImg.onerror = () => console.warn("[CHERRIFT v0.4.1g] ground missing:", GROUND_SRC);
-  groundImg.src = `${GROUND_SRC}?v=041g`;
+  if (!hasTieredMeadowArt(1)) groundImg.src = `${GROUND_SRC}?v=041g`;
 
   let groundSource = null;
   let groundPattern = null;
@@ -23552,13 +23561,13 @@ const WORLD_META = {
     nameHu:"Blooming Meadow", nameEn:"Blooming Meadow",
     descHu:"Világos erdő, nagyobb fákkal és tiszta, valódi map dekorációkkal.",
     descEn:"Bright forest with larger trees and clean map decorations.",
-    art:'linear-gradient(180deg,rgba(5,3,12,.03),rgba(5,3,12,.64)),url("assets/map/world1/meadow/splash.webp"),url("assets/map/world1/meadow/high/ground.webp")'
+    art:'linear-gradient(180deg,rgba(5,3,12,.03),rgba(5,3,12,.64)),url("assets/map/world1/meadow/splash.webp")'
   },
   2:{
     nameHu:"Night Bloom", nameEn:"Night Bloom",
     descHu:"World 1 éjszakai változata meleg Cherry-fénnyel és pulzáló szentjánosbogarakkal.",
     descEn:"Night version of World 1 with Cherry's warm body light and pulsing fireflies.",
-    art:'linear-gradient(180deg,rgba(4,3,8,.10),rgba(4,3,8,.76)),url("assets/map/world2/moonlit/splash.webp"),url("assets/map/world2/world2_ground_1.png")'
+    art:'linear-gradient(180deg,rgba(4,3,8,.10),rgba(4,3,8,.76)),url("assets/map/world2/moonlit/splash.webp")'
   },
   3:{
     nameHu:"Sunlit Savanna", nameEn:"Sunlit Savanna",
@@ -23935,7 +23944,8 @@ function patchGame() {
   const previousStart = proto.start;
   proto.start = async function startV094(...args) {
     const stage = this.getSelectedStage?.() || stages().find(entry => entry.id === this.save?.selectedStageId);
-    if (!window.CHERRIFT_REWORK_MAPS?.[Number(stage?.world ?? 1)]) await preloadWorld(this, Number(stage?.world ?? 1));
+    const world = Number(stage?.world ?? 1);
+    if (!hasTieredMeadowArt(world) && !window.CHERRIFT_REWORK_MAPS?.[world]) await preloadWorld(this, world);
     hideTrainingPanel();
     const result = await previousStart.apply(this, args);
     this.__v094PatternCache = new Map();
@@ -24531,9 +24541,9 @@ async function reloadGroundAsset(game, world) {
 
 const previousStart = proto.start;
 proto.start = async function startV0943(...args) {
-  const stage = selectedStage(this);
+  const stage = this.getSelectedStage?.() || selectedStage(this);
   const world = Number(stage?.world);
-  if (world >= 0 && world <= 4) await reloadGroundAsset(this, world);
+  if (world >= 0 && world <= 4 && !hasTieredMeadowArt(world)) await reloadGroundAsset(this, world);
 
   this.__v094PatternCache?.clear?.();
   this.__v0942GroundPatternCache?.clear?.();
