@@ -438,12 +438,25 @@
       const lowEnd=(Number(navigator.deviceMemory||0)>0&&Number(navigator.deviceMemory)<=4)||(Number(navigator.hardwareConcurrency||0)>0&&Number(navigator.hardwareConcurrency)<=4);
       const fps=matchMedia("(max-width:820px)").matches&&lowEnd?Math.min(45,requested):requested;
       const minFrameMs=1000/fps;
-      if (document.hidden) { this.last=now; requestAnimationFrame(value=>this.loop(value)); return; }
-      if (active && now-this.last>=minFrameMs-.5) {
-        const dt=Math.min(.05,(now-this.last)/1000||0);
-        this.last=now; this.t+=dt; this.update(dt); this.render(); this.__cherriftRenderedMode=this.mode;
-      } else if (!active && (this.__cherriftRenderedMode!==this.mode || this.__cherriftNeedsRender)) {
-        this.last=now; this.render(); this.__cherriftRenderedMode=this.mode; this.__cherriftNeedsRender=false;
+      if (document.hidden || !active) {
+        this.last=now;
+        this.__cherriftNextFrameAt=undefined;
+        if (!document.hidden && (this.__cherriftRenderedMode!==this.mode || this.__cherriftNeedsRender)) {
+          this.render(); this.__cherriftRenderedMode=this.mode; this.__cherriftNeedsRender=false;
+        }
+      } else {
+        if (this.__cherriftFrameInterval!==minFrameMs || this.__cherriftNextFrameAt===undefined) {
+          this.__cherriftFrameInterval=minFrameMs;
+          this.__cherriftNextFrameAt=this.last+minFrameMs;
+        }
+        const frameLateness=now+.5-this.__cherriftNextFrameAt;
+        if (frameLateness>=0) {
+          // Carry the deadline across refresh ticks. Drop missed slots after a stall,
+          // while keeping the simulation delta tied to the last actual update.
+          this.__cherriftNextFrameAt+=(1+Math.floor(frameLateness/minFrameMs))*minFrameMs;
+          const dt=Math.min(.05,Math.max(0,(now-this.last)/1000));
+          this.last=now; this.t+=dt; this.update(dt); this.render(); this.__cherriftRenderedMode=this.mode;
+        }
       }
       requestAnimationFrame(value=>this.loop(value));
     };
