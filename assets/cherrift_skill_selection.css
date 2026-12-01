@@ -3,7 +3,7 @@
 #levelModal.cr-skill-select .modal-card {width:min(96vw,920px)!important; max-width:920px!important; max-height:96dvh!important; overflow:auto!important; padding:clamp(8px,2vw,20px)!important; border:0!important; background:none!important; box-shadow:none!important; backdrop-filter:none!important; text-align:center!important;}
 #levelModal.cr-skill-select .modal-card h2 {margin:0 0 3px!important; color:#fff1fc!important; font-size:clamp(22px,4vw,36px)!important; letter-spacing:.1em; text-shadow:0 2px 6px #160c25,0 0 14px #c46ba8;}
 #levelModal.cr-skill-select .modal-card>p {margin:0 0 8px!important; color:#f0d9eb!important; font-size:clamp(11px,1.8vw,15px)!important;}
-#levelModal.cr-skill-select #upgrades.cr-skill-select-grid {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:clamp(4px,1.5vw,16px)!important; width:100%!important; margin:0 auto!important; max-width:min(840px,calc((100dvh - 106px)*2));}
+#levelModal.cr-skill-select #upgrades.cr-skill-select-grid {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:start;gap:clamp(4px,1.5vw,16px)!important; width:100%!important; margin:0 auto!important; max-width:min(840px,calc((100dvh - 106px)*2));}
 #levelModal.cr-skill-select #upgrades .cr-skill-select-card {--skill-accent:#e4e6ed; display:block!important;position:relative!important;isolation:isolate;aspect-ratio:2/3;width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;color:#fff!important;text-align:center!important;overflow:visible!important;cursor:pointer;touch-action:manipulation;transition:transform .16s ease,opacity .20s ease,filter .20s ease;}
 #levelModal.cr-skill-select #upgrades .cr-skill-select-card[data-skill-type="unique"]{--skill-accent:#e3a9ff}
 #levelModal.cr-skill-select #upgrades .cr-skill-select-card[data-skill-type="blaze"]{--skill-accent:#ffb1a1}
@@ -21,15 +21,24 @@
 #levelModal.cr-skill-select #upgrades .cr-skill-select-icon {width:min(88%,106px)!important;max-height:100%;aspect-ratio:1;position:relative;display:grid!important;place-items:center;align-self:center;}
 #levelModal.cr-skill-select #upgrades .cr-skill-select-icon-base {position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:contain!important;margin:0!important;pointer-events:none;}
 #levelModal.cr-skill-select #upgrades .cr-skill-select-logo {position:absolute;inset:15%;display:grid;place-items:center;pointer-events:none;}
-#levelModal.cr-skill-select #upgrades .cr-skill-select-logo img {width:100%;height:100%;object-fit:contain;}
+#levelModal.cr-skill-select #upgrades .cr-skill-select-logo img {width:100%!important;height:100%!important;max-width:none!important;margin:0!important;object-fit:contain!important;pointer-events:none;}
 #levelModal.cr-skill-select #upgrades .cr-skill-select-desc {font-size:clamp(10px,1.45vw,14px)!important;font-weight:700;line-height:1.2!important;align-self:center;overflow-wrap:anywhere;max-width:100%;color:#fff!important;}
 #levelModal.cr-skill-select #upgrades .cr-skill-select-claim {font:700 clamp(13px,2vw,21px)/1.1 Georgia,'Times New Roman',serif!important;letter-spacing:.13em;color:var(--skill-accent)!important;text-shadow:0 1px 3px #12061d,0 0 7px currentColor;white-space:nowrap;}
 #levelModal.cr-skill-select #upgrades .cr-skill-select-card:focus-visible {outline:2px solid var(--skill-accent)!important;outline-offset:-10px!important;}
 @media (hover:hover){#levelModal.cr-skill-select #upgrades .cr-skill-select-card:not(:disabled):hover{transform:translateY(-4px) scale(1.025);filter:brightness(1.10);}}
 #levelModal.cr-skill-select #upgrades .cr-skill-select-card:disabled{cursor:default;}
-#levelModal.cr-skill-select #upgrades .cr-skill-select-card.cr-skill-claimed{animation:cr-skill-claim .23s ease-out both;z-index:2;}
-#levelModal.cr-skill-select #upgrades .cr-skill-select-card.cr-skill-rejected{opacity:.18;transform:scale(.94);}
-@keyframes cr-skill-claim{0%{transform:scale(1);filter:brightness(1)}45%{transform:scale(1.055);filter:brightness(1.35)}100%{transform:scale(1.025);filter:brightness(1.12)}}
-@media(max-width:600px) and (orientation:portrait){#levelModal.cr-skill-select #upgrades.cr-skill-select-grid{grid-template-columns:minmax(0,1fr);max-width:245px;gap:2px!important;}#levelModal.cr-skill-select .modal-card{max-height:95dvh!important;}#levelModal.cr-skill-select #upgrades .cr-skill-select-name{font-size:19px!important;}#levelModal.cr-skill-select #upgrades .cr-skill-select-level{font-size:12px!important;}#levelModal.cr-skill-select #upgrades .cr-skill-select-desc{font-size:13px!important;}#levelModal.cr-skill-select #upgrades .cr-skill-select-claim{font-size:18px!important;}}
+#levelModal.cr-skill-select #upgrades .cr-skill-select-card.cr-skill-claimed{animation:cr-skill-claim .36s ease-out both;z-index:2;}
+#levelModal.cr-skill-select #upgrades .cr-skill-select-card.cr-skill-rejected{animation:cr-skill-reject .32s ease-in both;}
+@keyframes cr-skill-claim{0%{transform:scale(1);opacity:1;filter:brightness(1)}38%{transform:scale(1.065);opacity:1;filter:brightness(1.42) drop-shadow(0 0 9px var(--skill-accent))}68%{transform:scale(1.035);opacity:1;filter:brightness(1.12) drop-shadow(0 0 4px var(--skill-accent))}100%{transform:translateY(-8px) scale(1.015);opacity:0;filter:brightness(1.08)}}
+@keyframes cr-skill-reject{0%{transform:translateY(0) scale(1);opacity:1;filter:brightness(1)}30%{transform:translateY(2px) scale(.98);opacity:.8;filter:brightness(.7)}100%{transform:translateY(16px) scale(.86);opacity:0;filter:brightness(.55)}}
+@media(max-width:600px) and (orientation:portrait){
+ #levelModal.cr-skill-select .modal-card{max-height:95dvh!important;padding:4px!important;}
+ #levelModal.cr-skill-select #upgrades.cr-skill-select-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;max-width:100%;gap:3px!important;}
+ #levelModal.cr-skill-select #upgrades .cr-skill-select-content{inset:18% 14% 12%!important;gap:2%!important;}
+ #levelModal.cr-skill-select #upgrades .cr-skill-select-name{font-size:clamp(8px,2.7vw,15px)!important;}
+ #levelModal.cr-skill-select #upgrades .cr-skill-select-level{font-size:clamp(7px,2.1vw,11px)!important;}
+ #levelModal.cr-skill-select #upgrades .cr-skill-select-desc{font-size:clamp(8px,2.4vw,12px)!important;line-height:1.08!important;}
+ #levelModal.cr-skill-select #upgrades .cr-skill-select-claim{font-size:clamp(9px,2.8vw,15px)!important;letter-spacing:.06em;}
+}
 @media(max-height:500px) and (orientation:landscape){#levelModal.cr-skill-select .modal-card{padding:3px!important;}#levelModal.cr-skill-select .modal-card h2{font-size:19px!important;}#levelModal.cr-skill-select .modal-card>p{font-size:10px!important;margin-bottom:3px!important;}#levelModal.cr-skill-select #upgrades.cr-skill-select-grid{max-width:min(96vw,calc((100dvh - 50px)*2));}#levelModal.cr-skill-select #upgrades .cr-skill-select-name{font-size:clamp(10px,3.8dvh,15px)!important;}#levelModal.cr-skill-select #upgrades .cr-skill-select-level{font-size:10px!important;}#levelModal.cr-skill-select #upgrades .cr-skill-select-desc{font-size:clamp(9px,3dvh,12px)!important;}#levelModal.cr-skill-select #upgrades .cr-skill-select-claim{font-size:13px!important;}}
 @media(prefers-reduced-motion:reduce){#levelModal.cr-skill-select #upgrades .cr-skill-select-card{transition:none!important;animation:none!important;}}

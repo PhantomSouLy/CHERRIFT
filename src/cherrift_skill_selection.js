@@ -4,6 +4,11 @@
   if (window.CHERRIFT_SKILL_SELECTION) return;
   const base = 'assets/ui/skill_selection/';
   const types = Object.freeze(['passive','unique','blaze','tidecall','stoneveil','windborne','celestial','abyssal','legendary']);
+  const passiveLogos = new Set([
+    'damage_core','quick_core','swift_core','hp_core','pickup_core',
+    'crit_core','skill_flow','combat_arc','thorn_aura','life_drain'
+  ]);
+  const claimDuration = 360;
   const passiveRanks = new WeakMap();
   const sessions = new WeakMap();
   const el = (tag, cls, text) => {const node=document.createElement(tag); if(cls)node.className=cls; if(text!=null)node.textContent=text; return node;};
@@ -53,8 +58,14 @@
       const icon=el('span','cr-skill-select-icon');
       const iconArt=el('img','cr-skill-select-icon-base');
       iconArt.src=`${base}icons/${info.type}.webp`; iconArt.alt=''; iconArt.draggable=false;
-      // A separate logo layer is deliberately empty until the skill logos are ready.
+      // Keep the frame and the independent skill artwork on separate layers.
       const logo=el('span','cr-skill-select-logo'); logo.dataset.skillLogo=upgrade.id;
+      if(info.type==='passive' && passiveLogos.has(upgrade.id)) {
+        const logoArt=el('img','cr-skill-select-logo-img');
+        logoArt.src=`${base}logos/${upgrade.id}.webp`; logoArt.alt=''; logoArt.draggable=false;
+        logoArt.addEventListener('error',()=>{logoArt.hidden=true;});
+        logo.append(logoArt);
+      }
       icon.append(iconArt,logo);
       const desc=el('span','cr-skill-select-desc',info.desc);
       const claim=el('span','cr-skill-select-claim','CLAIM');
@@ -79,7 +90,7 @@
             }
           }
         };
-        if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)finish();else window.setTimeout(finish,230);
+        if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)finish();else window.setTimeout(finish,claimDuration);
       });
       list.append(button);
     }
