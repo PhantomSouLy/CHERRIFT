@@ -93,7 +93,7 @@
     if(p?.skin!==ID)return drawPlayer.call(this,c,p);
     const s=state(this),img=atlas(this);
     for(const g of s.ghosts){c.save();c.globalAlpha*=(1-g.age/.19)*.22;drawPlayer.call(this,c,g.player);c.restore();}
-    if(p.dashTimer>0 && img) {
+    if(p.dashTimer>0 && !window.CHERRIFT_COMMON_VFX_REWORK?.dash(this,c,p) && img) {
       const v=p.dashDir||{x:0,y:1};
       c.save();c.translate(p.x,p.y-8);c.rotate(Math.atan2(v.y,v.x));
       c.globalAlpha*=.8;stamp(c,img,2,-12,0,88,88,.92,.69);

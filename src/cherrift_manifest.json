@@ -1,7 +1,7 @@
 {
   "runtimeVersion": "0.9.8.3-structured-runtime",
   "gameVersion": "0.9.5-prebeta.1",
-  "buildId": "1201-android-run",
+  "buildId": "1201-common-vfx",
   "entrypoints": {
     "warriorCherry": "src/cherrift_warrior_cherry.js",
     "application": "src/cherrift_app.js",
@@ -57,6 +57,7 @@
     "schoolVfx": "src/cherrift_school_vfx.js",
     "kimonoCherry": "src/cherrift_kimono_cherry.js",
     "commonSkillVfx": "src/cherrift_common_skill_vfx.js",
+    "commonVfxRework": "src/cherrift_common_vfx_rework.js",
     "fairyCherry": "src/cherrift_fairy_cherry.js",
     "fairyVfx": "src/cherrift_fairy_vfx.js",
     "beastclawCherry": "src/cherrift_beastclaw_cherry.js",
