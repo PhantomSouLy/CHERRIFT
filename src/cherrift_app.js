@@ -439,8 +439,10 @@ class CherriftGame {
     const r = this.canvas.getBoundingClientRect();
     this.w = Math.max(320, r.width || innerWidth);
     this.h = Math.max(240, r.height || innerHeight);
-    this.canvas.width = Math.floor(this.w * this.dpr);
-    this.canvas.height = Math.floor(this.h * this.dpr);
+    const width = Math.floor(this.w * this.dpr);
+    const height = Math.floor(this.h * this.dpr);
+    if (this.canvas.width !== width) this.canvas.width = width;
+    if (this.canvas.height !== height) this.canvas.height = height;
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.ctx.imageSmoothingEnabled = true;
     this.ctx.imageSmoothingQuality = "medium";

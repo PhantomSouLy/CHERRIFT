@@ -361,8 +361,11 @@
 
   function applyResolution(game) {
     if(!isWorld(game)||!game.canvas||!game.ctx)return;
-    const dpr=Math.min(window.devicePixelRatio||1,PROFILES[profile(game)].dpr);
-    game.dpr=Math.max(1,dpr);game.canvas.width=Math.floor(game.w*game.dpr);game.canvas.height=Math.floor(game.h*game.dpr);
+    const qualityDpr=PROFILES[profile(game)].dpr;
+    game.dpr=game.getRenderDpr?.(qualityDpr) ?? Math.max(1,Math.min(window.devicePixelRatio||1,qualityDpr));
+    const width=Math.floor(game.w*game.dpr),height=Math.floor(game.h*game.dpr);
+    if(game.canvas.width!==width)game.canvas.width=width;
+    if(game.canvas.height!==height)game.canvas.height=height;
     game.ctx.setTransform(game.dpr,0,0,game.dpr,0,0);game.ctx.imageSmoothingEnabled=true;
   }
   function settingsChanged(event) {

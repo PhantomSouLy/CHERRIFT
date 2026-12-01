@@ -134,11 +134,12 @@
     return window.CHERRIFT_LOCALIZATION?.language?.() === "en" || window.UI?.save?.settings?.language === "en" ? "en" : "hu";
   }
   function copy(hu,en){ return language() === "en" ? en : hu; }
+  const coarsePointer = matchMedia("(pointer:coarse)");
   function isPhone(){
-    const touch = Number(navigator.maxTouchPoints) > 0 || matchMedia("(pointer:coarse)").matches;
+    const touch = Number(navigator.maxTouchPoints) > 0 || coarsePointer.matches;
     return touch && Math.min(innerWidth || 9999, innerHeight || 9999, screen.width || 9999, screen.height || 9999) <= 820;
   }
-  function mobile(){ return matchMedia("(max-width:820px)").matches; }
+  function mobile(){ return innerWidth <= 820; }
 
   function totalClears(save){
     const stats = Object.values(save?.stageStats || {}).reduce((sum,entry) => sum + num(entry?.clears), 0);
@@ -415,6 +416,37 @@
     return true;
   }
 
+  function mobileFrameRate(game, now, requested, active) {
+    const clock = game.__cherriftMobileClock ||= { last: now, samples: [], refresh: 60, frames: 0, missed: 0, reduced: false };
+    const delta = now - clock.last;
+    clock.last = now;
+    if (document.hidden || !active) {
+      clock.frames = 0;
+      clock.missed = 0;
+      if (!document.hidden && delta >= 3 && delta <= 20) {
+        clock.samples.push(delta);
+        if (clock.samples.length === 16) {
+          clock.samples.sort((a,b) => a-b);
+          // Ignore occasional slow callbacks when estimating the screen clock.
+          const observed = 1000 / clock.samples[3];
+          clock.refresh = [60,90,120,144,165,240].reduce((best, rate) =>
+            Math.abs(rate-observed) < Math.abs(best-observed) ? rate : best);
+          clock.samples.length = 0;
+        }
+      }
+    } else if (delta > 0) {
+      clock.frames++;
+      if (delta > 1500 / clock.refresh) clock.missed++;
+      if (clock.frames >= 24) {
+        if (clock.missed >= 6) clock.reduced = true;
+        clock.frames = 0;
+        clock.missed = 0;
+      }
+    }
+    const limit = clock.reduced ? Math.min(30, requested) : requested;
+    return clock.refresh / Math.ceil(clock.refresh / limit);
+  }
+
   function installGameRuntime(){
     const proto=window.CherriftGame?.prototype;
     if (!proto || proto.__cherriftCleanRuntime) return !!proto;
@@ -432,16 +464,28 @@
     const previousDrawPickup=proto.drawPickup;
     const previousResize=proto.resize;
 
+    proto.isConstrainedMobile = function() {
+      const memory = Number(navigator.deviceMemory) || 0;
+      const cores = Number(navigator.hardwareConcurrency) || 0;
+      return (mobile() || isPhone()) && ((memory > 0 && memory <= 4) || (cores > 0 && cores <= 4));
+    };
+
+    proto.getRenderDpr = function(qualityDpr = 1.5) {
+      const phone = mobile() || isPhone();
+      return Math.max(1, Math.min(window.devicePixelRatio || 1, qualityDpr,
+        phone ? (this.isConstrainedMobile() ? 1 : 1.2) : 1.5));
+    };
+
     proto.loop=function cherriftFrameLoop(now){
-      const active=this.mode==="playing";
-      const requested=Math.max(30,Math.min(60,Number(this.save?.settings?.fpsLimit||window.CHERRIFT_CONFIG?.performance?.defaultFpsLimit||60)));
-      const lowEnd=(Number(navigator.deviceMemory||0)>0&&Number(navigator.deviceMemory)<=4)||(Number(navigator.hardwareConcurrency||0)>0&&Number(navigator.hardwareConcurrency)<=4);
-      const fps=matchMedia("(max-width:820px)").matches&&lowEnd?Math.min(45,requested):requested;
+      const active = this.mode === "playing" && !this.__cherriftRunStart;
+      const requested = Math.max(30, Math.min(60, Number(this.save?.settings?.fpsLimit || window.CHERRIFT_CONFIG?.performance?.defaultFpsLimit || 60)));
+      const phone = mobile() || isPhone();
+      const fps = phone ? mobileFrameRate(this, now, requested, active) : requested;
       const minFrameMs=1000/fps;
       if (document.hidden || !active) {
         this.last=now;
         this.__cherriftNextFrameAt=undefined;
-        if (!document.hidden && (this.__cherriftRenderedMode!==this.mode || this.__cherriftNeedsRender)) {
+        if (!document.hidden && !this.__cherriftRunStart && (this.__cherriftRenderedMode!==this.mode || this.__cherriftNeedsRender)) {
           this.render(); this.__cherriftRenderedMode=this.mode; this.__cherriftNeedsRender=false;
         }
       } else {
@@ -470,16 +514,10 @@
       configureWorldStages();
       const stage = this.getSelectedStage?.();
       const before = Number(stage?.world ?? stageWorld(this));
-      if (stage) window.UI?.showStageLoading?.(stage);
-      try {
-        await Promise.all([
-          meadowFor(before)?.prepare(this),
-          Promise.resolve(this.assetReady).then(() => this.assets?.prepareSkin?.(this.activeSkinData()))
-        ]);
-      } catch (error) {
-        window.UI?.hideStageLoading?.();
-        throw error;
-      }
+      await Promise.all([
+        meadowFor(before)?.prepare(this),
+        Promise.resolve(this.assetReady).then(() => this.assets?.prepareSkin?.(this.activeSkinData()))
+      ]);
       if (WORLD_MAPS[before]) preloadWorld(before);
       const result=await previousStart.apply(this,args), world=stageWorld(this);
       if (WORLD_MAPS[world]) buildWorld(this,world);
@@ -539,11 +577,10 @@
       context.restore();
     };
     if (typeof previousResize==="function") proto.resize=function(...args){
-      const lowEnd=(Number(navigator.deviceMemory||0)>0&&Number(navigator.deviceMemory)<=4)||(Number(navigator.hardwareConcurrency||0)>0&&Number(navigator.hardwareConcurrency)<=4);
-      const phone=matchMedia("(max-width:820px)").matches;
-      this.dpr=Math.max(1,Math.min(window.devicePixelRatio||1,phone?(lowEnd?1:1.2):1.5));
-      const result=previousResize.apply(this,args);
-      meadowFor(stageWorld(this))?.applyResolution(this);
+      const phone = mobile() || isPhone();
+      const map = meadowFor(stageWorld(this));
+      this.dpr = this.getRenderDpr(map?.profiles?.[map.profile(this)]?.dpr);
+      const result = previousResize.apply(this,args);
       this.__cherriftNeedsRender=true;
       if (this.ctx) {
         this.ctx.imageSmoothingEnabled=true;
@@ -723,15 +760,37 @@
     const proto=window.CherriftGame?.prototype;
     if(proto&&!proto.__cherriftRunLifecycle){
       const startRun=proto.start;
-      proto.start=async function startRunIsolated(...args){
-        document.body.classList.add("cr-run-loading");
-        try {
-          const result=await startRun.apply(this,args);
-          enterRun();
-          return result;
-        } finally {
-          document.body.classList.remove("cr-run-loading");
-        }
+      proto.start = function startRunIsolated(...args) {
+        if (this.__cherriftRunStart) return this.__cherriftRunStart;
+        if (this.mode === "playing") return startRun.apply(this,args);
+
+        clearTimeout(state.returnToLobbyTimer);
+        const stage = this.getSelectedStage?.();
+        if (stage) window.UI?.showStageLoading?.(stage);
+        document.body.classList.add("cr-run-starting");
+        const visibleFor = new Promise(resolve => setTimeout(resolve,220));
+        const game = this;
+        const task = Promise.resolve().then(async () => {
+          try {
+            const result = await startRun.apply(game,args);
+            if (result !== false && game.mode === "playing") {
+              await visibleFor;
+              if (game.mode === "playing") {
+                if (game.__cherriftMobileClock) game.__cherriftMobileClock.reduced = false;
+                game.last = performance.now();
+                game.render();
+                enterRun();
+              }
+            }
+            return result;
+          } finally {
+            window.UI?.hideStageLoading?.();
+            document.body.classList.remove("cr-run-starting");
+            game.__cherriftRunStart = null;
+          }
+        });
+        this.__cherriftRunStart = task;
+        return task;
       };
       proto.__cherriftRunLifecycle=true;
     }
@@ -741,13 +800,12 @@
         closeInGameSettings();
         const stage=window.UI?.game?.stage;
         window.UI?.showStageLoading?.({name:copy("Visszatérés a lobbyba","Returning to lobby"),title:stage?.title||"CHERRIFT"});
-        document.body.classList.add("cr-run-loading");
         const result=quit(...args);
         leaveRun();
         id("stageLoading")?.classList.remove("hidden");
-        setTimeout(()=>{
+        clearTimeout(state.returnToLobbyTimer);
+        state.returnToLobbyTimer = setTimeout(()=>{
           window.UI?.hideStageLoading?.();
-          document.body.classList.remove("cr-run-loading");
         },180);
         return result;
       };
@@ -845,7 +903,6 @@
     configureWorldStages();
     installGameRuntime();
     wrapUi();
-    bindRunLifecycle();
     bindClicks();
     for(const eventName of["resize","orientationchange","cherrift:savechange","cherrift:economychange","cherrift:languagechange","cherrift:themechange","cherrift:prebeta-ready"]){
       addEventListener(eventName,scheduleShell,{passive:eventName==="resize"||eventName==="orientationchange"});
@@ -876,6 +933,7 @@
     refreshShell();
     window.dispatchEvent(new CustomEvent("cherrift:runtime-ready",{detail:{version:VERSION}}));
     window.dispatchEvent(new CustomEvent("cherrift:runtime-clean-ready",{detail:{version:VERSION}}));
+    bindRunLifecycle();
     console.info(`[CHERRIFT] ${VERSION} loaded.`);
   }
 

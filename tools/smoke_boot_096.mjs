@@ -46,6 +46,8 @@ const returning = requested === "returning-session" || gmReturning || cloudTimeo
 const runtimeErrors = [];
 const missingLocalRequests = [];
 let activeWindow = null;
+let nextStartResponse;
+let startRequestCount = 0;
 let authGetSessionCalls = 0;
 let authGetSessionBeforeUi = 0;
 let cloudBootstrapCalls = 0;
@@ -373,6 +375,12 @@ function createFakeSupabase(window) {
 
       case "game_action": {
         if(!gmReturning)return {data:{ok:true},error:null};
+        if(body.operation==="start_run") {
+          startRequestCount++;
+          const response=nextStartResponse;
+          nextStartResponse=null;
+          if(response) await response.promise;
+        }
         const result=applyGameAction(authoritativeSave,body.operation,body.params);
         authoritativeSave=result.save;updatedAt=new Date().toISOString();
         return {data:{ok:true,save_data:cloneJson(authoritativeSave),rewards:result.rewards,updated_at:updatedAt},error:null};
@@ -563,7 +571,7 @@ function installBrowserStubs(window) {
   // IMPORTANT: do not globally shorten browser timers.
   // The previous 20 ms clamp accelerated polling/refresh loops until JSDOM
   // starved its own event loop.
-  const touchDevice = requested.startsWith("phone");
+  const touchDevice = requested.startsWith("phone") || requested === "gm-phone";
 
   Object.defineProperties(window, {
     innerWidth: { configurable: true, value: width },
@@ -1328,7 +1336,25 @@ try {
     assert(!backup.saveData.prebeta.gmAccessBackup.unlockedSkins.includes("ninja_cherry"),"GM selection never grants permanent ownership");
     window.UI.save.selectedStageId="world_6_5";window.CherriftStorage.save(window.UI.save);
     await window.CHERRIFT_AUTH.flushCloudSave();
-    await window.UI.game.start();
+    window.UI.open("worlds");
+    click(window,document.querySelector("#worldSelectorV0942 [data-world-start]"),"open World 6 chapters");
+    const playButton=document.querySelector("#chapterSelectorV0942 [data-chapter-play]");
+    const delayedStart=Promise.withResolvers();
+    nextStartResponse=delayedStart;
+    const previousStarts=startRequestCount;
+    click(window,playButton,"start World 6 from chapter selector");
+    assert(document.body.classList.contains("cr-run-starting"),"loading opens with the chapter gesture");
+    const pendingStart=window.UI.game.__cherriftRunStart;
+    assert(pendingStart,"chapter gesture owns the run start");
+    const duplicateStart=window.UI.game.start();
+    assert.equal(window.UI.game.__cherriftRunStart,pendingStart,"repeated starts retain the same loading transaction");
+    await waitFor(()=>startRequestCount>previousStarts,"online start reaches server",5000);
+    assert(document.body.classList.contains("cr-run-starting"),"loading remains visible during authorization");
+    delayedStart.resolve();
+    await Promise.all([pendingStart,duplicateStart]);
+    assert.equal(startRequestCount,previousStarts+1,"one online start for repeated gestures");
+    assert(!document.body.classList.contains("cr-run-starting"),"loading releases after gameplay is ready");
+    assert(document.getElementById("stageLoading").classList.contains("hidden"));
     assert.equal(window.UI.game.mode,"playing","actual GM run starts on World 6");
     assert.equal(window.UI.game.stage.world,6,"World 6 is never remapped to World 3");
     assert.equal(window.UI.game.player.skin,"ninja_cherry","actual spawned actor is Ninja");

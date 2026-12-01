@@ -133,7 +133,8 @@ window.CHERRIFT_ENVIRONMENT?.ground(g,c);
     }
     function applyResolution(g) {
       if(!g.canvas||!isWorld(g))return;
-      const dpr=Math.min(Number(window.devicePixelRatio)||1,PROFILES[profile(g)].dpr);
+      const qualityDpr=PROFILES[profile(g)].dpr;
+      const dpr=g.getRenderDpr?.(qualityDpr) ?? Math.min(Number(window.devicePixelRatio)||1,qualityDpr);
       if(g.dpr!==dpr){g.dpr=dpr;g.resize?.();}
     }
     document.addEventListener('change',event=>{

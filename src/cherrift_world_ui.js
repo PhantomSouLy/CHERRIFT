@@ -500,7 +500,7 @@
     const stage = worldStages(state.selectedWorld)[state.chapterIndex];
     if (stage && stageUnlocked(stage)) launchStage(stage);
   }
-  function launchStage(stage) {
+  async function launchStage(stage) {
     if (!stage) return;
     UI.save.selectedStageId = stage.id;
     saveProgress();
@@ -510,11 +510,10 @@
       if (window.CHERRIFT_V093?.state) {
         CHERRIFT_V093.state.world = stageWorld(stage);
         CHERRIFT_V093.state.chapterId = stage.id;
-        CHERRIFT_V093.renderWorldSelect?.();
       }
-      if (typeof UI.game?.start === "function") return UI.game.start();
-      if (typeof UI.startStage === "function") return UI.startStage(stage.id);
-      if (typeof UI.playStage === "function") return UI.playStage(stage.id);
+      if (typeof UI.game?.start === "function") return await UI.game.start();
+      if (typeof UI.startStage === "function") return await UI.startStage(stage.id);
+      if (typeof UI.playStage === "function") return await UI.playStage(stage.id);
       throw new Error("No stage launch function is available.");
     } catch (error) {
       console.error("[CHERRIFT v0.9.4.2] Stage launch failed", error);

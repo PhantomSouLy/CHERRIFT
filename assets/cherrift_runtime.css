@@ -149,9 +149,19 @@ body.cr-phone-landscape #portraitOnlyCR{
 #portraitOnlyCR h2{margin:12px 0 7px;font:800 34px/1 Georgia,serif}
 #portraitOnlyCR p{margin:0;color:#f5cfe1;line-height:1.5}
 
+/* Keep the start overlay visible across legacy menu and gameplay state changes. */
+body.cr-run-starting #stageLoading.stage-loading {
+  display:grid!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  z-index:214749!important;
+}
+body.cr-run-starting #stageLoading .loading-card {pointer-events:none!important}
+
 /* Run isolation: lobby-only chrome disappears, but the GM Skill Builder may
    remain visible during an active Training run. Pause/Settings hides it. */
-body.cr-run-active :is(
+body:is(.cr-run-active,.cr-run-starting) :is(
   #menu,#mobileMenuV082,#globalRailV060,#globalMobileNavV052,#resourceBarV082,
   #desktopCurrencyV0943,#mobileHeaderV0932,.mobile-currencies-v0932
 ){display:none!important}
