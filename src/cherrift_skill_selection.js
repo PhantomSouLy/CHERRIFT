@@ -8,6 +8,10 @@
     'damage_core','quick_core','swift_core','hp_core','pickup_core',
     'crit_core','skill_flow','combat_arc','thorn_aura','life_drain'
   ]);
+  const uniqueLogos = new Set([
+    'double_shot','ricochet','lightning_strike','piercing_shot',
+    'explosive_shot','execution','second_chance'
+  ]);
   const claimDuration = 360;
   const passiveRanks = new WeakMap();
   const sessions = new WeakMap();
@@ -60,7 +64,8 @@
       iconArt.src=`${base}icons/${info.type}.webp`; iconArt.alt=''; iconArt.draggable=false;
       // Keep the frame and the independent skill artwork on separate layers.
       const logo=el('span','cr-skill-select-logo'); logo.dataset.skillLogo=upgrade.id;
-      if(info.type==='passive' && passiveLogos.has(upgrade.id)) {
+      if((info.type==='passive' && passiveLogos.has(upgrade.id)) ||
+         (info.type==='unique' && uniqueLogos.has(upgrade.id))) {
         const logoArt=el('img','cr-skill-select-logo-img');
         logoArt.src=`${base}logos/${upgrade.id}.webp`; logoArt.alt=''; logoArt.draggable=false;
         logoArt.addEventListener('error',()=>{logoArt.hidden=true;});
