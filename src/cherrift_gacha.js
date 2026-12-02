@@ -6,9 +6,9 @@
   const VERSION = "2.2.0-routed-equipment-chests";
   const TIERS = ["common", "rare", "epic"];
   const DEF = {
-    common: { name: "Common Chest", names:{hu:"Common láda",en:"Common Chest"}, itemText:{hu:"Common tárgyak",en:"Common Items"}, pity: 10, rarity: "Common", asset: "assets/items/chests/common_chest.png" },
-    rare: { name: "Rare Chest", names:{hu:"Rare láda",en:"Rare Chest"}, itemText:{hu:"Common / Rare tárgyak",en:"Common / Rare Items"}, pity: 15, rarity: "Rare", asset: "assets/items/chests/rare_chest.png" },
-    epic: { name: "Epic Chest", names:{hu:"Epic láda",en:"Epic Chest"}, itemText:{hu:"Rare / Epic tárgyak",en:"Rare / Epic Items"}, pity: 25, rarity: "Epic", asset: "assets/items/chests/epic_chest.png" }
+    common: { name: "Common Chest", names:{hu:"Common láda",en:"Common Chest"}, itemText:{hu:"Common / Rare gear és skin",en:"Common / Rare gear and skins"}, pity: 10, rarity: "Common", asset: "assets/items/chests/common_chest.png" },
+    rare: { name: "Rare Chest", names:{hu:"Rare láda",en:"Rare Chest"}, itemText:{hu:"Common / Rare / Epic gear · Common / Rare skin",en:"Common / Rare / Epic gear · Common / Rare skins"}, pity: 15, rarity: "Rare", asset: "assets/items/chests/rare_chest.png" },
+    epic: { name: "Epic Chest", names:{hu:"Epic láda",en:"Epic Chest"}, itemText:{hu:"Rare / Epic / Legendary gear · Rare / Epic skin",en:"Rare / Epic / Legendary gear · Rare / Epic skins"}, pity: 25, rarity: "Epic", asset: "assets/items/chests/epic_chest.png" }
   };
   const state = { tier: "common", busy: false, dragStart: null, originalOpen: null, openingTimer: 0 };
   const id = value => document.getElementById(value);
@@ -344,17 +344,18 @@
     const panel = ensurePanel();
     if (!panel || !window.UI?.save) return;
     const save = normalize(UI.save);
+    window.CHERRIFT_GEAR_REWORK.backfillRiftStones(save);
     const progress = window.CHERRIFT_GEAR_REWORK.gachaProgress(save);
     let status = id("gcoProgression");
     if (!status) {
       status=document.createElement("section"); status.id="gcoProgression";
-      status.style.cssText="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px;font-size:12px";
+      status.className="gco-progression-rework";status.style.cssText="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;padding:4px 6px;font-size:12px;line-height:1.2;flex:0 0 auto;";
       id("gcoChestWallet").after(status);
     }
     status.innerHTML = progress.current===7 ? "<b>Gacha Lv. 7 · MAX</b>" :
       "<b>Gacha Lv. "+progress.current+" → "+progress.target+"</b><span>Rift Stone "+(progress.stone?"1/1":"0/1")+
       " · ★ "+progress.total+"/"+progress.required+" · Lv. "+progress.level+"/"+progress.requiredLevel+
-      (progress.poolReady?"":" · Gear pool pending")+"</span><button type='button' data-gco-upgrade "+(!progress.ready||state.busy?"disabled":"")+">"+
+      (progress.poolReady?"":language()==="hu"?" · Következő gearpool később":" · Next gear pool coming later")+"</span><button type='button' data-gco-upgrade "+(!progress.ready||state.busy?"disabled":"")+">"+
       (language()==="hu"?"Szintléptetés":"Upgrade")+"</button>";
     const def = DEF[state.tier];
     const count = number(save.chests[state.tier]);

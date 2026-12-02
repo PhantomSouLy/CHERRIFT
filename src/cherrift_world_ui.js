@@ -334,7 +334,12 @@
       const list = worldStages(entry.world);
       const earned = list.reduce((sum, stage) => sum + stageStars(stage), 0);
       const max = list.length * 3;
-      card.innerHTML = `<article class="selector-card-v0942 ${entry.unlocked ? "" : "locked"}" style="background-image:url('${esc(entry.art)}')"><div class="selector-stars-v0942">★ ${earned} / ${max || 15}</div><div class="selector-copy-v0942"><small>World ${entry.world}</small><h3>${esc(worldName(entry.world))}</h3>${entry.unlocked ? "" : `<p>${copy("Zárolva", "Locked")}</p>`}</div></article>`;
+      const req=window.CHERRIFT_GEAR_REWORK?.worldRequirements(UI.save,entry.world);
+      const lockedText=req?[!req.previousUnlocked?copy("Korábbi World zárolva","Previous World locked"):"",
+        !req.chapterCleared?copy("Chapter 5 teljesítése szükséges","Clear Chapter 5"):"",
+        req.level<req.requiredLevel?`Lv. ${req.level}/${req.requiredLevel}`:"",
+        req.stars<req.requiredStars?`★ ${req.stars}/${req.requiredStars}`:""].filter(Boolean).join(" · "):"";
+      card.innerHTML = `<article class="selector-card-v0942 ${entry.unlocked ? "" : "locked"}" style="background-image:url('${esc(entry.art)}')"><div class="selector-stars-v0942">★ ${earned} / ${max || 15}</div><div class="selector-copy-v0942"><small>World ${entry.world}</small><h3>${esc(worldName(entry.world))}</h3>${entry.unlocked ? "" : `<p>${esc(lockedText||copy("Zárolva", "Locked"))}</p>`}</div></article>`;
     }
     start.disabled = !entry.unlocked;
     id("worldDotsV0942").innerHTML = entries.map((item, index) => `<button type="button" class="${index === state.worldIndex ? "active" : ""} ${item.unlocked ? "" : "locked"}" data-world-index="${index}" aria-label="${esc(item.type === "training" ? "Training" : `World ${item.world}`)}">${item.type === "training" ? "T" : item.world}</button>`).join("");

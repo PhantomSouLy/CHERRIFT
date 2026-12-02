@@ -128,12 +128,12 @@
       save.prebeta.starterCreated = true;
     }
     save.account ||= {level:1,xp:0,totalXp:0,skillPoints:0};
-    save.account.level = Math.max(1,n(save.account.level));
+    window.CHERRIFT_GEAR_REWORK.normalizeAccount(save.account);
     save.unlockedSkins = Array.isArray(save.unlockedSkins) ? [...new Set(save.unlockedSkins)] : ["cherry_default"];
     if (!save.unlockedSkins.includes("cherry_default")) save.unlockedSkins.unshift("cherry_default");
     save.unlockedStages = Array.isArray(save.unlockedStages) ? [...new Set(save.unlockedStages)] : ["world_1_1"];
     save.clearedStages ||= {}; save.stageStars ||= {}; save.stageStats ||= {}; save.firstClearClaimed ||= {};
-    window.CHERRIFT_GEAR_REWORK.ensureGacha(save);
+    window.CHERRIFT_GEAR_REWORK.backfillRiftStones(save);
     save.chests = {...{common:0,rare:0,epic:0},...(save.chests || {})};
     save.bloomGems = Math.max(n(save.bloomGems), n(save.blossomGems));
     save.blossomGems = save.bloomGems;
