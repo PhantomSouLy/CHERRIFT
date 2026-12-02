@@ -1,7 +1,7 @@
 {
   "runtimeVersion": "0.9.8.3-structured-runtime",
   "gameVersion": "0.9.5-prebeta.1",
-  "buildId": "1202-gear-progression-fix1",
+  "buildId": "1203-android-lobby-0952",
   "entrypoints": {
     "warriorCherry": "src/cherrift_warrior_cherry.js",
     "application": "src/cherrift_app.js",
@@ -15,6 +15,7 @@
     "networkGuard": "src/cherrift_network_guard.js",
     "foliage": "src/cherrift_foliage.js",
     "skinUi": "src/cherrift_skin_ui.js",
+    "androidLobby": "src/cherrift_android_lobby.js",
     "desktopMenu": "src/cherrift_desktop_menu.js",
     "desktopSkins": "src/cherrift_desktop_skins.js",
     "desktopGear": "src/cherrift_desktop_gear.js",
@@ -77,6 +78,7 @@
     "prebeta": "assets/cherrift_prebeta.css",
     "elemental": "assets/cherrift_elemental.css",
     "skillBuilder": "assets/cherrift_skill_builder.css",
+    "androidLobby": "assets/cherrift_android_lobby.css",
     "desktopMenu": "assets/cherrift_desktop_menu.css",
     "desktopSkins": "assets/cherrift_desktop_skins.css",
     "desktopGear": "assets/cherrift_desktop_gear.css",
@@ -157,6 +159,10 @@
       "assets/cherrift_shell.css",
       "assets/cherrift_app.css",
       "assets/cherrift_ui.css"
+    ],
+    "androidLobbyPresentation": [
+      "src/cherrift_android_lobby.js",
+      "assets/cherrift_android_lobby.css"
     ],
     "desktopPresentationOnly": [
       "src/cherrift_desktop_menu.js",

@@ -15749,6 +15749,7 @@ function renderMobileDrawer(){
       ${railButton("shopV082","▤",t("shop"))}${railButton("collectionV082","▣",t("collection"))}
       ${railButton("achievements","♛",t("achievements"))}${railButton("profileV082","👤",t("profile"))}
       ${railButton("settings","⚙",t("settings"))}${railButton("buffsV082","♥",t("buffs"))}
+      ${id("androidLobby") ? railButton("weeklyV082","♛",t("weekly"),"weekly") + railButton("loginRewards","✦",t("login"),"login") : ""}
     </div>`;
 }
 function closeMobileDrawer(){id("mobileMenuV082")?.classList.add("hidden");}
@@ -23264,7 +23265,7 @@ function resourceIcon(source, fallback, label) {
 }
 function ensureMobileHomePolish() {
   const menu = id("menu");
-  if (!menu) return;
+  if (!menu || id("androidLobby")) return;
   let hud = id("mobileHeaderV0932");
   if (!hud) {
     hud = document.createElement("section");
