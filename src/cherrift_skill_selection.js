@@ -12,6 +12,11 @@
     'double_shot','ricochet','lightning_strike','piercing_shot',
     'explosive_shot','execution','second_chance'
   ]);
+  const elementalLogos = new Set([
+    'blaze_meteor','blaze_fireball','blaze_ring',
+    'tidecall_wave','tidecall_bomb','tidecall_ring',
+    'windborne_tornado','windborne_ring','stoneveil_ring'
+  ]);
   const claimDuration = 360;
   const passiveRanks = new WeakMap();
   const sessions = new WeakMap();
@@ -65,7 +70,10 @@
       // Keep the frame and the independent skill artwork on separate layers.
       const logo=el('span','cr-skill-select-logo'); logo.dataset.skillLogo=upgrade.id;
       if((info.type==='passive' && passiveLogos.has(upgrade.id)) ||
-         (info.type==='unique' && uniqueLogos.has(upgrade.id))) {
+         (info.type==='unique' && uniqueLogos.has(upgrade.id)) ||
+         (elementalLogos.has(upgrade.elementalSkill) &&
+          upgrade.id===`elemental_${upgrade.elementalSkill}` &&
+          info.type===upgrade.elementalSkill.split('_')[0])) {
         const logoArt=el('img','cr-skill-select-logo-img');
         logoArt.src=`${base}logos/${upgrade.id}.webp`; logoArt.alt=''; logoArt.draggable=false;
         logoArt.addEventListener('error',()=>{logoArt.hidden=true;});
