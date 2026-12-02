@@ -225,7 +225,7 @@
     const config = B?.worlds?.[number];
     if (!config || save.account.level < config.unlockLevel) return false;
     const previous = worldStages(number - 1);
-    return previous.length === 5 && previous.every(stage => stars(save,stage.id) >= 1);
+    return previous.length === 5 && window.CHERRIFT_GEAR_REWORK.worldUnlocked(save,number);
   }
 
   function isStageUnlocked(stage, save = window.UI?.save) {
@@ -316,7 +316,7 @@
     const gearPower=items.reduce((sum,item)=>sum+(window.CHERRIFT_V050?.itemPower?.(item)||Object.values(item.stats||{}).reduce((a,b)=>a+Number(b||0),0)),0);
     const arsenal=items.reduce((sum,item)=>{const level=n(save.arsenal?.slots?.[item.slot]?.level)||1;return sum+gearPower/items.length*Math.max(0,level-1)*(B.arsenal.levelMultiplier||.025);},0);
     const title=titleStats(save);
-    return Math.max(100,Math.round(100+gearPower+arsenal+(n(save.account?.level)-1)*12+title.damage*4+title.maxHp*.6+title.allStats*12));
+    return Math.max(100,Math.round(100+gearPower+(n(save.account?.level)-1)*12+title.damage*4+title.maxHp*.6+title.allStats*12));
   }
 
   function ownedFrames(save = window.UI?.save) {

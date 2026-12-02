@@ -31,11 +31,11 @@
 
   const WORLD_PROGRESSION = Object.freeze({
     1: Object.freeze({ unlockLevel: 1, completionLevel: 5, recommendedPower: [100, 850], hp: 1, damage: 1, speed: 1 }),
-    2: Object.freeze({ unlockLevel: 5, completionLevel: 10, recommendedPower: [800, 1400], hp: 1.55, damage: 1.35, speed: 1.04 }),
-    3: Object.freeze({ unlockLevel: 10, completionLevel: 15, recommendedPower: [1350, 2100], hp: 2.25, damage: 1.8, speed: 1.08 }),
+    2: Object.freeze({ unlockLevel: 6, completionLevel: 9, recommendedPower: [800, 1400], hp: 1.55, damage: 1.35, speed: 1.04 }),
+    3: Object.freeze({ unlockLevel: 10, completionLevel: 14, recommendedPower: [1350, 2100], hp: 2.25, damage: 1.8, speed: 1.08 }),
     4: Object.freeze({ unlockLevel: 15, completionLevel: 20, recommendedPower: [2000, 2900], hp: 3.2, damage: 2.4, speed: 1.12 }),
-    5: Object.freeze({ unlockLevel: 20, completionLevel: 30, recommendedPower: [2800, 4200], hp: 4.6, damage: 3.2, speed: 1.16 }),
-    6: Object.freeze({ unlockLevel: 30, completionLevel: 35, recommendedPower: [4100, 5600], hp: 6.2, damage: 4.2, speed: 1.2 })
+    5: Object.freeze({ unlockLevel: 21, completionLevel: 23, recommendedPower: [2800, 4200], hp: 4.6, damage: 3.2, speed: 1.16 }),
+    6: Object.freeze({ unlockLevel: 24, completionLevel: 27, recommendedPower: [4100, 5600], hp: 6.2, damage: 4.2, speed: 1.2 })
   });
 
   const STAGE_REWARDS = Object.freeze({

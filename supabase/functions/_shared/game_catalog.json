@@ -77,8 +77,8 @@
         "speed": 1
       },
       "2": {
-        "unlockLevel": 5,
-        "completionLevel": 10,
+        "unlockLevel": 6,
+        "completionLevel": 9,
         "recommendedPower": [
           800,
           1400
@@ -89,7 +89,7 @@
       },
       "3": {
         "unlockLevel": 10,
-        "completionLevel": 15,
+        "completionLevel": 14,
         "recommendedPower": [
           1350,
           2100
@@ -110,8 +110,8 @@
         "speed": 1.12
       },
       "5": {
-        "unlockLevel": 20,
-        "completionLevel": 30,
+        "unlockLevel": 21,
+        "completionLevel": 23,
         "recommendedPower": [
           2800,
           4200
@@ -121,8 +121,8 @@
         "speed": 1.16
       },
       "6": {
-        "unlockLevel": 30,
-        "completionLevel": 35,
+        "unlockLevel": 24,
+        "completionLevel": 27,
         "recommendedPower": [
           4100,
           5600

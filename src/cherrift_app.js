@@ -1,3 +1,128 @@
+/* GEAR_REWORK_SHARED_BEGIN */
+function createGearProgression() {
+  const slots = Object.freeze(["Weapon","Helmet","Armor","Gloves","Boots","Ring","Necklace"]);
+  const armor = Object.freeze(["Helmet","Armor","Gloves","Boots"]);
+  const levels = Object.freeze([0,1,6,10,15,21,24,28]);
+  const milestones = Object.freeze([5,10,15,20,30]);
+  // Five stars is the minimum possible with all chapters opened; final
+  // world-specific thresholds are deliberately not balanced yet.
+  const starThresholds = Object.freeze({1:5,2:5,3:5,4:5,5:5,6:5});
+  const definitions = [
+    [1,"meadowbloom","Meadowbloom",null],
+    [2,"moonveil","Moonveil",null],
+    [3,"sunmane","Sunmane",null],
+    [4,"crimson_dune","Crimson Dune","dual_swords"],
+    [4,"scorpion_fang","Scorpion Fang",null],
+    [5,"dunewalker","Dunewalker","curved_sword"],
+    [5,"miragekeeper","Miragekeeper","staff"],
+    [6,"ancient_sentinel","Ancient Sentinel","sword"],
+    [6,"runebound_oracle","Runebound Oracle","staff"],
+    [6,"forgotten_sovereign","Forgotten Sovereign","spear"]
+  ];
+  const sets = Object.freeze(definitions.map(([world,id,name,weaponType]) =>
+    Object.freeze({world,id,name,weaponType})));
+  const catalog = Object.freeze(sets.flatMap(set => slots.map(slot => Object.freeze({
+    id:set.id+"_"+slot.toLowerCase(), setId:set.id, gearTier:set.world, slot,
+    name:set.name+" "+slot, weaponType:slot==="Weapon"?set.weaponType:null,
+    asset:"assets/items/gear_sets/w"+set.world+"/"+set.id+"/"+slot.toLowerCase()+".webp"
+  }))));
+  const integer = (x, fallback=0) => Number.isFinite(Number(x)) ? Math.max(0,Math.floor(Number(x))) : fallback;
+  const star = (save,w,c) => Math.min(3,integer(save.stageStars?.["world_"+w+"_"+c] ?? save.stageStats?.["world_"+w+"_"+c]?.stars));
+  const worldStars = (save,w) => [1,2,3,4,5].reduce((sum,c)=>sum+star(save,w,c),0);
+  const completed = (save,w) => !!save.clearedStages?.["world_"+w+"_5"] || star(save,w,5)>0;
+  function worldUnlocked(save,w) {
+    if (!Number.isInteger(w)||w<1||w>7) return false;
+    if(w===1) return true;
+    return worldUnlocked(save,w-1) && integer(save.account?.level)>=levels[w] &&
+      completed(save,w-1) && worldStars(save,w-1)>=starThresholds[w-1];
+  }
+  function gachaLevel(save) { return Math.min(7,Math.max(1,integer(save.gacha?.level,1))); }
+  function ensureGacha(save) {
+    save.gacha ||= {};
+    save.gacha.level = gachaLevel(save);
+    save.gacha.riftClaimed ||= {};
+    save.gacha.riftStones ||= {};
+    return save.gacha;
+  }
+  function claimRiftStone(save,w) {
+    const g=ensureGacha(save);
+    if(!Number.isInteger(w)||w<1||w>6||star(save,w,5)!==3||g.riftClaimed[w])return false;
+    g.riftClaimed[w]=true;
+    g.riftStones[w]=1;
+    return true;
+  }
+  function gachaProgress(save) {
+    const current=gachaLevel(save),target=current+1;
+    const stone=!!save.gacha?.riftStones?.[current];
+    const total=worldStars(save,current),required=starThresholds[current]??0;
+    const level=integer(save.account?.level),requiredLevel=levels[target]??30;
+    const poolReady=sets.some(s=>s.world===target);
+    const ready=current<7&&stone&&total>=required&&level>=requiredLevel&&worldUnlocked(save,target)&&poolReady;
+    return {current,target,stone,total,required,level,requiredLevel,poolReady,ready};
+  }
+  function upgradeGacha(save) {
+    const p=gachaProgress(save);
+    if(!p.ready)return false;
+    const g=ensureGacha(save);
+    delete g.riftStones[p.current];
+    g.level=p.target;
+    return true;
+  }
+  function identity(item,world,random) {
+    if(!item||!slots.includes(item.slot)) return null;
+    const tier=integer(world ?? item.gearTier ?? item.sourceWorld,1)||1;
+    const choices=catalog.filter(x=>x.gearTier===tier&&x.slot===item.slot);
+    if(!choices.length)return null;
+    return choices.find(x=>x.setId===item.setId) ||
+      choices[random?Math.min(choices.length-1,Math.floor(random()*choices.length)):0];
+  }
+  function assign(item,world,random) {
+    const entry=identity(item,world,random);
+    if(!entry)return item;
+    Object.assign(item,{gearTier:entry.gearTier,sourceWorld:entry.gearTier,setId:entry.setId,
+      gearId:entry.id,name:entry.name,asset:entry.asset,weaponType:entry.weaponType});
+    return item;
+  }
+  function gearName(item) { return [item?.rarity,identity(item)?.name||item?.name||item?.slot].filter(Boolean).join(" "); }
+  function arsenalGate(save) {
+    const min=Math.min(...slots.map(s=>Math.max(1,integer(save.arsenal?.slots?.[s]?.level,1))));
+    const cap=milestones.find(m=>m>min)??30;
+    return {cap,completed:milestones.filter(m=>min>=m),lagging:slots.filter(s=>integer(save.arsenal?.slots?.[s]?.level,1)<cap)};
+  }
+  function canUpgradeArsenal(save,slot) {
+    return slots.includes(slot)&&integer(save.arsenal?.slots?.[slot]?.level,1)<arsenalGate(save).cap;
+  }
+  function activeSets(equipped) {
+    const counts=new Map();
+    for(const slot of armor) {
+      const item=equipped?.[slot],entry=identity(item);
+      if(!entry||item.slot!==slot)continue;
+      counts.set(entry.setId,(counts.get(entry.setId)||0)+1);
+    }
+    return [...counts].map(([setId,count])=>({setId,count,two:count>=2,four:count>=4}));
+  }
+  // Values are injected from the approved balance table; empty until approval.
+  function setStats(equipped,bonuses={}) {
+    const stats={};
+    for(const active of activeSets(equipped))for(const threshold of [2,4]) {
+      if(active.count<threshold)continue;
+      for(const [key,value] of Object.entries(bonuses[active.setId]?.[threshold]?.stats||{}))
+        stats[key]=(stats[key]||0)+Number(value||0);
+    }
+    return stats;
+  }
+  function uniquePassives(equipped) {
+    const byId=new Map();
+    for(const item of Object.values(equipped||{})) for(const passive of item?.passives||[])
+      if(passive?.id&&!byId.has(passive.id))byId.set(passive.id,passive);
+    return [...byId.values()];
+  }
+  return Object.freeze({slots,armor,levels,milestones,sets,catalog,starThresholds,worldStars,worldUnlocked,
+    gachaLevel,ensureGacha,claimRiftStone,gachaProgress,upgradeGacha,identity,assign,gearName,
+    arsenalGate,canUpgradeArsenal,activeSets,setStats,uniquePassives});
+}
+/* GEAR_REWORK_SHARED_END */
+window.CHERRIFT_GEAR_REWORK = createGearProgression();
 /*!
  * CHERRIFT Clean Runtime
  * Consolidated from the active v0.4–v0.9.4 patch chain.
@@ -1103,7 +1228,7 @@ window.UI = {
     btn.disabled = !unlocked;
   },
 
-  gearName(g) { return `${g.rarity} ${g.type} ${g.slot}`; },
+  gearName(g) { return window.CHERRIFT_GEAR_REWORK.gearName(g); },
   gearEmoji(g) { return `${CHERRIFT_DATA.gearTypes[g.type]?.emoji || "⚙"}${CHERRIFT_DATA.slotIcons[g.slot] || ""}`; },
 
   makeGear() {
@@ -12147,49 +12272,7 @@ function computedStats(save = UI.save) {
 }
 
 function gearIconPath(item) {
-  if (!item) return null;
-  const rarity = String(item.rarity || "Common");
-  const slot = String(item.slot || "");
-  const accessory = slot === "Ring" || slot === "Necklace";
-  const fileSlot = slot === "Necklace" ? "necklance" : slot.toLowerCase();
-
-  if (accessory) {
-    const material = rarity === "Common"
-      ? "copper"
-      : rarity === "Uncommon"
-        ? "silver"
-        : rarity === "Rare"
-          ? "emerald_silver"
-          : "royal";
-    return `assets/items/equipments/accessories/${material}_${fileSlot}.png`;
-  }
-
-  if (slot === "Weapon") {
-    const weapon = rarity === "Common"
-      ? "steel_sword"
-      : rarity === "Uncommon"
-        ? "sword_sword"
-        : rarity === "Rare"
-          ? "iron_sword"
-          : "royal_sword";
-    return `assets/items/equipments/weapons/${weapon}.png`;
-  }
-
-  const armorSlot = {
-    Helmet: "helmet",
-    Armor: "chestplate",
-    Gloves: "gloves",
-    Boots: "leg_armor"
-  }[slot];
-  if (!armorSlot) return null;
-  const material = rarity === "Common"
-    ? "leather"
-    : rarity === "Uncommon"
-      ? "reinforced_leather"
-      : rarity === "Rare"
-        ? "iron"
-        : "royal";
-  return `assets/items/equipments/armors/${material}_${armorSlot}.png`;
+  return window.CHERRIFT_GEAR_REWORK.identity(item)?.asset || null;
 }
 
 function patchGearIcons() {
@@ -13937,7 +14020,9 @@ function syncItemToArsenal(item, save) {
   const state = save.arsenal.slots[item.slot];
   const multiplier = arsenalMultiplier(state);
   item.stats = Object.fromEntries(Object.entries(item.baseStats).map(([key, value]) => [key, round1(Number(value || 0) * multiplier)]));
-  item.itemLevel = state.level;
+  window.CHERRIFT_GEAR_REWORK.assign(item);
+  item.arsenalLevel = state.level;
+  item.itemLevel = item.gearTier || item.itemLevel;
   item.arsenalStars = state.stars;
   item.arsenalMultiplier = round1(multiplier * 100) / 100;
   return item;
@@ -14045,7 +14130,7 @@ function saveAndRefresh(message) {
 function upgradeSlot(slot) {
   const save = normalize(UI.save);
   const state = save.arsenal.slots[slot];
-  const cap = levelCap(state);
+  const cap = Math.min(levelCap(state), window.CHERRIFT_GEAR_REWORK.arsenalGate(save).cap);
   if (state.level >= cap) {
     UI.toast?.(state.stars >= BETA_STAR_CAP ? t("betaCap") : t("levelLocked"));
     return false;
@@ -21907,6 +21992,8 @@ function patchGearGenerator() {
   if (!window.CHERRIFT_V050?.createGear || CHERRIFT_V050.createGear.__v0931Balanced) return;
   const previous = CHERRIFT_V050.createGear;
   const balanced = function createGearV0931(world = 1, forcedRarity = null, forcedSlot = null) {
+    if (forcedRarity === "Uncommon") forcedRarity = "Common";
+    if (runtime.gearSource !== "gacha" && forcedRarity === "Legendary") forcedRarity = "Rare";
     let item = previous(world, forcedRarity, forcedSlot);
     if (!item) return item;
     const earlyWorld = Math.max(1, Number(world) || 1);
@@ -21917,7 +22004,9 @@ function patchGearGenerator() {
       else if (legendaryDowngrade) item = previous(world, Math.random() < .76 ? "Rare" : "Epic", forcedSlot || item.slot);
     }
 
-    return balanceGearItem(item);
+    if (item.rarity === "Uncommon") item = previous(world, "Common", item.slot);
+    if (runtime.gearSource !== "gacha" && item.rarity === "Legendary") item = previous(world, "Rare", item.slot);
+    return window.CHERRIFT_GEAR_REWORK.assign(balanceGearItem(item),world,Math.random);
   };
   balanced.__v0931Balanced = true;
   CHERRIFT_V050.createGear = balanced;
