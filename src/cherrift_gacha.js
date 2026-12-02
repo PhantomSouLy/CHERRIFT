@@ -97,7 +97,7 @@
   }
 
   function currentWorld(save) {
-    return Math.max(1, ...Object.keys(save.clearedStages || {}).map(key => Number(key.match(/world_(\d+)/)?.[1]) || 1));
+    return window.CHERRIFT_GEAR_REWORK.gachaLevel(save);
   }
 
   function skinPool(rarity) {
@@ -132,7 +132,7 @@
       save.coins += amount;
       return { kind: "coins", rarity, amount, label: `${amount} Coin`, asset: "assets/items/coin.png" };
     }
-    const item = create(currentWorld(save), rarity);
+    const item = window.CHERRIFT_GEAR_REWORK.assign(create(currentWorld(save), rarity, null, "gacha"),currentWorld(save));
     window.CHERRIFT_V070?.syncItemToArsenal?.(item, save);
     if (save.inventory.length >= 80) {
       const amount = window.CHERRIFT_V050?.sellValue?.(item) || { Common: 20, Uncommon: 35, Rare: 60, Epic: 180 }[rarity] || 20;
@@ -140,7 +140,7 @@
       return { kind: "coins", rarity, amount, label: text("inventoryFull", amount), asset: "assets/items/coin.png" };
     }
     save.inventory.push(item);
-    return { kind: "gear", rarity, item, amount: 1, label: `${rarity} ${item.type || ""} ${item.slot || "Gear"}`.trim(), asset: item.asset || "assets/items/equipments/weapons/sword_sword.png" };
+    return { kind: "gear", rarity, item, amount: 1, label: window.CHERRIFT_GEAR_REWORK.gearName(item), asset: item.asset || "" };
   }
 
   function roll(save, tier) {
@@ -156,20 +156,21 @@
     const random = Math.min(.999999,Math.random()+luck);
     if (tier === "common") {
       if (random < .66) return grantGear(save, "Common");
-      if (random < .88) return grantGear(save, "Uncommon");
+      if (random < .88) return grantGear(save, "Common");
       if (random < .96) return grantSkin(save, "Common");
       if (random < .995) return grantGear(save, "Rare");
       return grantSkin(save, "Rare");
     }
     if (tier === "rare") {
-      if (random < .25) return grantGear(save, "Uncommon");
+      if (random < .25) return grantGear(save, "Common");
       if (random < .80) return grantGear(save, "Rare");
       if (random < .88) return grantSkin(save, "Common");
       if (random < .98) return grantSkin(save, "Rare");
       return grantGear(save, "Epic");
     }
     if (random < .48) return grantGear(save, "Rare");
-    if (random < .85) return grantGear(save, "Epic");
+    if (random < .84) return grantGear(save, "Epic");
+    if (random < .85) return grantGear(save, "Legendary");
     if (random < .90) return grantSkin(save, "Rare");
     return grantSkin(save, "Epic");
   }
@@ -297,6 +298,11 @@
       const step = event.target.closest("[data-gco-step]");
       if (step) changeTier(Number(step.dataset.gcoStep));
       if (event.target.closest("[data-gco-back]")) closePanel();
+      const upgrade = event.target.closest("[data-gco-upgrade]");
+      if (upgrade && !state.busy && window.CHERRIFT_ONLINE) {
+        state.busy=true; render();
+        window.CHERRIFT_ONLINE.perform("upgrade_gacha",{}).finally(()=>{state.busy=false;render();});
+      }
       const open = event.target.closest("[data-gco-open]");
       if (open) openMany(Number(open.dataset.gcoOpen));
       const dot = event.target.closest("[data-gco-tier]");
@@ -338,6 +344,18 @@
     const panel = ensurePanel();
     if (!panel || !window.UI?.save) return;
     const save = normalize(UI.save);
+    const progress = window.CHERRIFT_GEAR_REWORK.gachaProgress(save);
+    let status = id("gcoProgression");
+    if (!status) {
+      status=document.createElement("section"); status.id="gcoProgression";
+      status.style.cssText="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px;font-size:12px";
+      id("gcoChestWallet").after(status);
+    }
+    status.innerHTML = progress.current===7 ? "<b>Gacha Lv. 7 · MAX</b>" :
+      "<b>Gacha Lv. "+progress.current+" → "+progress.target+"</b><span>Rift Stone "+(progress.stone?"1/1":"0/1")+
+      " · ★ "+progress.total+"/"+progress.required+" · Lv. "+progress.level+"/"+progress.requiredLevel+
+      (progress.poolReady?"":" · Gear pool pending")+"</span><button type='button' data-gco-upgrade "+(!progress.ready||state.busy?"disabled":"")+">"+
+      (language()==="hu"?"Szintléptetés":"Upgrade")+"</button>";
     const def = DEF[state.tier];
     const count = number(save.chests[state.tier]);
     const pity = number(save.gacha.pity[state.tier]);

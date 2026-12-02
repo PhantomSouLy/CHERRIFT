@@ -40,6 +40,7 @@ jobs:
           npm run events:build
           git diff --exit-code -- event/catalog.json
           npm run test:admin
+          node --test tools/gear_progression.test.mjs
           npm run validate
           npm run test:migrations
           npm run test:menu-audio

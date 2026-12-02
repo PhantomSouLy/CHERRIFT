@@ -2,6 +2,166 @@ import catalog from "./game_catalog.json" with { type: "json" };
 
 // All persistent rewards and costs are computed here. The browser sends an
 // operation and identifiers, never a currency delta, item roll or XP award.
+/* GEAR_REWORK_SHARED_BEGIN */
+function createGearProgression() {
+  const slots = Object.freeze(["Weapon","Helmet","Armor","Gloves","Boots","Ring","Necklace"]);
+  const armor = Object.freeze(["Helmet","Armor","Gloves","Boots"]);
+  const levels = Object.freeze([0,1,6,10,15,21,24,28]);
+  const milestones = Object.freeze([5,10,15,20,30]);
+  // Five stars is the minimum possible with all chapters opened; final
+  // world-specific thresholds are deliberately not balanced yet.
+  const starThresholds = Object.freeze({1:5,2:5,3:5,4:5,5:5,6:5});
+  const definitions = [
+    [1,"meadowbloom","Meadowbloom","sword"],
+    [2,"moonveil","Moonveil","sword"],
+    [3,"sunmane","Sunmane","sword"],
+    [4,"crimson_dune","Crimson Dune","dual_swords"],
+    [4,"scorpion_fang","Scorpion Fang","serrated_sword"],
+    [5,"dunewalker","Dunewalker","curved_sword"],
+    [5,"miragekeeper","Miragekeeper","staff"],
+    [6,"ancient_sentinel","Ancient Sentinel","sword"],
+    [6,"runebound_oracle","Runebound Oracle","staff"],
+    [6,"forgotten_sovereign","Forgotten Sovereign","spear"]
+  ];
+  const sets = Object.freeze(definitions.map(([world,id,name,weaponType]) =>
+    Object.freeze({world,id,name,weaponType})));
+  const catalog = Object.freeze(sets.flatMap(set => slots.map(slot => Object.freeze({
+    id:set.id+"_"+slot.toLowerCase(), setId:set.id, gearTier:set.world, slot,
+    name:set.name+" "+slot, weaponType:slot==="Weapon"?set.weaponType:null,
+    asset:"assets/items/gear_sets/w"+set.world+"/"+set.id+"/"+slot.toLowerCase()+".webp"
+  }))));
+  const integer = (x, fallback=0) => Number.isFinite(Number(x)) ? Math.max(0,Math.floor(Number(x))) : fallback;
+  const star = (save,w,c) => Math.min(3,integer(save.stageStars?.["world_"+w+"_"+c] ?? save.stageStats?.["world_"+w+"_"+c]?.stars));
+  const worldStars = (save,w) => [1,2,3,4,5].reduce((sum,c)=>sum+star(save,w,c),0);
+  const completed = (save,w) => !!save.clearedStages?.["world_"+w+"_5"] || star(save,w,5)>0;
+  function worldUnlocked(save,w) {
+    if (!Number.isInteger(w)||w<1||w>7) return false;
+    if(w===1) return true;
+    return worldUnlocked(save,w-1) && integer(save.account?.level)>=levels[w] &&
+      completed(save,w-1) && worldStars(save,w-1)>=starThresholds[w-1];
+  }
+  function gachaLevel(save) { return Math.min(7,Math.max(1,integer(save.gacha?.level,1))); }
+  function ensureGacha(save) {
+    save.gacha ||= {};
+    save.gacha.level = gachaLevel(save);
+    save.gacha.riftClaimed ||= {};
+    save.gacha.riftStones ||= {};
+    save.bag ||= {}; save.bag.items ||= {};
+    for(let w=1;w<=6;w++) {
+      const key="gacha_rift_stone_w"+w;
+      if(save.gacha.riftStones[w])save.bag.items[key]=1;
+      else delete save.bag.items[key];
+    }
+    return save.gacha;
+  }
+  function claimRiftStone(save,w) {
+    const g=ensureGacha(save);
+    if(!Number.isInteger(w)||w<1||w>6||star(save,w,5)!==3||g.riftClaimed[w])return false;
+    g.riftClaimed[w]=true;
+    g.riftStones[w]=1;
+    save.bag.items["gacha_rift_stone_w"+w]=1;
+    return true;
+  }
+  function gachaProgress(save) {
+    const current=gachaLevel(save),target=current+1;
+    const stone=!!save.gacha?.riftStones?.[current];
+    const total=worldStars(save,current),required=starThresholds[current]??0;
+    const level=integer(save.account?.level),requiredLevel=levels[target]??30;
+    const poolReady=sets.some(s=>s.world===target);
+    const ready=current<7&&stone&&total>=required&&level>=requiredLevel&&worldUnlocked(save,target)&&poolReady;
+    return {current,target,stone,total,required,level,requiredLevel,poolReady,ready};
+  }
+  function upgradeGacha(save) {
+    const p=gachaProgress(save);
+    if(!p.ready)return false;
+    const g=ensureGacha(save);
+    delete g.riftStones[p.current];
+    delete save.bag.items["gacha_rift_stone_w"+p.current];
+    g.level=p.target;
+    return true;
+  }
+  function identity(item,world,random) {
+    if(!item||!slots.includes(item.slot)) return null;
+    const tier=integer(world ?? item.gearTier ?? item.sourceWorld,1)||1;
+    const choices=catalog.filter(x=>x.gearTier===tier&&x.slot===item.slot);
+    if(!choices.length)return null;
+    return choices.find(x=>x.setId===item.setId) ||
+      choices[random?Math.min(choices.length-1,Math.floor(random()*choices.length)):0];
+  }
+  function assign(item,world,random) {
+    const entry=identity(item,world,random);
+    if(!entry)return item;
+    Object.assign(item,{gearTier:entry.gearTier,sourceWorld:entry.gearTier,setId:entry.setId,
+      gearId:entry.id,name:entry.name,asset:entry.asset,weaponType:entry.weaponType});
+    return item;
+  }
+  function gearName(item) { return [item?.rarity,identity(item)?.name||item?.name||item?.slot].filter(Boolean).join(" "); }
+  function arsenalGate(save) {
+    const min=Math.min(...slots.map(s=>Math.max(1,integer(save.arsenal?.slots?.[s]?.level,1))));
+    const cap=milestones.find(m=>m>min)??30;
+    return {cap,completed:milestones.filter(m=>min>=m),lagging:slots.filter(s=>integer(save.arsenal?.slots?.[s]?.level,1)<cap)};
+  }
+  function canUpgradeArsenal(save,slot) {
+    return slots.includes(slot)&&integer(save.arsenal?.slots?.[slot]?.level,1)<arsenalGate(save).cap;
+  }
+  function activeSets(equipped) {
+    const counts=new Map();
+    for(const slot of armor) {
+      const item=equipped?.[slot],entry=identity(item);
+      if(!entry||item.slot!==slot)continue;
+      counts.set(entry.setId,(counts.get(entry.setId)||0)+1);
+    }
+    return [...counts].map(([setId,count])=>({setId,count,two:count>=2,four:count>=4}));
+  }
+  // Values are injected from the approved balance table; empty until approval.
+  function setStats(equipped,bonuses={}) {
+    const stats={};
+    for(const active of activeSets(equipped))for(const threshold of [2,4]) {
+      if(active.count<threshold)continue;
+      for(const [key,value] of Object.entries(bonuses[active.setId]?.[threshold]?.stats||{}))
+        stats[key]=(stats[key]||0)+Number(value||0);
+    }
+    return stats;
+  }
+  function bonusStats(save,config={}) {
+    const stats=setStats(save.equipped,config.setBonuses);
+    for(const level of arsenalGate(save).completed) for(const [key,value] of Object.entries(config.milestoneBonuses?.[level]?.stats||{}))
+      stats[key]=(stats[key]||0)+Number(value||0);
+    return stats;
+  }
+  const weights=Object.freeze({damage:6,crit:8,critDamage:2.5,attackSpeed:3,maxHp:0.32,armor:4,regen:18,moveSpeed:2.5,pickup:0.8});
+  const statPower=stats=>Object.entries(stats||{}).reduce((sum,[k,v])=>sum+Number(v||0)*(weights[k]||1),0);
+  function power(save,title={},skill={},config={}) {
+    const gear=Object.values(save.equipped||{}).filter(Boolean).reduce((sum,item)=>sum+Math.round(statPower(item.stats)),0);
+    const bonus=bonusStats(save,config);
+    // Initial BP conversion uses existing combat stat weights, not a new final balance.
+    const upgrade={damage:20*(skill.damage||0),maxHp:100*(skill.maxHp||0),moveSpeed:235*(skill.movementSpeed||0),
+      crit:100*(skill.critChance||0),critDamage:100*(skill.critDamage||0),attackSpeed:100*(skill.attackSpeed||0),
+      pickup:skill.pickupRange||0,regen:skill.hpRegen||0,cooldownReduction:100*(skill.cooldownReduction||0),
+      damageReduction:100*(skill.damageReduction||0)};
+    return Math.max(100,Math.round(100+gear+statPower(bonus)+statPower(upgrade)+
+      Math.max(0,integer(save.account?.level,1)-1)*12+
+      Number(title.damage||0)*4+Number(title.maxHp||0)*0.6+Number(title.allStats||0)*12));
+  }
+  function stageXp(world,index,xpToNext) {
+    if(!Number.isInteger(world)||world<1||world>6||index<1||index>5)return 0;
+    const weights=[.13,.16,.19,.23,.29];let budget=0;
+    for(let level=levels[world];level<levels[world+1];level++)budget+=xpToNext(level);
+    const first=weights.slice(0,4).map(w=>Math.round(budget*w));
+    return index===5?budget-first.reduce((a,b)=>a+b,0):first[index-1];
+  }
+  function uniquePassives(equipped) {
+    const byId=new Map();
+    for(const item of Object.values(equipped||{})) for(const passive of item?.passives||[])
+      if(passive?.id&&!byId.has(passive.id))byId.set(passive.id,passive);
+    return [...byId.values()];
+  }
+  return Object.freeze({slots,armor,levels,milestones,sets,catalog,starThresholds,worldStars,worldUnlocked,
+    gachaLevel,ensureGacha,claimRiftStone,gachaProgress,upgradeGacha,identity,assign,gearName,
+    arsenalGate,canUpgradeArsenal,activeSets,setStats,bonusStats,power,stageXp,uniquePassives});
+}
+/* GEAR_REWORK_SHARED_END */
+const CHERRIFT_GEAR_REWORK = createGearProgression();
 const B = catalog.balance;
 const n = (value) =>
   Number.isFinite(Number(value)) ? Math.max(0, Math.floor(Number(value))) : 0;
@@ -118,6 +278,7 @@ export function prepareSave(value, now = Date.now(), random = rng) {
   s.firstClearClaimed ||= {};
   s.stageStars ||= {};
   s.stageStats ||= {};
+  CHERRIFT_GEAR_REWORK.ensureGacha(s);
   s.stats = {
     kills: 0,
     clears: 0,
@@ -212,6 +373,7 @@ export function prepareSave(value, now = Date.now(), random = rng) {
   event.shop[day(now)] ||= {};
   s.buffs ||= {};
   s.buffs.active ||= [];
+  syncGear(s);
   return s;
 }
 
@@ -270,14 +432,7 @@ function stageAllowed(s, stage) {
   if (rights.owner || rights.allContent) return true;
   const w = stage.world,
     i = stage.index;
-  if (
-    w > 1 &&
-    (s.account.level < B.worlds[w].unlockLevel ||
-      ![1, 2, 3, 4, 5].every(
-        (chapter) => n(s.stageStars[`world_${w - 1}_${chapter}`]) >= 1,
-      ))
-  )
-    return false;
+  if (!CHERRIFT_GEAR_REWORK.worldUnlocked(s,w)) return false;
   return i === 1 || n(s.stageStars[`world_${w}_${i - 1}`]) >= 1;
 }
 function titleStats(s) {
@@ -288,30 +443,10 @@ function titleStats(s) {
   return total;
 }
 export function serverPower(s) {
-  const title = titleStats(s),
-    items = Object.values(s.equipped || {}).filter(Boolean),
-    gearPower = items.reduce((sum, item) => sum + itemPower(item), 0),
-    arsenal = items.reduce(
-      (sum, item) =>
-        sum +
-        (gearPower / items.length) *
-          Math.max(0, n(s.arsenal?.slots?.[item.slot]?.level) - 1) *
-          0.025,
-      0,
-    );
-  return Math.max(
-    100,
-    Math.round(
-      100 +
-        gearPower +
-        arsenal +
-        Math.max(0, n(s.account?.level) - 1) * 12 +
-        n(title.damage) * 4 +
-        n(title.maxHp) * 0.6 +
-        n(title.allStats) * 12,
-    ),
-  );
+  const skill=Object.fromEntries(Object.entries(catalog.skills.nodes).map(([key,node])=>[key,n(s.account?.skillTreeV082?.ranks?.[key])*Number(node.value||0)]));
+  return CHERRIFT_GEAR_REWORK.power(s,titleStats(s),skill,B.gear);
 }
+
 function evaluateTitles(s) {
   for (const t of B.titles) {
     if (
@@ -387,7 +522,7 @@ function awardXp(s, amount) {
   s.account.totalXp = n(s.account.totalXp) + amount;
   while (
     s.account.xp >= Math.round(120 + 55 * Math.pow(s.account.level, 1.5)) &&
-    s.account.level < 1000
+    s.account.level < 30
   ) {
     s.account.xp -= Math.round(120 + 55 * Math.pow(s.account.level, 1.5));
     s.account.level++;
@@ -395,8 +530,9 @@ function awardXp(s, amount) {
 }
 function syncGear(s) {
   for (const item of allItems(s)) {
+    if (!item || !B.slotOrder.includes(item.slot)) continue;
     const level = n(s.arsenal.slots[item.slot]?.level) || 1;
-    item.baseStats ||= clone(item.stats);
+    item.baseStats ||= clone(item.stats || {});
     item.stats = Object.fromEntries(
       Object.entries(item.baseStats).map(([key, v]) => [
         key,
@@ -404,7 +540,8 @@ function syncGear(s) {
       ]),
     );
     item.arsenalLevel = level;
-    item.itemLevel = level;
+    CHERRIFT_GEAR_REWORK.assign(item);
+    item.itemLevel = item.gearTier || item.itemLevel;
     item.arsenalStars = s.arsenal.slots[item.slot]?.stars || 1;
   }
 }
@@ -448,14 +585,9 @@ function achievementReady(s, key) {
   };
   return own(checks, key) && checks[key];
 }
-function gear(s, rarity, random, id) {
-  const slot = pick(B.slotOrder, random),
-    world = Math.max(
-      1,
-      ...Object.keys(s.clearedStages).map(
-        (key) => Number(key.split("_")[1]) || 1,
-      ),
-    ),
+function gear(s, rarity, random, id, sourceWorld, forcedSlot = null, rollOnly = false) {
+  const slot = forcedSlot || pick(B.slotOrder, random),
+    world = Math.max(1, n(sourceWorld) || 1),
     type = pick(Object.keys(catalog.gearTypes), random),
     spec = catalog.rarities[rarity],
     rollLevel = world * 5 - 4 + Math.floor(random() * 5),
@@ -482,6 +614,7 @@ function gear(s, rarity, random, id) {
     }[rarity];
   for (const key of Object.keys(stats))
     stats[key] = Math.round(stats[key] * mult * 10) / 10;
+  if (!CHERRIFT_GEAR_REWORK.sets.some(set=>set.world===world)) fail("gear_pool_unavailable");
   const item = {
     id,
     slot,
@@ -503,6 +636,9 @@ function gear(s, rarity, random, id) {
       Necklace: "assets/items/equipments/accessories/copper_necklance.png",
     }[slot],
   };
+  CHERRIFT_GEAR_REWORK.assign(item,world,random);
+  item.itemLevel=world;
+  if (rollOnly) return item;
   if (s.inventory.length >= 80) {
     const amount = sellValue(item);
     grant(s, { coins: amount });
@@ -516,7 +652,7 @@ function gear(s, rarity, random, id) {
     item,
     rarity,
     amount: 1,
-    label: `${rarity} ${slot}`,
+    label: CHERRIFT_GEAR_REWORK.gearName(item),
     asset: item.asset,
   };
 }
@@ -656,7 +792,7 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
       awardXp(
         s,
         Math.round(
-          ((stage.accountXp || 100) * Math.max(0, star - run.star)) / 3,
+          ((CHERRIFT_GEAR_REWORK.stageXp(stage.world,stage.index,level=>Math.round(120+55*Math.pow(level,1.5))) || stage.accountXp || 100) * Math.max(0, star - run.star)) / 3,
         ),
       );
       s.stageStars[stage.id] = Math.max(n(s.stageStars[stage.id]), star);
@@ -665,6 +801,7 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
       run.kills = kills;
       run.star = star;
       if (star === 3) {
+        if (stage.index===5 && CHERRIFT_GEAR_REWORK.claimRiftStone(s,stage.world)) rewards.push({kind:"riftStone",world:stage.world,amount:1,label:"Gacha Rift Stone"});
         const first = !s.firstClearClaimed[stage.id];
         grant(s, stage.repeatReward || {});
         if (first) {
@@ -693,9 +830,9 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
         rewards.push(
           gear(
             s,
-            pick(["Common", "Common", "Uncommon", "Rare"], random),
+            (random()<0.01?"Epic":random()<0.25?"Rare":"Common"),
             random,
-            id(),
+            id(),stage.world,
           ),
         );
         const stone = ["copper", "iron", "steel", "silver", "royal"][
@@ -707,6 +844,26 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
       }
     }
     if (operation === "end_run") run.ended = true;
+  } else if (operation === "evolve_legendary") {
+    const policy=B.gear.legendaryEvolution;
+    if(!policy || !Number.isInteger(policy.weeklyLimit) || policy.weeklyLimit<1)fail("evolution_not_configured");
+    const item=s.inventory.find(x=>x.id===params.item_id);
+    if(!item||item.rarity!=="Legendary"||item.locked)fail("invalid_legendary");
+    const target=CHERRIFT_GEAR_REWORK.gachaLevel(s);
+    if(target<=n(item.gearTier)||!CHERRIFT_GEAR_REWORK.sets.some(set=>set.world===target))fail("evolution_tier_locked");
+    const stone="legendary_evolution_stone";
+    if(!n(s.bag.items[stone]))fail("evolution_stone_required");
+    s.gacha.evolution ||= {week:week(now),used:0};
+    if(s.gacha.evolution.week!==week(now))s.gacha.evolution={week:week(now),used:0};
+    if(n(s.gacha.evolution.used)>=policy.weeklyLimit)fail("evolution_weekly_limit");
+    const replacement=gear(s,"Legendary",random,item.id,target,item.slot,true);
+    replacement.createdAt=item.createdAt;
+    s.inventory=s.inventory.map(x=>x.id===item.id?replacement:x);
+    s.bag.items[stone]--;s.gacha.evolution.used++;
+    syncGear(s);
+    rewards.push({kind:"gear",item:replacement,rarity:"Legendary",amount:1,label:CHERRIFT_GEAR_REWORK.gearName(replacement),asset:replacement.asset});
+  } else if (operation === "upgrade_gacha") {
+    if (!CHERRIFT_GEAR_REWORK.upgradeGacha(s)) fail("gacha_level_locked");
   } else if (operation === "open_chest") {
     const tier = params.tier,
       count = n(params.count);
@@ -738,14 +895,14 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
           tier === "common"
             ? [
                 [0.66, "gear", "Common"],
-                [0.88, "gear", "Uncommon"],
+                [0.88, "gear", "Common"],
                 [0.96, "skin", "Common"],
                 [0.995, "gear", "Rare"],
                 [1, "skin", "Rare"],
               ]
             : tier === "rare"
               ? [
-                  [0.25, "gear", "Uncommon"],
+                  [0.25, "gear", "Common"],
                   [0.8, "gear", "Rare"],
                   [0.88, "skin", "Common"],
                   [0.98, "skin", "Rare"],
@@ -753,7 +910,8 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
                 ]
               : [
                   [0.48, "gear", "Rare"],
-                  [0.85, "gear", "Epic"],
+                  [0.84, "gear", "Epic"],
+                  [0.85, "gear", "Legendary"],
                   [0.9, "skin", "Rare"],
                   [1, "skin", "Epic"],
                 ];
@@ -761,7 +919,7 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
         reward =
           kind === "skin"
             ? skin(s, rarity, random)
-            : gear(s, rarity, random, id());
+            : gear(s, rarity, random, id(), CHERRIFT_GEAR_REWORK.gachaLevel(s));
       }
       rewards.push(reward);
       s.gacha.history.unshift({ type: tier, reward, at: now });
@@ -813,11 +971,11 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
     if (count === 3) {
       s.bag.materials.slotCores[params.slot] =
         n(s.bag.materials.slotCores[params.slot]) + 1;
-      s.bag.materials.gearScrap += 3;
+      for(const item of removed) s.bag.materials.gearScrap+=Math.max(1,Math.floor((B.gear.dismantle[item.rarity]||B.gear.dismantle.Common).scrap*(B.gear.scrapTierMultiplier?.[item.gearTier]||1)));
     } else {
       const reward =
         B.gear.dismantle[removed[0].rarity] || B.gear.dismantle.Common;
-      s.bag.materials.gearScrap += reward.scrap;
+      s.bag.materials.gearScrap += Math.max(1,Math.floor(reward.scrap*(B.gear.scrapTierMultiplier?.[removed[0].gearTier]||1)));
       const state = s.arsenal.slots[params.slot];
       state.salvageCount = n(state.salvageCount) + 1;
       if (state.salvageCount % 3 === 0)
@@ -866,7 +1024,7 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
           else {
             const reward =
               B.gear.dismantle[item.rarity] || B.gear.dismantle.Common;
-            s.bag.materials.gearScrap += reward.scrap;
+            s.bag.materials.gearScrap += Math.max(1,Math.floor(reward.scrap*(B.gear.scrapTierMultiplier?.[item.gearTier]||1)));
             s.bag.materials.stones.copper =
               n(s.bag.materials.stones.copper) + n(reward.copper);
             s.bag.materials.stones.silver =
@@ -882,7 +1040,7 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
     const state = s.arsenal.slots[params.slot];
     if (!state) fail("invalid_slot");
     const target = n(state.level) + 1;
-    if (target > 30 || target > n(s.account.level))
+    if (target > 30 || target > n(s.account.level) || !CHERRIFT_GEAR_REWORK.canUpgradeArsenal(s,params.slot))
       fail("arsenal_level_locked");
     const cost = arsenalCost(target),
       m = s.bag.materials;
@@ -1159,4 +1317,4 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
   return { save: s, rewards };
 }
 
-export { catalog };
+export { catalog, CHERRIFT_GEAR_REWORK };

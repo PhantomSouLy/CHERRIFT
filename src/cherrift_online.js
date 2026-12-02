@@ -68,9 +68,12 @@
     state.busy = true;
     const context = window.CHERRIFT_AUTH.captureAccount();
     try {
+      const previousBP=window.CHERRIFT_PREBETA?.calculatePower?.(window.UI?.save);
       const result = await window.CHERRIFT_AUTH.gameAction(operation, params);
       refresh();
       if (result && !result.replayed && window.CHERRIFT_AUTH.isCurrentAccount(context)) {
+        const nextBP=window.CHERRIFT_PREBETA?.calculatePower?.(window.UI?.save),delta=nextBP-previousBP;
+        if(Number.isFinite(delta)&&delta!==0)toast(`${Math.round(nextBP)} BP · ${delta>0?"+":""}${Math.round(delta)}`);
         const cue = {equip:"equip", unequip:"equip", sell:"sell", dismantle:"scrap", salvage_gear:"scrap"}[operation];
         if (cue) window.CHERRIFT_MENU_AUDIO?.play(cue);
         else if (result.rewards?.length) window.CHERRIFT_MENU_AUDIO?.play("reward");
@@ -97,6 +100,8 @@
             "Ezt a jutalmat már átvetted.",
             "This reward was already claimed.",
           ],
+          gacha_level_locked: ["A Gacha szintlépés feltételei hiányoznak.","Gacha upgrade requirements are not met."],
+          arsenal_level_locked: ["Az Arsenal következő kapuja vagy játékosszintje nincs meg.","Arsenal milestone or player level requirement is not met."],
           stage_locked: [
             "Ez a pálya még nincs feloldva.",
             "This stage is still locked.",
