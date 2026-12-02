@@ -830,7 +830,7 @@
   function reconcile() {
     syncCanonicalSkinAssets();
     const root = document.getElementById("skins");
-    if (!root) return;
+    if (!root || root.classList.contains("android-skin-album")) return;
 
     syncCanonicalSkinIcons(root);
     const skin = selectedSkin();

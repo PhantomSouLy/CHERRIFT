@@ -1,0 +1,171 @@
+(() => {
+  "use strict";
+
+  if (!document.documentElement.classList.contains("android-lobby-device")) return;
+
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+  const rarityOrder = ["common", "uncommon", "rare", "epic", "legendary", "mythical", "unique", "extreme"];
+  const rarity = skin => String(skin.rarity || "Common").trim();
+  const rarityKey = skin => rarity(skin).toLowerCase();
+  const coverSkins = ["cherry_default", "sport_cherry", "school_uniform_cherry",
+    "fairy_cherry", "warrior_cherry", "ninja_cherry"];
+  let focusOnRender = false;
+
+  function render(panel, model) {
+    const {skin, entries, equippedId, unlocked, seen, name, translated, t, meta, config, skillIcon} = model;
+    const language = window.UI?.save?.settings?.language || document.documentElement.lang;
+    const copy = (hu, en) => language === "en" ? en : hu;
+    const wasOpen = panel.classList.contains("android-skin-album");
+    const scrollTop = wasOpen ? panel.scrollTop : 0;
+    const covers = coverSkins.map(id => entries.find(entry => entry.id === id)).filter(Boolean);
+    const album = [...covers, ...entries.filter(entry => !covers.includes(entry))];
+    const page = Math.floor(Math.max(0, album.indexOf(skin)) / 6) * 6;
+    const start = Math.min(page, Math.max(0, album.length - 6));
+    const selectedName = name(skin);
+    const assetsFor = entry => window.CHERRIFT_SKIN_UI?.assetsForSkin?.(entry);
+    const art = assetsFor(skin)?.splash || skin.splash;
+    const cutout = skin.id === "cherry_default" ? "assets/ui/skins/base-cherry-panorama-pc.webp" : "";
+    const element = window.CHERRIFT_SKIN_UI?.skinElement?.(skin);
+    const weapon = translated(skin, "weapon", skin.weapon || copy("Fegyver", "Weapon"));
+    const skill = translated(skin, "skill", skin.skill || "Skill");
+    const equipped = equippedId === skin.id;
+    const canEquip = unlocked(skin.id) && !equipped;
+    const closeLabel = esc(t("common.close"));
+    const rarityOptions = new Map(entries.map(entry => [rarityKey(entry), rarity(entry)]));
+    const rank = key => rarityOrder.includes(key) ? rarityOrder.indexOf(key) : rarityOrder.length;
+
+    function tile(entry, compact = false) {
+      const assets = assetsFor(entry);
+      const image = compact
+        ? assets?.icon || entry.icon || entry.thumbnail
+        : assets?.thumbnail || entry.thumbnail || assets?.icon || entry.icon;
+      const owned = unlocked(entry.id);
+      const isEquipped = equippedId === entry.id;
+      const isNew = owned && !isEquipped && !seen.has(entry.id);
+      const active = skin.id === entry.id;
+      const label = [name(entry), rarity(entry), isEquipped ? t("common.equipped") : owned ? "" : t("common.locked")]
+        .filter(Boolean).join(" · ");
+      return `<button type="button" class="android-skin-card${active ? " active" : ""}"
+        data-v093-skin="${esc(entry.id)}" data-rarity="${esc(rarityKey(entry))}"
+        aria-label="${esc(label)}" aria-pressed="${active}">
+        ${image ? `<img src="${esc(image)}" alt="" loading="lazy" decoding="async" draggable="false">` : ""}
+        <span class="android-skin-card-name">${esc(name(entry))}</span>
+        ${compact ? `<small>${esc(rarity(entry))}</small>` : ""}
+        ${isEquipped ? '<i class="android-skin-card-state" aria-hidden="true">✓</i>'
+          : !owned ? '<i class="android-skin-card-state" aria-hidden="true">🔒</i>'
+            : isNew ? `<i class="android-skin-card-state android-skin-new">${esc(t("common.new"))}</i>` : ""}
+      </button>`;
+    }
+
+    function dialog(kind, title, content) {
+      return `<dialog class="android-skin-dialog android-skin-dialog-${kind}" data-android-skin-dialog="${kind}"
+        aria-labelledby="androidSkinTitle-${kind}">
+        <header><h2 id="androidSkinTitle-${kind}">${esc(title)}</h2>
+          <form method="dialog"><button type="submit" aria-label="${closeLabel}">×</button></form>
+        </header>
+        ${content}
+      </dialog>`;
+    }
+
+    const rarityLabel = copy("Ritkaság", "Rarity");
+    const list = dialog("list", "Skin List", `
+      <label class="android-skin-filter"><span>${esc(rarityLabel)}</span>
+        <select data-android-skin-filter>
+          <option value="">${esc(copy("Összes", "All"))}</option>
+          ${[...rarityOptions].sort(([a], [b]) => rank(a) - rank(b)).map(([key, label]) =>
+            `<option value="${esc(key)}">${esc(label)}</option>`).join("")}
+        </select>
+      </label>
+      <div class="android-skin-list-scroll">
+        <div class="android-skin-grid">${entries.map(entry => tile(entry, true)).join("")}</div>
+      </div>`);
+
+    const weaponDescription = translated(skin, "weaponDesc", skin.weaponDescription ||
+      (config.attackType === "melee" ? copy("Közelharci támadás.", "Melee attack.") : copy("Távolsági támadás.", "Ranged attack.")));
+    const passive = translated(skin, "passive", skin.passiveDescription ||
+      skin.passive?.description || (typeof skin.passive === "string" ? skin.passive : ""));
+    const weaponDetail = dialog("weapon", weapon, `<article><p>${esc(weaponDescription)}</p></article>`);
+    const skillDetail = dialog("skill", skill, `<article>
+      ${skillIcon ? `<img class="android-skin-detail-icon" src="${esc(skillIcon)}" alt="">` : ""}
+      <p>${esc(translated(skin, "skillDesc", skin.desc || "—"))}</p>
+      ${passive ? `<h3>${esc(t("skin.passive"))}</h3><p>${esc(passive)}</p>` : ""}
+      <dl>${[
+        [t("skin.cooldown"), `${meta.cooldown}s`], [t("skin.damage"), meta.amount],
+        [t("skin.range"), meta.range], [t("skin.type"), meta.type]
+      ].map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>
+    </article>`);
+    const artDetail = art ? dialog("art", selectedName, `<img src="${esc(art)}" alt="${esc(selectedName)}" loading="lazy">`) : "";
+    const elementDetail = element ? dialog("element", element.name,
+      `<article><img class="android-skin-detail-icon" src="${esc(element.icon)}" alt=""><p>Elemental Resonance</p></article>`) : "";
+
+    panel.classList.add("android-skin-album");
+    panel.dataset.i18nIgnore = "true";
+    const quality = window.UI?.save?.settings?.effectQuality;
+    panel.dataset.albumQuality = ["low", "medium", "high"].includes(quality) ? quality : "high";
+    panel.innerHTML = `
+      <div class="android-skin-layout">
+        <header class="android-skin-header">
+          <button type="button" data-v093-back aria-label="${esc(copy("Vissza", "Back"))}">←</button>
+          <h2>Cherry</h2>
+        </header>
+        <section class="android-skin-hero${cutout ? " android-skin-hero-cutout" : ""}" data-rarity="${esc(rarityKey(skin))}">
+          ${art ? `<img class="android-skin-art" src="${esc(cutout || art)}" alt="${esc(selectedName)}" decoding="async" draggable="false">
+            <button type="button" class="android-skin-expand" data-album-open="art" aria-label="${esc(copy("Teljes kép", "Full artwork"))}">⤢</button>` : ""}
+          <div class="android-skin-caption">
+            <h3>${esc(selectedName)}</h3>
+            <span>${esc(rarity(skin))}</span>
+          </div>
+          ${element ? `<button type="button" class="android-skin-element" data-album-open="element" aria-label="Elemental Resonance: ${esc(element.name)}"><img src="${esc(element.icon)}" alt=""></button>` : ""}
+        </section>
+        <button type="button" class="android-skin-list-button" data-album-open="list">Skin List</button>
+        <section class="android-skin-book" aria-label="${esc(copy("Skin album", "Skin album"))}">
+          <div class="android-skin-grid">${album.slice(start, start + 6).map(entry => tile(entry)).join("")}</div>
+        </section>
+        <div class="android-skin-actions">
+          <button type="button" data-album-open="weapon"><small>${esc(copy("Fegyver", "Weapon"))}</small><b>${esc(weapon)}</b></button>
+          <button type="button" data-album-open="skill">
+            ${skillIcon ? `<img src="${esc(skillIcon)}" alt="">` : ""}
+            <span><small>${esc(t("skin.skill"))}</small><b>${esc(skill)}</b></span>
+          </button>
+        </div>
+        <button type="button" class="android-skin-equip" data-v093-equip ${canEquip ? "" : "disabled"}>
+          ${esc(equipped ? t("common.equipped") : canEquip ? t("common.equip") : t("common.locked"))}
+        </button>
+        ${unlocked(skin.id) ? "" : `<p class="android-skin-lock-hint">${esc(t("skin.lockedHint"))}</p>`}
+      </div>
+      ${list}${weaponDetail}${skillDetail}${artDetail}${elementDetail}`;
+
+    panel.scrollTop = scrollTop;
+    if (focusOnRender) {
+      focusOnRender = false;
+      panel.querySelector(".android-skin-book .active")?.focus({preventScroll: true});
+    }
+  }
+
+  document.addEventListener("click", event => {
+    const selection = event.target.closest("#skins .android-skin-card");
+    if (selection) {
+      focusOnRender = true;
+      return;
+    }
+    const button = event.target.closest("#skins [data-album-open]");
+    if (!button) return;
+    const panel = button.closest("#skins");
+    const dialog = panel.querySelector(`dialog[data-android-skin-dialog="${button.dataset.albumOpen}"]`);
+    if (dialog && !dialog.open) dialog.showModal();
+  }, true);
+
+  document.addEventListener("change", event => {
+    const filter = event.target.closest("#skins [data-android-skin-filter]");
+    if (!filter) return;
+    const list = filter.closest("dialog");
+    for (const card of list.querySelectorAll(".android-skin-card")) {
+      card.hidden = filter.value !== "" && card.dataset.rarity !== filter.value;
+    }
+    list.querySelector(".android-skin-list-scroll").scrollTop = 0;
+  });
+
+  window.CHERRIFT_ANDROID_SKINS = Object.freeze({render});
+})();

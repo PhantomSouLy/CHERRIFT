@@ -21144,6 +21144,15 @@ function renderSkinSelector() {
   const equipped = UI.save.selectedSkin === skin.id;
   const seen = new Set(UI.save.uiV093.seenSkins);
   const config = CHERRIFT_CONFIG.player.skins[skin.id] || {};
+  if (window.CHERRIFT_ANDROID_SKINS) {
+    state.skinView = "splash";
+    window.CHERRIFT_ANDROID_SKINS.render(panel, {
+      skin, entries: CHERRIFT_DATA.skins, equippedId: UI.save.selectedSkin, seen,
+      unlocked: isSkinUnlocked, name: skinName, translated: localizedSkinValue,
+      t, config, meta: skillMeta(skin), skillIcon: skillIconForSkin(skin.id)
+    });
+    return;
+  }
   const movementKey = config.attackMovementMode === "mobile" ? "skin.mobile" : "skin.stationary";
   const role = roleFor(skin);
   const meta = skillMeta(skin);
@@ -21674,7 +21683,7 @@ ensureEventPanel();
 patchUi();
 bindEvents();
 watchEventNavigation();
-startPreviewLoop();
+if (!window.CHERRIFT_ANDROID_SKINS) startPreviewLoop();
 
 const requiredKeys = [
   "common.play", "common.equip", "skin.title", "skin.skillDetails",
