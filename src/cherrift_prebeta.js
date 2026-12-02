@@ -133,6 +133,7 @@
     if (!save.unlockedSkins.includes("cherry_default")) save.unlockedSkins.unshift("cherry_default");
     save.unlockedStages = Array.isArray(save.unlockedStages) ? [...new Set(save.unlockedStages)] : ["world_1_1"];
     save.clearedStages ||= {}; save.stageStars ||= {}; save.stageStats ||= {}; save.firstClearClaimed ||= {};
+    window.CHERRIFT_GEAR_REWORK.ensureGacha(save);
     save.chests = {...{common:0,rare:0,epic:0},...(save.chests || {})};
     save.bloomGems = Math.max(n(save.bloomGems), n(save.blossomGems));
     save.blossomGems = save.bloomGems;
@@ -244,14 +245,7 @@
   function installPlaceholderStages() {
     const list = stages();
     if (!list.length) return;
-    const xpWeights = [0.13,0.16,0.19,0.23,0.29];
-    const stageXp = (world,index) => {
-      const config=B.worlds?.[world];
-      if(!config) return 0;
-      let budget=0;
-      for(let level=config.unlockLevel;level<config.completionLevel;level++) budget+=B.xpToNext(level);
-      return Math.round(budget*xpWeights[index-1]);
-    };
+    const stageXp=(world,index)=>window.CHERRIFT_GEAR_REWORK.stageXp(world,index,B.xpToNext);
     for (const stage of list) {
       const world=stageWorld(stage),index=stageIndex(stage),rewards=B.stageRewards?.[world];
       if (!stage.training && rewards && index>=1 && index<=5) {
@@ -311,12 +305,11 @@
   }
 
   function calculatePower(save = window.UI?.save) {
-    if (!save) return 0;
-    const items=Object.values(save.equipped||{}).filter(Boolean);
-    const gearPower=items.reduce((sum,item)=>sum+(window.CHERRIFT_V050?.itemPower?.(item)||Object.values(item.stats||{}).reduce((a,b)=>a+Number(b||0),0)),0);
-    const arsenal=items.reduce((sum,item)=>{const level=n(save.arsenal?.slots?.[item.slot]?.level)||1;return sum+gearPower/items.length*Math.max(0,level-1)*(B.arsenal.levelMultiplier||.025);},0);
-    const title=titleStats(save);
-    return Math.max(100,Math.round(100+gearPower+(n(save.account?.level)-1)*12+title.damage*4+title.maxHp*.6+title.allStats*12));
+    if(!save)return 0;
+    const ranks=save.account?.skillTreeV082?.ranks||{};
+    const values={damage:.03,maxHp:.05,movementSpeed:.02,critChance:.015,attackSpeed:.025,critDamage:.08,damageReduction:.02,pickupRange:8,hpRegen:.35,cooldownReduction:.04};
+    const skill=Object.fromEntries(Object.entries(values).map(([k,v])=>[k,n(ranks[k])*v]));
+    return window.CHERRIFT_GEAR_REWORK.power(save,titleStats(save),skill,B.gear);
   }
 
   function ownedFrames(save = window.UI?.save) {

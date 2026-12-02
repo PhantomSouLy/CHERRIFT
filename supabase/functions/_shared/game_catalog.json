@@ -315,7 +315,11 @@
           "copper": 0,
           "silver": 3
         }
-      }
+      },
+      "setBonuses": {},
+      "milestoneBonuses": {},
+      "legendaryEvolution": null,
+      "scrapTierMultiplier": {}
     },
     "arsenal": {
       "maxLevel": 30,
@@ -1975,7 +1979,7 @@
       },
       "desc": "Az első pálya: több mob, raid hullámok, stabil progression.",
       "splash": "assets/map/world1/world1_splashart_1.png",
-      "accountXp": 184
+      "accountXp": 280
     },
     {
       "id": "world_1_2",
@@ -2000,7 +2004,7 @@
       },
       "desc": "Gyorsabb spawn, több slime típus.",
       "splash": "assets/map/world1/world1_splashart_1.png",
-      "accountXp": 227
+      "accountXp": 344
     },
     {
       "id": "world_1_3",
@@ -2026,7 +2030,7 @@
       },
       "desc": "Vegyes slime raid hullámok.",
       "splash": "assets/map/world1/world1_splashart_2.png",
-      "accountXp": 269
+      "accountXp": 409
     },
     {
       "id": "world_1_4",
@@ -2055,7 +2059,7 @@
       },
       "desc": "Tankosabb slimeok, nagyobb raid nyomás.",
       "splash": "assets/map/world1/world1_splashart_2.png",
-      "accountXp": 326
+      "accountXp": 495
     },
     {
       "id": "world_1_5",
@@ -2086,7 +2090,7 @@
       },
       "desc": "World 1 záró pálya mini boss-szal.",
       "splash": "assets/map/world1/world1_splashart_3.png",
-      "accountXp": 411
+      "accountXp": 624
     },
     {
       "id": "world_2_1",
@@ -2111,7 +2115,7 @@
       },
       "desc": "Első éjszakai pálya rovar/pók enemy poollal.",
       "splash": "assets/map/world2/world2_splashart_1.png",
-      "accountXp": 750
+      "accountXp": 655
     },
     {
       "id": "world_2_2",
@@ -2137,7 +2141,7 @@
       },
       "desc": "Éjszakai raid hullámok gyorsabb ellenfelekkel.",
       "splash": "assets/map/world2/world2_splashart_1.png",
-      "accountXp": 924
+      "accountXp": 806
     },
     {
       "id": "world_2_3",
@@ -2163,7 +2167,7 @@
       },
       "desc": "Sűrűbb spawn, agresszívebb rovarok.",
       "splash": "assets/map/world2/world2_splashart_2.png",
-      "accountXp": 1097
+      "accountXp": 957
     },
     {
       "id": "world_2_4",
@@ -2193,7 +2197,7 @@
       },
       "desc": "Erős éjszakai raid pálya.",
       "splash": "assets/map/world2/world2_splashart_2.png",
-      "accountXp": 1328
+      "accountXp": 1159
     },
     {
       "id": "world_2_5",
@@ -2224,7 +2228,7 @@
       },
       "desc": "World 2 záró pálya mini boss-szal.",
       "splash": "assets/map/world2/world2_splashart_3.png",
-      "accountXp": 1674
+      "accountXp": 1460
     },
     {
       "id": "world_3_1",
@@ -2385,7 +2389,7 @@
       },
       "desc": "The first red desert route.",
       "splash": "assets/map/world4/world4_splashart_1.png",
-      "accountXp": 2590
+      "accountXp": 3245
     },
     {
       "id": "world_4_2",
@@ -2411,7 +2415,7 @@
       },
       "desc": "Dense cactus fields and tougher mixed waves.",
       "splash": "assets/map/world4/world4_splashart_1.png",
-      "accountXp": 3188
+      "accountXp": 3994
     },
     {
       "id": "world_4_3",
@@ -2440,7 +2444,7 @@
       },
       "desc": "The first colossal desert rock appears here.",
       "splash": "assets/map/world4/world4_splashart_2.png",
-      "accountXp": 3786
+      "accountXp": 4743
     },
     {
       "id": "world_4_4",
@@ -2466,7 +2470,7 @@
       },
       "desc": "Two rare colossal rocks shape the battlefield.",
       "splash": "assets/map/world4/world4_splashart_2.png",
-      "accountXp": 4583
+      "accountXp": 5742
     },
     {
       "id": "world_4_5",
@@ -2496,7 +2500,7 @@
       },
       "desc": "Three fixed colossal rocks mark the final red desert arena.",
       "splash": "assets/map/world4/world4_splashart_2.png",
-      "accountXp": 5778
+      "accountXp": 7240
     },
     {
       "id": "world_5_1",
@@ -2519,7 +2523,7 @@
       "firstClearReward": {
         "coins": 1300
       },
-      "accountXp": 8871,
+      "accountXp": 2261,
       "splash": "assets/map/world5/world5_splashart_1.png",
       "placeholder": true,
       "desc": "Pre-beta placeholder chapter; artwork can be replaced without changing progression."
@@ -2545,7 +2549,7 @@
       "firstClearReward": {
         "coins": 1550
       },
-      "accountXp": 10919,
+      "accountXp": 2783,
       "splash": "assets/map/world5/world5_splashart_1.png",
       "placeholder": true,
       "desc": "Pre-beta placeholder chapter; artwork can be replaced without changing progression."
@@ -2572,7 +2576,7 @@
       "firstClearReward": {
         "coins": 1820
       },
-      "accountXp": 12966,
+      "accountXp": 3305,
       "splash": "assets/map/world5/world5_splashart_2.png",
       "placeholder": true,
       "desc": "Pre-beta placeholder chapter; artwork can be replaced without changing progression."
@@ -2599,7 +2603,7 @@
       "firstClearReward": {
         "coins": 2100
       },
-      "accountXp": 15696,
+      "accountXp": 4001,
       "splash": "assets/map/world5/world5_splashart_2.png",
       "placeholder": true,
       "desc": "Pre-beta placeholder chapter; artwork can be replaced without changing progression."
@@ -2626,7 +2630,7 @@
       "firstClearReward": {
         "coins": 2400
       },
-      "accountXp": 19790,
+      "accountXp": 5045,
       "splash": "assets/map/world5/world5_splashart_3.png",
       "placeholder": true,
       "desc": "Pre-beta placeholder chapter; artwork can be replaced without changing progression."
@@ -2652,7 +2656,7 @@
       "firstClearReward": {
         "coins": 1900
       },
-      "accountXp": 6554,
+      "accountXp": 3748,
       "splash": "assets/map/world6/world6_splashart_1.png",
       "placeholder": true,
       "desc": "Pre-beta placeholder chapter; artwork can be replaced without changing progression."
@@ -2679,7 +2683,7 @@
       "firstClearReward": {
         "coins": 2250
       },
-      "accountXp": 8067,
+      "accountXp": 4613,
       "splash": "assets/map/world6/world6_splashart_1.png",
       "placeholder": true,
       "desc": "Pre-beta placeholder chapter; artwork can be replaced without changing progression."
@@ -2706,7 +2710,7 @@
       "firstClearReward": {
         "coins": 2620
       },
-      "accountXp": 9579,
+      "accountXp": 5478,
       "splash": "assets/map/world6/world6_splashart_2.png",
       "placeholder": true,
       "desc": "Pre-beta placeholder chapter; artwork can be replaced without changing progression."
@@ -2733,7 +2737,7 @@
       "firstClearReward": {
         "coins": 3000
       },
-      "accountXp": 11596,
+      "accountXp": 6631,
       "splash": "assets/map/world6/world6_splashart_2.png",
       "placeholder": true,
       "desc": "Pre-beta placeholder chapter; artwork can be replaced without changing progression."
@@ -2761,7 +2765,7 @@
       "firstClearReward": {
         "coins": 3400
       },
-      "accountXp": 14621,
+      "accountXp": 8360,
       "splash": "assets/map/world6/world6_splashart_3.png",
       "placeholder": true,
       "desc": "Pre-beta placeholder chapter; artwork can be replaced without changing progression."

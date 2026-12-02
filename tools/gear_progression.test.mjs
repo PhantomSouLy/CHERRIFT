@@ -39,3 +39,24 @@ test('server chest gear uses gacha level rather than highest clear',()=>{
  const item=r.rewards[0].item;assert.equal(item.gearTier,2);assert.equal(item.setId,'moonveil');
  assert.equal(item.rarity,'Common');assert.equal(item.itemLevel,2);assert.equal(item.arsenalLevel,1);
 });
+
+test('Rift Stone inventory mirror is consumed',()=>{
+ const s={account:{level:6},stageStars:{world_1_1:1,world_1_2:1,world_1_3:1,world_1_4:1,world_1_5:3}};
+ assert.equal(G.claimRiftStone(s,1),true);assert.equal(s.bag.items.gacha_rift_stone_w1,1);
+ assert.equal(G.upgradeGacha(s),true);assert.equal(s.bag.items.gacha_rift_stone_w1,undefined);
+});
+test('all catalog asset files exist',()=>{
+ for(const item of G.catalog)assert.ok(readFileSync(item.asset).subarray(8,12).toString()==='WEBP',item.asset);
+});
+test('set and milestone stat tables compose exactly once',()=>{
+ const equipped=Object.fromEntries(G.armor.map(slot=>[slot,G.assign({slot,stats:{}},1)]));
+ const save={account:{level:1},equipped,arsenal:{slots:Object.fromEntries(G.slots.map(slot=>[slot,{level:5}]))}};
+ const config={setBonuses:{meadowbloom:{2:{stats:{maxHp:10}},4:{stats:{damage:10}}}},milestoneBonuses:{5:{stats:{maxHp:5}}}};
+ assert.deepEqual(G.bonusStats(save,config),{maxHp:15,damage:10});
+ assert.equal(G.power(save,{}, {},config),165);
+});
+test('XP budget reaches next world entry level',()=>{
+ const xp=l=>Math.round(120+55*Math.pow(l,1.5));
+ for(let w=1;w<=6;w++){let expected=0;for(let l=G.levels[w];l<G.levels[w+1];l++)expected+=xp(l);
+ assert.equal([1,2,3,4,5].reduce((a,c)=>a+G.stageXp(w,c,xp),0),expected);}
+});

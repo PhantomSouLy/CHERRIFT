@@ -132,7 +132,7 @@
       save.coins += amount;
       return { kind: "coins", rarity, amount, label: `${amount} Coin`, asset: "assets/items/coin.png" };
     }
-    const item = window.CHERRIFT_GEAR_REWORK.assign(create(currentWorld(save), rarity),currentWorld(save));
+    const item = window.CHERRIFT_GEAR_REWORK.assign(create(currentWorld(save), rarity, null, "gacha"),currentWorld(save));
     window.CHERRIFT_V070?.syncItemToArsenal?.(item, save);
     if (save.inventory.length >= 80) {
       const amount = window.CHERRIFT_V050?.sellValue?.(item) || { Common: 20, Uncommon: 35, Rare: 60, Epic: 180 }[rarity] || 20;

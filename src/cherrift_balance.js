@@ -48,6 +48,10 @@
   });
 
   const GEAR = Object.freeze({
+    setBonuses: Object.freeze({}),
+    milestoneBonuses: Object.freeze({}),
+    legendaryEvolution: null, // awaiting shop price / weekly limit approval
+    scrapTierMultiplier: Object.freeze({}),
     rarities: Object.freeze({
       Common: Object.freeze({ multiplier: 1, color: "#f5ebf1" }),
       Uncommon: Object.freeze({ multiplier: 1.18, color: "#86ed9d" }),
