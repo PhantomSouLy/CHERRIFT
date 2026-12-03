@@ -5,6 +5,7 @@ import vm from "node:vm";
 
 function setup() {
   class Game {
+    movePlayer(v, dt) { this.player.x += v.x * this.player.speed * dt; this.player.y += v.y * this.player.speed * dt; }
     autoFire() { this.delegated = "autoFire"; }
     skill() { this.delegated = "skill"; }
     update(dt) {
@@ -28,7 +29,7 @@ function setup() {
   Object.assign(game,{mode:"playing",t:0,bullets:[],effects:[],standardUpdates:0,
     enemies:[{x:300,y:0,r:12,hp:1000}],
     player:{skin:"gunner_cherry",x:0,y:0,hp:100,moving:true,lastDir:"left",
-      damage:20,bulletSpeed:560,fireInterval:.42,fireTimer:0,skillTimer:0,
+      damage:20,speed:235,bulletSpeed:560,fireInterval:.42,fireTimer:0,skillTimer:0,
       skillCooldown:8,skillCastTimer:0,attackCastTimer:0,crit:0}
   });
   return {game,config,data};
@@ -95,10 +96,11 @@ test("swept bullets hit the first live target, once, even when crossing it in on
   assert.equal(near.hp,80);
 });
 
-test("all five animations resolve four canonical strips and renderer chooses moving attack",()=>{
+test("the animations resolve all eight directions and one shared spin strip",()=>{
   const {game,config,data}=setup();
   const skin=config.player.skins.gunner_cherry;
-  for(const anim of Object.values(skin.states)) {
+  for(const [name,anim] of Object.entries(skin.states)) {
+    assert.equal(Object.keys(anim.dirs).length, name === "skill" ? 1 : 8);
     for(const path of Object.values(anim.dirs)) {
       assert.ok(existsSync(path),path);
       const png=readFileSync(path);
@@ -121,7 +123,26 @@ test("all five animations resolve four canonical strips and renderer chooses mov
   assert.equal(images.pop(),"player_gunner_cherry_attack_right");
   game.skill();
   game.drawPlayer(ctx,game.player);
-  assert.equal(images.pop(),"player_gunner_cherry_skill_left");
+  assert.equal(images.pop(),"player_gunner_cherry_skill_down");
+});
+
+test("diagonal movement and aim use eight directions and moving fire keeps the step phase",()=>{
+  const {game}=setup();
+  game.movePlayer({x:Math.SQRT1_2,y:-Math.SQRT1_2},.3);
+  assert.equal(game.player.gunnerFacing,"up_right");
+  game.enemies=[{x:500,y:-500,r:12,hp:100}];
+  const frames=[];
+  const image={};
+  game.assets={get:()=>image};
+  const ctx={save(){},restore(){},beginPath(){},ellipse(){},fill(){},drawImage(_,x){frames.push(x);}};
+  game.drawPlayer(ctx,game.player);
+  game.autoFire();
+  assert.equal(game.player.attackDir,"up_right");
+  game.drawPlayer(ctx,game.player);
+  assert.deepEqual(frames,[384,384]);
+  game.skill();
+  game.drawPlayer(ctx,game.player);
+  assert.equal(frames.at(-1),5*192);
 });
 
 test("other skins delegate and a replacement player never inherits the spin",()=>{

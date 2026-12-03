@@ -1,5 +1,7 @@
 # Gunner Cherry
 
+For the active eight-direction rework, see the [new gameplay strips](../../cherry_skins/gunner_cherry/README.md). This file documents the older four-direction source set.
+
 Rare, ranged, Cute affinity. Fires while moving at full speed. Normal attacks
 alternate pistols, target the nearest enemy, and respect projectile-count and
 attack-speed upgrades. Bullets have a small pink glow.
