@@ -58,7 +58,7 @@ body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="low"]{--sp-panel:
  body.sakura-skins #skins .sp-empty{position:absolute;left:4%;top:32%;width:24%;text-align:center;z-index:7;color:#efc7e4;font:1.2vw var(--sp-font)}
  body.sakura-skins #skins .sp-empty[hidden]{display:none!important}
  body.sakura-skins #skins .sp-roster-arrow{position:absolute!important;top:45%;width:4.2vw;height:8vh;min-height:0!important;padding:0!important;border:0!important;background:var(--sp-left) center/contain no-repeat!important;color:transparent!important;z-index:4;cursor:pointer;filter:drop-shadow(0 0 7px #fc99d0)}
- body.sakura-skins #skins .sp-prev{left:32%}.sp-next{right:32%}
+ body.sakura-skins #skins .sp-prev{left:32%}body.sakura-skins #skins .sp-next{right:32%}
  body.sakura-skins #skins .sp-next{background-image:var(--sp-right)!important}
  body.sakura-skins #skins .sp-roster-arrow:disabled{opacity:.3;cursor:default}
  body.crystal-desktop.sakura-skins #app>#skins .skin-details-v093{position:absolute!important;inset:12% 2% 22% auto!important;width:28.2%!important;height:auto!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:column!important;gap:1vh!important;padding:3vh 2vw 2.8vh!important;margin:0!important;box-sizing:border-box!important;overflow:hidden!important;background:var(--sp-panel) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;z-index:4!important;pointer-events:auto!important}
@@ -103,7 +103,8 @@ body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="low"]{--sp-panel:
  body.sakura-skins #skins .sp-list-dialog::backdrop{background:#160b22b8}
  body.sakura-skins #skins .sp-dialog-title{font:600 clamp(20px,2.3vw,40px)/1.1 var(--sp-font);text-align:center;margin:0 0 2vh}
  body.sakura-skins #skins .sp-dialog-close{position:absolute;right:2vw;top:2vh;border:0;background:var(--sp-pill) center/100% 100% no-repeat;color:#fff;width:3vw;height:3vw;cursor:pointer}
- body.sakura-skins #skins .sp-dialog-grid{height:calc(100% - 6vh);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:start;gap:1vw;overflow:auto;scrollbar-width:thin;padding:.6vw}
+ body.sakura-skins #skins .sp-dialog-filter{display:block;width:40%;height:4vh;margin:0 auto 1vh}
+ body.sakura-skins #skins .sp-dialog-grid{height:calc(100% - 11vh);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:start;gap:1vw;overflow:auto;scrollbar-width:thin;padding:.6vw}
  body.sakura-skins #skins .sp-dialog-card{display:flex;flex-direction:column;align-items:center;gap:.4vh;min-width:0;min-height:0!important;padding:.6vw!important;border:0!important;background:var(--sp-card) center/100% 100% no-repeat!important;color:#fff0fa;font:clamp(10px,1vw,19px)/1.2 var(--sp-font);overflow-wrap:anywhere;cursor:pointer}
  body.sakura-skins #skins .sp-dialog-card[hidden]{display:none!important}
  body.sakura-skins #skins .sp-dialog-card img{width:100%;height:15vh;object-fit:cover;border-radius:.6vw}

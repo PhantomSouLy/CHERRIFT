@@ -61,3 +61,34 @@ test('desktop skin cards load small thumbnails lazily and retain legacy splashes
  assert.equal(images[1].loading,'lazy');
  }finally{f.close();}
 });
+
+test('Sakura roster filters native buttons and the separate Skin List dialog without changing saves',()=>{
+ const f=fixture();try{
+  const before=JSON.stringify(f.w.UI.save);
+  f.root.querySelector('[data-sp-filter="rare"]').click();
+  assert(f.root.querySelector('[data-v093-skin="cherry_default"]').hasAttribute('data-sp-filtered'));
+  assert(!f.root.querySelector('[data-v093-skin="other"]').hasAttribute('data-sp-filtered'));
+  f.root.querySelector('[data-sp-list]').click();
+  const dialog=f.root.querySelector('.sp-list-dialog');
+  assert(dialog.open);
+  assert(dialog.querySelector('[data-sp-pick="cherry_default"]').hidden);
+  assert(!dialog.querySelector('[data-sp-pick="other"]').hidden);
+  const select=dialog.querySelector('select');select.value='all';select.dispatchEvent(new f.w.Event('change',{bubbles:true}));
+  assert(!dialog.querySelector('[data-sp-pick="cherry_default"]').hidden);
+  dialog.querySelector('[data-sp-list-close]').click();
+  assert(!dialog.open);
+  assert.equal(JSON.stringify(f.w.UI.save),before);
+ }finally{f.close();}
+});
+test('Sakura details tabs and independent background do not replace the native equip action',()=>{
+ const f=fixture();try{
+  const equip=f.root.querySelector('[data-v093-equip]');
+  const scene=f.root.querySelector('.sp-scene-image');
+  assert(scene);assert(!f.root.querySelector('.skin-art-v093').contains(scene));
+  f.root.querySelector('[data-sp-tab-button="weapon"]').click();
+  assert.equal(f.root.querySelector('.skin-details-v093').dataset.spTab,'weapon');
+  assert.equal(f.root.querySelector('.sp-summary-value').textContent,'Actual weapon');
+  assert.equal(f.root.querySelector('[data-v093-equip]'),equip);
+  assert(equip.disabled);
+ }finally{f.close();}
+});

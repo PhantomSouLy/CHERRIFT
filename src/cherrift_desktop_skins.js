@@ -26,7 +26,7 @@
       b.toggleAttribute('data-sp-filtered',filter!=='all'&&rarityOf(entry)!==filter);
     }
     for(const b of qa('[data-sp-filter]',root)){const active=b.dataset.spFilter===filter;b.setAttribute('aria-pressed',String(active));}
-    const select=q('.sp-rarity-select',root);if(select&&select.value!==filter)select.value=filter;
+    for(const select of qa('.sp-rarity-select',root))if(select.value!==filter)select.value=filter;
     const empty=q('.sp-empty',root);if(empty)empty.hidden=visibleButtons(root).length>0;
     for(const item of qa('[data-sp-pick]',root))item.hidden=filter!=='all'&&item.dataset.rarity!==filter;
     updateArrows(root,q('.skin-list-v093',root));
@@ -85,7 +85,7 @@
       for(const [key,label] of [['skin','Skin'],['weapon','Weapon'],['skill','Skill'],['effect','Effect']])button(tabs,'sp-tab',label,'spTabButton',key);
       const tools=make('div','sp-preview-tools',chrome);button(tools,'sp-round','＋','spZoom');button(tools,'sp-round','↗','spExpand');
       q('[data-sp-zoom]',tools).setAttribute('aria-label','Zoom');q('[data-sp-expand]',tools).setAttribute('aria-label','Expand artwork');
-      const dialog=make('dialog','sp-list-dialog',root);dialog.setAttribute('aria-label','Skin List');const title=make('h2','sp-dialog-title',dialog);title.textContent='Skin List';button(dialog,'sp-dialog-close','×','spListClose');make('div','sp-dialog-grid',dialog);
+      const dialog=make('dialog','sp-list-dialog',root);dialog.setAttribute('aria-label','Skin List');const title=make('h2','sp-dialog-title',dialog);title.textContent='Skin List';button(dialog,'sp-dialog-close','×','spListClose');const dialogFilter=select.cloneNode(true);dialogFilter.classList.add('sp-dialog-filter');dialogFilter.setAttribute('data-sp-owned','');dialog.append(dialogFilter);make('div','sp-dialog-grid',dialog);
 
       const back=make('button','sp-back',chrome);back.type='button';back.dataset.spBack='';back.innerHTML='<i aria-hidden="true">‹</i><span></span>';
       const atmosphere=make('div','sp-petals',chrome);atmosphere.setAttribute('aria-hidden','true');for(let i=0;i<12;i++){const petal=document.createElement('i');petal.style.setProperty('--i',i);atmosphere.append(petal);}
