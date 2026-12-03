@@ -53,12 +53,16 @@
     if (document.body?.classList.contains('is-playing') && !control.closest('#pauseModal,#settings,[role=dialog],dialog[open]')) return null;
     for (let node = control; node; node = node.parentElement) {
       if (node.hidden || node.classList.contains('hidden') || node.getAttribute('aria-hidden') === 'true') return null;
-      const style = getComputedStyle(node);
-      if (style.display === 'none' || style.visibility === 'hidden') return null;
+      // A trusted pointer click is already hit-tested by the browser.
+      // Avoid synchronously flushing style for every ancestor on a phone.
+      if (!document.documentElement.classList.contains('android-lobby-device')) {
+        const style = getComputedStyle(node);
+        if (style.display === 'none' || style.visibility === 'hidden') return null;
+      }
     }
     // A decorative ancestor may disable pointer events while its buttons
     // explicitly re-enable them. Hit testing follows the control's computed value.
-    if (getComputedStyle(control).pointerEvents === 'none') return null;
+    if (!document.documentElement.classList.contains('android-lobby-device') && getComputedStyle(control).pointerEvents === 'none') return null;
     return control;
   }
   function volume(kind) {

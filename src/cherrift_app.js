@@ -232,6 +232,33 @@ window.CHERRIFT_GEAR_REWORK = createGearProgression();
    */
   if (!window.__CHERRIFT_MENU_OBSERVER_GUARD__ && typeof window.MutationObserver === "function") {
     const NativeMutationObserver = window.MutationObserver;
+    const observedRoots = new WeakMap();
+    const isAndroid = () => document.documentElement.classList.contains("android-lobby-device");
+    const diagnostic = new URLSearchParams(location.search).get("perf") === "1";
+    const stats = diagnostic ? {callbacks:0, observerMs:0, skippedTabs:0} : null;
+    if (stats) {
+      // The HUD lives in a shadow root so diagnostic writes do not wake menu observers.
+      let label;
+      document.addEventListener("DOMContentLoaded", () => {
+        const host = document.createElement("aside");
+        host.style.cssText="position:fixed;top:2px;left:2px;z-index:2147483647;pointer-events:none";
+        const shadow=host.attachShadow({mode:"open"});
+        label=document.createElement("div");
+        label.style.cssText="white-space:pre-line;background:#171020;color:#fff;padding:6px 9px;border-radius:6px;font:11px monospace;max-width:90vw";
+        label.textContent="PERF 107 | Tap a button";
+        shadow.append(label);document.body.append(host);
+      },{once:true});
+      window.addEventListener("click", event => {
+        if (!event.isTrusted || !event.target.closest?.("button,a,select,[role=button]")) return;
+        const start=performance.now(),stamp=event.timeStamp;
+        const input=stamp>0&&stamp<=start?start-stamp:0;
+        const before={...stats};
+        const name=(event.target.closest("button,a,select,[role=button]").textContent||"").trim().replace(/\s+/g," ").slice(0,30);
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          if(label)label.textContent="PERF 107 | "+name+"\nInput queue "+Math.round(input)+" ms | 2 frames "+Math.round(performance.now()-start)+" ms\nObservers "+(stats.callbacks-before.callbacks)+" / "+Math.round(stats.observerMs-before.observerMs)+" ms | skipped "+(stats.skippedTabs-before.skippedTabs);
+        }));
+      },true);
+    }
     window.MutationObserver = class CherriftMenuMutationObserver extends NativeMutationObserver {
       constructor(callback) {
         let queued = false;
@@ -244,8 +271,17 @@ window.CHERRIFT_GEAR_REWORK = createGearProgression();
           // Identical text replacements do not require another decoration pass.
           {
             records = records.filter(record => {
-              if (record.type === 'attributes' && record.attributeName === 'class' &&
-                  record.oldValue !== null && record.oldValue === record.target.getAttribute('class')) return false;
+              if (record.type === 'attributes' && record.attributeName === 'class') {
+                const current=record.target.getAttribute('class');
+                if(record.oldValue!==null&&record.oldValue===current)return false;
+                // Local settings state must not wake whole-document decorators.
+                // Keep observers explicitly attached to the settings subtree.
+                if(isAndroid() && record.target.matches?.('[data-v060-settings],[data-v060-settings-page]') &&
+                   record.oldValue!==null && [...(observedRoots.get(observer)||[])].every(root=>root===document.body||root===document.documentElement||root===document.getElementById("app"))) {
+                  const rest=value=>String(value||"").split(/\s+/).filter(x=>x&&x!=="active").sort().join(" ");
+                  if(rest(record.oldValue)===rest(current)){if(stats)stats.skippedTabs++;return false;}
+                }
+              }
               if (record.type !== 'childList' || record.addedNodes.length !== 1 || record.removedNodes.length !== 1) return true;
               const added = record.addedNodes[0], removed = record.removedNodes[0];
               return added.nodeType !== 3 || removed.nodeType !== 3 || added.data !== removed.data;
@@ -263,7 +299,10 @@ window.CHERRIFT_GEAR_REWORK = createGearProgression();
             }
             const batch = pending;
             pending = [];
-            if (batch.length) callback(batch, observer);
+            if (batch.length) {
+              if(!stats)callback(batch,observer);
+              else{const start=performance.now();try{callback(batch,observer);}finally{stats.callbacks++;stats.observerMs+=performance.now()-start;}}
+            }
           });
         });
       }
@@ -271,7 +310,13 @@ window.CHERRIFT_GEAR_REWORK = createGearProgression();
         if (options?.attributes && options.attributeFilter?.includes("class") && options.attributeOldValue !== true) {
           options = {...options, attributeOldValue:true};
         }
+        if(!observedRoots.has(this))observedRoots.set(this,new Set());
+        observedRoots.get(this).add(target);
         return super.observe(target, options);
+      }
+      disconnect(){
+        observedRoots.delete(this);
+        return super.disconnect();
       }
     };
     window.__CHERRIFT_MENU_OBSERVER_GUARD__ = true;
@@ -10293,9 +10338,14 @@ function bindNavigation() {
 }
 
 function bindSettings() {
-  qa("[data-v060-settings]").forEach(button => {
-    button.addEventListener("click", () => selectSettingsTab(button.dataset.v060Settings));
-  });
+  const settingsRoot=id("settings");
+  if(settingsRoot&&!settingsRoot.dataset.settingsTabBound){
+    settingsRoot.dataset.settingsTabBound="1";
+    settingsRoot.addEventListener("click",event=>{
+      const button=event.target.closest?.("[data-v060-settings]");
+      if(button&&!button.disabled)selectSettingsTab(button.dataset.v060Settings);
+    });
+  }
 
   const bindSaved = (elementId, key, read = element => element.checked) => {
     const element = id(elementId);
@@ -10328,8 +10378,15 @@ function bindSettings() {
 }
 
 function selectSettingsTab(tab = "general") {
-  qa("[data-v060-settings]").forEach(button => button.classList.toggle("active", button.dataset.v060Settings === tab));
-  qa("[data-v060-settings-page]").forEach(page => page.classList.toggle("active", page.dataset.v060SettingsPage === tab));
+  const settings=id("settings");if(!settings)return;
+  for(const button of qa("[data-v060-settings]",settings)){
+    const active=button.dataset.v060Settings===tab;
+    if(button.classList.contains("active")!==active)button.classList.toggle("active",active);
+  }
+  for(const page of qa("[data-v060-settings-page]",settings)){
+    const active=page.dataset.v060SettingsPage===tab;
+    if(page.classList.contains("active")!==active)page.classList.toggle("active",active);
+  }
 }
 
 function syncSettings() {
@@ -10699,7 +10756,8 @@ function observeDynamicPanels() {
   const root = id("app") || document.body;
   const options = { childList: true, subtree: true };
   const observer = new MutationObserver(mutations => {
-    if (!mutations.some(mutation => mutation.type === "childList")) return;
+    const relevant="#gear,#libraryV0551";
+    if (!mutations.some(mutation=>mutation.target.closest?.(relevant)||Array.from(mutation.addedNodes).some(node=>node.matches?.(relevant)||node.querySelector?.(relevant)))) return;
     observer.disconnect();
     try {
       if (!id("gearCherryStableV060")) ensureGearPreview();
@@ -22506,7 +22564,7 @@ function refreshAll() {
   renderDesktopChrome();
 }
 function scheduleRefresh() {
-  if (runtime.refreshQueued) return;
+  if (document.documentElement.classList.contains("android-lobby-device") || runtime.refreshQueued) return;
   runtime.refreshQueued = true;
   requestAnimationFrame(() => {
     runtime.refreshQueued = false;
@@ -22515,6 +22573,8 @@ function scheduleRefresh() {
 }
 function installObserver() {
   if (runtime.observer || !document.body) return;
+  // This decorator owns desktop chrome only; never subscribe on Android.
+  if(document.documentElement.classList.contains("android-lobby-device"))return;
   runtime.observer = new MutationObserver(scheduleRefresh);
   runtime.observer.observe(document.body, {
     childList:true,
@@ -24464,17 +24524,6 @@ function themeCardMarkup(theme, save) {
     </article>`;
 }
 
-function selectV060SettingsTab(tabName) {
-  const settings = document.getElementById("settings");
-  if (!settings) return;
-  settings.querySelectorAll("[data-v060-settings]").forEach(button => {
-    button.classList.toggle("active", button.dataset.v060Settings === tabName);
-  });
-  settings.querySelectorAll("[data-v060-settings-page]").forEach(page => {
-    page.classList.toggle("active", page.dataset.v060SettingsPage === tabName);
-  });
-}
-
 function ensureV060SettingsPage(save = window.UI?.save) {
   const settings = document.getElementById("settings");
   const tabs = settings?.querySelector?.(".settings-tabs-v060");
@@ -24494,12 +24543,7 @@ function ensureV060SettingsPage(save = window.UI?.save) {
     tabs.insertBefore(tab, accountTab || null);
   } else {
     const label = tab.querySelector("b");
-    if (label) label.textContent = tabLabel;
-  }
-
-  if (!tab.dataset.themeSystemBound) {
-    tab.dataset.themeSystemBound = "true";
-    tab.addEventListener("click", () => selectV060SettingsTab("theme"));
+    if (label && label.textContent!==tabLabel) label.textContent = tabLabel;
   }
 
   let page = document.getElementById("themeSettingsPageV2");
@@ -24542,7 +24586,7 @@ function renderSettingsCard() {
   const v060Page = ensureV060SettingsPage(save);
   if (v060Page) {
     const language = preferredLanguage(save);
-    v060Page.innerHTML = `
+    const markup = `
       <header>
         <small>${language === "hu" ? "MEGJELENÉS" : "APPEARANCE"}</small>
         <h3>${language === "hu" ? "Menütéma" : "Menu theme"}</h3>
@@ -24551,7 +24595,12 @@ function renderSettingsCard() {
       <div class="theme-settings-card-v1 theme-settings-embedded-v2">
         ${themePickerMarkup(save)}
       </div>`;
-    bindThemeButtons(v060Page, save);
+    if(v060Page.__themeMarkup!==markup || v060Page.__themeSave!==save || !v060Page.querySelector(".theme-options-v1")){
+      v060Page.innerHTML=markup;
+      v060Page.__themeMarkup=markup;
+      v060Page.__themeSave=save;
+      bindThemeButtons(v060Page, save);
+    }
     return;
   }
 
@@ -25015,8 +25064,11 @@ function addInteractionFeedback() {
     pointers.set(event.pointerId, { x:event.clientX, y:event.clientY });
     const button = event.target.closest?.("button, [role='button']");
     if (!button || button.disabled) return;
-    button.classList.add("theme-click-pop");
-    window.setTimeout(() => button.classList.remove("theme-click-pop"), 220);
+    // Android press feedback is CSS :active, not a document-wide mutation.
+    if(!document.documentElement.classList.contains("android-lobby-device")){
+      button.classList.add("theme-click-pop");
+      window.setTimeout(() => button.classList.remove("theme-click-pop"), 220);
+    }
   }, true);
 
   document.addEventListener("pointerup", event => {
@@ -25031,7 +25083,7 @@ function addInteractionFeedback() {
     if (!window.__CHERRIFT_FIXPACK_095_READY__ && celebratoryAction && Math.hypot(event.clientX - start.x, event.clientY - start.y) <= 12) {
       createPetalBurst(event.clientX, event.clientY);
     }
-    requestAnimationFrame(scheduleDynamicPolish);
+    // A pointer release does not change application state.
   }, true);
   document.addEventListener("pointercancel", event => pointers.delete(event.pointerId), true);
 
@@ -25045,7 +25097,7 @@ function addInteractionFeedback() {
       uiPolishState.route = route;
       requestAnimationFrame(() => setMobileNavigationState(route));
     }
-    requestAnimationFrame(scheduleDynamicPolish);
+    if(mobileToggle||opener) scheduleDynamicPolish();
   }, true);
 
   document.addEventListener("keydown", event => {
@@ -25064,8 +25116,8 @@ function polishDynamicUi() {
   if (shown("profile") || shown("profileV082") || shown("profileBugfixV0941")) polishProfilePanel();
   if (shown("skins")) polishSkinSelector();
   removeHeaderExplanations();
-  ensurePerformanceSetting();
-  detectEconomyRoute();
+  if(shown("settings"))ensurePerformanceSetting();
+  if(shown("chests"))detectEconomyRoute();
   setMobileNavigationState(uiPolishState.route);
 }
 

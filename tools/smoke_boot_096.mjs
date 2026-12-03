@@ -1444,6 +1444,15 @@ try {
     assert.equal(await window.UI.game.start(),false,`${requested}: Guest preview cannot start reward-bearing gameplay`);
     assert.notEqual(window.UI.game.mode,"playing",`${requested}: online-only gameplay gate remains active`);
     assert.equal(window.UI.save.coins,coinsBeforePreview,`${requested}: preview gate never changes progression`);
+    window.UI.open("settings");
+    const settingsRoot=document.getElementById("settings");
+    for(const tab of ["general","audio","display","controls","theme","account","general"]){
+      const button=settingsRoot.querySelector('[data-v060-settings="'+tab+'"]');
+      assert.ok(button,"Settings tab "+tab+" exists");
+      button.click();
+      assert.equal(settingsRoot.querySelector('[data-v060-settings-page].active')?.dataset.v060SettingsPage,tab,"Settings tab changes synchronously: "+tab);
+    }
+    window.UI.open("menu");
     const canonicalNav = document.getElementById("globalMobileNavV052");
     const expectedNavLabels = ["Cherry", "Gear", "Home", "Gacha", "More"];
     const navLabels = () => Array.from(canonicalNav?.querySelectorAll(":scope > button > b") || [])
