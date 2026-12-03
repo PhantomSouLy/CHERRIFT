@@ -1,0 +1,231 @@
+:root, :root[data-crystal-quality="high"] {
+  --cc-popup-large: url("ui/cherry-crystal/high/popups/popup-large.webp");
+  --cc-popup-confirm: url("ui/cherry-crystal/high/popups/popup-confirm.webp");
+  --cc-popup-notice: url("ui/cherry-crystal/high/popups/popup-notice.webp");
+  --cc-button-primary: url("ui/cherry-crystal/high/buttons/button-primary.webp");
+  --cc-button-long-dark: url("ui/cherry-crystal/high/buttons/button-long-dark.webp");
+  --cc-button-long-blossom: url("ui/cherry-crystal/high/buttons/button-long-blossom.webp");
+  --cc-button-long-crystal: url("ui/cherry-crystal/high/buttons/button-long-crystal.webp");
+  --cc-banner-light: url("ui/cherry-crystal/high/banners/banner-light.webp");
+  --cc-banner-dark: url("ui/cherry-crystal/high/banners/banner-dark.webp");
+  --cc-button-side-shop: url("ui/cherry-crystal/high/buttons/button-side-shop.webp");
+  --cc-button-side-missions: url("ui/cherry-crystal/high/buttons/button-side-missions.webp");
+  --cc-button-side-events: url("ui/cherry-crystal/high/buttons/button-side-events.webp");
+  --cc-button-side-achievements: url("ui/cherry-crystal/high/buttons/button-side-achievements.webp");
+  --cc-tab-active: url("ui/cherry-crystal/high/buttons/tab-active.webp");
+  --cc-tab-inactive: url("ui/cherry-crystal/high/buttons/tab-inactive.webp");
+  --cc-pill-active: url("ui/cherry-crystal/high/buttons/pill-active.webp");
+  --cc-pill-inactive: url("ui/cherry-crystal/high/buttons/pill-inactive.webp");
+  --cc-button-confirm: url("ui/cherry-crystal/high/buttons/button-confirm.webp");
+  --cc-button-cancel: url("ui/cherry-crystal/high/buttons/button-cancel.webp");
+  --cc-icon-round-mail: url("ui/cherry-crystal/high/icons/icon-round-mail.webp");
+  --cc-icon-round-settings: url("ui/cherry-crystal/high/icons/icon-round-settings.webp");
+  --cc-icon-round-gift: url("ui/cherry-crystal/high/icons/icon-round-gift.webp");
+  --cc-icon-round-star: url("ui/cherry-crystal/high/icons/icon-round-star.webp");
+  --cc-icon-round-heart: url("ui/cherry-crystal/high/icons/icon-round-heart.webp");
+  --cc-icon-round-refresh: url("ui/cherry-crystal/high/icons/icon-round-refresh.webp");
+  --cc-icon-round-blossom: url("ui/cherry-crystal/high/icons/icon-round-blossom.webp");
+  --cc-icon-round-crystal: url("ui/cherry-crystal/high/icons/icon-round-crystal.webp");
+  --cc-icon-square-sword: url("ui/cherry-crystal/high/icons/icon-square-sword.webp");
+  --cc-icon-square-shield: url("ui/cherry-crystal/high/icons/icon-square-shield.webp");
+  --cc-icon-square-potion: url("ui/cherry-crystal/high/icons/icon-square-potion.webp");
+  --cc-icon-square-crown: url("ui/cherry-crystal/high/icons/icon-square-crown.webp");
+  --cc-icon-square-book: url("ui/cherry-crystal/high/icons/icon-square-book.webp");
+  --cc-icon-square-shop: url("ui/cherry-crystal/high/icons/icon-square-shop.webp");
+  --cc-icon-square-trophy: url("ui/cherry-crystal/high/icons/icon-square-trophy.webp");
+  --cc-icon-square-grid: url("ui/cherry-crystal/high/icons/icon-square-grid.webp");
+  --cc-nav-close: url("ui/cherry-crystal/high/navigation/nav-close.webp");
+  --cc-nav-back: url("ui/cherry-crystal/high/navigation/nav-back.webp");
+  --cc-nav-left: url("ui/cherry-crystal/high/navigation/nav-left.webp");
+  --cc-nav-right: url("ui/cherry-crystal/high/navigation/nav-right.webp");
+  --cc-nav-up: url("ui/cherry-crystal/high/navigation/nav-up.webp");
+  --cc-nav-down: url("ui/cherry-crystal/high/navigation/nav-down.webp");
+  --cc-nav-plus: url("ui/cherry-crystal/high/navigation/nav-plus.webp");
+  --cc-nav-minus: url("ui/cherry-crystal/high/navigation/nav-minus.webp");
+  --cc-nav-alert: url("ui/cherry-crystal/high/navigation/nav-alert.webp");
+  --cc-nav-dot-active: url("ui/cherry-crystal/high/navigation/nav-dot-active.webp");
+  --cc-nav-dot-inactive: url("ui/cherry-crystal/high/navigation/nav-dot-inactive.webp");
+  --cc-divider-blossom: url("ui/cherry-crystal/high/decorations/divider-blossom.webp");
+  --cc-divider-crystal: url("ui/cherry-crystal/high/decorations/divider-crystal.webp");
+  --cc-badge-new: url("ui/cherry-crystal/high/decorations/badge-new.webp");
+  --cc-scroll-track: url("ui/cherry-crystal/high/navigation/scroll-track.webp");
+  --cc-scroll-thumb: url("ui/cherry-crystal/high/navigation/scroll-thumb.webp");
+  --cc-scroll-track-vertical: url("ui/cherry-crystal/high/navigation/scroll-track-vertical.webp");
+  --cc-scroll-thumb-vertical: url("ui/cherry-crystal/high/navigation/scroll-thumb-vertical.webp");
+  --cc-frame-square: url("ui/cherry-crystal/high/buttons/frame-square.webp");
+  --cc-tooltip: var(--cc-button-cancel);
+  --cc-badge-counter: var(--cc-button-cancel);
+  --cc-icon-circle-empty: var(--cc-nav-dot-inactive);
+  --cc-icon-square-empty: var(--cc-frame-square);
+  --cc-title-banner: var(--cc-banner-light);
+}
+:root[data-crystal-quality="medium"] {
+  --cc-popup-large: url("ui/cherry-crystal/medium/popups/popup-large.webp");
+  --cc-popup-confirm: url("ui/cherry-crystal/medium/popups/popup-confirm.webp");
+  --cc-popup-notice: url("ui/cherry-crystal/medium/popups/popup-notice.webp");
+  --cc-button-primary: url("ui/cherry-crystal/medium/buttons/button-primary.webp");
+  --cc-button-long-dark: url("ui/cherry-crystal/medium/buttons/button-long-dark.webp");
+  --cc-button-long-blossom: url("ui/cherry-crystal/medium/buttons/button-long-blossom.webp");
+  --cc-button-long-crystal: url("ui/cherry-crystal/medium/buttons/button-long-crystal.webp");
+  --cc-banner-light: url("ui/cherry-crystal/medium/banners/banner-light.webp");
+  --cc-banner-dark: url("ui/cherry-crystal/medium/banners/banner-dark.webp");
+  --cc-button-side-shop: url("ui/cherry-crystal/medium/buttons/button-side-shop.webp");
+  --cc-button-side-missions: url("ui/cherry-crystal/medium/buttons/button-side-missions.webp");
+  --cc-button-side-events: url("ui/cherry-crystal/medium/buttons/button-side-events.webp");
+  --cc-button-side-achievements: url("ui/cherry-crystal/medium/buttons/button-side-achievements.webp");
+  --cc-tab-active: url("ui/cherry-crystal/medium/buttons/tab-active.webp");
+  --cc-tab-inactive: url("ui/cherry-crystal/medium/buttons/tab-inactive.webp");
+  --cc-pill-active: url("ui/cherry-crystal/medium/buttons/pill-active.webp");
+  --cc-pill-inactive: url("ui/cherry-crystal/medium/buttons/pill-inactive.webp");
+  --cc-button-confirm: url("ui/cherry-crystal/medium/buttons/button-confirm.webp");
+  --cc-button-cancel: url("ui/cherry-crystal/medium/buttons/button-cancel.webp");
+  --cc-icon-round-mail: url("ui/cherry-crystal/medium/icons/icon-round-mail.webp");
+  --cc-icon-round-settings: url("ui/cherry-crystal/medium/icons/icon-round-settings.webp");
+  --cc-icon-round-gift: url("ui/cherry-crystal/medium/icons/icon-round-gift.webp");
+  --cc-icon-round-star: url("ui/cherry-crystal/medium/icons/icon-round-star.webp");
+  --cc-icon-round-heart: url("ui/cherry-crystal/medium/icons/icon-round-heart.webp");
+  --cc-icon-round-refresh: url("ui/cherry-crystal/medium/icons/icon-round-refresh.webp");
+  --cc-icon-round-blossom: url("ui/cherry-crystal/medium/icons/icon-round-blossom.webp");
+  --cc-icon-round-crystal: url("ui/cherry-crystal/medium/icons/icon-round-crystal.webp");
+  --cc-icon-square-sword: url("ui/cherry-crystal/medium/icons/icon-square-sword.webp");
+  --cc-icon-square-shield: url("ui/cherry-crystal/medium/icons/icon-square-shield.webp");
+  --cc-icon-square-potion: url("ui/cherry-crystal/medium/icons/icon-square-potion.webp");
+  --cc-icon-square-crown: url("ui/cherry-crystal/medium/icons/icon-square-crown.webp");
+  --cc-icon-square-book: url("ui/cherry-crystal/medium/icons/icon-square-book.webp");
+  --cc-icon-square-shop: url("ui/cherry-crystal/medium/icons/icon-square-shop.webp");
+  --cc-icon-square-trophy: url("ui/cherry-crystal/medium/icons/icon-square-trophy.webp");
+  --cc-icon-square-grid: url("ui/cherry-crystal/medium/icons/icon-square-grid.webp");
+  --cc-nav-close: url("ui/cherry-crystal/medium/navigation/nav-close.webp");
+  --cc-nav-back: url("ui/cherry-crystal/medium/navigation/nav-back.webp");
+  --cc-nav-left: url("ui/cherry-crystal/medium/navigation/nav-left.webp");
+  --cc-nav-right: url("ui/cherry-crystal/medium/navigation/nav-right.webp");
+  --cc-nav-up: url("ui/cherry-crystal/medium/navigation/nav-up.webp");
+  --cc-nav-down: url("ui/cherry-crystal/medium/navigation/nav-down.webp");
+  --cc-nav-plus: url("ui/cherry-crystal/medium/navigation/nav-plus.webp");
+  --cc-nav-minus: url("ui/cherry-crystal/medium/navigation/nav-minus.webp");
+  --cc-nav-alert: url("ui/cherry-crystal/medium/navigation/nav-alert.webp");
+  --cc-nav-dot-active: url("ui/cherry-crystal/medium/navigation/nav-dot-active.webp");
+  --cc-nav-dot-inactive: url("ui/cherry-crystal/medium/navigation/nav-dot-inactive.webp");
+  --cc-divider-blossom: url("ui/cherry-crystal/medium/decorations/divider-blossom.webp");
+  --cc-divider-crystal: url("ui/cherry-crystal/medium/decorations/divider-crystal.webp");
+  --cc-badge-new: url("ui/cherry-crystal/medium/decorations/badge-new.webp");
+  --cc-scroll-track: url("ui/cherry-crystal/medium/navigation/scroll-track.webp");
+  --cc-scroll-thumb: url("ui/cherry-crystal/medium/navigation/scroll-thumb.webp");
+  --cc-scroll-track-vertical: url("ui/cherry-crystal/medium/navigation/scroll-track-vertical.webp");
+  --cc-scroll-thumb-vertical: url("ui/cherry-crystal/medium/navigation/scroll-thumb-vertical.webp");
+  --cc-frame-square: url("ui/cherry-crystal/medium/buttons/frame-square.webp");
+  --cc-tooltip: var(--cc-button-cancel);
+  --cc-badge-counter: var(--cc-button-cancel);
+  --cc-icon-circle-empty: var(--cc-nav-dot-inactive);
+  --cc-icon-square-empty: var(--cc-frame-square);
+  --cc-title-banner: var(--cc-banner-light);
+}
+:root[data-crystal-quality="low"] {
+  --cc-popup-large: url("ui/cherry-crystal/low/popups/popup-large.webp");
+  --cc-popup-confirm: url("ui/cherry-crystal/low/popups/popup-confirm.webp");
+  --cc-popup-notice: url("ui/cherry-crystal/low/popups/popup-notice.webp");
+  --cc-button-primary: url("ui/cherry-crystal/low/buttons/button-primary.webp");
+  --cc-button-long-dark: url("ui/cherry-crystal/low/buttons/button-long-dark.webp");
+  --cc-button-long-blossom: url("ui/cherry-crystal/low/buttons/button-long-blossom.webp");
+  --cc-button-long-crystal: url("ui/cherry-crystal/low/buttons/button-long-crystal.webp");
+  --cc-banner-light: url("ui/cherry-crystal/low/banners/banner-light.webp");
+  --cc-banner-dark: url("ui/cherry-crystal/low/banners/banner-dark.webp");
+  --cc-button-side-shop: url("ui/cherry-crystal/low/buttons/button-side-shop.webp");
+  --cc-button-side-missions: url("ui/cherry-crystal/low/buttons/button-side-missions.webp");
+  --cc-button-side-events: url("ui/cherry-crystal/low/buttons/button-side-events.webp");
+  --cc-button-side-achievements: url("ui/cherry-crystal/low/buttons/button-side-achievements.webp");
+  --cc-tab-active: url("ui/cherry-crystal/low/buttons/tab-active.webp");
+  --cc-tab-inactive: url("ui/cherry-crystal/low/buttons/tab-inactive.webp");
+  --cc-pill-active: url("ui/cherry-crystal/low/buttons/pill-active.webp");
+  --cc-pill-inactive: url("ui/cherry-crystal/low/buttons/pill-inactive.webp");
+  --cc-button-confirm: url("ui/cherry-crystal/low/buttons/button-confirm.webp");
+  --cc-button-cancel: url("ui/cherry-crystal/low/buttons/button-cancel.webp");
+  --cc-icon-round-mail: url("ui/cherry-crystal/low/icons/icon-round-mail.webp");
+  --cc-icon-round-settings: url("ui/cherry-crystal/low/icons/icon-round-settings.webp");
+  --cc-icon-round-gift: url("ui/cherry-crystal/low/icons/icon-round-gift.webp");
+  --cc-icon-round-star: url("ui/cherry-crystal/low/icons/icon-round-star.webp");
+  --cc-icon-round-heart: url("ui/cherry-crystal/low/icons/icon-round-heart.webp");
+  --cc-icon-round-refresh: url("ui/cherry-crystal/low/icons/icon-round-refresh.webp");
+  --cc-icon-round-blossom: url("ui/cherry-crystal/low/icons/icon-round-blossom.webp");
+  --cc-icon-round-crystal: url("ui/cherry-crystal/low/icons/icon-round-crystal.webp");
+  --cc-icon-square-sword: url("ui/cherry-crystal/low/icons/icon-square-sword.webp");
+  --cc-icon-square-shield: url("ui/cherry-crystal/low/icons/icon-square-shield.webp");
+  --cc-icon-square-potion: url("ui/cherry-crystal/low/icons/icon-square-potion.webp");
+  --cc-icon-square-crown: url("ui/cherry-crystal/low/icons/icon-square-crown.webp");
+  --cc-icon-square-book: url("ui/cherry-crystal/low/icons/icon-square-book.webp");
+  --cc-icon-square-shop: url("ui/cherry-crystal/low/icons/icon-square-shop.webp");
+  --cc-icon-square-trophy: url("ui/cherry-crystal/low/icons/icon-square-trophy.webp");
+  --cc-icon-square-grid: url("ui/cherry-crystal/low/icons/icon-square-grid.webp");
+  --cc-nav-close: url("ui/cherry-crystal/low/navigation/nav-close.webp");
+  --cc-nav-back: url("ui/cherry-crystal/low/navigation/nav-back.webp");
+  --cc-nav-left: url("ui/cherry-crystal/low/navigation/nav-left.webp");
+  --cc-nav-right: url("ui/cherry-crystal/low/navigation/nav-right.webp");
+  --cc-nav-up: url("ui/cherry-crystal/low/navigation/nav-up.webp");
+  --cc-nav-down: url("ui/cherry-crystal/low/navigation/nav-down.webp");
+  --cc-nav-plus: url("ui/cherry-crystal/low/navigation/nav-plus.webp");
+  --cc-nav-minus: url("ui/cherry-crystal/low/navigation/nav-minus.webp");
+  --cc-nav-alert: url("ui/cherry-crystal/low/navigation/nav-alert.webp");
+  --cc-nav-dot-active: url("ui/cherry-crystal/low/navigation/nav-dot-active.webp");
+  --cc-nav-dot-inactive: url("ui/cherry-crystal/low/navigation/nav-dot-inactive.webp");
+  --cc-divider-blossom: url("ui/cherry-crystal/low/decorations/divider-blossom.webp");
+  --cc-divider-crystal: url("ui/cherry-crystal/low/decorations/divider-crystal.webp");
+  --cc-badge-new: url("ui/cherry-crystal/low/decorations/badge-new.webp");
+  --cc-scroll-track: url("ui/cherry-crystal/low/navigation/scroll-track.webp");
+  --cc-scroll-thumb: url("ui/cherry-crystal/low/navigation/scroll-thumb.webp");
+  --cc-scroll-track-vertical: url("ui/cherry-crystal/low/navigation/scroll-track-vertical.webp");
+  --cc-scroll-thumb-vertical: url("ui/cherry-crystal/low/navigation/scroll-thumb-vertical.webp");
+  --cc-frame-square: url("ui/cherry-crystal/low/buttons/frame-square.webp");
+  --cc-tooltip: var(--cc-button-cancel);
+  --cc-badge-counter: var(--cc-button-cancel);
+  --cc-icon-circle-empty: var(--cc-nav-dot-inactive);
+  --cc-icon-square-empty: var(--cc-frame-square);
+  --cc-title-banner: var(--cc-banner-light);
+}
+
+/* Opt-in classes: no global overrides to legacy screens. */
+.cc-art { background: var(--cc-art, var(--cc-button-cancel)) center / 100% 100% no-repeat; }
+.cc-button { box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; gap:.4em; border:0; border-radius:0; min-height:44px; min-width:44px; padding:.55em 1.4em; color:#fff1fa; font:700 clamp(14px,2.2vw,20px)/1.15 Georgia,serif; text-shadow:0 1px 3px #210e20; text-align:center; cursor:pointer; touch-action:manipulation; background-color:transparent; transition:transform 150ms ease, filter 150ms ease; }
+.cc-button[data-crystal-variant="primary"] { padding-left:25%; color:#fff; }
+.cc-button[data-crystal-variant="side"] { padding-left:35%; }
+.cc-button[data-crystal-variant="icon"] { width:48px; height:48px; padding:0; flex:none; }
+.cc-button[data-crystal-variant="tab"] { min-width:88px; padding-inline:1.6em; }
+.cc-button[data-crystal-variant="tab"][aria-selected="true"] { padding-top:1em; }
+.cc-button:active:not(:disabled) { transform:scale(.97); }
+.cc-button:disabled { opacity:.48; cursor:not-allowed; }
+.cc-button:focus-visible, .cc-hit:focus-visible { outline:2px solid #fff3fa; outline-offset:3px; }
+@media (hover:hover) { .cc-button:hover:not(:disabled) { filter:brightness(1.13); } }
+:root[data-crystal-quality="low"] .cc-button { transition:none; }
+:root[data-crystal-quality="low"] .cc-button:hover { filter:none; }
+@media (prefers-reduced-motion:reduce) { .cc-button { transition:none; } .cc-button:active:not(:disabled) { transform:none; } }
+.cc-banner { display:grid; place-items:center; min-height:48px; padding:0 20%; text-align:center; color:#2c1029; font:700 clamp(17px,3vw,26px)/1.1 Georgia,serif; background:var(--cc-banner-light) center/100% 100% no-repeat; }
+.cc-badge,.cc-tooltip { display:inline-flex; align-items:center; gap:.4em; color:#fff1fa; padding:.55em 1.1em; background:var(--cc-button-cancel) center/100% 100% no-repeat; }
+.cc-tooltip { max-width:min(320px,90vw); position:relative; padding:.8em 1.3em; }
+.cc-tooltip::after { content:""; position:absolute; bottom:-5px; left:50%; width:9px; height:9px; border-right:1px solid #fa8ac8; border-bottom:1px solid #fa8ac8; transform:rotate(45deg); background:#39102e; }
+.cc-divider { display:block; width:100%; height:24px; background:var(--cc-divider-crystal) center/100% 100% no-repeat; }
+.cc-scroll { overflow:auto; scrollbar-width:auto; scrollbar-color:#f87cc7 #35122c; }
+.cc-scroll::-webkit-scrollbar { width:12px; height:12px; }
+.cc-scroll::-webkit-scrollbar-track { background:var(--cc-scroll-track-vertical) center/100% 100% no-repeat; }
+.cc-scroll::-webkit-scrollbar-track:horizontal { background-image:var(--cc-scroll-track); }
+.cc-scroll::-webkit-scrollbar-thumb { background:var(--cc-scroll-thumb-vertical) center/100% 100% no-repeat; min-height:30px; border-radius:8px; }
+.cc-scroll::-webkit-scrollbar-thumb:horizontal { background-image:var(--cc-scroll-thumb); min-width:30px; }
+.cc-range { appearance:none; -webkit-appearance:none; width:100%; min-height:44px; background:transparent; cursor:pointer; }
+.cc-range::-webkit-slider-runnable-track { height:14px; background:var(--cc-scroll-track) center/100% 100% no-repeat; }
+.cc-range::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; width:34px; height:20px; margin-top:-3px; background:var(--cc-scroll-thumb) center/100% 100% no-repeat; }
+.cc-range::-moz-range-track { height:14px; background:var(--cc-scroll-track) center/100% 100% no-repeat; }
+.cc-range::-moz-range-thumb { width:34px; height:20px; border:0; background:var(--cc-scroll-thumb) center/100% 100% no-repeat; }
+.cc-dialog { --cc-dw:min(850px,94vw,calc(85dvh * 2.2)); width:var(--cc-dw); max-width:none; max-height:90dvh; padding:0; margin:auto; border:0; background:transparent; color:#fff0fa; overflow:visible; }
+.cc-dialog::backdrop { background:#10091ed4; }
+.cc-dialog-frame { width:100%; position:relative; background:var(--cc-art) center/100% 100% no-repeat; aspect-ratio:var(--cc-ratio); }
+.cc-dialog-title { position:absolute; inset:var(--cc-title-box); margin:0; display:grid; place-items:center; text-align:center; font:700 clamp(13px,2.8vw,25px)/1.1 Georgia,serif; overflow:hidden; padding:0 3%; text-shadow:0 1px 3px #431132; }
+.cc-dialog-body { position:absolute; inset:var(--cc-body-box); padding:3px 4px; overflow:auto; overscroll-behavior:contain; font:clamp(12px,2.4vw,18px)/1.4 system-ui,sans-serif; text-align:center; }
+.cc-hit { position:absolute; inset:var(--cc-hit-box); background:transparent; border:0; color:#fff; font:700 clamp(11px,2vw,19px)/1 Georgia,serif; text-shadow:0 1px 3px #40132c; cursor:pointer; padding:0; touch-action:manipulation; }
+.cc-hit:hover { filter:brightness(1.12); }
+.cc-dialog[data-crystal-type="confirm"] { --cc-dw:min(610px,94vw,calc(85dvh * 1.45)); }
+.cc-dialog[data-crystal-type="notice"] { --cc-dw:min(530px,94vw,calc(85dvh * 1.25)); }
+.cc-dialog[data-crystal-type="large"] { --cc-ratio:1261/573; --cc-title-box:18% 29% 69% 29%; --cc-body-box:34% 10% 12% 10%; }
+.cc-dialog[data-crystal-type="confirm"] { --cc-ratio:722/496; --cc-title-box:19% 23% 68% 23%; --cc-body-box:34% 11% 32% 11%; }
+.cc-dialog[data-crystal-type="notice"] { --cc-ratio:552/440; --cc-title-box:17% 22% 69% 22%; --cc-body-box:33% 10% 32% 10%; }
+/* Enlarge small hit targets without changing the visual asset. */
+.cc-hit::before { content:""; position:absolute; inset:0; min-width:44px; min-height:44px; left:50%; top:50%; transform:translate(-50%,-50%); }
+@media (max-width:520px) { .cc-button[data-crystal-variant="icon"] { width:44px; height:44px; } .cc-dialog[data-crystal-type="large"] { --cc-body-box:35% 9% 12% 9%; } }
+@supports selector(::-webkit-scrollbar) { .cc-scroll { scrollbar-color:auto; } }
