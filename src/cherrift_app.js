@@ -245,7 +245,7 @@ window.CHERRIFT_GEAR_REWORK = createGearProgression();
         const shadow=host.attachShadow({mode:"open"});
         label=document.createElement("div");
         label.style.cssText="white-space:pre-line;background:#171020;color:#fff;padding:6px 9px;border-radius:6px;font:11px monospace;max-width:90vw";
-        label.textContent="PERF 107 | Tap a button";
+        label.textContent="PERF 108 | Tap a button";
         shadow.append(label);document.body.append(host);
       },{once:true});
       window.addEventListener("click", event => {
@@ -255,7 +255,7 @@ window.CHERRIFT_GEAR_REWORK = createGearProgression();
         const before={...stats};
         const name=(event.target.closest("button,a,select,[role=button]").textContent||"").trim().replace(/\s+/g," ").slice(0,30);
         requestAnimationFrame(()=>requestAnimationFrame(()=>{
-          if(label)label.textContent="PERF 107 | "+name+"\nInput queue "+Math.round(input)+" ms | 2 frames "+Math.round(performance.now()-start)+" ms\nObservers "+(stats.callbacks-before.callbacks)+" / "+Math.round(stats.observerMs-before.observerMs)+" ms | skipped "+(stats.skippedTabs-before.skippedTabs);
+          if(label)label.textContent="PERF 108 | "+name+"\nInput queue "+Math.round(input)+" ms | 2 frames "+Math.round(performance.now()-start)+" ms\nObservers "+(stats.callbacks-before.callbacks)+" / "+Math.round(stats.observerMs-before.observerMs)+" ms | skipped "+(stats.skippedTabs-before.skippedTabs);
         }));
       },true);
     }
@@ -16387,9 +16387,13 @@ function forcePanel(panelId) {
 function patchNavigation() {
   if (!window.UI || UI.__v084Navigation) return;
   const previousOpen = UI.open.bind(UI);
+  let navigationGeneration = 0;
   UI.open = function openV084(panel, ...args) {
+    const generation = ++navigationGeneration;
     const result = previousOpen(panel, ...args);
     requestAnimationFrame(() => {
+      // A newer route owns the UI; never let a deferred legacy route reopen it.
+      if (generation !== navigationGeneration) return;
       if (panel === "menu") {
         hideCustomPanelsExcept();
         id("menu")?.classList.remove("hidden");
@@ -16764,9 +16768,9 @@ function bindEvents() {
   if(document.documentElement.dataset.v084Events)return;document.documentElement.dataset.v084Events="1";
   document.addEventListener("click",event=>{
     const settings=event.target.closest?.('[data-v082-open="settings"],.rail-settings-v060,[data-v060-open="settings"]');
-    if(settings){event.preventDefault();UI.open("settings");requestAnimationFrame(()=>forcePanel("settings"));return;}
+    if(settings){event.preventDefault();UI.open("settings");return;}
     const weeklyBack=event.target.closest?.('#weeklyV082 [data-v082-open="menu"],#weeklyV082 .back');
-    if(weeklyBack){event.preventDefault();hideCustomPanelsExcept();UI.open("menu");requestAnimationFrame(()=>id("menu")?.classList.remove("hidden"));return;}
+    if(weeklyBack){event.preventDefault();UI.open("menu");return;}
     const category=event.target.closest?.("[data-v084-bag-category]");if(category){state.bagCategory=category.dataset.v084BagCategory;renderBagInventory();return;}
     const item=event.target.closest?.("[data-v084-bag-item]");if(item){state.bagSelected=item.dataset.v084BagItem;renderBagInventory();return;}
     const use=event.target.closest?.("[data-v084-bag-use]");if(use){window.CHERRIFT_V080?.activateFood?.(use.dataset.v084BagUse);requestAnimationFrame(renderBagInventory);return;}
