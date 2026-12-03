@@ -75,7 +75,10 @@
   function back(){if(exit)return;const root=q('#gachaChestOnlyV12');if(visible(q('#gcoModal',root))){q('[data-gco-back]',root)?.click();return;}
     animate(root,[{opacity:1},{opacity:0,transform:'translate3d(-20px,0,0)'}],160);exit=setTimeout(()=>{exit=0;if(desktop()&&visible(root))q('[data-gco-back]',root)?.click();sync();window.CHERRIFT_DESKTOP_MENU?.sync?.();},reduced()?0:160);
   }
-  function start(){if(started)return;const app=q('#app');if(!app)return;started=true;new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('[data-bs-owned]')&&(r.type==='childList'||r.target===app||r.target===q('#gachaChestOnlyV12')||r.target===q('#gcoModal'))))schedule();}).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});sync();}
+  function start(){
+    // Android has its own presentation; no PC-only DOM observer on phones.
+    if (document.documentElement.classList.contains('android-lobby-device')) return;
+    if(started)return;const app=q('#app');if(!app)return;started=true;new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('[data-bs-owned]')&&(r.type==='childList'||r.target===app||r.target===q('#gachaChestOnlyV12')||r.target===q('#gcoModal'))))schedule();}).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});sync();}
   document.addEventListener('click',event=>{
     if(!active||!desktop())return;const b=event.target.closest('button');if(!b)return;
     if(b.dataset.gcoTier)focusTier=b.dataset.gcoTier;if(b.dataset.gcoOpen)focusAction=b.dataset.gcoOpen;

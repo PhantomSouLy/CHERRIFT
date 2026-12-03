@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const desktop = () => matchMedia('(min-width:821px)').matches &&
+  const desktop = () => !document.documentElement.classList.contains('android-lobby-device') && matchMedia('(min-width:821px)').matches &&
     !((navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches) && innerHeight <= 600);
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const menuQuality = () => {
@@ -169,7 +169,7 @@
     }
   }
   function start() {
-    if(observer) return;
+    if(observer || document.documentElement.classList.contains('android-lobby-device')) return;
     observer=new MutationObserver(records=>{if(records.some(r=>r.target===$('app') || r.target.parentElement===$('app')))queue();});
     if($('app'))observer.observe($('app'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
     sync();

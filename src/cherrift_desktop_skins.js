@@ -134,6 +134,9 @@
     state.exit=setTimeout(()=>{state.exit=0;a?.cancel();if(!desktop())return;window.UI?.open?.('menu');sync();},reduced()?0:160);
   }
   function start(){
+    // Android has its own presentation; no PC-only DOM observer on phones.
+    if (document.documentElement.classList.contains('android-lobby-device')) return;
+    
     if(state.started)return;state.started=true;
     new MutationObserver(records=>{if(records.some(r=>r.target===$('skins') || r.target===$('app') || r.target.parentElement===$('app')))schedule();}).observe($('app'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
     const top=q('#crystalDesktopMenu>.crystal-topbar');if(top)new MutationObserver(schedule).observe(top,{childList:true,characterData:true,subtree:true});

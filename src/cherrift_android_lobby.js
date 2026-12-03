@@ -58,6 +58,8 @@
   let profileSignature = '';
   let lastQuality = '';
   let lastLanguage = '';
+  let formatLanguage = '', formatter, exact;
+  const observedPanels = new WeakSet();
   let wasVisible = false;
   const observedSources = new WeakSet();
   const values = new Map(Array.from(root.querySelectorAll('[data-android-value]'),
@@ -120,8 +122,11 @@
     refreshLabels(language);
     refreshProfile();
 
-    const formatter = new Intl.NumberFormat(language, {notation: 'compact', maximumFractionDigits: 1});
-    const exact = new Intl.NumberFormat(language);
+    if (formatLanguage !== language) {
+      formatLanguage = language;
+      formatter = new Intl.NumberFormat(language, {notation: 'compact', maximumFractionDigits: 1});
+      exact = new Intl.NumberFormat(language);
+    }
     const wallet = {
       coins: save.coins,
       gems: save.blossomGems ?? save.bloomGems,
@@ -190,19 +195,10 @@
     const button = event.target.closest('button[data-android-route]');
     if (!button || button.disabled || pending || !wasVisible) return;
     const route = button.dataset.androidRoute;
-    if (route === 'closeUpdates' || reduced.matches) {
-      openRoute(route);
-      queue();
-      return;
-    }
-    pressed = button;
-    pressed.classList.add('android-pressed');
-    pending = setTimeout(() => {
-      clearPress();
-      routeFocus = button;
-      openRoute(route);
-      queue();
-    }, lastQuality === 'low' ? 65 : 115);
+    // Native routing must not wait for a decorative press animation.
+    routeFocus = route === 'closeUpdates' ? null : button;
+    openRoute(route);
+    queue();
   });
 
   hero.addEventListener('pointerdown', event => {
@@ -247,7 +243,7 @@
       routeFocus.focus({preventScroll: true});
       routeFocus = null;
     }
-    if (!visible) {
+    if (!visible && wasVisible) {
       clearPress();
       resetDrag();
       if (dialog.open) dialog.close();
@@ -271,13 +267,22 @@
   }
 
   const sourceObserver = new MutationObserver(queue);
-  const shellObserver = new MutationObserver(records => {
-    if (records.some(({target}) => target === document.body || target === app || target.parentElement === app)) queue();
+  const shellObserver = new MutationObserver(() => {
+    observePanels();
+    queue();
   });
+  function observePanels() {
+    for (const panel of app.children) {
+      if (observedPanels.has(panel)) continue;
+      observedPanels.add(panel);
+      shellObserver.observe(panel, {attributes: true, attributeFilter: ['class']});
+    }
+  }
 
   document.documentElement.classList.add('android-lobby-device');
   shellObserver.observe(document.body, {childList: true, attributes: true, attributeFilter: ['class']});
-  shellObserver.observe(app, {childList: true, attributes: true, attributeFilter: ['class'], subtree: true});
+  shellObserver.observe(app, {childList: true, attributes: true, attributeFilter: ['class']});
+  observePanels();
   for (const event of ['cherrift:runtime-clean-ready', 'cherrift:boot-ready', 'cherrift:savechange',
     'cherrift:economychange', 'cherrift:languagechange', 'cherrift:prebeta-ready',
     'cherrift:prebeta-event-ready', 'cherrift:eventchange', 'resize']) {

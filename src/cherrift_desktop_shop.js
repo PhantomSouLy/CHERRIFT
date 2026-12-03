@@ -96,6 +96,9 @@
     }
   }, true);
   function start() {
+    // Android has its own presentation; no PC-only DOM observer on phones.
+    if (document.documentElement.classList.contains('android-lobby-device')) return;
+    
     if (started || !q('#app')) return; started = true;
     new MutationObserver(records => {
       if (records.some(r => !r.target.closest?.('[data-be-owned]'))) schedule();

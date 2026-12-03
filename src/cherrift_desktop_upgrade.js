@@ -103,7 +103,10 @@
     finally{state.pending=false;state.signature='';schedule();}
   }
   function back(){if(state.exit||state.pending)return;const root=q('#playerUpgrade');animate(root,[{opacity:1},{opacity:0,transform:'translate3d(-20px,0,0)'}],160);state.exit=setTimeout(()=>{state.exit=0;if(desktop()&&visible(root))window.UI?.open?.('menu');sync();window.CHERRIFT_DESKTOP_MENU?.sync?.();},reduced()?0:160);}
-  function start(){if(state.started)return;const app=q('#app');if(!app)return;state.started=true;new MutationObserver(records=>{if(!state.reading&&records.some(r=>!r.target.closest?.('[data-cc-owned]')&&(r.type==='childList'||r.target===q('#playerUpgrade')||r.target===app)))schedule();}).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});sync();}
+  function start(){
+    // Android has its own presentation; no PC-only DOM observer on phones.
+    if (document.documentElement.classList.contains('android-lobby-device')) return;
+    if(state.started)return;const app=q('#app');if(!app)return;state.started=true;new MutationObserver(records=>{if(!state.reading&&records.some(r=>!r.target.closest?.('[data-cc-owned]')&&(r.type==='childList'||r.target===q('#playerUpgrade')||r.target===app)))schedule();}).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});sync();}
   document.addEventListener('click',event=>{
     if(!state.active||!desktop()||state.reading)return;const b=event.target.closest('button');if(!b)return;
     if(b.dataset.ccSelect){state.selected=b.dataset.ccSelect;sync();}

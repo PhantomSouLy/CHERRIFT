@@ -113,6 +113,9 @@
     state.exit = setTimeout(() => { state.exit = 0; if (!desktop() || !visible(root)) return; window.UI?.open?.('menu'); sync(); window.CHERRIFT_DESKTOP_MENU?.sync?.(); }, reduced() ? 0 : 150);
   }
   function start() {
+    // Android has its own presentation; no PC-only DOM observer on phones.
+    if (document.documentElement.classList.contains('android-lobby-device')) return;
+    
     if (state.started || !q('#app')) return; state.started = true;
     new MutationObserver(records => { if (records.some(r => !r.target.closest?.('[data-cp-owned]') && (r.target === q('#app') || r.target.parentElement === q('#app') || r.target.closest?.('#profileBugfixV0941,.bf-modal,.prebeta-frame-modal') || (r.target === document.body && r.type === 'childList')))) schedule(); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'disabled'] }); sync();
   }

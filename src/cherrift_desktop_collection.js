@@ -236,6 +236,9 @@
   let hover = 0;
   document.addEventListener('pointerover', event => { if (!state.active || !desktop()) return; const b = event.target.closest('#libraryV0551 button'); if (b && !b.disabled && !b.contains(event.relatedTarget) && performance.now() - hover > 100) { hover = performance.now(); if(!window.CHERRIFT_MENU_AUDIO)window.CHERRIFT_V060?.playClickSound?.(); } }, { passive: true });
   function start() {
+    // Android has its own presentation; no PC-only DOM observer on phones.
+    if (document.documentElement.classList.contains('android-lobby-device')) return;
+    
     if (state.started || !q('#app')) return; state.started = true;
     new MutationObserver(records => { if (records.some(r => !r.target.closest?.('[data-rg-owned]') && (r.target === document.body || r.target === q('#app') || r.target.parentElement === q('#app') || r.target.closest?.('#libraryV0551,#collectionModalV084')))) schedule(); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'disabled'] }); sync();
   }

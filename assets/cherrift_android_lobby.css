@@ -418,3 +418,15 @@
     transform: none !important;
   }
 }
+
+/* On phones, avoid replaying a cascade of entrance animations on every return. */
+.android-lobby-open .android-lobby .android-actions > * {
+  animation:none!important;
+}
+.android-lobby-open .android-lobby[data-quality="low"] .android-update-dialog[open] {
+  animation:none!important;
+}
+.android-lobby[data-quality="low"] .android-hero,
+.android-lobby[data-quality="low"] .android-hero * {
+  transition:none!important;
+}

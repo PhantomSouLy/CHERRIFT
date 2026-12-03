@@ -135,6 +135,9 @@
   }, { passive: true });
   document.addEventListener('scroll', event => { if (state.active && event.target === state.list) state.scroll = state.list.scrollTop; }, true);
   function start() {
+    // Android has its own presentation; no PC-only DOM observer on phones.
+    if (document.documentElement.classList.contains('android-lobby-device')) return;
+    
     if (state.started || !q('#app')) return; state.started = true;
     new MutationObserver(records => { if (records.some(r => !r.target.closest?.('[data-cm-owned]') && (r.target === q('#app') || r.target.parentElement === q('#app') || r.target.closest?.('#mailBugfixV0941,#mailDetailModalV096') || r.target === document.body))) schedule(); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'disabled'] }); sync();
   }

@@ -143,6 +143,9 @@
     if (event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); back(); }
   }, true);
   function start() {
+    // Android has its own presentation; no PC-only DOM observer on phones.
+    if (document.documentElement.classList.contains('android-lobby-device')) return;
+    
     if (started || !q('#app')) return; started = true;
     new MutationObserver(records => { if (records.some(r => r.target.matches?.('[data-login-day]') || !r.target.closest?.('[data-lr-owned]'))) schedule(); })
       .observe(q('#app'), {subtree:true,childList:true,attributes:true,attributeFilter:['class','disabled']});
