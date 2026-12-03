@@ -125,3 +125,7 @@ test('all artwork quality tiers exist and no CSS room is drawn',()=>{
  }finally{f.close();}
  const css=readFileSync(new URL('../assets/cherrift_desktop_skins.css',import.meta.url),'utf8');assert(css.includes('text-align-last:center!important'));assert(css.includes('contain:paint;clip-path:inset(0 round .65vw)'));assert(!css.includes('--sp-left:'));assert(!css.includes('--sp-right:'));
 });
+
+test('legacy crystal panel frame does not apply to Sakura skins',()=>{
+ const css=readFileSync(new URL('../assets/cherrift_cherry_crystal.css',import.meta.url),'utf8');assert(css.includes('body:not(.sakura-skins) #app #skins .skin-details-v093 {'));
+});

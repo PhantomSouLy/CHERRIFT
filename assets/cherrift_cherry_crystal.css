@@ -479,7 +479,7 @@
   html:root[data-crystal-quality]:not(.android-lobby-device) body #app #gachaChestOnlyV12 .gco-card {
     border:1px solid transparent!important; border-image:var(--cc-frame-square) 22% / 12px / 0 stretch!important; border-radius:0!important; background-color:#24102f!important; background-clip:padding-box!important; box-shadow:none!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #app #skins .skin-details-v093 {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body:not(.sakura-skins) #app #skins .skin-details-v093 {
     border:1px solid transparent!important; border-image:var(--cc-frame-square) 22% / 12px / 0 stretch!important; border-radius:0!important; background-color:#24102f!important; background-clip:padding-box!important; box-shadow:none!important;
   }
   html:root[data-crystal-quality]:not(.android-lobby-device) body #app .panel:not(:is(#gear,#skins,#settings,#playerUpgrade,#worldSelectorV0942,#chapterSelectorV0942,#worlds,#profileBugfixV0941,#mailBugfixV0941,#libraryV0551,#chests,#gachaChestOnlyV12,#dailyQuests,#weeklyV082,#achievements,#loginRewards,#socialV082))>.panel-head {
