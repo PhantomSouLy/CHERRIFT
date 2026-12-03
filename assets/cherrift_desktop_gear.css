@@ -90,7 +90,7 @@
  body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560>*,body.crystal-desktop.celestial-gear #app>#gear .cg-overview>*,body.celestial-gear #gearModalBodyV0560{position:relative;z-index:1}
  body.crystal-desktop.celestial-gear #app>#gear #gearInventoryGridV0560{order:4!important}
  body.crystal-desktop.celestial-gear #app>#gear .cg-search{width:100%;box-sizing:border-box;min-height:30px;flex:0 0 auto;padding:7px 10px;border:1px solid #b98fc164;border-radius:2px;background:#22152ddb;color:#ffe8f6;font:clamp(10px,.8vw,17px)/1.4 system-ui;outline-offset:2px}
- body.crystal-desktop.celestial-gear #app>#gear .gear-item-v0560:is(.cg-filtered,.rarity-hidden-v0931){display:none!important}
+ body.crystal-desktop.celestial-gear #app>#gear .gear-item-v0560.cg-filtered{display:none!important}
  body.crystal-desktop.celestial-gear #app>#gear .cg-empty-icon{position:absolute;width:70%;height:70%;object-fit:contain;opacity:.65;pointer-events:none!important;filter:drop-shadow(0 0 8px #cb93eb70)}
  body.crystal-desktop.celestial-gear #app>#gear [data-v0560-slot]:has(.cg-empty-icon) :is(.gear-slot-icon-v0560,.gear-slot-icon-v0932){visibility:hidden!important}
  body.crystal-desktop.celestial-gear #app>#gear .cg-caption{bottom:1.8%}

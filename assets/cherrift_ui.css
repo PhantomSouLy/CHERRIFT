@@ -43,7 +43,7 @@
   font-weight:700!important;
   line-height:1.45!important;
 }
-:is(.dashboard-section-title-v060,.bag-section-v080,.shop-intro-v080,.buff-summary-v080,.history-v080,.v052-tree) h3,
+:is(.dashboard-section-title-v060,.bag-section-v080,.shop-intro-v080,.buff-summary-v080,.history-v080) h3,
 :is(.bag-section-v080,.shop-intro-v080,.buff-summary-v080,.history-v080) h2{
   color:var(--game-text)!important;
   letter-spacing:-.02em;
@@ -52,7 +52,7 @@
 /* Shared layered surfaces. */
 :is(
   .glass,.bf-card,.settings-shell-v060,.shop-intro-v080,.bag-section-v080,
-  .buff-summary-v080,.history-v080,.v055-bonus,.v052-level-card,.v052-tree,
+  .buff-summary-v080,.history-v080,.v055-bonus,
   .mail-toolbar-bf,.mail-detail-bf,.profile-stat-bf,.title-stats-active-v096,
   .title-stats-total-bf,.title-stats-owned-v096
 ){
@@ -88,7 +88,7 @@
   .selector-arrow-v0942,.economy-tabs-v080 button,.shop-categories-v096 button,
   .chest-card-v080>button,.food-card-v080 button,.shop-card-v080 button,
   .settings-action-v060,.settings-link-v060,.skin-equip-v093,.skin-preview-controls-v093 button,
-  .v052-achievement button,.v052-node button,.gear-equipment-tools-v0942 button
+  .v052-achievement button,.gear-equipment-tools-v0942 button
 ){
   position:relative;
   border-radius:var(--game-button-radius)!important;

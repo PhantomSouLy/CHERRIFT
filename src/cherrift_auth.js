@@ -898,7 +898,7 @@
         ? `<img src="${escapeHtml(account.avatar)}" alt="" referrerpolicy="no-referrer" draggable="false">`
         : '<span aria-hidden="true">🐰</span>';
       page.dataset.i18nIgnore = "true";
-      page.innerHTML = [
+      const markup = [
         `<header><small>${escapeHtml(text("accountKicker"))}</small><h3>${escapeHtml(text("account"))}</h3><p>${escapeHtml(text("accountIntro"))}</p></header>`,
         `<article class="auth-account-v064 ${account ? "connected" : "guest"}">`,
           `<div class="auth-account-avatar-v064">${avatar}</div>`,
@@ -909,6 +909,10 @@
           ? `<p>${language() === "hu" ? "Megőrzött helyi mentés található egy korábbi ütközésből." : "Local progress from a previous save conflict is preserved."}</p><button type="button" data-auth-action="recovery">${language() === "hu" ? "Mentési másolat letöltése" : "Download recovery copy"}</button>`
           : ""
       ].join("");
+      if(page.__cherriftAccountMarkup!==markup || !page.querySelector(".auth-account-v064")) {
+        page.innerHTML=markup;
+        page.__cherriftAccountMarkup=markup;
+      }
     }
   }
 
