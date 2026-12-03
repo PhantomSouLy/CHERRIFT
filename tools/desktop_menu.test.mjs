@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 const source=readFileSync(new URL('../src/cherrift_desktop_menu.js',import.meta.url),'utf8');
-function fixture(width=1920,height=1080,touch=false){
+function fixture(width=1920,height=1080,touch=false,fetchPack){
   const dom=new JSDOM('<!doctype html><style>.hidden{display:none}</style><body><div id="app"><section id="menu"><div class="patch-card"><h3>Real update</h3><p>Real patch copy</p></div></section><section id="target" class="panel hidden"></section></div>',{runScripts:'outside-only',pretendToBeVisual:true});
   const w=dom.window,calls=[],observers=[];
   const Observer=w.MutationObserver;w.MutationObserver=class extends Observer{constructor(cb){super(cb);observers.push(this);}};
@@ -14,6 +14,7 @@ function fixture(width=1920,height=1080,touch=false){
   w.CHERRIFT_V082={openMenuTool:route=>calls.push(route)};
   w.CHERRIFT_PREBETA={showEnergyModal:()=>calls.push('energy')};
   w.CHERRIFT_PREBETA_EVENT={id:'actual-event',rewards:Array(7),open:()=>calls.push('event')};
+  if(fetchPack) w.fetch=fetchPack;
   w.eval(source);w.dispatchEvent(new w.Event('cherrift:runtime-clean-ready'));
   return {dom,w,calls,root:()=>w.document.getElementById('crystalDesktopMenu'),close:()=>{observers.forEach(o=>o.disconnect());dom.window.close();}};
 }
@@ -147,4 +148,30 @@ test('Sakura main menu is the only desktop home renderer and retains safe text n
     assert.match(stylesheet,/data-sakura-art="ready"/);
     assert.match(stylesheet,/minmax\(0,1fr\)/);
   }finally{f.close();}
+});
+
+test('uninstalled Sakura artwork keeps the working CSS fallback without repeated requests',async()=>{
+  let requests=0;
+  const unavailable={version:'2.0.0',status:'pending-assets',assets:{}};
+  const f=fixture(1920,1080,false,async()=>{requests++;return {ok:true,json:async()=>unavailable};});
+  try {
+    await pause();
+    assert.equal(f.root().dataset.sakuraArt,'fallback');
+    f.w.CHERRIFT_DESKTOP_MENU.refresh();
+    f.w.CHERRIFT_DESKTOP_MENU.sync();
+    await pause();
+    assert.equal(requests,1);
+    assert.equal(f.root().querySelectorAll('.crystal-navigation>.crystal-button').length,5);
+  } finally {f.close();}
+});
+
+test('failed Sakura manifest request leaves the desktop menu usable',async()=>{
+  const f=fixture(1920,1080,false,async()=>{throw new Error('offline');});
+  try {
+    await pause();
+    assert.equal(f.root().dataset.sakuraArt,'fallback');
+    f.root().querySelector('[data-crystal-route="gear"]').click();
+    await pause();
+    assert.equal(f.calls.at(-1),'gear');
+  } finally {f.close();}
 });

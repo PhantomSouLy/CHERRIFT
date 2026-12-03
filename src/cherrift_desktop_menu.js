@@ -30,7 +30,7 @@
     sakuraPackCheck = window.fetch('assets/ui/sakura-elegance/manifest.json', {cache:'no-cache'})
       .then(response => response.ok ? response.json() : null)
       .then(pack => {
-        sakuraPackReady = !!pack && sakuraNames.every(name => ['low','medium','high'].every(tier => pack.assets?.[name]?.files?.[tier]?.path));
+        sakuraPackReady = !!pack && pack.status !== 'pending-assets' && sakuraNames.every(name => ['low','medium','high'].every(tier => pack.assets?.[name]?.files?.[tier]?.path));
         if (root) root.dataset.sakuraArt = sakuraPackReady ? 'ready' : 'fallback';
       }).catch(() => { if (root) root.dataset.sakuraArt = 'fallback'; });
   }

@@ -1,7 +1,7 @@
 {
   "runtimeVersion": "0.9.8.3-structured-runtime",
   "gameVersion": "0.9.5-prebeta.1",
-  "buildId": "1203-sakura-main-menu-110",
+  "buildId": "1203-sakura-manifest-fix-111",
   "entrypoints": {
     "warriorCherry": "src/cherrift_warrior_cherry.js",
     "application": "src/cherrift_app.js",

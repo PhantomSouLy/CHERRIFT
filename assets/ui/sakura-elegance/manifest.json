@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "style": "CHERRIFT Sakura Elegance",
+  "status": "pending-assets",
+  "description": "Bootstrap manifest: production WebP files are not installed. Replace this manifest with the complete asset pack; CSS fallback remains active.",
+  "qualitySetting": "UI.save.settings.effectQuality",
+  "assets": {}
+}

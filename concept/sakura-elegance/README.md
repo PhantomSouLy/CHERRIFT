@@ -17,3 +17,7 @@ Copy the archive's assets and concept directories into the repository root. Do n
 ## Build 110: PC main menu integration
 
 The existing desktop home renderer now uses Sakura Elegance 2.0. Legacy main button images and direct Cherry Crystal home rules are disconnected; navigation handlers, game data, and existing landscape/foreground remain. The renderer checks for the optional Sakura manifest once and selects the corresponding WebP tier when the full prepared pack is installed. While the binary pack is not in the repository, the menu deliberately uses a lightweight CSS glass fallback rather than old button textures or broken images. Copy the full `assets/ui/sakura-elegance` directory from the ZIP into the repository and push it; a reload activates the approved textures. Other desktop routes and Android keep their current UI. Browser visual verification is still required.
+
+## Build 111: manifest bootstrap
+
+The tracked `assets/ui/sakura-elegance/manifest.json` explicitly declares `pending-assets` with an empty asset map until the production pack is installed. It keeps runtime asset validation strict and the CSS fallback active. Replace this bootstrap manifest with the real manifest together with all corresponding WebP files; do not mark the pack ready by hand. Tests cover both the pending manifest and an offline request.
