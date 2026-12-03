@@ -9,10 +9,13 @@ and Bullet Ballet.
 - Idle, Walk, Attack and Walk Attack have six frames for all eight directions.
 - Left, down-left and up-left mirror their right-facing counterparts, including
   the hair clip and other asymmetric details.
-- Bullet Ballet has eight distinct headings in a single strip. Runtime advances
-  through it from the cast heading over the original 0.8-second cast.
-- The walking phase follows the distance travelled and continues through
-  moving shots. The projectile clock stays independent of the sprite phase.
+- Bullet Ballet has eight action poses with a crossing pivot step, bent elbows
+  and alternating shooting poses. Runtime advances through the eight headings
+  from the cast heading over the original 0.8-second cast.
+- Walking and moving fire share the same step phases. The whole frames are
+  registered to the upper body for each heading, and both feet take turns
+  leading the cycle. The weapon clock stays independent of the sprite phase.
+- The pink and black pistols have plain grips, including in the side idle.
 - The engine renders the existing gunfire effects. The new sprites contain
   only the character and her two pistols.
 
