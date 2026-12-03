@@ -66,4 +66,8 @@ A tab és popup viselkedéséhez a példában látható eseménykezelőket haszn
 
 A `preview.html` önálló, interaktív katalógus: nyisd meg a kibontott csomagból böngészőben. A grafikai szintet a tetején lehet váltani. Ha a böngésző korlátozza a helyi fájlokat, a csomag mappájában indíts `python -m http.server 8000` parancsot, majd nyisd meg `http://localhost:8000/preview.html`.
 
-Ellenőrizve: 162 WebP dekódolható, alpha csatorna jelen van, a manifest mérete és fájlmérete egyezik; JS szintaxis; Python telepítő kétszeri futtatása tesztmappában. A teljes játékbeli, valós eszközös PC/Android vizuális teszt még szükséges. A GitHub repo közvetlen bináris feltöltése ebben a környezetben nem történt meg. A csomag telepíthető a helyi checkoutba; a commit/push ezután a szokásos GitHub Desktop vagy Git workflow-val végezhető.
+Ellenőrizve: 162 WebP dekódolható, alpha csatorna jelen van, a manifest mérete és fájlmérete egyezik; JS szintaxis; Python telepítő kétszeri futtatása tesztmappában. A teljes játékbeli, valós eszközös PC/Android vizuális teszt még szükséges. A teljes könyvtár a CHERRIFT main ágán található, a ZIP-es kézi telepítés csak külön checkoutokhoz szükséges.
+
+## v1.0.1 – első integráció
+
+A közös textúrák használatba kerültek a meglévő Android Cherry részletablakok, navigáció és skinlista-scrollbar, Android frissítési ablak, Mail, Profile, Redeem, Gear, Shop, Events, Gacha eredményablak, valamint a PC Missions és Achievements egyes vezérlőin. A beépítés célzott CSS-adaptereket alkalmaz, nem írja át a meglévő eseménykezelőket, üzleti logikát vagy a főmenü egyedi háttérképeit. A változó méretű régi popupok a külön frame-square keretet használják, így a beégetett close/confirm elemek nem duplikálódnak. A valódi PC/Android vizuális ellenőrzés még szükséges.

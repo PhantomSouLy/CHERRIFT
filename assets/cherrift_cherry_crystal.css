@@ -229,3 +229,132 @@
 .cc-hit::before { content:""; position:absolute; inset:0; min-width:44px; min-height:44px; left:50%; top:50%; transform:translate(-50%,-50%); }
 @media (max-width:520px) { .cc-button[data-crystal-variant="icon"] { width:44px; height:44px; } .cc-dialog[data-crystal-type="large"] { --cc-body-box:35% 9% 12% 9%; } }
 @supports selector(::-webkit-scrollbar) { .cc-scroll { scrollbar-color:auto; } }
+
+
+/* Cherry Crystal UI v1.0.1: scoped legacy-panel adapters.
+   Keep the existing DOM, routes, modal sizing, reward logic and unique scene artwork.
+   Use the nine-slice empty border, NOT popup-large with baked-in controls. */
+:root[data-crystal-quality] #skins.android-skin-album .android-skin-header button {
+  background-image:var(--cc-nav-back);background-size:contain;
+}
+:root[data-crystal-quality] #skins.android-skin-album .android-skin-dialog {
+  border-image:var(--cc-frame-square) 22% stretch;
+  background-color:#260d29;
+}
+:root[data-crystal-quality] #skins.android-skin-album .android-skin-dialog header h2 {
+  background:var(--cc-banner-dark) center/100% 100% no-repeat;
+  padding-inline:18%;
+  font-size:clamp(14px,4.2vw,22px);
+}
+:root[data-crystal-quality] #skins.android-skin-album .android-skin-dialog header button,
+:root[data-crystal-quality] #menu .android-update-dialog button[data-android-route="closeUpdates"] {
+  background:var(--cc-nav-close) center/contain no-repeat!important;
+  color:transparent!important;text-shadow:none!important;border:0!important;
+}
+:root[data-crystal-quality] #skins.android-skin-album .android-skin-actions>button {
+  background-image:var(--cc-button-cancel);
+}
+:root[data-crystal-quality] #skins.android-skin-album .android-skin-equip {
+  background-image:var(--cc-button-primary);
+}
+:root[data-crystal-quality] #skins.android-skin-album .android-skin-scroll-up {
+  background-image:var(--cc-nav-up);
+}
+:root[data-crystal-quality] #skins.android-skin-album .android-skin-scroll-down {
+  background-image:var(--cc-nav-down);
+}
+:root[data-crystal-quality] #skins.android-skin-album .android-skin-scrollbar input {
+  background-image:var(--cc-scroll-track-vertical);
+}
+:root[data-crystal-quality] #skins.android-skin-album .android-skin-scrollbar input::-webkit-slider-thumb {
+  background-image:var(--cc-scroll-thumb-vertical);
+}
+:root[data-crystal-quality] #skins.android-skin-album .android-skin-scrollbar input::-moz-range-thumb {
+  background-image:var(--cc-scroll-thumb-vertical);
+}
+:root[data-crystal-quality] #menu .android-update-dialog {
+  border:10px solid transparent;
+  border-image:var(--cc-frame-square) 22% stretch;
+  border-radius:0;background-color:#260d29;
+}
+/* Non-gameplay dialogs used by desktop and Android. Desktop mail/gear retain their
+   screen-specific large detail frames to avoid duplicate decorative borders. */
+:root[data-crystal-quality] body:not(.crystal-mail) #mailDetailModalV096 .bf-modal-card,
+:root[data-crystal-quality] :is(#redeemBugfixModalV0941,#profileNameModalV0941,#profileTitleModalV0941,#profileTitleStatsModalV0945) .bf-modal-card,
+:root[data-crystal-quality] #shopInfoModalV098 #shopInfoCardV098 {
+  border:10px solid transparent!important;
+  border-image:var(--cc-frame-square) 22% stretch!important;
+  border-radius:0!important;
+}
+:root[data-crystal-quality] body:not(.celestial-gear) #gearModalV0560 .gear-modal-card-v0560 {
+  border:10px solid transparent;
+  border-image:var(--cc-frame-square) 22% stretch;
+}
+:root[data-crystal-quality] :is(#mailDetailModalV096,#redeemBugfixModalV0941,#profileNameModalV0941,#profileTitleModalV0941,#profileTitleStatsModalV0945) .bf-x,
+:root[data-crystal-quality] #gearModalV0560 .gear-modal-close-v0560 {
+  background:var(--cc-nav-close) center/contain no-repeat!important;
+  border:0!important;color:transparent!important;text-shadow:none!important;
+  border-radius:0!important;
+}
+:root[data-crystal-quality] :is(#mailBugfixV0941,#mailDetailModalV096) :is([data-mail-claim],[data-mail-claim-all]),
+:root[data-crystal-quality] :is(#redeemBugfixConfirm,#profileNameSave),
+:root[data-crystal-quality] #gearModalV0560 .gear-detail-actions-v0560 :is([data-v0560-action="equip"],[data-v0560-action="unequip"]),
+:root[data-crystal-quality] body.blossom-missions #dailyListV055 [data-daily-claim]:not(:disabled),
+:root[data-crystal-quality] body.sakura-achievements #achievements [data-tg-claim-all]:not(:disabled) {
+  background:var(--cc-button-confirm) center/100% 100% no-repeat!important;
+  border:0!important;border-radius:0!important;
+  color:#fff1fa!important;text-shadow:0 1px 3px #340d2b!important;
+}
+:root[data-crystal-quality] :is(#mailBugfixV0941,#mailDetailModalV096,#redeemBugfixModalV0941,#profileNameModalV0941,#profileTitleModalV0941) .bf-button.secondary,
+:root[data-crystal-quality] #gearModalV0560 .gear-detail-actions-v0560 button:not([data-v0560-action="equip"]):not([data-v0560-action="unequip"]),
+:root[data-crystal-quality] body.blossom-missions .bx-chrome>button,
+:root[data-crystal-quality] body.sakura-achievements .tg-chrome>button,
+:root[data-crystal-quality] body.blossom-shop [data-be-back],
+:root[data-crystal-quality] .event-hub .hub-refresh,
+:root[data-crystal-quality] .event-hub .hub-detail>nav button:not(.active) {
+  background:var(--cc-button-cancel) center/100% 100% no-repeat!important;
+  border:0!important;border-radius:0!important;color:#fff1fa!important;
+}
+:root[data-crystal-quality] .event-hub [data-event-back] {
+  background:var(--cc-nav-back) center/contain no-repeat!important;
+  border:0!important;color:transparent!important;text-shadow:none!important;
+  min-width:44px;min-height:44px;
+}
+:root[data-crystal-quality] .event-hub .hub-detail>nav button.active {
+  background:var(--cc-button-confirm) center/100% 100% no-repeat;
+  border:0;color:#fff1fa;text-shadow:0 1px 3px #340d2b;
+}
+:root[data-crystal-quality] #gcoModal .gco-modal-card:not(.gco-opening) :is(.gco-close,.gco-next) {
+  background:var(--cc-button-confirm) center/100% 100% no-repeat!important;
+  border:0!important;border-radius:0!important;color:#fff1fa!important;
+  text-shadow:0 1px 3px #340d2b!important;
+}
+/* Preserve scroll behavior; only skin the real native scroll track/thumb.
+   The Android Cherry album already has a separate synchronized rail. */
+:root[data-crystal-quality] :is(.mail-detail-scroll-bf,#gearModalBodyV0560,.event-hub .hub-list,.event-hub .hub-detail,#gcoModal .gco-summary) {
+  scrollbar-color:#f87cc7 #35122c;
+}
+@supports selector(::-webkit-scrollbar) {
+  :root[data-crystal-quality] :is(.mail-detail-scroll-bf,#gearModalBodyV0560,.event-hub .hub-list,.event-hub .hub-detail,#gcoModal .gco-summary) {
+    scrollbar-color:auto;
+  }
+  :root[data-crystal-quality] :is(.mail-detail-scroll-bf,#gearModalBodyV0560,.event-hub .hub-list,.event-hub .hub-detail,#gcoModal .gco-summary)::-webkit-scrollbar {
+    width:10px;height:10px;
+  }
+  :root[data-crystal-quality] :is(.mail-detail-scroll-bf,#gearModalBodyV0560,.event-hub .hub-list,.event-hub .hub-detail,#gcoModal .gco-summary)::-webkit-scrollbar-track {
+    background:var(--cc-scroll-track-vertical) center/100% 100% no-repeat;
+  }
+  :root[data-crystal-quality] :is(.mail-detail-scroll-bf,#gearModalBodyV0560,.event-hub .hub-list,.event-hub .hub-detail,#gcoModal .gco-summary)::-webkit-scrollbar-thumb {
+    background:var(--cc-scroll-thumb-vertical) center/100% 100% no-repeat;min-height:30px;
+  }
+  :root[data-crystal-quality] :is(.mail-detail-scroll-bf,#gearModalBodyV0560,.event-hub .hub-list,.event-hub .hub-detail,#gcoModal .gco-summary)::-webkit-scrollbar-track:horizontal {
+    background-image:var(--cc-scroll-track);
+  }
+  :root[data-crystal-quality] :is(.mail-detail-scroll-bf,#gearModalBodyV0560,.event-hub .hub-list,.event-hub .hub-detail,#gcoModal .gco-summary)::-webkit-scrollbar-thumb:horizontal {
+    background-image:var(--cc-scroll-thumb);min-width:30px;
+  }
+}
+:root[data-crystal-quality="low"] :is(#skins.android-skin-album .android-skin-dialog,#menu .android-update-dialog,#mailDetailModalV096,#gearModalV0560,#shopInfoModalV098) :is(button,input) {
+  transition:none!important;
+}
+:root[data-crystal-quality="low"] :is(#skins.android-skin-album .android-skin-dialog,#menu .android-update-dialog) {animation:none!important;}
