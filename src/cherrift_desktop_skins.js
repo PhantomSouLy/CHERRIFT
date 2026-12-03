@@ -1,4 +1,4 @@
-/* Sakura Panorama: desktop presentation over the original skin selector.
+/* Sakura Elegance: desktop presentation over the original skin selector.
    Native selection, equip, unlock and sprite-preview controls keep their owners. */
 (() => {
   'use strict';
@@ -13,6 +13,39 @@
   const state={queued:false,started:false,visible:false,list:null,scroll:0,selected:'',view:'',displayed:'',displayedCutout:false,exit:0,focusKey:null,animations:new Set()};
   const CUTOUT='assets/ui/skins/cherry_ui_skins/optimized/base_cherry_transp_1.webp';
   const ownSelector='[data-sp-owned]';
+  let filter='all', tab='skin', driftFrame=0, driftX=0, driftY=0;
+  const order=['common','rare','epic','legendary','uncommon','mythical','unique','extreme'];
+  const rarityOf=entry=>String(entry?.rarity||'Common').toLowerCase();
+  const quality=()=>{const v=window.UI?.save?.settings?.effectQuality;return ['low','medium','high'].includes(v)?v:'high';};
+  const assetsForQuality=(tier,name,group)=>'assets/ui/sakura-elegance/'+tier+'/'+group+'/'+name+'.webp';
+  function button(parent,cls,label,key,value=''){const b=make('button',cls,parent);b.type='button';b.dataset[key]=value;b.textContent=label;return b;}
+  function visibleButtons(root){return qa('[data-v093-skin]',root).filter(b=>!b.hasAttribute('data-sp-filtered'));}
+  function filterList(root){
+    for(const b of qa('[data-v093-skin]',root)){
+      const entry=window.CHERRIFT_DATA?.skins?.find(s=>s.id===b.dataset.v093Skin);
+      b.toggleAttribute('data-sp-filtered',filter!=='all'&&rarityOf(entry)!==filter);
+    }
+    for(const b of qa('[data-sp-filter]',root)){const active=b.dataset.spFilter===filter;b.setAttribute('aria-pressed',String(active));}
+    const select=q('.sp-rarity-select',root);if(select&&select.value!==filter)select.value=filter;
+    const empty=q('.sp-empty',root);if(empty)empty.hidden=visibleButtons(root).length>0;
+    for(const item of qa('[data-sp-pick]',root))item.hidden=filter!=='all'&&item.dataset.rarity!==filter;
+    updateArrows(root,q('.skin-list-v093',root));
+  }
+  function selectFilter(root,value){filter=value;state.scroll=0;const list=q('.skin-list-v093',root);if(list)list.scrollTop=0;filterList(root);}
+  function openList(root){
+    const dialog=q('.sp-list-dialog',root);if(!dialog)return;
+    const grid=q('.sp-dialog-grid',dialog);grid.replaceChildren();
+    for(const native of qa('[data-v093-skin]',root)){
+      const entry=window.CHERRIFT_DATA?.skins?.find(s=>s.id===native.dataset.v093Skin);if(!entry)continue;
+      const b=button(grid,'sp-dialog-card',native.getAttribute('aria-label')||entry.name,'spPick',entry.id);b.dataset.rarity=rarityOf(entry);b.setAttribute('aria-pressed',String(native.classList.contains('active')));
+      const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.src=window.CHERRIFT_SKIN_UI?.assetsForSkin?.(entry)?.thumbnail||entry.icon||entry.splash;b.prepend(img);
+      const r=document.createElement('small');r.textContent=(entry.rarity||'Common')+(native.classList.contains('locked')?' · '+copy('Zárolva','Locked'):'');b.append(r);
+    }
+    filterList(root);if(!dialog.open){if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');}
+  }
+  function closeList(root){const d=q('.sp-list-dialog',root);if(d?.open){if(d.close)d.close();else d.removeAttribute('open');}}
+  function setTab(root,value){tab=value;const details=q('.skin-details-v093',root);if(details)details.dataset.spTab=tab;for(const b of qa('[data-sp-tab-button]',root))b.setAttribute('aria-pressed',String(b.dataset.spTabButton===tab));}
+
   const text=(node,value)=>{if(node && node.textContent!==String(value))node.textContent=value;};
   function make(tag,className,parent){const node=document.createElement(tag);node.className=className;node.dataset.spOwned='';parent.append(node);return node;}
   function animate(node,frames,options){if(!node || reduced())return;const animation=node.animate?.(frames,options);if(animation){state.animations.add(animation);animation.finished?.catch(()=>{}).finally(()=>state.animations.delete(animation));}return animation;}
@@ -29,15 +62,36 @@
     q('.skin-view-tabs-v093',root)?.removeAttribute('aria-label');
     qa('[data-v093-skin-view]',root).forEach(n=>{n.removeAttribute('role');n.removeAttribute('aria-selected');});
     if(root){root.removeAttribute('data-sp-exiting');root.style.removeProperty('--sp-drift-x');root.style.removeProperty('--sp-drift-y');}
+    if(root){delete root.dataset.spQuality;delete root.dataset.spZoom;q('.skin-details-v093',root)?.removeAttribute('data-sp-tab');}
+    qa('[data-sp-filtered]',root).forEach(n=>n.removeAttribute('data-sp-filtered'));
+    if(driftFrame)cancelAnimationFrame(driftFrame);driftFrame=0;
+    filter='all';tab='skin';
     state.list=null;state.visible=false;state.scroll=0;state.selected='';state.view='';state.focusKey=null;
   }
   function chrome(root){
     let chrome=q('.sp-chrome',root);
-    if(!chrome){chrome=make('div','sp-chrome',root);const brand=make('header','crystal-brand',chrome);const logo=document.createElement('img');logo.src='assets/ui/cherrift_logo.png';logo.alt='CHERRIFT';brand.append(logo);const caption=document.createElement('p');caption.textContent='CHERRY · SAKURA PANORAMA';brand.append(caption);
+    if(!chrome){chrome=make('div','sp-chrome',root);const brand=make('header','crystal-brand',chrome);const logo=document.createElement('img');logo.src='assets/ui/cherrift_logo.png';logo.alt='CHERRIFT';brand.append(logo);const caption=document.createElement('p');caption.textContent='CHERRY SKIN SELECTOR';brand.append(caption);
+      const scene=make('div','sp-scene',root);scene.setAttribute('aria-hidden','true');
+      const scenery=make('div','sp-scene-image',scene);scenery.setAttribute('aria-hidden','true');
+      const trim=make('div','sp-trim',root);trim.setAttribute('aria-hidden','true');
+      const controls=make('div','sp-filter-controls',chrome);
+      button(controls,'sp-pill sp-list-open','☷  Skin List','spList');
+      const select=make('select','sp-rarity-select',controls);select.setAttribute('aria-label','Rarity');
+      const bar=make('div','sp-filter-bar',controls);
+      const rarities=[...new Set((window.CHERRIFT_DATA?.skins||[]).map(rarityOf))].sort((a,b)=>(order.indexOf(a)<0?99:order.indexOf(a))-(order.indexOf(b)<0?99:order.indexOf(b)));
+      for(const value of ['all',...rarities]){const name=value==='all'?'All':value[0].toUpperCase()+value.slice(1);const o=document.createElement('option');o.value=value;o.textContent=value==='all'?'Rarity: All':name;select.append(o);button(bar,'sp-pill',name,'spFilter',value);}
+      const empty=make('p','sp-empty',chrome);empty.hidden=true;empty.textContent=copy('Nincs ilyen skin.','No skins in this rarity.');
+      const tabs=make('nav','sp-bottom-tabs',chrome);tabs.setAttribute('aria-label','Skin details');
+      for(const [key,label] of [['skin','Skin'],['weapon','Weapon'],['skill','Skill'],['effect','Effect']])button(tabs,'sp-tab',label,'spTabButton',key);
+      const tools=make('div','sp-preview-tools',chrome);button(tools,'sp-round','＋','spZoom');button(tools,'sp-round','↗','spExpand');
+      q('[data-sp-zoom]',tools).setAttribute('aria-label','Zoom');q('[data-sp-expand]',tools).setAttribute('aria-label','Expand artwork');
+      const dialog=make('dialog','sp-list-dialog',root);dialog.setAttribute('aria-label','Skin List');const title=make('h2','sp-dialog-title',dialog);title.textContent='Skin List';button(dialog,'sp-dialog-close','×','spListClose');make('div','sp-dialog-grid',dialog);
+
       const back=make('button','sp-back',chrome);back.type='button';back.dataset.spBack='';back.innerHTML='<i aria-hidden="true">‹</i><span></span>';
       const atmosphere=make('div','sp-petals',chrome);atmosphere.setAttribute('aria-hidden','true');for(let i=0;i<12;i++){const petal=document.createElement('i');petal.style.setProperty('--i',i);atmosphere.append(petal);}
     }
-    text(q('.sp-back span',chrome),copy('VISSZA A FŐMENÜBE','BACK TO LOBBY'));
+    text(q('.sp-back span',chrome),copy('Vissza','Back'));
+    if(root.dataset.spQuality!==quality())root.dataset.spQuality=quality();
     const source=q('#crystalDesktopMenu>.crystal-topbar');
     const signature=source?.innerHTML || '';
     if(source && chrome.dataset.header!==signature){
@@ -67,24 +121,23 @@
     if(!q('.sp-roster-arrow',root))for(const step of [-1,1]){const arrow=make('button',`sp-roster-arrow ${step<0?'sp-prev':'sp-next'}`,root);arrow.type='button';arrow.dataset.spStep=step;arrow.setAttribute('aria-label',step<0?copy('Előző skinek','Previous skins'):copy('Következő skinek','Next skins'));arrow.textContent=step<0?'‹':'›';}
     const counter=q('.sp-roster-count',root)||make('p','sp-roster-count',root);const buttons=qa('[data-v093-skin]',list);text(counter,`${buttons.findIndex(b=>b.dataset.v093Skin===skin.id)+1} / ${buttons.length} · ${copy('CHERRY GYŰJTEMÉNY','CHERRY COLLECTION')}`);
     if(replaced){
-      state.list=list;list.scrollLeft=state.scroll;
-      list.addEventListener('scroll',()=>{if(state.list===list){state.scroll=list.scrollLeft;updateArrows(root,list);}},{passive:true});
-      list.addEventListener('wheel',event=>{if(!desktop()||event.ctrlKey||Math.abs(event.deltaX)>Math.abs(event.deltaY))return;const before=list.scrollLeft;list.scrollLeft+=event.deltaY;if(list.scrollLeft!==before)event.preventDefault();},{passive:false});
+      state.list=list;list.scrollTop=state.scroll;
+      list.addEventListener('scroll',()=>{if(state.list===list){state.scroll=list.scrollTop;updateArrows(root,list);}},{passive:true});
+
       list.addEventListener('keydown',event=>{
-        const current=event.target.closest('[data-v093-skin]');if(!current)return;const buttons=qa('[data-v093-skin]',list);let index=buttons.indexOf(current);
-        if(event.key==='ArrowRight')index++;else if(event.key==='ArrowLeft')index--;else if(event.key==='Home')index=0;else if(event.key==='End')index=buttons.length-1;else return;
+        const current=event.target.closest('[data-v093-skin]');if(!current)return;const buttons=visibleButtons(root);let index=buttons.indexOf(current);
+        if(event.key==='ArrowRight'||event.key==='ArrowDown')index++;else if(event.key==='ArrowLeft'||event.key==='ArrowUp')index--;else if(event.key==='Home')index=0;else if(event.key==='End')index=buttons.length-1;else return;
         event.preventDefault();const next=buttons[Math.max(0,Math.min(buttons.length-1,index))];state.focusKey=next.dataset.v093Skin;next.focus({preventScroll:true});next.click();
       });
     }
     const active=q('.active[data-v093-skin]',list);
     if(active && (state.selected!==skin.id || replaced)){
-      const left=active.offsetLeft-(list.clientWidth-active.offsetWidth)/2;
-      list.scrollTo?.({left:Math.max(0,left),behavior:reduced()?'instant':'smooth'});
+      if(!active.hasAttribute('data-sp-filtered'))list.scrollTop=Math.max(0,active.offsetTop-list.offsetTop-(list.clientHeight-active.offsetHeight)/2);
     }
     if(state.focusKey){const target=q(`[data-v093-skin="${state.focusKey}"]`,list);target?.focus({preventScroll:true});state.focusKey=null;}
-    updateArrows(root,list);
+    filterList(root);
   }
-  function updateArrows(root,list){for(const button of qa('[data-sp-step]',root))button.disabled=Number(button.dataset.spStep)<0 ? list.scrollLeft<=1 : list.scrollLeft+list.clientWidth>=list.scrollWidth-2;}
+  function updateArrows(root,list){if(!list)return;const buttons=visibleButtons(root);const active=buttons.findIndex(b=>b.classList.contains('active'));for(const button of qa('[data-sp-step]',root))button.disabled=!buttons.length||(active>=0&&(Number(button.dataset.spStep)<0?active===0:active===buttons.length-1));}
   function hero(root,skin,changed){
     const art=q('.skin-art-v093',root);if(!art)return;
     art.classList.add('sp-art');
@@ -116,6 +169,18 @@
     weapon.dataset.spWeaponInfo='';weapon.tabIndex=0;weapon.setAttribute('role','button');weapon.setAttribute('aria-label',skin.weapon || copy('Fegyver','Weapon'));
     const config=window.CHERRIFT_CONFIG?.player?.skins?.[skin.id];text(q('span',weapon),copy(config?.attackType==='melee'?'KÖZELHARC':'TÁVOLSÁGI TÁMADÁS',config?.attackType==='melee'?'MELEE':'RANGED ATTACK'));
     const element=window.CHERRIFT_SKIN_UI?.skinElement?.(skin);if(element?.icon && q('img',weapon).getAttribute('src')!==element.icon)q('img',weapon).src=element.icon;
+    let summary=q('.sp-summary',details);
+    if(!summary){summary=make('section','sp-summary',details);const desc=make('p','sp-description',summary);const data=make('div','sp-summary-data',summary);make('h4','sp-summary-title',data);make('p','sp-summary-value',data);}
+    const desc=q(':scope > p:not([data-sp-owned]):not(.skin-locked-hint-v093)',details);
+    text(q('.sp-description',summary),desc?.textContent?.trim()||skin.desc||'');
+    const passive=q('.cr-desktop-passive-card p',details)?.textContent||skin.passive||'—';
+    const skillName=q('.cr-desktop-skill-title b',details)?.textContent||skin.skill||'Skill';
+    const skillDesc=q('.cr-desktop-skill-card p',details)?.textContent||skin.skillDesc||'';
+    const summaryTitle=tab==='skin'?copy('Skin információk','Skin information'):tab==='weapon'?copy('Fegyver','Weapon'):tab==='skill'?skillName:copy('Elementális affinitás és passzív','Elemental affinity and passive');
+    const summaryValue=tab==='skin'?passive:tab==='weapon'?(skin.weapon||'—'):tab==='skill'?(skillDesc||skillName):[element?.name,passive].filter(Boolean).join(' · ');
+    text(q('.sp-summary-title',summary),summaryTitle);text(q('.sp-summary-value',summary),summaryValue);
+    if(!q('.sp-details-list',details))button(details,'sp-details-list','☷  Skin List','spList');
+    setTab(root,tab);
     const tabs=q('.skin-view-tabs-v093',root);if(tabs){tabs.setAttribute('aria-label',copy('Karakter előnézet','Character preview'));qa('button',tabs).forEach(button=>{button.setAttribute('role','tab');button.setAttribute('aria-selected',String(button.classList.contains('active')));});}
   }
   function sync(){
@@ -124,6 +189,7 @@
     if(!document.body.classList.contains('sakura-skins'))document.body.classList.add('sakura-skins');
     const skin=window.CHERRIFT_SKIN_UI?.selectedSkin?.();if(!skin)return;
     const currentView=q('[data-v093-skin-view].active',root)?.dataset.v093SkinView || 'splash';
+    if(currentView==='game'){q('[data-v093-skin-view="splash"]',root)?.click();return;}
     const changed=state.selected!==skin.id || state.view!==currentView;
     chrome(root);decorateList(root,skin);hero(root,skin,changed);info(root,skin);
     if(changed){animate(q('.skin-details-v093',root),[{opacity:.2,transform:'translate3d(20px,0,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:260,easing:'ease-out'});}
@@ -157,7 +223,14 @@
     const target=event.target.closest('button');if(!target)return;
     if(target.dataset.v093Skin && target.contains(document.activeElement))state.focusKey=target.dataset.v093Skin;
     if(target.hasAttribute('data-sp-back')){event.preventDefault();back();}
-    else if(target.hasAttribute('data-sp-step')){const list=q('.skin-list-v093',$('skins'));list?.scrollBy({left:Number(target.dataset.spStep)*list.clientWidth*.75,behavior:reduced()?'instant':'smooth'});}
+    else if(target.hasAttribute('data-sp-step')){const buttons=visibleButtons($('skins'));const i=buttons.findIndex(b=>b.classList.contains('active'));const next=i<0?(Number(target.dataset.spStep)<0?buttons.length-1:0):i+Number(target.dataset.spStep);buttons[next]?.click();}
+    else if(target.hasAttribute('data-sp-filter'))selectFilter($('skins'),target.dataset.spFilter);
+    else if(target.hasAttribute('data-sp-list'))openList($('skins'));
+    else if(target.hasAttribute('data-sp-list-close'))closeList($('skins'));
+    else if(target.hasAttribute('data-sp-pick')){const root=$('skins');const native=qa('[data-v093-skin]',root).find(b=>b.dataset.v093Skin===target.dataset.spPick);closeList(root);native?.click();}
+    else if(target.hasAttribute('data-sp-tab-button')){setTab($('skins'),target.dataset.spTabButton);sync();}
+    else if(target.hasAttribute('data-sp-zoom')){const root=$('skins');root.toggleAttribute('data-sp-zoom');target.setAttribute('aria-pressed',String(root.hasAttribute('data-sp-zoom')));}
+    else if(target.hasAttribute('data-sp-expand')){const root=$('skins');const native=q('.skin-splash-expand-v5',root);if(native)native.click();else root.toggleAttribute('data-sp-zoom');}
     else if(target.closest('.sp-chrome')){
       if(target.dataset.crystalRoute)UI.open(target.dataset.crystalRoute);
       else if(target.dataset.crystalTool)window.CHERRIFT_V082?.openMenuTool?.(target.dataset.crystalTool);
@@ -166,9 +239,16 @@
   },true);
   document.addEventListener('keydown',event=>{
     if(event.key!=='Escape' || !document.body.classList.contains('sakura-skins') || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName))return;
+    if(q('.sp-list-dialog[open]',$('skins')))return;
     if(qa('.skin-skill-dialog-v093,.cr-skin-popover,.skin-splash-fullscreen-v5,.prebeta-frame-modal,[role=dialog][aria-modal=true]').some(visible))return;
     event.preventDefault();event.stopImmediatePropagation();back();
   },true);
+  document.addEventListener('change',event=>{if(event.target.matches?.('#skins .sp-rarity-select'))selectFilter($('skins'),event.target.value);if(event.target.id==='effectQualityV085')schedule();});
+  document.addEventListener('pointermove',event=>{
+    if(!state.visible||!desktop()||window.CHERRIFT_LAYOUT?.isPhone||reduced()||quality()==='low'||event.pointerType!=='mouse')return;
+    driftX=(event.clientX/Math.max(1,innerWidth)-.5)*22;driftY=(event.clientY/Math.max(1,innerHeight)-.5)*14;
+    if(!driftFrame)driftFrame=requestAnimationFrame(()=>{driftFrame=0;const root=$('skins');if(!state.visible)return;root?.style.setProperty('--sp-drift-x',driftX.toFixed(2)+'px');root?.style.setProperty('--sp-drift-y',driftY.toFixed(2)+'px');});
+  },{passive:true});
   window.addEventListener('resize',schedule,{passive:true});
   for(const event of ['cherrift:languagechange','cherrift:savechange'])window.addEventListener(event,schedule);
   window.addEventListener('cherrift:layoutchange',()=>{if(desktop())start();sync();});window.addEventListener('cherrift:runtime-clean-ready',start,{once:true});
