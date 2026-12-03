@@ -138,12 +138,14 @@
       setValue(name, amount >= 10000 ? formatter.format(amount) : exact.format(amount));
       const container = values.get(name).parentElement;
       const label = copy[container.dataset.androidLabel][language === 'en' ? 1 : 0];
-      container.title = `${label}: ${exact.format(amount)}`;
-      container.setAttribute('aria-label', container.title);
+      const description=`${label}: ${exact.format(amount)}`;
+      if(container.title!==description)container.title=description;
+      if(container.getAttribute('aria-label')!==description)container.setAttribute('aria-label',description);
     }
     const energy = `${number(save.energy)}/${number(save.energyState?.max || 50)}`;
     setValue('energy', energy);
-    values.get('energy').parentElement.setAttribute('aria-label', `${copy.energy[language === 'en' ? 1 : 0]}: ${energy}`);
+    const energyHolder=values.get('energy').parentElement,energyLabel=`${copy.energy[language === 'en' ? 1 : 0]}: ${energy}`;
+    if(energyHolder.getAttribute('aria-label')!==energyLabel)energyHolder.setAttribute('aria-label',energyLabel);
     setValue('profile', id('railProfileNameV082')?.textContent || save.profile?.name || 'Guest');
     setValue('level', `${language === 'en' ? 'Level' : 'Szint'} ${number(save.account?.level || 1)}`);
     eventButton.disabled = !(window.CHERRIFT_EVENT_HUB || window.CHERRIFT_PREBETA_EVENT);

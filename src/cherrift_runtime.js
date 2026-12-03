@@ -680,7 +680,8 @@
     if(target&&button.parentElement!==target)target.appendChild(button);
     window.CHERRIFT_PREBETA?.refreshEnergy?.(window.UI.save);
     const max=Math.max(1,Number(window.UI.save.energyState?.max)||50);
-    q("b",button).textContent=`${Math.max(0,Number(window.UI.save.energy)||0)}/${max}`;
+    const value=q("b",button),next=`${Math.max(0,Number(window.UI.save.energy)||0)}/${max}`;
+    if(value&&value.textContent!==next)value.textContent=next;
   }
 
   function lobbyRoute(){
@@ -874,7 +875,7 @@
         const route=target.dataset.crLobby;
         if(route==="socialV082"||route==="rankingPrebeta")window.CHERRIFT_PREBETA?.open?.(route)||window.UI?.open?.(route);
         else window.UI?.open?.(route);
-        requestAnimationFrame(refreshShell);
+        scheduleShell();
         return;
       }
       if(target.id==="crDesktopEnergy"){event.preventDefault();window.CHERRIFT_PREBETA?.showEnergyModal?.();return;}

@@ -242,7 +242,7 @@ window.CHERRIFT_GEAR_REWORK = createGearProgression();
             return;
           }
           // Identical text replacements do not require another decoration pass.
-          if (document.documentElement.classList.contains('android-lobby-device')) {
+          {
             records = records.filter(record => {
               if (record.type === 'attributes' && record.attributeName === 'class' &&
                   record.oldValue !== null && record.oldValue === record.target.getAttribute('class')) return false;
@@ -365,7 +365,8 @@ window.CherriftStorage = {
     }
   },
   save(data) {
-    localStorage.setItem(this.key, JSON.stringify(data));
+    const json = JSON.stringify(data);
+    if (localStorage.getItem(this.key) !== json) localStorage.setItem(this.key, json);
   }
 };
 /* ===== END src/storage.js ===== */
@@ -2195,7 +2196,6 @@ window.UI = {
       art.style.backgroundImage = `linear-gradient(180deg, rgba(5,3,12,.06), rgba(5,3,12,.42)), url("${night ? WORLD2_SPLASH : WORLD1_SPLASH}?v=041gec")`;
     }
 
-    try { CherriftStorage.save(this.save); } catch (_) {}
     return result;
   };
 
@@ -2376,7 +2376,6 @@ window.UI = {
       art.classList.toggle("night", night);
       art.style.backgroundImage = `linear-gradient(180deg, rgba(5,3,12,.06), rgba(5,3,12,.42)), url("${night ? WORLD2_SPLASH : WORLD1_SPLASH}")`;
     }
-    try { CherriftStorage?.save?.(this.save); } catch (_) {}
     return result;
   };
 
@@ -3136,13 +3135,16 @@ window.UI = {
     window.__CHERRIFT_MOBILE_TAP_FIX_041C = true;
     const selector = ["#mobilePlayBtn", "#globalMobileNavV052 button", "#menu .menu-btn:not(:disabled):not(.locked)", "#menu .top-icons button", "#menu .social-row button", "#menu .discord-login"].join(",");
     document.addEventListener("pointerup", ev => {
-      if (document.body.classList.contains("is-playing")) return;
+      if (document.body.classList.contains("is-playing") ||
+          document.documentElement.classList.contains("android-lobby-device") ||
+          ev.pointerType !== "touch" || !matchMedia("(max-width:820px)").matches) return;
       const menu = document.getElementById("menu");
       if (!menu || menu.classList.contains("hidden")) return;
       if (ev.target?.closest?.(selector)) return;
       const x = ev.clientX, y = ev.clientY;
       const hit = Array.from(menu.querySelectorAll(selector)).find(btn => {
         const r = btn.getBoundingClientRect(), expand = 18;
+        if (!r.width || !r.height || btn.disabled) return false;
         return x >= r.left - expand && x <= r.right + expand && y >= r.top - expand && y <= r.bottom + expand;
       });
       if (hit) { ev.preventDefault(); ev.stopPropagation(); hit.click(); }
@@ -3150,14 +3152,6 @@ window.UI = {
   }
   initMobileTapFix();
 
-  const oldRefreshMenu = UI.refreshMenu?.bind(UI);
-  UI.refreshMenu = function refreshMenuV041c(...args) {
-    const result = oldRefreshMenu ? oldRefreshMenu(...args) : undefined;
-    const build = document.getElementById("menuBuildVersion");
-    if (build) build.textContent = window.CHERRIFT_BUILD?.label || "TESZTVERZIÓ · v0.9.0";
-    initMobileTapFix();
-    return result;
-  };
 
   console.info("[CHERRIFT v0.4.1c] enemy fix loaded", enemyStates);
 })();
@@ -3728,13 +3722,6 @@ window.UI = {
     UI.__v041eQuitVictory = true;
   }
 
-  const oldRefreshMenu = UI.refreshMenu?.bind(UI);
-  UI.refreshMenu = function refreshMenuV041e(...args) {
-    const result = oldRefreshMenu ? oldRefreshMenu(...args) : undefined;
-    const build = document.getElementById("menuBuildVersion");
-    if (build) build.textContent = window.CHERRIFT_BUILD?.label || "TESZTVERZIÓ · v0.9.0";
-    return result;
-  };
 
   console.info("[CHERRIFT v0.4.1e] loaded", { enemyReady });
 })();
@@ -4034,13 +4021,6 @@ window.UI = {
     }
   }
 
-  const oldRefreshMenu = UI.refreshMenu?.bind(UI);
-  UI.refreshMenu = function refreshMenuV041g(...args) {
-    const result = oldRefreshMenu ? oldRefreshMenu(...args) : undefined;
-    const build = document.getElementById("menuBuildVersion");
-    if (build) build.textContent = window.CHERRIFT_BUILD?.label || "TESZTVERZIÓ · v0.9.0";
-    return result;
-  };
 
   console.info("[CHERRIFT v0.4.1g] World 2 ultra perf loaded.");
 })();
@@ -5082,7 +5062,7 @@ function updateAchievements(s){
 function ensurePanels(){
  if(id("playerUpgrade"))return;
  id("app").insertAdjacentHTML("beforeend",`
- <section id="playerUpgrade" class="panel hidden v052-panel"><header class="panel-head"><button class="back">←</button><div><h2>Player Upgrade</h2><p>Collect XP, level up manually, then spend skill points.</p></div></header><div class="v052-upgrade-layout"><section class="glass v052-level-card"><div class="v052-level-orb"><small>PLAYER LEVEL</small><b id="v052Level">1</b></div><div class="v052-xp"><i id="v052XpFill"></i></div><p id="v052XpText"></p><button id="v052LevelUp" class="menu-btn primary center">LEVEL UP</button><small id="v052PointText"></small></section><section class="glass v052-tree"><h3>Bloom Skill Tree</h3><div id="v052Tree"></div></section></div></section>
+ <section id="playerUpgrade" class="panel hidden v052-panel"></section>
  <section id="achievements" class="panel hidden" aria-label="Achievements"></section>`);
 }
 function ensureDesktopButtons(){
@@ -5092,34 +5072,14 @@ function ensureDesktopButtons(){
  const b2=document.createElement("button");b2.id="desktopAchievementsV052";b2.className="menu-btn";b2.dataset.open="achievements";b2.innerHTML="<span>🏆</span><i>ACHIEVEMENTS</i><em>REWARDS</em><b>›</b>";
  nav.insertBefore(b1,settings);nav.insertBefore(b2,settings);
 }
-function renderUpgrade(){
- const s=normalize(UI.save),a=s.account,cost=levelCost(a.level);
- id("v052Level").textContent=a.level;id("v052XpFill").style.width=`${Math.min(100,a.xp/cost*100)}%`;
- id("v052XpText").textContent=a.level>=30?"MAX LEVEL":`${Math.floor(a.xp)} / ${cost} XP`;id("v052PointText").textContent=`${a.skillPoints} skill point${a.skillPoints===1?"":"s"} available`;
- const btn=id("v052LevelUp");btn.disabled=a.level>=30||a.xp<cost;btn.textContent=a.level>=30?"MAX LEVEL":a.xp>=cost?"LEVEL UP":"MORE XP NEEDED";
- id("v052Tree").innerHTML=Object.entries(TREE).map(([k,n])=>{const rank=a.tree[k]||0,disabled=a.skillPoints<1||rank>=n.max;return `<article class="v052-node ${rank>=n.max?"max":""}"><span>${n.icon}</span><div><h4>${n.name}</h4><p>${n.desc}</p><small>Rank ${rank}/${n.max}</small></div><button data-node="${k}" ${disabled?"disabled":""}>+</button></article>`;}).join("");
- qa("[data-node]",id("v052Tree")).forEach(b=>b.onclick=()=>{const k=b.dataset.node;if(a.skillPoints<1||a.tree[k]>=TREE[k].max)return;a.skillPoints--;a.tree[k]++;CherriftStorage.save(s);renderUpgrade();UI.refreshMenu();});
-}
-function levelUp(){
- const a=normalize(UI.save).account,cost=levelCost(a.level);if(a.level>=30||a.xp<cost)return;
- a.xp-=cost;a.level++;a.skillPoints++;a.xpNext=levelCost(a.level);
- CherriftStorage.save(UI.save);updateAchievements(UI.save);renderUpgrade();UI.refreshMenu();UI.toast(`Player Level ${a.level}! +1 skill point`);
-}
 function applyTree(game){
  const t=normalize(game.save).account.tree,p=game.player;if(!p)return;
  p.damage*=1+(t.power||0)*.03;p.maxHp+=(t.vitality||0)*8;p.hp+=(t.vitality||0)*8;
  p.speed*=1+(t.haste||0)*.015;p.fireInterval/=1+(t.haste||0)*.015;p.crit+=(t.fortune||0)*.01;
 }
-ensureCss();ensurePanels();ensureDesktopButtons();id("v052LevelUp").onclick=levelUp;
+ensureCss();ensurePanels();ensureDesktopButtons();
 const oldInit=UI.init.bind(UI);
 UI.init=function(s,g){normalize(s);const r=oldInit(s,g);ensurePanels();ensureDesktopButtons();updateAchievements(s);return r;};
-const oldOpen=UI.open.bind(UI);
-UI.open=function(panel,...args){
- const custom=panel==="playerUpgrade"||panel==="achievements";
- if(custom){document.body.classList.remove("is-playing");["menu","skins","gear","chests","settings","worlds","playerUpgrade","achievements"].forEach(n=>id(n)?.classList.toggle("hidden",n!==panel));["hud","skill","stageHud"].forEach(n=>id(n)?.classList.add("hidden"));}
- else oldOpen(panel,...args);
- if(panel==="playerUpgrade")renderUpgrade();if(panel==="achievements")UI.renderAchievements?.();
-};
 const oldRefresh=UI.refreshMenu.bind(UI);
 UI.refreshMenu=function(...args){const r=oldRefresh(...args);normalize(this.save);updateAchievements(this.save);return r;};
 const oldStart=CherriftGame.prototype.start;
@@ -5143,134 +5103,33 @@ console.info("[CHERRIFT v0.5.2] Manual progression, achievements and fixed mobil
 /* ===== BEGIN src/cherrift_v053.js ===== */
 (() => {
   "use strict";
-
-  const VERSION = "0.5.3-mobile-navigation-gear-fix";
+  if (!window.UI || !window.CHERRIFT_V052) return;
   const id = name => document.getElementById(name);
-  const q = (sel, root = document) => root.querySelector(sel);
-  const qa = (sel, root = document) => Array.from(root.querySelectorAll(sel));
-  const isMobile = () => matchMedia("(max-width:820px)").matches;
-
-  if (!window.UI || !window.CherriftStorage || !window.CHERRIFT_V052) {
-    console.error("[CHERRIFT v0.5.3] v0.5.2 is required.");
-    return;
-  }
-
-  const TREE = CHERRIFT_V052.TREE;
-  const levelCost = CHERRIFT_V052.levelCost;
-
-  function ensureCss() {
-    document.documentElement.dataset.v053Css = "bundled";
-  }
-
-  function normalize(save) {
-    save.account = save.account || {};
-    save.account.level = Math.max(1, Number(save.account.level) || 1);
-    save.account.xp = Math.max(0, Number(save.account.xp) || 0);
-    save.account.skillPoints = Math.max(0, Number(save.account.skillPoints) || 0);
-    save.account.tree = { power:0, vitality:0, haste:0, fortune:0, ...(save.account.tree || {}) };
-    save.account.xpNext = levelCost(save.account.level);
-    save.achievements = save.achievements || {};
-    save.achievementClaims = save.achievementClaims || {};
-    return save;
-  }
-
-  function refreshUpgradePanel() {
-    const save = normalize(UI.save);
-    const account = save.account;
-    const cost = levelCost(account.level);
-    if (id("v052Level")) id("v052Level").textContent = account.level;
-    if (id("v052XpFill")) id("v052XpFill").style.width = `${Math.min(100, account.xp / cost * 100)}%`;
-    if (id("v052XpText")) id("v052XpText").textContent = account.level>=30?"MAX LEVEL":`${Math.floor(account.xp)} / ${cost} XP`;
-    if (id("v052PointText")) id("v052PointText").textContent = `${account.skillPoints} skill point${account.skillPoints === 1 ? "" : "s"} available`;
-    const levelButton = id("v052LevelUp");
-    if (levelButton) {
-      levelButton.disabled = account.level>=30||account.xp < cost;
-      levelButton.textContent = account.level>=30?"MAX LEVEL":account.xp >= cost ? "LEVEL UP" : "MORE XP NEEDED";
-    }
-    const tree = id("v052Tree");
-    if (!tree) return;
-    tree.innerHTML = Object.entries(TREE).map(([key, node]) => {
-      const rank = Number(account.tree[key]) || 0;
-      const disabled = account.skillPoints < 1 || rank >= node.max;
-      return `<article class="v052-node ${rank >= node.max ? "max" : ""}"><span>${node.icon}</span><div><h4>${node.name}</h4><p>${node.desc}</p><small>Rank ${rank}/${node.max}</small></div><button type="button" data-v053-node="${key}" ${disabled ? "disabled" : ""}>+</button></article>`;
-    }).join("");
-  }
-
-  function manualLevelUp() {
-    const save = normalize(UI.save);
-    const account = save.account;
-    const cost = levelCost(account.level);
-    if (account.level>=30||account.xp < cost) return;
-    account.xp -= cost;
-    account.level += 1;
-    account.skillPoints += 1;
-    account.xpNext = levelCost(account.level);
-    CherriftStorage.save(save);
-    refreshUpgradePanel();
-    UI.refreshMenu?.();
-    UI.toast?.(`Player Level ${account.level}! +1 skill point`);
-  }
-
-  function spendSkillPoint(key) {
-    const save = normalize(UI.save);
-    const account = save.account;
-    const node = TREE[key];
-    if (!node || account.skillPoints < 1 || (account.tree[key] || 0) >= node.max) return;
-    account.skillPoints -= 1;
-    account.tree[key] = (account.tree[key] || 0) + 1;
-    CherriftStorage.save(save);
-    refreshUpgradePanel();
-    UI.refreshMenu?.();
-    UI.toast?.(`${node.name} Rank ${account.tree[key]}`);
-  }
-
-  function closeEveryPanel() {
-    ["menu","skins","gear","chests","settings","worlds","playerUpgrade","achievements"].forEach(name => id(name)?.classList.add("hidden"));
-  }
-
+  // Only navigation remains here. The canonical skill tree and server-checked
+  // upgrades are owned by the current progression UI.
   const previousOpen = UI.open.bind(UI);
-  UI.open = function openV053(panel, ...args) {
-    closeEveryPanel();
+  UI.open = function openProgressionRoute(panel, ...args) {
     if (panel === "playerUpgrade" || panel === "achievements") {
       document.body.classList.remove("is-playing", "is-levelup", "is-loading-stage");
-      id(panel)?.classList.remove("hidden");
+      ["menu","skins","gear","chests","settings","worlds","playerUpgrade","achievements"].forEach(name => id(name)?.classList.toggle("hidden", name !== panel));
       ["hud","skill","stageHud","levelModal","pauseModal","stageClearModal"].forEach(name => id(name)?.classList.add("hidden"));
-      if (panel === "playerUpgrade") refreshUpgradePanel();
       if (panel === "achievements") UI.renderAchievements?.();
-    } else {
-      previousOpen(panel, ...args);
-      id("playerUpgrade")?.classList.add("hidden");
-      id("achievements")?.classList.add("hidden");
+      return;
     }
+    const result = previousOpen(panel, ...args);
+    id("playerUpgrade")?.classList.add("hidden");
+    id("achievements")?.classList.add("hidden");
+    return result;
   };
-
   document.addEventListener("click", event => {
-    const navButton = event.target.closest("[data-v052-open]");
-    if (navButton) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      UI.open(navButton.dataset.v052Open);
-      return;
-    }
-    const levelButton = event.target.closest("#v052LevelUp");
-    if (levelButton) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      manualLevelUp();
-      return;
-    }
-    const nodeButton = event.target.closest("[data-v053-node], [data-node]");
-    if (nodeButton) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      spendSkillPoint(nodeButton.dataset.v053Node || nodeButton.dataset.node);
-      return;
-    }
+    const navButton = event.target.closest?.("[data-v052-open]");
+    if (!navButton) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    UI.open(navButton.dataset.v052Open);
   }, true);
-
-  ensureCss();
-  window.CHERRIFT_V053 = { version:VERSION };
-  console.info("[CHERRIFT v0.5.3] Mobile navigation and Archero gear fixes loaded.");
+  document.documentElement.dataset.v053Css = "bundled";
+  window.CHERRIFT_V053 = {version:"progression-route-compat"};
 })();
 /* ===== END src/cherrift_v053.js ===== */
 
@@ -8248,8 +8107,8 @@ function startAnimationLoop() {
   const loop = timestamp => {
     const panel = id("gear");
     const canvas = id("gearCherryCanvasV0560");
-    const visible = canvas && panel && !panel.classList.contains("hidden") && !document.hidden && !document.body.classList.contains("is-playing");
-    animationRequest = window.setTimeout(() => requestAnimationFrame(loop), visible ? 55 : 300);
+    const visible = canvas && panel && !panel.classList.contains("hidden") && canvas.offsetParent !== null && !document.hidden && !document.body.classList.contains("is-playing");
+    animationRequest = window.setTimeout(() => requestAnimationFrame(loop), visible ? 55 : 500);
     if (!visible) return;
 
     updateSkinAnimation();
@@ -8447,9 +8306,15 @@ function renderInventory() {
   const inventory = visibleInventory();
   const total = UI.save.inventory?.length || 0;
   const count = id("gearInventoryCountV0560");
-  if (count) count.textContent = `${total} / 80`;
-
-  grid.innerHTML = "";
+  const countText = `${total} / 80`;
+  if (count && count.textContent !== countText) count.textContent = countText;
+  const signature = JSON.stringify([view.filter, view.sort, inventory]);
+  const previous = grid.__cherriftInventoryItems;
+  if (grid.__cherriftInventorySignature === signature && previous &&
+      previous.length === inventory.length && previous.every((item,index)=>item===inventory[index]) &&
+      grid.children.length === Math.max(1, inventory.length)) return;
+  grid.__cherriftInventorySignature = signature;
+  grid.__cherriftInventoryItems = inventory.slice();
 
   if (!inventory.length) {
     grid.innerHTML = `
@@ -8459,14 +8324,16 @@ function renderInventory() {
     return;
   }
 
+  const fragment=document.createDocumentFragment();
   inventory.forEach(item => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = `gear-item-v0560 ${rarityClass(item)}`;
     button.innerHTML = itemCardMarkup(item);
     bindItemElement(button, item, "inventory");
-    grid.appendChild(button);
+    fragment.appendChild(button);
   });
+  grid.replaceChildren(fragment);
 }
 
 function renderSummary() {
@@ -12957,1035 +12824,7 @@ console.info("[CHERRIFT] v0.6.3 test-build systems loaded.");
 /* ===== END src/cherrift_v063.js ===== */
 
 
-/* ===== BEGIN src/cherrift_v064_auth.js ===== */
-(() => {
-"use strict";
-
-if (window.__CHERRIFT_EXTERNAL_AUTH__) return;
-
-const VERSION = "0.9.5-auth.4-account-isolation";
-const CLOUD_SAVE_VERSION = "0.9.5-prebeta.2";
-const CONFIG = window.CHERRIFT_SUPABASE_CONFIG || {};
-const CLOUD_TABLE = CONFIG.cloudSaveTable || "game_saves";
-const SAVE_DEBOUNCE_MS = 650;
-const id = name => document.getElementById(name);
-const q = (selector, root = document) => root.querySelector(selector);
-
-const COPY = {
-  hu: {
-    kicker: "FIÓK HOZZÁFÉRÉS",
-    title: "Hogyan szeretnéd folytatni?",
-    intro: "Lépj be Discorddal a felhőmentéshez, vagy játssz vendégként helyi mentéssel.",
-    guest: "Vendégként folytatom",
-    guestMeta: "Helyi mentés csak ezen az eszközön",
-    discord: "Belépés Discorddal",
-    discordMeta: "Supabase felhőmentés minden eszközön",
-    warningTitle: "A vendégmentés elveszhet",
-    warning: "A Guest-haladás csak ebben a böngészőben tárolódik. A böngészőadatok törlése, privát mód vagy másik eszköz esetén nem állítható vissza.",
-    privacy: "A CHERRIFT nem látja és nem tárolja a Discord-jelszavadat.",
-    checking: "Discord munkamenet és mentés ellenőrzése…",
-    loadingCloud: "Felhőmentés betöltése…",
-    redirecting: "Átirányítás a Discord belépéshez…",
-    welcomeBack: "Üdv újra, Cherry!",
-    loginFailed: "A Discord-belépés nem sikerült.",
-    serviceUnavailable: "A Discord-belépés most nem érhető el. Vendégként továbbra is játszhatsz.",
-    cloudUnavailable: "A Supabase felhőmentés nem érhető el. Futtasd a supabase/game_saves.sql fájlt a Supabase SQL Editorban, majd próbáld újra.",
-    cloudSaveFailed: "A felhőmentés átmenetileg nem sikerült. A játék a következő mentésnél újrapróbálja.",
-    signedOut: "Kijelentkeztél a Discord-fiókból.",
-    connected: "Discord-fiók csatlakoztatva",
-    cloudActive: "Discord mód · Supabase felhőmentés",
-    localOnly: "Vendégmód · csak helyi mentés",
-    signOut: "Kijelentkezés",
-    accountKicker: "FIÓK",
-    account: "CHERRIFT-fiók",
-    accountIntro: "Discord-azonosítás és a jelenlegi mentési mód.",
-    accountReady: "A haladás ehhez a Discord-fiókhoz kötve a Supabase-ben tárolódik, és másik eszközön is automatikusan betöltődik.",
-    accountMemoryOnly: "A Discord-fiók aktív, de ebben a tesztkörnyezetben nincs adatbázis-kapcsolat.",
-    guestAccount: "Jelenleg vendégként játszol. A mentés csak ezen az eszközön található.",
-    discordLogin: "Discord Login",
-    testBuild: "PRE-BÉTA · v0.9.5",
-    language: "Nyelv"
-  },
-  en: {
-    kicker: "ACCOUNT ACCESS",
-    title: "How would you like to continue?",
-    intro: "Sign in with Discord for cloud saves, or play as a Guest with a local save.",
-    guest: "Continue as Guest",
-    guestMeta: "Local save on this device only",
-    discord: "Continue with Discord",
-    discordMeta: "Supabase cloud save across devices",
-    warningTitle: "Guest progress can be lost",
-    warning: "Guest progress is stored only in this browser. It cannot be restored after clearing browser data, using private mode or moving to another device.",
-    privacy: "CHERRIFT never sees or stores your Discord password.",
-    checking: "Checking your Discord session and save…",
-    loadingCloud: "Loading cloud save…",
-    redirecting: "Redirecting to Discord sign-in…",
-    welcomeBack: "Welcome back, Cherry!",
-    loginFailed: "Discord sign-in was not completed.",
-    serviceUnavailable: "Discord sign-in is temporarily unavailable. You can still continue as Guest.",
-    cloudUnavailable: "Supabase cloud saves are unavailable. Run supabase/game_saves.sql in the Supabase SQL Editor, then try again.",
-    cloudSaveFailed: "Cloud saving temporarily failed. The game will retry on the next save.",
-    signedOut: "You signed out of Discord.",
-    connected: "Discord account connected",
-    cloudActive: "Discord mode · Supabase cloud save",
-    localOnly: "Guest mode · local save only",
-    signOut: "Sign out",
-    accountKicker: "ACCOUNT",
-    account: "CHERRIFT Account",
-    accountIntro: "Discord identity and the current save mode.",
-    accountReady: "Progress is tied to this Discord account, stored in Supabase and automatically loaded on other devices.",
-    accountMemoryOnly: "Discord is active, but this test environment has no database connection.",
-    guestAccount: "You are currently playing as a guest. The save exists only on this device.",
-    discordLogin: "Discord Login",
-    testBuild: "PRE-BETA · v0.9.5",
-    language: "Language"
-  }
-};
-
-const runtime = {
-  client: null,
-  session: null,
-  mode: "checking",
-  busy: false,
-  statusKey: "checking",
-  errorKey: "",
-  errorDetail: "",
-  gateVisible: false,
-  bootReleased: false,
-  startPromise: null,
-  subscription: null,
-  bootstrapPromise: null,
-  bootstrapDone: false,
-  bootstrapErrorKey: "",
-  bootstrapErrorDetail: "",
-  loadGuestSave: null,
-  cloudReady: false,
-  memoryOnly: false,
-  pendingSave: null,
-  saveTimer: 0,
-  savePromise: Promise.resolve(),
-  lastSavedJson: "",
-  lastCloudSavedAt: "",
-  activeUserId: "",
-  cloudErrorShown: false
-};
-
-function language() {
-  const active = window.CHERRIFT_I18N?.language || window.UI?.save?.settings?.language;
-  return active === "en" ? "en" : "hu";
-}
-
-function text(key) {
-  return COPY[language()][key] || COPY.en[key] || key;
-}
-
-function escapeHtml(value) {
-  return String(value ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
-function cloneJson(value) {
-  return JSON.parse(JSON.stringify(value ?? {}));
-}
-
-function isPlainObject(value) {
-  return !!value && typeof value === "object" && !Array.isArray(value);
-}
-
-function mergeDefaults(defaultValue, savedValue) {
-  if (Array.isArray(defaultValue)) return Array.isArray(savedValue) ? cloneJson(savedValue) : cloneJson(defaultValue);
-  if (isPlainObject(defaultValue)) {
-    const source = isPlainObject(savedValue) ? savedValue : {};
-    const merged = {};
-    for (const [key, value] of Object.entries(defaultValue)) merged[key] = mergeDefaults(value, source[key]);
-    for (const [key, value] of Object.entries(source)) if (!(key in merged)) merged[key] = cloneJson(value);
-    return merged;
-  }
-  return savedValue === undefined ? defaultValue : savedValue;
-}
-
-function normalizeCloudSave(value) {
-  const defaults = window.CherriftStorage?.defaults?.() || {};
-  return mergeDefaults(defaults, isPlainObject(value) ? value : {});
-}
-
-function authRedirectUrl() {
-  const url = new URL(window.location.href);
-  url.search = "";
-  url.hash = "";
-  return url.toString();
-}
-
-function oauthErrorFromUrl() {
-  const url = new URL(window.location.href);
-  return url.searchParams.get("error_description") ||
-    url.searchParams.get("error_code") ||
-    url.searchParams.get("error") || "";
-}
-
-function cleanOAuthUrl() {
-  const url = new URL(window.location.href);
-  let changed = false;
-  for (const key of ["code", "error", "error_code", "error_description"]) {
-    if (!url.searchParams.has(key)) continue;
-    url.searchParams.delete(key);
-    changed = true;
-  }
-  if (changed) window.history.replaceState(window.history.state, document.title, url.pathname + url.search + url.hash);
-}
-
-function createAuthClient() {
-  const factory = window.__CHERRIFT_SUPABASE_FACTORY__ || window.supabase?.createClient;
-  if (typeof factory !== "function" || !CONFIG.url || !CONFIG.publishableKey) return null;
-  try {
-    return factory(CONFIG.url, CONFIG.publishableKey, {
-      auth: {
-        storageKey: CONFIG.authStorageKey || "cherrift-supabase-auth-v063",
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true,
-        flowType: "pkce"
-      }
-    });
-  } catch (error) {
-    console.error("[CHERRIFT Auth] Supabase client creation failed:", error);
-    return null;
-  }
-}
-
-function accountFromSession(session = runtime.session) {
-  const user = session?.user;
-  if (!user) return null;
-  const metadata = user.user_metadata || {};
-  const discordIdentity = (user.identities || []).find(identity => identity.provider === "discord");
-  const identity = discordIdentity?.identity_data || {};
-  return {
-    id: user.id,
-    discordId: identity.provider_id || identity.sub || metadata.provider_id || "",
-    name: metadata.full_name || metadata.global_name || metadata.name || metadata.preferred_username || metadata.user_name || identity.full_name || identity.name || "Discord Player",
-    username: metadata.user_name || metadata.preferred_username || identity.user_name || identity.preferred_username || "",
-    avatar: metadata.avatar_url || metadata.picture || identity.avatar_url || identity.picture || ""
-  };
-}
-
-function applyDiscordProfileToSave(save, session = runtime.session) {
-  const account = accountFromSession(session);
-  if (!account || !save) return account;
-  save.profile ||= { name: "Cherry Player", createdAt: Date.now() };
-  if (save.profile.authProvider !== "discord" && !save.profile.localNameBeforeDiscord) {
-    save.profile.localNameBeforeDiscord = save.profile.name || "Cherry Player";
-  }
-  save.profile.authProvider = "discord";
-  save.profile.discordUserId = account.id;
-  save.profile.discordId = account.discordId;
-  save.profile.discordUsername = account.username;
-  save.profile.name = account.name;
-  save.profile.avatarUrl = account.avatar;
-  return account;
-}
-
-function applyGuestProfileToSave(save) {
-  if (!save) return save;
-  save.profile ||= { name: "Cherry Player", createdAt: Date.now() };
-  if (save.profile.authProvider === "discord") {
-    save.profile.name = save.profile.localNameBeforeDiscord || "Cherry Player";
-  }
-  save.profile.authProvider = "guest";
-  save.profile.discordUserId = "";
-  save.profile.discordId = "";
-  save.profile.discordUsername = "";
-  save.profile.avatarUrl = "";
-  return save;
-}
-
-function currentGuestSave() {
-  const loader = runtime.loadGuestSave || (() => window.CherriftStorage?.load?.() || window.CherriftStorage?.defaults?.() || {});
-  return loader();
-}
-
-function discordBackupKey(userId = runtime.session?.user?.id) {
-  return userId ? `cherrift-discord-backup-v1:${String(userId)}` : "";
-}
-
-function readDiscordBackup(userId = runtime.session?.user?.id) {
-  const key = discordBackupKey(userId);
-  if (!key) return null;
-  try {
-    const value = JSON.parse(window.localStorage.getItem(key) || "null");
-    if (!isPlainObject(value?.saveData) || String(value.ownerUserId || "") !== String(userId || "")) return null;
-    return {
-      saveData:normalizeCloudSave(value.saveData),
-      savedAt:String(value.savedAt || ""),
-      cloudUpdatedAt:String(value.cloudUpdatedAt || "")
-    };
-  } catch (error) {
-    console.warn("[CHERRIFT Cloud Save] Local account backup could not be read:", error);
-    return null;
-  }
-}
-
-function writeDiscordBackup(data, userId = runtime.session?.user?.id) {
-  const key = discordBackupKey(userId);
-  if (!key || !isPlainObject(data)) return false;
-  try {
-    window.localStorage.setItem(key, JSON.stringify({
-      ownerUserId:String(userId),
-      savedAt:new Date().toISOString(),
-      cloudUpdatedAt:String(runtime.lastCloudSavedAt || ""),
-      saveVersion:CLOUD_SAVE_VERSION,
-      saveData:cloneJson(data)
-    }));
-    return true;
-  } catch (error) {
-    console.warn("[CHERRIFT Cloud Save] Local account backup could not be written:", error);
-    return false;
-  }
-}
-
-function serverEditRevision(save) {
-  return Date.parse(save?.prebeta?.serverEdit?.at || "") || 0;
-}
-
-function acceptAuthoritativeCloudSave(value) {
-  const save = normalizeCloudSave(value || {});
-  applyDiscordProfileToSave(save, runtime.session);
-  writeDiscordBackup(save, runtime.session?.user?.id);
-  runtime.lastSavedJson = JSON.stringify(save);
-  runtime.pendingSave = null;
-  const apply = () => {
-    if (window.UI) window.UI.save = save;
-    if (window.UI?.game) window.UI.game.save = save;
-    window.UI?.refreshMenu?.();
-  };
-  apply();
-  window.CHERRIFT_OBTAINED?.reset?.();
-  window.dispatchEvent(new CustomEvent("cherrift:server-save-applied", { detail:{ source:"server" } }));
-  return save;
-}
-
-function freshDiscordStarter(session = runtime.session) {
-  const save = normalizeCloudSave(window.CherriftStorage?.defaults?.() || {});
-  save.coins = Number(window.CHERRIFT_BALANCE?.currencies?.coins?.starter ?? 500);
-  save.keys = 0;
-  save.chests = { common:3, rare:0, epic:0 };
-  save.bloomGems = 0;
-  save.blossomGems = 0;
-  save.sakuraEssence = 0;
-  save.heartTokens = 0;
-  save.selectedSkin = "cherry_default";
-  save.unlockedSkins = ["cherry_default"];
-  save.inventory = [];
-  save.equipped = {};
-  save.selectedStageId = "world_1_1";
-  save.unlockedStages = ["world_1_1"];
-  save.clearedStages = {};
-  save.stageStars = {};
-  save.stageStats = {};
-  save.firstClearClaimed = {};
-  save.account = {
-    ...(save.account || {}), level:1, xp:0, totalXp:0, skillPoints:1,
-    manualV052:true, tree:{ power:0, vitality:0, haste:0, fortune:0 },
-    skillTreeV082:{ ranks:{} }, skillTreeV082Migrated:true
-  };
-  save.stats = { kills:0, clears:0, runs:0, coinsEarned:0, loginDays:0 };
-  save.ownedTitles = [];
-  save.titleRewardsClaimed = [];
-  save.profile = { ...(save.profile || {}), activeTitle:"", frameId:"frame0lvl" };
-  save.energy = 50;
-  save.energyState = { max:50, lastTick:Date.now(), refills:{}, drinks:{ small:0, standard:0, large:0 } };
-  save.bag = { ...(save.bag || {}), materials:{ gearScrap:0, stones:{ copper:0, iron:0, steel:0, silver:0, royal:0, magical:0 }, slotCores:{} } };
-  save.prebeta = { ...(save.prebeta || {}), schema:"prebeta-1", starterCreated:true, isStarter:true };
-  save.security = { accountOwnerId:String(session?.user?.id || ""), schema:2 };
-  applyDiscordProfileToSave(save, session);
-  return save;
-}
-
-async function callPlayerApi(action, payload = {}) {
-  if (typeof runtime.client?.functions?.invoke !== "function") throw new Error("player_api_unavailable");
-  const result = await runtime.client.functions.invoke("player-api", { body:{ action, ...payload } });
-  if (result?.error) throw result.error;
-  if (result?.data?.error) throw new Error(result.data.error);
-  return result?.data || {};
-}
-
-async function bootstrapCloudAccount() {
-  const response = await callPlayerApi("bootstrap_save");
-  if (!isPlainObject(response.save_data)) throw new Error("invalid_bootstrap_save");
-  runtime.lastCloudSavedAt = String(response.updated_at || "");
-  return { save:normalizeCloudSave(response.save_data), created:!!response.created };
-}
-
-async function selectCloudSave(userId) {
-  if (typeof runtime.client?.from !== "function") return { supported: false, row: null };
-  const result = await runtime.client
-    .from(CLOUD_TABLE)
-    .select("save_data, save_version, updated_at")
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (result?.error) throw result.error;
-  return { supported: true, row: result?.data || null };
-}
-
-async function upsertCloudSnapshot(snapshot) {
-  const account = accountFromSession();
-  if (!account) return false;
-  if (String(snapshot?.security?.accountOwnerId || "") !== account.id) throw new Error("account_owner_mismatch");
-  const response = await callPlayerApi("save_progress", {
-    save_data:cloneJson(snapshot),
-    expected_updated_at:runtime.lastCloudSavedAt || null,
-    save_version:CLOUD_SAVE_VERSION
-  });
-  if (response.conflict && isPlainObject(response.save_data)) {
-    const remoteRevision = serverEditRevision(response.save_data);
-    const localRevision = serverEditRevision(snapshot);
-    if (remoteRevision > localRevision) {
-      console.warn("[CHERRIFT Cloud Save] A newer server/GM revision replaced this stale game tab.");
-    }
-    runtime.lastCloudSavedAt = String(response.updated_at || "");
-    acceptAuthoritativeCloudSave(response.save_data);
-    return false;
-  }
-  if (!response.ok) throw new Error("cloud_save_rejected");
-  runtime.lastCloudSavedAt = String(response.updated_at || runtime.lastCloudSavedAt);
-  return true;
-}
-
-function cloudErrorDetail(error) {
-  return error?.message || error?.details || error?.hint || String(error || "");
-}
-
-async function bootstrapSave(loadGuestSave) {
-  if (runtime.bootstrapPromise) return runtime.bootstrapPromise;
-  runtime.loadGuestSave = typeof loadGuestSave === "function" ? loadGuestSave : null;
-  runtime.bootstrapPromise = (async () => {
-    const loadGuest = () => currentGuestSave();
-    const oauthError = oauthErrorFromUrl();
-    try {
-      if (!runtime.client) {
-        runtime.mode = "gate";
-        runtime.bootstrapErrorKey = "serviceUnavailable";
-        return loadGuest();
-      }
-
-      runtime.statusKey = "checking";
-      const sessionResult = await runtime.client.auth.getSession();
-      if (sessionResult?.error) throw sessionResult.error;
-      const session = sessionResult?.data?.session;
-      if (!session?.user) {
-        runtime.mode = "gate";
-        if (oauthError) {
-          runtime.bootstrapErrorKey = "loginFailed";
-          runtime.bootstrapErrorDetail = oauthError;
-        }
-        return loadGuest();
-      }
-
-      runtime.session = session;
-      runtime.activeUserId = session.user.id;
-      runtime.mode = "discord";
-      runtime.statusKey = "loadingCloud";
-      const bootstrapped = await bootstrapCloudAccount();
-      const save = bootstrapped.save;
-
-      applyDiscordProfileToSave(save, session);
-      writeDiscordBackup(save, session.user.id);
-      runtime.cloudReady = true;
-      runtime.memoryOnly = false;
-      runtime.lastSavedJson = JSON.stringify(save);
-      return save;
-    } catch (error) {
-      console.warn("[CHERRIFT Cloud Save] Initial cloud load failed; using an isolated, memory-only starter view:", error);
-      runtime.bootstrapErrorKey = "cloudUnavailable";
-      runtime.bootstrapErrorDetail = cloudErrorDetail(error);
-      runtime.cloudReady = false;
-      if (runtime.session?.user) {
-        // Local browser data is never authoritative for a Discord account.
-        // While the server is unavailable we expose an isolated starter view,
-        // keep it memory-only and replace it with the server row on reconnect.
-        // This deliberately refuses even same-UUID backups: old builds may
-        // have written already-contaminated data into those keys.
-        const fallback = normalizeCloudSave(freshDiscordStarter(runtime.session));
-        fallback.security = { ...(fallback.security || {}), quarantinedOffline:true };
-        applyDiscordProfileToSave(fallback, runtime.session);
-        writeDiscordBackup(fallback, runtime.session.user.id);
-        runtime.memoryOnly = true;
-        runtime.mode = "discord";
-        runtime.lastSavedJson = JSON.stringify(fallback);
-        return fallback;
-      }
-      runtime.memoryOnly = false;
-      runtime.mode = "gate";
-      return loadGuest();
-    } finally {
-      runtime.bootstrapDone = true;
-      cleanOAuthUrl();
-    }
-  })();
-  return runtime.bootstrapPromise;
-}
-
-function queueCloudSave(data) {
-  if (runtime.mode !== "discord") return false;
-  writeDiscordBackup(data);
-  if (runtime.memoryOnly) return true;
-  if (!runtime.cloudReady || !runtime.session?.user) return false;
-  runtime.pendingSave = cloneJson(data);
-  window.clearTimeout(runtime.saveTimer);
-  runtime.saveTimer = window.setTimeout(() => { flushCloudSave(); }, SAVE_DEBOUNCE_MS);
-  return true;
-}
-
-async function flushCloudSave() {
-  window.clearTimeout(runtime.saveTimer);
-  runtime.saveTimer = 0;
-  const snapshot = runtime.pendingSave;
-  runtime.pendingSave = null;
-  if (!snapshot || runtime.mode !== "discord" || runtime.memoryOnly || !runtime.cloudReady) return true;
-  const serialized = JSON.stringify(snapshot);
-  if (serialized === runtime.lastSavedJson) return true;
-
-  runtime.savePromise = runtime.savePromise.catch(() => {}).then(async () => {
-    try {
-      const written = await upsertCloudSnapshot(snapshot);
-      if (written) runtime.lastSavedJson = serialized;
-      runtime.cloudErrorShown = false;
-      renderAccountSettings();
-      return true;
-    } catch (error) {
-      console.error("[CHERRIFT Cloud Save] Save failed:", error);
-      if (!runtime.pendingSave) runtime.pendingSave = snapshot;
-      if (!runtime.cloudErrorShown) {
-        runtime.cloudErrorShown = true;
-        window.UI?.toast?.(text("cloudSaveFailed"));
-      }
-      return false;
-    } finally {
-      if (runtime.pendingSave && !runtime.saveTimer) {
-        runtime.saveTimer = window.setTimeout(() => { flushCloudSave(); }, SAVE_DEBOUNCE_MS * 2);
-      }
-    }
-  });
-  return runtime.savePromise;
-}
-
-function ensureGate() {
-  if (id("authGateV064")) return id("authGateV064");
-  const gate = document.createElement("section");
-  gate.id = "authGateV064";
-  gate.className = "auth-gate-v064";
-  gate.hidden = true;
-  gate.setAttribute("role", "dialog");
-  gate.setAttribute("aria-modal", "true");
-  gate.setAttribute("aria-labelledby", "authTitleV064");
-  gate.setAttribute("data-i18n-ignore", "true");
-  gate.innerHTML = [
-    '<div class="auth-backdrop-v064" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>',
-    '<main class="auth-card-v064">',
-      '<header class="auth-top-v064">',
-        '<div><img class="auth-brand-logo-v099 cherrift-logo-full-v099" src="assets/ui/cherrift_logo.png" alt="CHERRIFT"><span id="authBuildV064"></span></div>',
-        '<nav class="auth-language-v064" aria-label="Language">',
-          '<button type="button" data-auth-language="hu">HU</button>',
-          '<button type="button" data-auth-language="en">EN</button>',
-        '</nav>',
-      '</header>',
-      '<div class="auth-emblem-v064" aria-hidden="true"><img class="cherrift-logo-small-v099" src="assets/ui/cherrift_logo_small.png" alt=""></div>',
-      '<p class="auth-kicker-v064" id="authKickerV064"></p>',
-      '<h1 id="authTitleV064"></h1>',
-      '<p class="auth-intro-v064" id="authIntroV064"></p>',
-      '<div class="auth-options-v064">',
-        '<button type="button" id="authGuestV064" class="auth-choice-v064 guest" data-auth-action="guest">',
-          '<span class="auth-choice-icon-v064" aria-hidden="true">◇</span>',
-          '<span><b id="authGuestTitleV064"></b><small id="authGuestMetaV064"></small></span>',
-          '<i aria-hidden="true">›</i>',
-        '</button>',
-        '<button type="button" id="authDiscordV064" class="auth-choice-v064 discord" data-auth-action="discord">',
-          '<span class="auth-choice-icon-v064 discord-mark-v064" aria-hidden="true">●●</span>',
-          '<span><b id="authDiscordTitleV064"></b><small id="authDiscordMetaV064"></small></span>',
-          '<i aria-hidden="true">›</i>',
-        '</button>',
-      '</div>',
-      '<aside class="auth-warning-v064"><i aria-hidden="true">!</i><span><b id="authWarningTitleV064"></b><small id="authWarningV064"></small></span></aside>',
-      '<p id="authErrorV064" class="auth-error-v064" role="alert" hidden></p>',
-      '<p id="authStatusV064" class="auth-status-v064" aria-live="polite"></p>',
-      '<footer><span aria-hidden="true">◆</span><p id="authPrivacyV064"></p></footer>',
-    '</main>'
-  ].join("");
-  const boot = id("bootV060");
-  if (boot) boot.insertAdjacentElement("afterend", gate);
-  else document.body.prepend(gate);
-  return gate;
-}
-
-function setGateError(key = "", detail = "") {
-  runtime.errorKey = key;
-  runtime.errorDetail = detail;
-  renderGate();
-}
-
-function setGateStatus(key = "") {
-  runtime.statusKey = key;
-  renderGate();
-}
-
-function setBusy(value) {
-  runtime.busy = !!value;
-  renderGate();
-}
-
-function renderGate() {
-  const gate = ensureGate();
-  id("authBuildV064").textContent = text("testBuild");
-  id("authKickerV064").textContent = text("kicker");
-  id("authTitleV064").textContent = text("title");
-  id("authIntroV064").textContent = text("intro");
-  id("authGuestTitleV064").textContent = text("guest");
-  id("authGuestMetaV064").textContent = text("guestMeta");
-  id("authDiscordTitleV064").textContent = text("discord");
-  id("authDiscordMetaV064").textContent = text("discordMeta");
-  id("authWarningTitleV064").textContent = text("warningTitle");
-  id("authWarningV064").textContent = text("warning");
-  id("authPrivacyV064").textContent = text("privacy");
-  gate.setAttribute("aria-label", text("title"));
-
-  const error = id("authErrorV064");
-  const errorText = runtime.errorKey
-    ? text(runtime.errorKey) + (runtime.errorDetail ? " " + runtime.errorDetail : "")
-    : "";
-  error.textContent = errorText;
-  error.hidden = !errorText;
-  id("authStatusV064").textContent = runtime.statusKey ? text(runtime.statusKey) : "";
-
-  const guest = id("authGuestV064");
-  const discord = id("authDiscordV064");
-  guest.disabled = runtime.busy;
-  discord.disabled = runtime.busy || !runtime.client;
-  discord.setAttribute("aria-disabled", String(discord.disabled));
-  for (const button of gate.querySelectorAll("[data-auth-language]")) {
-    button.classList.toggle("active", button.dataset.authLanguage === language());
-    button.setAttribute("aria-pressed", String(button.classList.contains("active")));
-  }
-}
-
-function openGate(options = {}) {
-  const gate = ensureGate();
-  runtime.gateVisible = true;
-  runtime.mode = "gate";
-  runtime.busy = false;
-  runtime.statusKey = options.statusKey || "";
-  runtime.errorKey = options.errorKey || runtime.errorKey || "";
-  runtime.errorDetail = options.errorDetail || runtime.errorDetail || "";
-  gate.hidden = false;
-  document.body.classList.add("auth-gated-v064");
-  renderGate();
-  window.setTimeout(() => id("authDiscordV064")?.focus(), 0);
-  window.dispatchEvent(new CustomEvent("cherrift:authgate", { detail: { visible: true } }));
-}
-
-function closeGate(mode) {
-  const gate = ensureGate();
-  runtime.gateVisible = false;
-  runtime.mode = mode;
-  runtime.busy = false;
-  runtime.statusKey = "";
-  runtime.errorKey = "";
-  runtime.errorDetail = "";
-  gate.hidden = true;
-  document.body.classList.remove("auth-gated-v064");
-  window.dispatchEvent(new CustomEvent("cherrift:authgate", { detail: { visible: false, mode } }));
-}
-
-function saveProfile() {
-  if (!window.UI?.save) return;
-  try { window.CherriftStorage?.save?.(window.UI.save); } catch (error) {
-    console.warn("[CHERRIFT Auth] Profile update could not be saved:", error);
-  }
-}
-
-function applyDiscordProfile(session) {
-  const account = applyDiscordProfileToSave(window.UI?.save, session);
-  if (account) saveProfile();
-  return account;
-}
-
-function switchUiToGuestSave() {
-  runtime.mode = "guest";
-  runtime.cloudReady = false;
-  runtime.memoryOnly = false;
-  runtime.pendingSave = null;
-  window.clearTimeout(runtime.saveTimer);
-  const save = applyGuestProfileToSave(currentGuestSave());
-  if (window.UI) window.UI.save = save;
-  if (window.UI?.game) window.UI.game.save = save;
-  try { window.CherriftStorage?.save?.(save); } catch (error) {
-    console.warn("[CHERRIFT Auth] Guest save could not be restored:", error);
-  }
-  return save;
-}
-
-function setAvatar(holder, account) {
-  if (!holder) return;
-  holder.replaceChildren();
-  if (account?.avatar) {
-    const image = document.createElement("img");
-    image.src = account.avatar;
-    image.alt = account.name;
-    image.referrerPolicy = "no-referrer";
-    image.draggable = false;
-    holder.appendChild(image);
-  } else {
-    holder.textContent = "🐰";
-  }
-}
-
-function renderMainAccount() {
-  const card = q("#menu .login-card-v026");
-  if (!card) return;
-  card.setAttribute("data-i18n-ignore", "true");
-  const account = runtime.mode === "discord" ? accountFromSession() : null;
-  const name = q(".login-copy strong", card);
-  const description = q(".login-copy p", card);
-  const button = q(".discord-login", card);
-  setAvatar(q(".avatar-badge", card), account);
-  if (name) name.textContent = account?.name || (language() === "hu" ? "Vendég" : "Guest");
-  if (description) description.textContent = account ? text(runtime.cloudReady ? "cloudActive" : "connected") : text("localOnly");
-  if (button) {
-    button.disabled = false;
-    button.removeAttribute("aria-disabled");
-    button.dataset.authAction = account ? "signout" : "open";
-    button.textContent = account ? text("signOut") : text("discordLogin");
-    button.setAttribute("aria-label", button.textContent);
-  }
-  const railName = id("railProfileNameV060");
-  if (railName && account) railName.textContent = account.name;
-}
-
-function renderAccountSettings() {
-  const page = q('[data-v060-settings-page="account"]');
-  if (!page) return;
-  page.setAttribute("data-i18n-ignore", "true");
-  const account = runtime.mode === "discord" ? accountFromSession() : null;
-  const avatar = account?.avatar
-    ? '<img src="' + escapeHtml(account.avatar) + '" alt="' + escapeHtml(account.name) + '" referrerpolicy="no-referrer" draggable="false">'
-    : '<span aria-hidden="true">🐰</span>';
-  const accountDescription = account
-    ? text(runtime.cloudReady ? "accountReady" : "accountMemoryOnly")
-    : text("guestAccount");
-  page.innerHTML = [
-    '<header><small>' + escapeHtml(text("accountKicker")) + '</small><h3>' + escapeHtml(text("account")) + '</h3><p>' + escapeHtml(text("accountIntro")) + '</p></header>',
-    '<article class="auth-account-v064 ' + (account ? "connected" : "guest") + '">',
-      '<div class="auth-account-avatar-v064">' + avatar + '</div>',
-      '<div class="auth-account-copy-v064">',
-        '<small>' + escapeHtml(account ? text(runtime.cloudReady ? "cloudActive" : "connected") : text("localOnly")) + '</small>',
-        '<h4>' + escapeHtml(account?.name || (language() === "hu" ? "Vendég" : "Guest")) + '</h4>',
-        '<p>' + escapeHtml(accountDescription) + '</p>',
-      '</div>',
-      '<button type="button" data-auth-action="' + (account ? "signout" : "open") + '">' + escapeHtml(account ? text("signOut") : text("discordLogin")) + '</button>',
-    '</article>'
-  ].join("");
-  const tab = q('[data-v060-settings="account"]');
-  const badge = q("em", tab);
-  if (badge) badge.textContent = account ? (runtime.cloudReady ? "CLOUD" : "LIVE") : "LOGIN";
-}
-
-function syncAccountUi() {
-  renderMainAccount();
-  renderAccountSettings();
-}
-
-async function completeDiscordSession(session) {
-  if (!session?.user) return false;
-  if (runtime.activeUserId && runtime.activeUserId !== session.user.id) {
-    window.clearTimeout(runtime.saveTimer);
-    runtime.pendingSave = null;
-    runtime.lastSavedJson = "";
-    runtime.lastCloudSavedAt = "";
-    window.CHERRIFT_OBTAINED?.reset?.();
-  }
-  runtime.session = session;
-  runtime.activeUserId = session.user.id;
-  // Block all account-scoped actions while the authoritative row is loading.
-  // The previous account must not stay interactive for even a single frame.
-  runtime.mode = "checking";
-  runtime.gateVisible = true;
-  runtime.busy = true;
-  ensureGate().hidden = false;
-  document.body.classList.add("auth-gated-v064");
-  runtime.statusKey = "loadingCloud";
-  renderGate();
-  let save;
-  try {
-    save = (await bootstrapCloudAccount()).save;
-    runtime.cloudReady = true;
-    runtime.memoryOnly = false;
-  } catch (error) {
-    console.warn("[CHERRIFT Cloud Save] Session restore failed; using an isolated, memory-only starter view:", error);
-    save = normalizeCloudSave(freshDiscordStarter(session));
-    save.security = { ...(save.security || {}), quarantinedOffline:true };
-    runtime.cloudReady = false;
-    runtime.memoryOnly = true;
-  }
-  applyDiscordProfileToSave(save, session);
-  writeDiscordBackup(save, session.user.id);
-  runtime.lastSavedJson = JSON.stringify(save);
-  const apply = () => {
-    if (window.UI) window.UI.save = save;
-    if (window.UI?.game) window.UI.game.save = save;
-  };
-  apply();
-  window.CHERRIFT_OBTAINED?.reset?.();
-  closeGate("discord");
-  syncAccountUi();
-  window.UI?.refreshMenu?.();
-  return true;
-}
-
-function continueAsGuest() {
-  runtime.session = null;
-  runtime.mode = "guest";
-  applyGuestProfileToSave(window.UI?.save);
-  saveProfile();
-  closeGate("guest");
-  syncAccountUi();
-  window.UI?.refreshMenu?.();
-  return true;
-}
-
-async function signInWithDiscord() {
-  if (!runtime.client || runtime.busy) {
-    setGateError("serviceUnavailable");
-    return false;
-  }
-  setGateError();
-  setGateStatus("redirecting");
-  setBusy(true);
-  try {
-    const result = await runtime.client.auth.signInWithOAuth({
-      provider: "discord",
-      options: { redirectTo: authRedirectUrl() }
-    });
-    if (result?.error) throw result.error;
-    return true;
-  } catch (error) {
-    console.error("[CHERRIFT Auth] Discord OAuth failed:", error);
-    runtime.busy = false;
-    runtime.statusKey = "";
-    setGateError("loginFailed", error?.message || "");
-    return false;
-  }
-}
-
-async function signOut() {
-  if (runtime.busy) return false;
-  runtime.busy = true;
-  syncAccountUi();
-  try {
-    await flushCloudSave();
-    const result = runtime.client ? await runtime.client.auth.signOut({ scope: "local" }) : null;
-    if (result?.error) throw result.error;
-    runtime.session = null;
-    runtime.activeUserId = "";
-    switchUiToGuestSave();
-    openGate({ statusKey: "signedOut" });
-    syncAccountUi();
-    window.UI?.refreshMenu?.();
-    return true;
-  } catch (error) {
-    console.error("[CHERRIFT Auth] Sign out failed:", error);
-    runtime.busy = false;
-    syncAccountUi();
-    window.UI?.toast?.(text("loginFailed"));
-    return false;
-  }
-}
-
-function releaseBoot() {
-  if (runtime.bootReleased) return;
-  runtime.bootReleased = true;
-  const fill = id("bootFillV060");
-  const percent = id("bootPercentV060");
-  const status = id("bootTextV060");
-  if (fill) fill.style.width = "100%";
-  if (percent) percent.textContent = "100%";
-  if (status) status.textContent = text("welcomeBack");
-  // The v0.9.6 start experience owns the splash lifetime. Auth only reports
-  // that the account/save layer is ready; the lobby stays hidden until the
-  // player activates CLICK TO START.
-  window.dispatchEvent(new CustomEvent("cherrift:runtime-ready", {
-    detail:{ mode:runtime.mode, signedIn:!!runtime.session?.user }
-  }));
-}
-
-function bindAuthSubscription() {
-  if (!runtime.client || runtime.subscription) return;
-  const result = runtime.client.auth.onAuthStateChange((event, session) => {
-    window.setTimeout(() => {
-      if (!runtime.bootstrapDone) return;
-      if (session?.user && (runtime.mode !== "discord" || runtime.activeUserId !== session.user.id)) completeDiscordSession(session);
-      else if (event === "SIGNED_OUT" && runtime.mode === "discord") {
-        runtime.session = null;
-        runtime.activeUserId = "";
-        switchUiToGuestSave();
-        openGate({ statusKey: "signedOut" });
-        syncAccountUi();
-      }
-    }, 0);
-  });
-  runtime.subscription = result?.data?.subscription || null;
-}
-
-async function startAuthGate() {
-  if (runtime.startPromise) return runtime.startPromise;
-  runtime.startPromise = (async () => {
-    ensureGate();
-    renderGate();
-    try {
-      if (runtime.bootstrapPromise) await runtime.bootstrapPromise;
-      if (runtime.session?.user && runtime.mode === "discord") {
-        applyDiscordProfile(runtime.session);
-        closeGate("discord");
-        syncAccountUi();
-      } else {
-        openGate({
-          errorKey: runtime.bootstrapErrorKey || "",
-          errorDetail: runtime.bootstrapErrorDetail || ""
-        });
-      }
-    } finally {
-      releaseBoot();
-    }
-  })();
-  return runtime.startPromise;
-}
-
-const previousStorageSave = window.CherriftStorage?.save?.bind(window.CherriftStorage);
-if (previousStorageSave) {
-  window.CherriftStorage.save = function saveByAccountMode(data) {
-    if (runtime.mode === "discord") {
-      return queueCloudSave(data);
-    }
-    return previousStorageSave(data);
-  };
-}
-
-window.addEventListener("pagehide", () => { flushCloudSave(); });
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") flushCloudSave();
-});
-window.addEventListener("online", async () => {
-  if (runtime.mode !== "discord" || !runtime.memoryOnly || !runtime.session?.user || !window.UI?.save) return;
-  try {
-    // Re-bootstrap first. The server row is authoritative after reconnection;
-    // an offline/local file is never allowed to initialize another account.
-    const remote = await bootstrapCloudAccount();
-    acceptAuthoritativeCloudSave(remote.save);
-    runtime.memoryOnly = false;
-    runtime.cloudReady = true;
-    syncAccountUi();
-  } catch (error) {
-    console.warn("[CHERRIFT Cloud Save] Reconnect retry failed:", error);
-  }
-});
-
-document.addEventListener("click", event => {
-  const languageButton = event.target.closest?.("[data-auth-language]");
-  if (languageButton) {
-    event.preventDefault();
-    window.CHERRIFT_I18N?.setLanguage?.(languageButton.dataset.authLanguage, true);
-    renderGate();
-    syncAccountUi();
-    return;
-  }
-  const actionButton = event.target.closest?.("[data-auth-action]");
-  if (!actionButton || actionButton.disabled) return;
-  event.preventDefault();
-  const action = actionButton.dataset.authAction;
-  if (action === "guest") continueAsGuest();
-  else if (action === "discord") signInWithDiscord();
-  else if (action === "signout") signOut();
-  else if (action === "open") openGate();
-});
-
-window.addEventListener("cherrift:languagechange", () => {
-  renderGate();
-  syncAccountUi();
-  window.setTimeout(syncAccountUi, 0);
-});
-
-const previousInit = window.UI?.init?.bind(window.UI);
-if (previousInit) {
-  window.UI.init = function initAuthV064(save, game) {
-    const result = previousInit(save, game);
-    syncAccountUi();
-    return result;
-  };
-}
-
-const previousRefresh = window.UI?.refreshMenu?.bind(window.UI);
-if (previousRefresh) {
-  window.UI.refreshMenu = function refreshMenuAuthV064(...args) {
-    const result = previousRefresh(...args);
-    syncAccountUi();
-    return result;
-  };
-}
-
-const previousAfterUi = window.CHERRIFT_V060?.initAfterUI?.bind(window.CHERRIFT_V060);
-if (previousAfterUi) {
-  window.CHERRIFT_V060.initAfterUI = function initAfterUiAuthV064(...args) {
-    const result = previousAfterUi(...args);
-    syncAccountUi();
-    return result;
-  };
-}
-
-runtime.client = createAuthClient();
-bindAuthSubscription();
-ensureGate();
-renderGate();
-
-if (window.CHERRIFT_V060?.finishBoot) {
-  window.CHERRIFT_V060.finishBoot = function finishBootWithAuthV064() {
-    startAuthGate();
-  };
-}
-
-window.CHERRIFT_AUTH = {
-  version: VERSION,
-  get clientReady() { return !!runtime.client; },
-  get redirectUrl() { return authRedirectUrl(); },
-  getState() {
-    const account = accountFromSession();
-    return {
-      mode: runtime.mode,
-      gateVisible: runtime.gateVisible,
-      busy: runtime.busy,
-      signedIn: !!account,
-      cloudReady: runtime.cloudReady,
-      memoryOnly: runtime.memoryOnly,
-      cloudTable: CLOUD_TABLE,
-      savePending: !!runtime.pendingSave,
-      lastCloudSavedAt: runtime.lastCloudSavedAt,
-      account: account ? { id: account.id, discordId: account.discordId, name: account.name, username: account.username, avatar: account.avatar } : null
-    };
-  },
-  bootstrapSave,
-  flushCloudSave,
-  openGate,
-  continueAsGuest,
-  signInWithDiscord,
-  signOut,
-  start: startAuthGate,
-  applySessionForTesting: completeDiscordSession
-};
-
-console.info("[CHERRIFT] Supabase Discord auth and cloud save loaded.");
-})();
-/* ===== END src/cherrift_v064_auth.js ===== */
-
+/* __CHERRIFT_EXTERNAL_AUTH__: authentication and cloud saves are owned solely by src/cherrift_auth.js. */
 
 /* ===== BEGIN src/cherrift_v070.js ===== */
 (() => {
@@ -14981,7 +13820,11 @@ function renderHub(){
   // This prevents the retired BAG markup from being painted for one frame
   // before the later UI-polish module reconciles the same screen.
   if(view.tab==="bag" && window.CHERRIFT_V084?.renderBag){window.CHERRIFT_V084.renderBag();return;}
-  body.innerHTML=view.tab==="gacha"?renderGacha(save):view.tab==="bag"?renderBag(save):view.tab==="buffs"?renderBuffs(save):renderShop(save);
+  const markup=view.tab==="gacha"?renderGacha(save):view.tab==="bag"?renderBag(save):view.tab==="buffs"?renderBuffs(save):renderShop(save);
+  const marker={gacha:".chest-grid-v080",bag:".material-grid-v080",buffs:".buff-summary-v080",shop:".shop-catalog-v098"}[view.tab];
+  if(body.__nativeEconomyMarkup===markup&&marker&&body.querySelector(marker))return;
+  body.innerHTML=markup;
+  body.__nativeEconomyMarkup=markup;
 }
 function renderGacha(save){
   const reward=view.reward?renderReward(view.reward):"";
@@ -15659,14 +14502,22 @@ function ensureResourceBar(){
 }
 function updateResourceBar(){
   ensureResourceBar();if(!UI.save)return;
-  const save=normalize(UI.save),material=save.bag?.materials||{};
-  id("resourceBarV082").innerHTML=`
-    <span title="Coin"><img src="assets/items/coin.png" alt=""> <b>${Math.floor(save.coins||0)}</b></span>
-    <span title="Bloom Gem"><img src="assets/items/blossom_gem.png" alt=""> <b>${save.blossomGems||0}</b></span>
-    <span title="Sakura Essence"><img src="assets/items/sakura_potion.png" alt=""> <b>${save.sakuraEssence||0}</b></span>
-    <span title="Gear Scrap"><img src="assets/items/scraps.png" alt=""> <b>${material.gearScrap||0}</b></span>`;
-  id("resourceBarV082").classList.toggle("hidden",
-    runtime.route==="arsenalV070"||document.body.classList.contains("is-playing")||document.body.classList.contains("arsenal-open-v081"));
+  const save=normalize(UI.save),material=save.bag?.materials||{},bar=id("resourceBarV082");
+  const values=[
+    ["Coin","assets/items/coin.png",Math.floor(save.coins||0)],
+    ["Bloom Gem","assets/items/blossom_gem.png",save.blossomGems||0],
+    ["Sakura Essence","assets/items/sakura_potion.png",save.sakuraEssence||0],
+    ["Gear Scrap","assets/items/scraps.png",material.gearScrap||0]
+  ];
+  if(!bar.querySelector(':scope > span[title="Coin"] b')) {
+    bar.innerHTML=values.map(([title,src])=>'<span title="'+title+'"><img src="'+src+'" alt=""> <b></b></span>').join("");
+  }
+  for(const [title,,amount] of values){
+    const value=bar.querySelector(':scope > span[title="'+title+'"] b');
+    if(value&&value.textContent!==String(amount))value.textContent=String(amount);
+  }
+  const hide=runtime.route==="arsenalV070"||document.body.classList.contains("is-playing")||document.body.classList.contains("arsenal-open-v081");
+  if(bar.classList.contains("hidden")!==hide)bar.classList.toggle("hidden",hide);
 }
 
 function railButton(route,icon,label,notice=""){
@@ -15688,7 +14539,8 @@ function updateDesktopWallet(){
   };
   qa(":scope > span[title]",wallet).forEach(pill=>{
     const value=q("b",pill),amount=Number(values[pill.title]);
-    if(value)value.textContent=String(Math.max(0,Math.floor(Number.isFinite(amount)?amount:0)));
+    const next=String(Math.max(0,Math.floor(Number.isFinite(amount)?amount:0)));
+    if(value&&value.textContent!==next)value.textContent=next;
   });
 }
 function rebuildRail(){
@@ -15739,9 +14591,10 @@ function updateRailProfile(){
   const save=normalize(UI.save),skin=CHERRIFT_DATA.skins.find(entry=>entry.id===save.selectedSkin);
   const icon=id("railProfileIconV082");
   if(icon&&!icon.dataset.prebeta){const key=skin?.icon||skin?.emoji||"🐰";if(icon.dataset.iconSignature!==key){icon.dataset.iconSignature=key;icon.innerHTML=skin?.icon?`<img src="${escapeHtml(skin.icon)}" alt="">`:`<span>${skin?.emoji||"🐰"}</span>`;}}
-  if(id("railProfileNameV082"))id("railProfileNameV082").textContent=save.profile?.name||"Cherry Player";
-  const title=TITLES.find(entry=>entry.id===save.profile.activeTitle)||TITLES[0];
-  if(id("railProfileTitleV082"))id("railProfileTitleV082").textContent=titleName(title);
+  const nameNode=id("railProfileNameV082"),name=save.profile?.name||"Cherry Player";
+  if(nameNode&&nameNode.textContent!==name)nameNode.textContent=name;
+  const title=TITLES.find(entry=>entry.id===save.profile.activeTitle)||TITLES[0],titleNode=id("railProfileTitleV082"),label=titleName(title);
+  if(titleNode&&titleNode.textContent!==label)titleNode.textContent=label;
 }
 
 function ensureMobileDrawer(){
@@ -15754,6 +14607,9 @@ function ensureMobileDrawer(){
 }
 function renderMobileDrawer(){
   const drawer=id("mobileMenuV082");if(!drawer)return;
+  const signature=language()+"|"+Boolean(id("androidLobby"));
+  if(drawer.dataset.canonicalDrawerSignature===signature&&q(".mobile-menu-grid-v082",drawer))return;
+  drawer.dataset.canonicalDrawerSignature=signature;
   drawer.innerHTML=`
     <header class="mobile-more-head-v096"><img class="mobile-more-logo-v099 cherrift-logo-full-v099" src="assets/ui/cherrift_logo.png" alt="CHERRIFT"><nav class="mobile-more-support-v096" aria-label="CHERRIFT links">
       <button type="button" data-r5-menu-tool="twitch" title="Twitch" aria-label="Twitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h17v12l-5 5h-4l-3 3v-3H4V2zm2 2v13h5v2l2-2h4l2-2V4H6zm5 3h2v6h-2V7zm4 0h2v6h-2V7z"/></svg></button>
@@ -16182,13 +15038,15 @@ function showCustom(panelId){
   if(panelId==="statSummaryV082")renderStatSummary();
 }
 function markSeen(route){
-  if(!UI.save)return;
-  const save=normalize(UI.save);
-  if(route==="gear")save.uiV082.seenGearCount=save.inventory.length;
-  if(route==="bagV082")save.uiV082.seenBagCount=Object.values(save.bag.items||{}).reduce((a,b)=>a+Number(b||0),0);
-  if(route==="shopV082")save.uiV082.seenShopDay=dayKey();
+  if(!UI.save||!["gear","bagV082","shopV082"].includes(route))return;
+  const save=normalize(UI.save),seen=save.uiV082;
+  const key=route==="gear"?"seenGearCount":route==="bagV082"?"seenBagCount":"seenShopDay";
+  const value=route==="gear"?save.inventory.length:route==="bagV082"?Object.values(save.bag.items||{}).reduce((a,b)=>a+Number(b||0),0):dayKey();
+  if(seen[key]===value)return;
+  seen[key]=value;
   CherriftStorage.save(save);
 }
+
 function updateActiveRoute(route){
   runtime.route=route;
   qa("[data-v082-route]").forEach(button=>button.classList.toggle("active",button.dataset.v082Route===route));
@@ -16317,6 +15175,10 @@ function updateVersion(){
   const kicker=q("#menuDashboardV060 .dashboard-kicker-v060");
   if(kicker)kicker.hidden=true;
 }
+let shellRefreshFrame=0;
+function queueShellRefresh(){
+  if(!shellRefreshFrame)shellRefreshFrame=requestAnimationFrame(()=>{shellRefreshFrame=0;refreshAll();});
+}
 function refreshAll(){
   document.body.classList.toggle("v082-home",runtime.route==="menu");
   rebuildRail();rebuildHome();ensureMobileDrawer();updateRailProfile();updateResourceBar();updateNotices();
@@ -16368,7 +15230,7 @@ function bindEvents(){
       decorateGearSelection();return;
     }
   },true);
-  window.addEventListener("resize",refreshAll);
+  window.addEventListener("resize",queueShellRefresh);
   window.addEventListener("cherrift:savechange",updateDesktopWallet);
   window.addEventListener("cherrift:languagechange",()=>{
     requestAnimationFrame(()=>{
@@ -16394,7 +15256,7 @@ function patchUi(){
   if(refresh)UI.refreshMenu=function refreshMenuV082(...args){
     if(this.save)normalize(this.save);
     const result=refresh(...args);
-    requestAnimationFrame(refreshAll);
+    queueShellRefresh();
     return result;
   };
   const renderGear=UI.renderGear?.bind(UI);
@@ -16793,7 +15655,13 @@ function scheduleDecorate() {
 
 function installDecoratorObserver() {
   if (state.observer || !document.body) return;
-  state.observer = new MutationObserver(scheduleDecorate);
+  const owned="#resourceBarV082,#chests,#arsenalV070,#gear,#playerUpgrade,#globalRailV060";
+  state.observer = new MutationObserver(records=>{
+    if(records.some(record=>{
+      const target=record.target;
+      return target.closest?.(owned) || Array.from(record.addedNodes).some(node=>node.matches?.(owned)||node.querySelector?.(owned));
+    }))scheduleDecorate();
+  });
   state.observer.observe(document.body, { childList: true, subtree: true });
   scheduleDecorate();
 }
@@ -19484,7 +18352,6 @@ function finalRefresh(){
 }
 let mobileFinalRefreshFrame=0;
 function refreshAfterNavigation(){
-  if (!document.documentElement.classList.contains('android-lobby-device')) { finalRefresh(); requestAnimationFrame(finalRefresh); return; }
   if (!mobileFinalRefreshFrame) mobileFinalRefreshFrame=requestAnimationFrame(()=>{mobileFinalRefreshFrame=0;finalRefresh();});
 }
 
@@ -21751,7 +20618,6 @@ const GEAR_SCRAP = { Common:3, Uncommon:5, Rare:8, Epic:20, Legendary:55 };
 const ARSENAL_LEVEL_CAP = { 1:10, 2:25, 3:50, 4:100, 5:100 };
 const runtime = {
   gearSource:"world",
-  gearRarity:"all",
   decorating:false,
   observer:null
 };
@@ -22127,11 +20993,6 @@ function patchGearGenerator() {
     proto.__v0931GearDrops = true;
   }
 }
-
-// v0.9.3.2 supersedes the v0.9.3.1 rarity controls. Do not recreate
-// a node that the newer decorator removes: that caused a perpetual observer loop.
-function ensureGearRarityFilters() {}
-function applyGearRarityFilter() {}
 
 function arsenalCost(state) {
   return window.CHERRIFT_BALANCE?.arsenalCost?.(count(state?.level) + 1) || {target:count(state?.level)+1,coins:100,scrap:2,copper:0,silver:0};
@@ -22677,20 +21538,11 @@ function patchHud() {
 }
 
 function patchUiRefresh() {
-  const previousRenderGear = UI.renderGear?.bind(UI);
-  if (previousRenderGear && !UI.__v0931RenderGear) {
-    UI.renderGear = function renderGearV0931(...args) {
-      const result = previousRenderGear(...args);
-      requestAnimationFrame(applyGearRarityFilter);
-      return result;
-    };
-    UI.__v0931RenderGear = true;
-  }
   const previousRefresh = UI.refreshMenu?.bind(UI);
   if (previousRefresh && !UI.__v0931Refresh) {
     UI.refreshMenu = function refreshV0931(...args) {
       const result = previousRefresh(...args);
-      requestAnimationFrame(() => { applyGearRarityFilter(); decorateArsenalCosts(); decorateWorldStars(); });
+      requestAnimationFrame(() => { decorateArsenalCosts(); decorateWorldStars(); });
       return result;
     };
     UI.__v0931Refresh = true;
@@ -22699,7 +21551,7 @@ function patchUiRefresh() {
   if (previousOpen && !UI.__v0931Open) {
     UI.open = function openV0931(...args) {
       const result = previousOpen(...args);
-      requestAnimationFrame(() => { applyGearRarityFilter(); decorateArsenalCosts(); decorateWorldStars(); });
+      requestAnimationFrame(() => { decorateArsenalCosts(); decorateWorldStars(); });
       return result;
     };
     UI.__v0931Open = true;
@@ -22735,15 +21587,6 @@ function bindCaptureActions() {
       return;
     }
 
-    const rarity = target.closest("[data-v0931-gear-rarity]");
-    if (rarity) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      runtime.gearRarity = rarity.dataset.v0931GearRarity;
-      applyGearRarityFilter();
-      return;
-    }
-
     if (target.closest("[data-v0931-duplicate-close]")) {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -22760,9 +21603,8 @@ function installObserver() {
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
-      applyGearRarityFilter();
-      decorateArsenalCosts();
-      decorateWorldStars();
+      if (!id("arsenalV070")?.classList.contains("hidden")) decorateArsenalCosts();
+      if (!id("worlds")?.classList.contains("hidden") || !id("chapterSelectorV0942")?.classList.contains("hidden")) decorateWorldStars();
     });
   });
   runtime.observer.observe(document.body, {childList:true, subtree:true});
@@ -22793,10 +21635,6 @@ installObserver();
 patchVersion();
 
 window.addEventListener("cherrift:languagechange", () => {
-  const filter = id("gearRarityFiltersV0931");
-  if (filter) filter.remove();
-  ensureGearRarityFilters();
-  applyGearRarityFilter();
   decorateWorldStars();
   patchVersion();
 });
@@ -22808,7 +21646,7 @@ window.CHERRIFT_V0931 = Object.freeze({
   arsenalCost,
   commitRunCheckpoint,
   rollbackUnsecured,
-  refresh:() => { applyGearRarityFilter(); decorateArsenalCosts(); decorateWorldStars(); }
+  refresh:() => { decorateArsenalCosts(); decorateWorldStars(); }
 });
 
 console.info("[CHERRIFT] v0.9.3.1 Gameplay, Economy and Progression hotfix loaded.");
@@ -25402,234 +24240,8 @@ console.info("[CHERRIFT] v0.9.3.4.6 crisp map stability, strict splash isolation
 /* ===== END src/cherrift_v0944.js ===== */
 
 
-/* ===== BEGIN src/cherrift_v09347.js ===== */
-(() => {
-"use strict";
-
-const VERSION = "0.9.3.4.7-pc-visual-polish";
-const STYLE_ID = "cherriftPcVisualV09347";
-
-const CSS_BUNDLED = window.CHERRIFT_RUNTIME_CSS_BUNDLED === true;
-if (!CSS_BUNDLED && document.getElementById(STYLE_ID)) return;
-
-const style = document.createElement("style");
-style.id = STYLE_ID;
-style.textContent = `
-@media (min-width:821px) {
-  :root {
-    --v0933-top:68px;
-    --v0933-sub:43px;
-  }
-
-  /* Primary navigation: larger and clearer, without making the bar bulky. */
-  body.v0933-desktop .topnav-v0933 .rail-nav-v060 button {
-    min-width:82px!important;
-    gap:7px!important;
-    padding:0 10px!important;
-  }
-  body.v0933-desktop .topnav-v0933 .rail-nav-v060 button b {
-    font-size:13px!important;
-    font-weight:800!important;
-    line-height:1.1!important;
-  }
-  body.v0933-desktop .topnav-v0933 .rail-nav-v060 button i,
-  body.v0933-desktop .topnav-v0933 .rail-nav-v060 button > span {
-    font-size:15px!important;
-  }
-
-  /* Secondary navigation remains visibly subordinate to the main row. */
-  .desktop-subnav-v0933 button {
-    padding:0 17px!important;
-    font-size:11.5px!important;
-    font-weight:850!important;
-    letter-spacing:.05px!important;
-  }
-
-  /* Chapter card stars: large, fixed and perfectly centred. */
-  .chapter-card-v0933 {
-    padding-bottom:58px!important;
-  }
-  .chapter-card-v0933 > em {
-    position:absolute!important;
-    left:0!important;
-    right:0!important;
-    bottom:14px!important;
-    width:100%!important;
-    margin:0!important;
-    display:block!important;
-    color:#ffd66d!important;
-    font-size:30px!important;
-    line-height:1!important;
-    letter-spacing:5px!important;
-    text-align:center!important;
-    text-shadow:
-      0 0 8px rgba(255,208,89,.62),
-      0 2px 5px rgba(0,0,0,.72)!important;
-  }
-
-  /* Equipped cards: inventory-like square cards around Cherry. */
-  #gear .gear-stage-v0560.gear-mmorp-layout-v090 {
-    position:relative!important;
-    display:block!important;
-    min-height:370px!important;
-    overflow:visible!important;
-  }
-
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560 {
-    --slot-size:88px;
-    position:absolute!important;
-    inset:auto!important;
-    width:var(--slot-size)!important;
-    height:var(--slot-size)!important;
-    min-width:var(--slot-size)!important;
-    min-height:var(--slot-size)!important;
-    aspect-ratio:1/1!important;
-    padding:5px!important;
-    display:grid!important;
-    grid-template-columns:1fr!important;
-    grid-template-rows:1fr!important;
-    place-items:center!important;
-    align-content:center!important;
-    column-gap:0!important;
-    overflow:hidden!important;
-    border:2px solid var(--rarity)!important;
-    border-radius:10px!important;
-    background:
-      radial-gradient(circle at 50% 24%,rgba(255,255,255,.10),transparent 42%),
-      linear-gradient(145deg,rgba(53,43,58,.96),rgba(19,15,23,.99))!important;
-    box-shadow:
-      inset 0 0 0 1px rgba(0,0,0,.34),
-      0 8px 18px rgba(0,0,0,.27),
-      0 0 17px color-mix(in srgb,var(--rarity) 22%,transparent)!important;
-    transform:none!important;
-  }
-
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560::after {
-    inset:-3px!important;
-    border-radius:13px!important;
-  }
-
-  #gear .gear-mmorp-layout-v090 .gear-slot-icon-v0560,
-  #gear .gear-mmorp-layout-v090 .gear-slot-icon-v0932 {
-    width:100%!important;
-    height:100%!important;
-    display:grid!important;
-    place-items:center!important;
-    font-size:29px!important;
-  }
-
-  #gear .gear-mmorp-layout-v090 .gear-slot-icon-v0560 img,
-  #gear .gear-mmorp-layout-v090 .gear-slot-icon-v0932 img {
-    width:82%!important;
-    height:82%!important;
-    object-fit:contain!important;
-  }
-
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560 > b,
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560 > small,
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560 > .arsenal-badge-v070 {
-    display:none!important;
-  }
-
-  #gear .gear-mmorp-layout-v090 .gear-arsenal-level-v0932 {
-    right:4px!important;
-    bottom:4px!important;
-  }
-
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560.slot-helmet {
-    left:50%!important;
-    top:1%!important;
-    right:auto!important;
-    bottom:auto!important;
-    transform:translateX(-50%)!important;
-  }
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560.slot-armor {
-    left:20%!important;
-    top:25%!important;
-  }
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560.slot-weapon {
-    left:20%!important;
-    top:52%!important;
-  }
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560.slot-ring {
-    left:20%!important;
-    top:auto!important;
-    bottom:4%!important;
-  }
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560.slot-necklace {
-    right:20%!important;
-    top:25%!important;
-  }
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560.slot-gloves {
-    right:20%!important;
-    top:52%!important;
-  }
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560.slot-boots {
-    right:20%!important;
-    left:auto!important;
-    top:auto!important;
-    bottom:4%!important;
-    transform:none!important;
-  }
-
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560:hover {
-    filter:brightness(1.11)!important;
-    transform:translateY(-2px)!important;
-  }
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560.slot-helmet:hover {
-    transform:translateX(-50%) translateY(-2px)!important;
-  }
-}
-
-@media (min-width:821px) and (max-width:1200px) {
-  body.v0933-desktop .topnav-v0933 .rail-nav-v060 button {
-    min-width:66px!important;
-    padding:0 7px!important;
-  }
-  body.v0933-desktop .topnav-v0933 .rail-nav-v060 button b {
-    font-size:10.5px!important;
-  }
-  .desktop-subnav-v0933 button {
-    padding:0 13px!important;
-    font-size:10.5px!important;
-  }
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560 {
-    --slot-size:76px;
-  }
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560.slot-armor,
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560.slot-weapon,
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560.slot-ring {
-    left:14%!important;
-  }
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560.slot-necklace,
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560.slot-gloves,
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560.slot-boots {
-    right:14%!important;
-  }
-}
-
-@media (min-width:821px) and (max-height:720px) {
-  #gear .gear-mmorp-layout-v090 .gear-slot-v0560 {
-    --slot-size:72px;
-  }
-  .chapter-card-v0933 > em {
-    bottom:10px!important;
-    font-size:27px!important;
-  }
-}
-`;
-
-if (!CSS_BUNDLED) document.head.appendChild(style);
-
-window.CHERRIFT_V09347 = Object.freeze({
-  version: VERSION,
-  desktopOnly: true
-});
-
-console.info("[CHERRIFT] v0.9.3.4.7 PC visual polish loaded.");
-})();
-/* ===== END src/cherrift_v09347.js ===== */
-
+/* Desktop visual rules are owned by assets/cherrift_app.css. */
+window.CHERRIFT_V09347 = Object.freeze({version:"bundled-desktop-style",desktopOnly:true});
 
 /* ===== BEGIN src/cherrift_theme_system.js ===== */
 (() => {
