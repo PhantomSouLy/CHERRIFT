@@ -117,13 +117,14 @@
     if (!q('#settingsShellV060', root)) return;
     if (!state.active) {
       state.originalTab = q('[data-v060-settings].active', root)?.dataset.v060Settings || 'general';
+      if(window.CHERRIFT_LAYOUT?.isPhone)state.lastTab=state.originalTab;
       for (const n of qa('[data-v060-settings],[data-v060-settings-page]', root)) attr(n, 'class', n.getAttribute('class') || '');
       state.active = true;
       state.changing = true; q(`[data-v060-settings="${state.lastTab}"]`, root)?.click(); state.changing = false;
     }
     if(!document.body.classList.contains('crystal-settings'))document.body.classList.add('crystal-settings'); chrome(root); decorate(root);
   }
-  function schedule() { if (state.queued || state.changing) return; state.queued = true; queueMicrotask(() => { state.queued = false; sync(); }); }
+  function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (state.queued || state.changing) return; state.queued = true; queueMicrotask(() => { state.queued = false; sync(); }); }
   function back(resume = false) {
     if (state.exit || !state.active) return;
     const root = q('#settings'), paused = document.body.classList.contains('settings-from-pause') && window.UI?.game?.mode === 'paused';
@@ -131,7 +132,7 @@
     animate(q('.settings-content-v060', root), [{ opacity: 1 }, { opacity: 0, transform: 'translate3d(18px,0,0)' }], 150);
     state.exit = setTimeout(() => { state.exit = 0; if (!desktop() || !visible(root)) return; q('#settingsBackAction', root)?.click(); sync(); window.CHERRIFT_DESKTOP_MENU?.sync?.(); }, reduced() ? 0 : 150);
   }
-  function start() {
+  function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;
     // Android has its own presentation; no PC-only DOM observer on phones.
     if (document.documentElement.classList.contains('android-lobby-device')) return;
     
@@ -165,6 +166,6 @@
   }, { passive: true });
   window.addEventListener('resize', schedule, { passive: true });
   for (const e of ['cherrift:savechange', 'cherrift:languagechange']) window.addEventListener(e, schedule);
-  window.addEventListener('cherrift:runtime-clean-ready', start, { once: true });
+  window.addEventListener('cherrift:layoutchange',()=>{if(desktop())start();sync();});window.addEventListener('cherrift:runtime-clean-ready', start, { once: true });
   window.CHERRIFT_DESKTOP_SETTINGS = Object.freeze({ sync, isDesktop: desktop });
 })();

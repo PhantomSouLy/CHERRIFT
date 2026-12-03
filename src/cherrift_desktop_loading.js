@@ -4,7 +4,7 @@
   if (window.CHERRIFT_DESKTOP_LOADING) return;
   const q = (selector, root = document) => root?.querySelector(selector);
   const qa = (selector, root = document) => Array.from(root?.querySelectorAll(selector) || []);
-  const desktop = () => innerWidth >= 821 && !((navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches) && innerHeight <= 600);
+  const desktop = () => window.CHERRIFT_LAYOUT?.isDesktop() ?? (innerWidth >= 821 && !((navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches) && innerHeight <= 600));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const copy = (hu, en) => (window.UI?.save?.settings?.language === 'en' || window.CHERRIFT_LOCALIZATION?.language?.() === 'en') ? en : hu;
   const ART = 'assets/ui/loading/sakura-path/';
@@ -180,7 +180,7 @@
     }).observe(root, {subtree:true, childList:true, attributes:true, attributeFilter:['style', 'hidden', 'class', 'data-boot-phase']});
   }
   document.documentElement.toggleAttribute('data-cr-pc-loading', desktop());
-  for (const event of ['resize', 'orientationchange', 'cherrift:languagechange', 'cherrift:runtime-clean-ready']) window.addEventListener(event, schedule);
+  for (const event of ['resize', 'orientationchange', 'cherrift:layoutchange', 'cherrift:languagechange', 'cherrift:runtime-clean-ready']) window.addEventListener(event, schedule);
   document.addEventListener('visibilitychange', schedule); reduced.addEventListener?.('change', schedule);
   window.CHERRIFT_DESKTOP_LOADING = Object.freeze({sync, isDesktop:desktop});
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true}); else start();

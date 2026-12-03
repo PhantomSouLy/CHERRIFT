@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  if (!document.documentElement.classList.contains("android-lobby-device")) return;
+  if (!window.CHERRIFT_LAYOUT?.isAndroid && !document.documentElement.classList.contains("android-lobby-device")) return;
 
   const esc = value => String(value ?? "").replace(/[&<>"']/g, character => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"

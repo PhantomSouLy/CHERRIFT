@@ -94,7 +94,7 @@
     if(state.signature!==signature){if(!snapshot(root))return;state.signature=signature;}
     state.active=true;if(!document.body.classList.contains('celestial-upgrade'))document.body.classList.add('celestial-upgrade');chrome(root);graph(root);tabs(root);detail(root);
   }
-  function schedule(){if(state.reading||state.queued)return;state.queued=true;queueMicrotask(()=>{state.queued=false;sync();});}
+  function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;if(state.reading||state.queued)return;state.queued=true;queueMicrotask(()=>{state.queued=false;sync();});}
   async function upgrade(){
     const node=state.nodes.find(n=>n.id===state.selected);if(!desktop()||!state.active||!node||node.disabled||state.pending)return;
     state.pending=true;detail(q('#playerUpgrade'));
@@ -103,7 +103,7 @@
     finally{state.pending=false;state.signature='';schedule();}
   }
   function back(){if(state.exit||state.pending)return;const root=q('#playerUpgrade');animate(root,[{opacity:1},{opacity:0,transform:'translate3d(-20px,0,0)'}],160);state.exit=setTimeout(()=>{state.exit=0;if(desktop()&&visible(root))window.UI?.open?.('menu');sync();window.CHERRIFT_DESKTOP_MENU?.sync?.();},reduced()?0:160);}
-  function start(){
+  function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;
     // Android has its own presentation; no PC-only DOM observer on phones.
     if (document.documentElement.classList.contains('android-lobby-device')) return;
     if(state.started)return;const app=q('#app');if(!app)return;state.started=true;new MutationObserver(records=>{if(!state.reading&&records.some(r=>!r.target.closest?.('[data-cc-owned]')&&(r.type==='childList'||r.target===q('#playerUpgrade')||r.target===app)))schedule();}).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});sync();}
@@ -129,5 +129,5 @@
   },true);
   document.addEventListener('pointerover',event=>{if(!state.active||!desktop())return;const b=event.target.closest('#playerUpgrade button');if(b&&!b.disabled&&!b.contains(event.relatedTarget)&&performance.now()-state.hover>100){state.hover=performance.now();if(!window.CHERRIFT_MENU_AUDIO)window.CHERRIFT_V060?.playClickSound?.();}},{passive:true});
   window.addEventListener('resize',schedule,{passive:true});for(const e of ['cherrift:languagechange','cherrift:savechange'])window.addEventListener(e,()=>{state.signature='';schedule();});
-  window.addEventListener('cherrift:runtime-clean-ready',start,{once:true});window.CHERRIFT_DESKTOP_UPGRADE=Object.freeze({sync,isDesktop:desktop});
+  window.addEventListener('cherrift:layoutchange',()=>{if(desktop())start();sync();});window.addEventListener('cherrift:runtime-clean-ready',start,{once:true});window.CHERRIFT_DESKTOP_UPGRADE=Object.freeze({sync,isDesktop:desktop});
 })();

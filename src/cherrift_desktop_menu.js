@@ -3,8 +3,8 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const desktop = () => !document.documentElement.classList.contains('android-lobby-device') && matchMedia('(min-width:821px)').matches &&
-    !((navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches) && innerHeight <= 600);
+  const desktop = () => window.CHERRIFT_LAYOUT?.isDesktop() ?? (!document.documentElement.classList.contains('android-lobby-device') && matchMedia('(min-width:821px)').matches &&
+    !((navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches) && innerHeight <= 600));
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const menuQuality = () => {
     const quality = window.UI?.save?.settings?.effectQuality;
@@ -189,14 +189,15 @@
     }
   }
   function start() {
-    if(observer || document.documentElement.classList.contains('android-lobby-device')) return;
+    if(observer || !desktop()) return;
     observer=new MutationObserver(records=>{if(records.some(r=>r.target===$('app') || r.target.parentElement===$('app')))queue();});
     if($('app'))observer.observe($('app'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
     sync();
   }
+  window.addEventListener('cherrift:layoutchange',()=>{if(desktop())start();sync();});
   window.addEventListener('resize',()=>{if(frame)cancelAnimationFrame(frame);frame=0;sync();});
   document.addEventListener('pointermove',event=>{
-    if(!desktop() || reduced() || !document.body.classList.contains('crystal-lobby') || document.hidden || !root || root.dataset.quality === 'low')return;
+    if(window.CHERRIFT_LAYOUT?.isPhone || !desktop() || reduced() || !document.body.classList.contains('crystal-lobby') || document.hidden || !root || root.dataset.quality === 'low')return;
     px=(event.clientX/innerWidth-.5)*10;py=(event.clientY/innerHeight-.5)*8;
     if(!parallaxFrame)parallaxFrame=requestAnimationFrame(()=>{parallaxFrame=0;root?.style.setProperty('--parallax-x',`${px}px`);root?.style.setProperty('--parallax-y',`${py}px`);});
   },{passive:true});

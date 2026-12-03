@@ -71,11 +71,11 @@
     if(changed)animate(card,[{opacity:.15,transform:'translate3d(18px,0,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],280);
     current=tier;focusModal(root);if(focusTier){q(`[data-gco-tier="${focusTier}"]`,root)?.focus({preventScroll:true});focusTier='';}
   }
-  function schedule(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;sync();});}
+  function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;if(queued)return;queued=true;queueMicrotask(()=>{queued=false;sync();});}
   function back(){if(exit)return;const root=q('#gachaChestOnlyV12');if(visible(q('#gcoModal',root))){q('[data-gco-back]',root)?.click();return;}
     animate(root,[{opacity:1},{opacity:0,transform:'translate3d(-20px,0,0)'}],160);exit=setTimeout(()=>{exit=0;if(desktop()&&visible(root))q('[data-gco-back]',root)?.click();sync();window.CHERRIFT_DESKTOP_MENU?.sync?.();},reduced()?0:160);
   }
-  function start(){
+  function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;
     // Android has its own presentation; no PC-only DOM observer on phones.
     if (document.documentElement.classList.contains('android-lobby-device')) return;
     if(started)return;const app=q('#app');if(!app)return;started=true;new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('[data-bs-owned]')&&(r.type==='childList'||r.target===app||r.target===q('#gachaChestOnlyV12')||r.target===q('#gcoModal'))))schedule();}).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});sync();}
@@ -99,5 +99,5 @@
   },true);
   document.addEventListener('pointerover',event=>{if(!active||!desktop())return;const b=event.target.closest('#gachaChestOnlyV12 button');if(b&&!b.disabled&&!b.contains(event.relatedTarget)&&performance.now()-lastHover>100){lastHover=performance.now();if(!window.CHERRIFT_MENU_AUDIO)window.CHERRIFT_V060?.playClickSound?.();}},{passive:true});
   window.addEventListener('resize',schedule,{passive:true});for(const e of ['cherrift:languagechange','cherrift:economychange','cherrift:savechange'])window.addEventListener(e,schedule);
-  window.addEventListener('cherrift:runtime-clean-ready',start,{once:true});window.CHERRIFT_DESKTOP_GACHA=Object.freeze({sync,isDesktop:desktop});
+  window.addEventListener('cherrift:layoutchange',()=>{if(desktop())start();sync();});window.addEventListener('cherrift:runtime-clean-ready',start,{once:true});window.CHERRIFT_DESKTOP_GACHA=Object.freeze({sync,isDesktop:desktop});
 })();

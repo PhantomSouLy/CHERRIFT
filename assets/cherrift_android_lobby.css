@@ -433,12 +433,18 @@
 
 /* Native Android interaction budget: instant tabs, no expensive backdrop
    compositing. Existing art, quality assets and game effects remain intact. */
-html.android-lobby-device body:not(.is-playing) :is(#app,#resourceBarV082,#globalMobileNavV052,#mobileMenuV082,#arsenalV070) :is(*, *::before, *::after),
-html.android-lobby-device body:not(.is-playing) :is(#app,#resourceBarV082,#globalMobileNavV052,#mobileMenuV082,#arsenalV070) {
+html.cherrift-android-device body:not(.is-playing) :is(#app,#resourceBarV082,#globalMobileNavV052,#mobileMenuV082,#arsenalV070) :is(*, *::before, *::after),
+html.cherrift-android-device body:not(.is-playing) :is(#app,#resourceBarV082,#globalMobileNavV052,#mobileMenuV082,#arsenalV070) {
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
-html.android-lobby-device #settings :is(.settings-page-v060,.settings-tabs-v060 button,.settings-shell-v060,.setting-line-v060) {
+html.cherrift-android-device #settings :is(.settings-page-v060,.settings-tabs-v060 button,.settings-shell-v060,.setting-line-v060) {
   animation:none!important;transition:none!important;
 }
-html.android-lobby-device body:not(.is-playing) button {touch-action:manipulation;}
-html.android-lobby-device #settings .settings-tabs-v060 button:active {opacity:.85;}
+html.cherrift-android-device body:not(.is-playing) button {touch-action:manipulation;}
+html.cherrift-android-device #settings .settings-tabs-v060 button:active {opacity:.85;}
+
+/* Physical phones retain the mobile compositing budget. */
+html.cherrift-phone-desktop #androidLobby{display:none!important}
+html.cherrift-phone-desktop :is(#app,#resourceBarV082,#globalMobileNavV052) :is(*,*::before,*::after){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.cherrift-phone-desktop .crystal-atmosphere{display:none!important}
+html.cherrift-phone-desktop button{touch-action:manipulation}

@@ -65,7 +65,7 @@
     modalOpen = opened;
     if (categoryFocus) { q(`[data-v080-shop-category="${categoryFocus}"]`, catalogue)?.focus({preventScroll: true}); categoryFocus = ''; }
   }
-  function schedule() { if (queued) return; queued = true; queueMicrotask(() => { queued = false; sync(); }); }
+  function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (queued) return; queued = true; queueMicrotask(() => { queued = false; sync(); }); }
   function back() { q('#shopInfoModalV098')?.classList.add('hidden'); window.UI?.open?.('menu'); sync(); }
   document.addEventListener('click', event => {
     if (!active || !desktop()) return;
@@ -95,7 +95,7 @@
       event.preventDefault(); buttons[next]?.focus(); buttons[next]?.scrollIntoView?.({block: 'nearest'});
     }
   }, true);
-  function start() {
+  function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;
     // Android has its own presentation; no PC-only DOM observer on phones.
     if (document.documentElement.classList.contains('android-lobby-device')) return;
     
@@ -109,6 +109,6 @@
   }
   window.addEventListener('resize', schedule, {passive: true});
   for (const e of ['cherrift:savechange', 'cherrift:languagechange', 'cherrift:economychange']) window.addEventListener(e, schedule);
-  window.addEventListener('cherrift:runtime-clean-ready', start, {once: true});
+  window.addEventListener('cherrift:layoutchange',()=>{if(desktop())start();sync();});window.addEventListener('cherrift:runtime-clean-ready', start, {once: true});
   window.CHERRIFT_DESKTOP_SHOP = Object.freeze({sync, isDesktop: desktop});
 })();

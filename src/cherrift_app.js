@@ -233,7 +233,7 @@ window.CHERRIFT_GEAR_REWORK = createGearProgression();
   if (!window.__CHERRIFT_MENU_OBSERVER_GUARD__ && typeof window.MutationObserver === "function") {
     const NativeMutationObserver = window.MutationObserver;
     const observedRoots = new WeakMap();
-    const isAndroid = () => document.documentElement.classList.contains("android-lobby-device");
+    const isAndroid = () => window.CHERRIFT_LAYOUT?.isAndroid || document.documentElement.classList.contains("android-lobby-device");
     const diagnostic = new URLSearchParams(location.search).get("perf") === "1";
     const stats = diagnostic ? {callbacks:0, observerMs:0, skippedTabs:0} : null;
     if (stats) {
@@ -711,6 +711,7 @@ class CherriftGame {
     const r = this.canvas.getBoundingClientRect();
     this.w = Math.max(320, r.width || innerWidth);
     this.h = Math.max(240, r.height || innerHeight);
+    if (window.CHERRIFT_LAYOUT?.phoneDesktop) this.dpr = Math.min(this.dpr, (window.CHERRIFT_LAYOUT.renderScale() || 1) * 1.2);
     const width = Math.floor(this.w * this.dpr);
     const height = Math.floor(this.h * this.dpr);
     if (this.canvas.width !== width) this.canvas.width = width;
@@ -18310,7 +18311,7 @@ function patchVersion(){
 let deviceSizeV090="";
 function deviceClass(){
   const touchLike=Number(navigator.maxTouchPoints||0)>0||matchMedia("(pointer:coarse)").matches;
-  const mobile=matchMedia("(max-width:820px)").matches||(touchLike&&innerHeight<=600);
+  const mobile=!window.CHERRIFT_LAYOUT?.phoneDesktop && (matchMedia("(max-width:820px)").matches||(touchLike&&innerHeight<=600));
   const landscape=mobile&&innerWidth>innerHeight;
   if(document.body.classList.contains("v090-mobile")!==mobile)document.body.classList.toggle("v090-mobile",mobile);
   if(document.body.classList.contains("v090-landscape")!==landscape)document.body.classList.toggle("v090-landscape",landscape);
@@ -20062,7 +20063,7 @@ function renderSkinSelector() {
   const equipped = UI.save.selectedSkin === skin.id;
   const seen = new Set(UI.save.uiV093.seenSkins);
   const config = CHERRIFT_CONFIG.player.skins[skin.id] || {};
-  if (window.CHERRIFT_ANDROID_SKINS) {
+  if (window.CHERRIFT_ANDROID_SKINS && !window.CHERRIFT_LAYOUT?.phoneDesktop) {
     state.skinView = "splash";
     window.CHERRIFT_ANDROID_SKINS.render(panel, {
       skin, entries: CHERRIFT_DATA.skins, equippedId: UI.save.selectedSkin, seen,
@@ -20071,6 +20072,7 @@ function renderSkinSelector() {
     });
     return;
   }
+  panel.classList.remove("android-skin-album");
   const movementKey = config.attackMovementMode === "mobile" ? "skin.mobile" : "skin.stationary";
   const role = roleFor(skin);
   const meta = skillMeta(skin);
@@ -20204,6 +20206,7 @@ function drawSkinPreview(timestamp) {
 function startPreviewLoop() {
   if (state.previewRequest) return;
   const loop = timestamp => {
+    if (window.CHERRIFT_LAYOUT?.isPhone && !window.CHERRIFT_LAYOUT.phoneDesktop) { state.previewRequest=0; return; }
     const visible=!document.hidden&&!document.body.classList.contains("is-playing")&&!id("skins")?.classList.contains("hidden")&&state.skinView==="game";
     state.previewRequest=window.setTimeout(()=>requestAnimationFrame(loop),visible?45:320);
     if(visible)drawSkinPreview(timestamp);
@@ -20602,6 +20605,9 @@ patchUi();
 bindEvents();
 watchEventNavigation();
 if (!window.CHERRIFT_ANDROID_SKINS) startPreviewLoop();
+window.addEventListener("cherrift:layoutchange", () => requestAnimationFrame(() => {
+  if (!id("skins")?.classList.contains("hidden")) renderSkinSelector();
+}));
 
 const requiredKeys = [
   "common.play", "common.equip", "skin.title", "skin.skillDetails",
@@ -22356,6 +22362,7 @@ function language() {
 }
 function copy(hu, en) { return language() === "en" ? en : hu; }
 function isDesktop() {
+  if (window.CHERRIFT_LAYOUT?.phoneDesktop) return true;
   const touchLandscape=(Number(navigator.maxTouchPoints||0)>0||matchMedia("(pointer:coarse)").matches)&&innerHeight<=600;
   return matchMedia(DESKTOP_QUERY).matches&&!touchLandscape;
 }
@@ -22568,7 +22575,7 @@ function refreshAll() {
   renderDesktopChrome();
 }
 function scheduleRefresh() {
-  if (document.documentElement.classList.contains("android-lobby-device") || runtime.refreshQueued) return;
+  if (runtime.refreshQueued || (document.documentElement.classList.contains("android-lobby-device") && !document.body.classList.contains("v0933-desktop"))) return;
   runtime.refreshQueued = true;
   requestAnimationFrame(() => {
     runtime.refreshQueued = false;
@@ -22597,6 +22604,7 @@ window.addEventListener("resize", () => {
   if (!isDesktop() && panelVisible("worlds")) UI.renderWorldPanel?.();
   scheduleRefresh();
 });
+window.addEventListener("cherrift:layoutchange", () => { if (isDesktop()) installObserver(); refreshAll(); });
 window.addEventListener("cherrift:languagechange", () => {
   runtime.subnavSignature = "";
   scheduleRefresh();
@@ -23824,7 +23832,7 @@ const SLIME_COLORS = Object.freeze({
 });
 
 const proto = CherriftGame.prototype;
-const isMobile = () => matchMedia(MOBILE_QUERY).matches;
+const isMobile = () => window.CHERRIFT_LAYOUT?.isPhone || matchMedia(MOBILE_QUERY).matches;
 
 function lowEndMobile() {
   if (!isMobile()) return false;
@@ -24029,7 +24037,7 @@ proto.resize = function resizeV0946(...args) {
   const result = previousResize.apply(this, args);
   const world = Number(this.stage?.world || this.getSelectedStage?.()?.world);
   const cap = world === 2 ? 1 : isMobile() ? (lowEndMobile() ? 1.10 : 1.20) : Number.POSITIVE_INFINITY;
-  const target = Math.max(1, Math.min(Number(this.dpr) || 1, cap));
+  const target = Math.max(window.CHERRIFT_LAYOUT?.phoneDesktop ? 0.1 : 1, Math.min(Number(this.dpr) || 1, cap));
   if (target !== this.dpr) {
     this.dpr = target;
     this.canvas.width = Math.max(1, Math.floor(this.w * target));

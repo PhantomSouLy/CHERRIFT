@@ -108,7 +108,7 @@
     if (!document.body.classList.contains('crystal-mail')) document.body.classList.add('crystal-mail');
     chrome(root); rows(root); detail(root); if (first) animate(q('#mailBugfixBody'));
   }
-  function schedule() { if (!state.queued) { state.queued = true; queueMicrotask(() => { state.queued = false; sync(); }); } }
+  function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (!state.queued) { state.queued = true; queueMicrotask(() => { state.queued = false; sync(); }); } }
   function back() {
     if (state.exit) return;
     animate(q('#mailBugfixBody'), true);
@@ -134,7 +134,7 @@
     if (b && !b.disabled && !b.contains(event.relatedTarget) && performance.now() - state.hover > 100) { state.hover = performance.now(); if(!window.CHERRIFT_MENU_AUDIO)window.CHERRIFT_V060?.playClickSound?.(); }
   }, { passive: true });
   document.addEventListener('scroll', event => { if (state.active && event.target === state.list) state.scroll = state.list.scrollTop; }, true);
-  function start() {
+  function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;
     // Android has its own presentation; no PC-only DOM observer on phones.
     if (document.documentElement.classList.contains('android-lobby-device')) return;
     
@@ -143,6 +143,6 @@
   }
   window.addEventListener('resize', schedule, { passive: true });
   window.addEventListener('cherrift:languagechange', schedule);
-  window.addEventListener('cherrift:runtime-clean-ready', start, { once: true });
+  window.addEventListener('cherrift:layoutchange',()=>{if(desktop())start();sync();});window.addEventListener('cherrift:runtime-clean-ready', start, { once: true });
   window.CHERRIFT_DESKTOP_MAIL = Object.freeze({ sync, isDesktop: desktop });
 })();

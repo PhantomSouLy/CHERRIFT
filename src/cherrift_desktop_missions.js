@@ -147,7 +147,7 @@
       actionFocus = '';
     }
   }
-  function schedule() { if (queued) return; queued = true; queueMicrotask(() => { queued = false; sync(); }); }
+  function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (queued) return; queued = true; queueMicrotask(() => { queued = false; sync(); }); }
   function back() {
     const root = q('#' + active), weekly = active === 'weeklyV082';
     const native = q('.panel-head .back', root);
@@ -178,13 +178,13 @@
       event.preventDefault(); const route = event.key === 'Home' || event.key === 'ArrowLeft' ? 'dailyQuests' : 'weeklyV082'; navigate(route);
     }
   }, true);
-  function start() {
+  function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;
     if (started || !q('#app')) return; started = true;
     new MutationObserver(records => { if (records.some(r => !r.target.closest?.('[data-bx-owned]'))) schedule(); }).observe(q('#app'), {subtree:true,childList:true,attributes:true,attributeFilter:['class','disabled']});
     sync();
   }
   window.addEventListener('resize', schedule, {passive:true});
   for (const name of ['cherrift:savechange','cherrift:languagechange','cherrift:economychange']) window.addEventListener(name, schedule);
-  window.addEventListener('cherrift:runtime-clean-ready', start, {once:true});
+  window.addEventListener('cherrift:layoutchange',()=>{if(desktop())start();sync();});window.addEventListener('cherrift:runtime-clean-ready', start, {once:true});
   window.CHERRIFT_DESKTOP_MISSIONS = Object.freeze({sync,isDesktop:desktop});
 })();

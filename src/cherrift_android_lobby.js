@@ -232,7 +232,7 @@
     const drawer = id('mobileMenuV082');
     const drawerOpen = drawer && !drawer.classList.contains('hidden');
     const body = document.body;
-    const visible = !menu.classList.contains('hidden') &&
+    const visible = !window.CHERRIFT_LAYOUT?.phoneDesktop && !menu.classList.contains('hidden') &&
       !body.matches('.is-playing, .is-loading-stage, .is-levelup, .v060-booting') &&
       !Array.from(app.children).some(node =>
         node.matches('.panel:not(.hidden)') && getComputedStyle(node).display !== 'none');
@@ -258,7 +258,7 @@
         ? {attributes: true, attributeFilter: ['class']}
         : {childList: true, characterData: true, attributes: true, subtree: true});
     }
-    if (visible || body.classList.contains('v060-booting')) refresh();
+    if (visible || (!window.CHERRIFT_LAYOUT?.phoneDesktop && body.classList.contains('v060-booting'))) refresh();
   }
 
   function queue() {
@@ -281,13 +281,13 @@
     }
   }
 
-  document.documentElement.classList.add('android-lobby-device');
+  if (!window.CHERRIFT_LAYOUT) document.documentElement.classList.add('android-lobby-device');
   shellObserver.observe(document.body, {childList: true, attributes: true, attributeFilter: ['class']});
   shellObserver.observe(app, {childList: true, attributes: true, attributeFilter: ['class']});
   observePanels();
   for (const event of ['cherrift:runtime-clean-ready', 'cherrift:boot-ready', 'cherrift:savechange',
     'cherrift:economychange', 'cherrift:languagechange', 'cherrift:prebeta-ready',
-    'cherrift:prebeta-event-ready', 'cherrift:eventchange', 'resize']) {
+    'cherrift:prebeta-event-ready', 'cherrift:eventchange', 'resize', 'cherrift:layoutchange']) {
     window.addEventListener(event, queue);
   }
   document.addEventListener('change', event => {

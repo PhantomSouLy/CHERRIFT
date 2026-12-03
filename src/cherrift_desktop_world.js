@@ -151,7 +151,7 @@
     if (key !== state.key) { if (!read(root, mode)) return; state.key = signature(root, mode); }
     if(!document.body.classList.contains('crystal-world-selector'))document.body.classList.add('crystal-world-selector'); chrome(root, mode); content(root, mode);
   }
-  function schedule() { if (state.reading || state.queued) return; state.queued = true; queueMicrotask(() => { state.queued = false; sync(); }); }
+  function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (state.reading || state.queued) return; state.queued = true; queueMicrotask(() => { state.queued = false; sync(); }); }
   function pick(index) {
     if (!state.root || state.exit || state.launch) return;
     const target = nativeDots(state.root, state.mode).find(n => Number(n.dataset[source[state.mode].index]) === index);
@@ -168,7 +168,7 @@
       sync(); window.CHERRIFT_DESKTOP_MENU?.sync?.();
     }, reduced() ? 0 : 150);
   }
-  function start() {
+  function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;
     // Android has its own presentation; no PC-only DOM observer on phones.
     if (document.documentElement.classList.contains('android-lobby-device')) return;
     
@@ -216,6 +216,6 @@
   }, { passive: true });
   window.addEventListener('resize', schedule, { passive: true });
   for (const e of ['cherrift:savechange', 'cherrift:languagechange']) window.addEventListener(e, schedule);
-  window.addEventListener('cherrift:runtime-clean-ready', start, { once: true });
+  window.addEventListener('cherrift:layoutchange',()=>{if(desktop())start();sync();});window.addEventListener('cherrift:runtime-clean-ready', start, { once: true });
   window.CHERRIFT_DESKTOP_WORLD = Object.freeze({ sync, isDesktop: desktop });
 })();

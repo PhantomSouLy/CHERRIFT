@@ -138,16 +138,6 @@ html[data-cherrift-theme]:not([data-cherrift-theme="default"]){
 .cr-ach-action{min-width:82px;min-height:34px;padding:0 10px;border:1px solid var(--tier-color,var(--cr-line));border-radius:9px;color:#fff;background:var(--theme-button,#b93d76);font-weight:900}
 .cr-ach-action:disabled{color:var(--cr-muted);background:var(--cr-surface-3);opacity:.7}
 
-/* Phone orientation guard. */
-#portraitOnlyCR{display:none}
-body.cr-phone-landscape #portraitOnlyCR{
-  position:fixed;z-index:2147483646;inset:0;display:grid;place-items:center;padding:24px;
-  color:#fff;text-align:center;background:radial-gradient(circle at 50% 35%,#8a3262,#24101f 68%,#0d070d)
-}
-#portraitOnlyCR article{width:min(420px,92vw);padding:28px 22px;border:1px solid #ffc7e3aa;border-radius:24px;background:#180d17d9;box-shadow:0 30px 100px #0009}
-#portraitOnlyCR i{display:block;font-size:64px;font-style:normal}
-#portraitOnlyCR h2{margin:12px 0 7px;font:800 34px/1 Georgia,serif}
-#portraitOnlyCR p{margin:0;color:#f5cfe1;line-height:1.5}
 
 /* Keep the start overlay visible across legacy menu and gameplay state changes. */
 body.cr-run-starting #stageLoading.stage-loading {

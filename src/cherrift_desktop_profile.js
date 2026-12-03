@@ -106,13 +106,13 @@
     if (!q('.profile-hero-bf', root)) return;
     state.active = true; if(!document.body.classList.contains('crystal-profile'))document.body.classList.add('crystal-profile'); chrome(root); details(root); modalState(root);
   }
-  function schedule() { if (state.queued) return; state.queued = true; queueMicrotask(() => { state.queued = false; sync(); }); }
+  function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (state.queued) return; state.queued = true; queueMicrotask(() => { state.queued = false; sync(); }); }
   function back() {
     if (state.exit || !state.active || modalNodes().length) return;
     const root = q('#profileBugfixV0941'); animate(q('.profile-stats-bf', root), [{ opacity: 1 }, { opacity: 0, transform: 'translate3d(16px,0,0)' }], 150);
     state.exit = setTimeout(() => { state.exit = 0; if (!desktop() || !visible(root)) return; window.UI?.open?.('menu'); sync(); window.CHERRIFT_DESKTOP_MENU?.sync?.(); }, reduced() ? 0 : 150);
   }
-  function start() {
+  function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;
     // Android has its own presentation; no PC-only DOM observer on phones.
     if (document.documentElement.classList.contains('android-lobby-device')) return;
     
@@ -155,6 +155,6 @@
   }, true);
   document.addEventListener('pointerover', event => { if (!state.active || !desktop()) return; const b = event.target.closest('#profileBugfixV0941 button'); if (b && !b.disabled && !b.contains(event.relatedTarget) && performance.now() - state.hover > 100) { state.hover = performance.now(); if(!window.CHERRIFT_MENU_AUDIO)window.CHERRIFT_V060?.playClickSound?.(); } }, { passive: true });
   window.addEventListener('resize', schedule, { passive: true }); for (const e of ['cherrift:savechange', 'cherrift:languagechange']) window.addEventListener(e, schedule);
-  window.addEventListener('cherrift:runtime-clean-ready', start, { once: true });
+  window.addEventListener('cherrift:layoutchange',()=>{if(desktop())start();sync();});window.addEventListener('cherrift:runtime-clean-ready', start, { once: true });
   window.CHERRIFT_DESKTOP_PROFILE = Object.freeze({ sync, isDesktop: desktop });
 })();

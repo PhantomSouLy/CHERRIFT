@@ -189,7 +189,7 @@
     state.entries = entries(root); chrome(root); decorate(root); showcase(root); dialog(root);
     if (first) animate(q('#libraryBodyV0551', root));
   }
-  function schedule() { if (!state.queued) { state.queued = true; queueMicrotask(() => { state.queued = false; sync(); }); } }
+  function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (!state.queued) { state.queued = true; queueMicrotask(() => { state.queued = false; sync(); }); } }
   function select(card) {
     const entry = state.entries.find(e => e.card === card); if (!entry?.selectable) return;
     state.selected[state.tab] = entry.key; state.signature = ''; sync();
@@ -235,7 +235,7 @@
   }, true);
   let hover = 0;
   document.addEventListener('pointerover', event => { if (!state.active || !desktop()) return; const b = event.target.closest('#libraryV0551 button'); if (b && !b.disabled && !b.contains(event.relatedTarget) && performance.now() - hover > 100) { hover = performance.now(); if(!window.CHERRIFT_MENU_AUDIO)window.CHERRIFT_V060?.playClickSound?.(); } }, { passive: true });
-  function start() {
+  function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;
     // Android has its own presentation; no PC-only DOM observer on phones.
     if (document.documentElement.classList.contains('android-lobby-device')) return;
     
@@ -244,6 +244,6 @@
   }
   window.addEventListener('resize', schedule, { passive: true });
   for (const name of ['cherrift:savechange', 'cherrift:languagechange']) window.addEventListener(name, schedule);
-  window.addEventListener('cherrift:runtime-clean-ready', start, { once: true });
+  window.addEventListener('cherrift:layoutchange',()=>{if(desktop())start();sync();});window.addEventListener('cherrift:runtime-clean-ready', start, { once: true });
   window.CHERRIFT_DESKTOP_COLLECTION = Object.freeze({ sync, isDesktop: desktop });
 })();

@@ -34,6 +34,7 @@
   const boot = () => byId("bootV060");
 
   function isPhoneBoot() {
+    if (window.CHERRIFT_LAYOUT?.phoneDesktop) return false;
     const touch =
       Number(navigator.maxTouchPoints) > 0 ||
       matchMedia("(pointer:coarse)").matches;

@@ -136,10 +136,11 @@
   function copy(hu,en){ return language() === "en" ? en : hu; }
   const coarsePointer = matchMedia("(pointer:coarse)");
   function isPhone(){
+    if(window.CHERRIFT_LAYOUT?.isPhone)return true;
     const touch = Number(navigator.maxTouchPoints) > 0 || coarsePointer.matches;
     return touch && Math.min(innerWidth || 9999, innerHeight || 9999, screen.width || 9999, screen.height || 9999) <= 820;
   }
-  function mobile(){ return innerWidth <= 820; }
+  function mobile(){ return window.CHERRIFT_LAYOUT?.isPhone || innerWidth <= 820; }
 
   function totalClears(save){
     const stats = Object.values(save?.stageStats || {}).reduce((sum,entry) => sum + num(entry?.clears), 0);
@@ -473,7 +474,7 @@
     proto.getRenderDpr = function(qualityDpr = 1.5) {
       const phone = mobile() || isPhone();
       return Math.max(1, Math.min(window.devicePixelRatio || 1, qualityDpr,
-        phone ? (this.isConstrainedMobile() ? 1 : 1.2) : 1.5));
+        phone ? (this.isConstrainedMobile() ? 1 : 1.2) : 1.5)) * (window.CHERRIFT_LAYOUT?.renderScale() || 1);
     };
 
     proto.loop=function cherriftFrameLoop(now){
@@ -667,7 +668,7 @@
 
 
   function ensureDesktopEnergy(){
-    if(mobile()||!window.UI?.save)return;
+    if((mobile()&&!window.CHERRIFT_LAYOUT?.phoneDesktop)||!window.UI?.save)return;
     let button=id("crDesktopEnergy");
     if(!button){
       button=document.createElement("button");
@@ -697,19 +698,6 @@
     id("crLobbySubnav")?.remove();
   }
 
-  function ensurePortraitGuard(){
-    let guard=id("portraitOnlyCR");
-    if(!guard){
-      guard=document.createElement("section");
-      guard.id="portraitOnlyCR";
-      guard.setAttribute("role","alert");
-      guard.innerHTML='<article><i aria-hidden="true">▯</i><h2>Fordítsd álló helyzetbe</h2><p>A CHERRIFT telefonon álló nézetre készült. A játék folytatásához fordítsd vissza a készüléket.</p></article>';
-      document.body.appendChild(guard);
-    }
-    const blocked=isPhone()&&innerWidth>innerHeight;
-    if(document.body.classList.contains("cr-phone-landscape")!==blocked)document.body.classList.toggle("cr-phone-landscape",blocked);
-    guard.setAttribute("aria-hidden",blocked?"false":"true");
-  }
 
   function openInGameSettings(){
     if(window.UI?.game?.mode!=="paused")return false;
@@ -821,7 +809,6 @@
     normalizePlayerProgression();
     ensureDesktopEnergy();
     ensureLobbySubnav();
-    ensurePortraitGuard();
     const achievements=findAchievementsPanel();
     if(achievements)renderAchievements(achievements);
   }
