@@ -11,7 +11,35 @@
   const rarityKey = skin => rarity(skin).toLowerCase();
   const coverSkins = ["cherry_default", "sport_cherry", "school_uniform_cherry",
     "fairy_cherry", "warrior_cherry", "ninja_cherry"];
+  const amethystAssets = ["panel", "button-wide", "button-standard", "button-square", "button-round",
+    "header-simple", "header-decorated", "scroll-arrow-up", "scroll-arrow-down", "scroll-track", "scroll-thumb"];
   let focusOnRender = false;
+
+  function applyQuality(panel) {
+    const saved = window.UI?.save?.settings?.effectQuality;
+    const quality = ["low", "medium", "high"].includes(saved) ? saved : "high";
+    if (panel.dataset.albumQuality === quality) return;
+    panel.dataset.albumQuality = quality;
+    const url = path => `url("${new URL(path, document.baseURI).href}")`;
+    for (const asset of amethystAssets) {
+      panel.style.setProperty(`--amethyst-${asset}`, url(`assets/ui/amethyst/${quality}/${asset}.webp`));
+    }
+    panel.style.setProperty("--album-landscape", url(`assets/ui/android-lobby/${quality}/landscape.webp`));
+  }
+
+  function syncScrollbar(list) {
+    const viewport = list.querySelector(".android-skin-list-scroll");
+    const rail = list.querySelector(".android-skin-scrollbar");
+    const grip = rail.querySelector("input");
+    rail.classList.toggle("android-skin-scrollbar-idle", viewport.scrollHeight <= viewport.clientHeight);
+    const max = viewport.scrollHeight - viewport.clientHeight;
+    const top = Math.round(viewport.scrollTop);
+    if (grip.max !== String(max)) grip.max = max;
+    if (grip.value !== String(top)) grip.value = top;
+    grip.disabled = max <= 0;
+    rail.querySelector('[data-album-scroll="-1"]').disabled = top <= 0;
+    rail.querySelector('[data-album-scroll="1"]').disabled = top >= max;
+  }
 
   function render(panel, model) {
     const {skin, entries, equippedId, unlocked, seen, name, translated, t, meta, config, skillIcon} = model;
@@ -78,8 +106,16 @@
             `<option value="${esc(key)}">${esc(label)}</option>`).join("")}
         </select>
       </label>
-      <div class="android-skin-list-scroll">
-        <div class="android-skin-grid">${entries.map(entry => tile(entry, true)).join("")}</div>
+      <div class="android-skin-list-body">
+        <div class="android-skin-list-scroll">
+          <div class="android-skin-grid">${entries.map(entry => tile(entry, true)).join("")}</div>
+        </div>
+        <div class="android-skin-scrollbar android-skin-scrollbar-idle">
+          <button type="button" class="android-skin-scroll-up" data-album-scroll="-1" aria-label="${esc(copy("Görgetés fel", "Scroll up"))}"></button>
+          <input type="range" min="0" max="0" step="1" value="0" data-album-grip
+            aria-label="${esc(copy("Skinlista görgetése", "Scroll skin list"))}">
+          <button type="button" class="android-skin-scroll-down" data-album-scroll="1" aria-label="${esc(copy("Görgetés le", "Scroll down"))}"></button>
+        </div>
       </div>`);
 
     const weaponDescription = translated(skin, "weaponDesc", skin.weaponDescription ||
@@ -102,8 +138,7 @@
 
     panel.classList.add("android-skin-album");
     panel.dataset.i18nIgnore = "true";
-    const quality = window.UI?.save?.settings?.effectQuality;
-    panel.dataset.albumQuality = ["low", "medium", "high"].includes(quality) ? quality : "high";
+    applyQuality(panel);
     panel.innerHTML = `
       <div class="android-skin-layout">
         <header class="android-skin-header">
@@ -150,12 +185,34 @@
       focusOnRender = true;
       return;
     }
+    const arrow = event.target.closest("#skins [data-album-scroll]");
+    if (arrow) {
+      const viewport = arrow.closest("dialog").querySelector(".android-skin-list-scroll");
+      viewport.scrollBy(0, Math.round(viewport.clientHeight * .65) * Number(arrow.dataset.albumScroll));
+      return;
+    }
     const button = event.target.closest("#skins [data-album-open]");
     if (!button) return;
     const panel = button.closest("#skins");
     const dialog = panel.querySelector(`dialog[data-android-skin-dialog="${button.dataset.albumOpen}"]`);
-    if (dialog && !dialog.open) dialog.showModal();
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    if (button.dataset.albumOpen === "list") syncScrollbar(dialog);
   }, true);
+
+  document.addEventListener("scroll", event => {
+    if (event.target.matches?.("#skins .android-skin-list-scroll")) syncScrollbar(event.target.closest("dialog"));
+  }, {capture: true, passive: true});
+
+  document.addEventListener("input", event => {
+    const grip = event.target.closest("#skins [data-album-grip]");
+    if (grip) grip.closest("dialog").querySelector(".android-skin-list-scroll").scrollTop = Number(grip.value);
+  });
+
+  window.addEventListener("resize", () => {
+    const list = document.querySelector("#skins .android-skin-dialog-list[open]");
+    if (list) syncScrollbar(list);
+  });
 
   document.addEventListener("change", event => {
     const filter = event.target.closest("#skins [data-android-skin-filter]");
@@ -165,6 +222,7 @@
       card.hidden = filter.value !== "" && card.dataset.rarity !== filter.value;
     }
     list.querySelector(".android-skin-list-scroll").scrollTop = 0;
+    syncScrollbar(list);
   });
 
   window.CHERRIFT_ANDROID_SKINS = Object.freeze({render});
