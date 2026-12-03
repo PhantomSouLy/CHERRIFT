@@ -241,7 +241,16 @@ window.CHERRIFT_GEAR_REWORK = createGearProgression();
             pending.length = 0;
             return;
           }
-          pending.push(...records);
+          // Identical text replacements do not require another decoration pass.
+          if (document.documentElement.classList.contains('android-lobby-device')) {
+            records = records.filter(record => {
+              if (record.type !== 'childList' || record.addedNodes.length !== 1 || record.removedNodes.length !== 1) return true;
+              const added = record.addedNodes[0], removed = record.removedNodes[0];
+              return added.nodeType !== 3 || removed.nodeType !== 3 || added.data !== removed.data;
+            });
+          }
+          if (!records.length) return;
+          for (const record of records) pending.push(record);
           if (queued) return;
           queued = true;
           requestAnimationFrame(() => {
@@ -17583,7 +17592,7 @@ function decorateStatSummary() {
     if (h3) h3.textContent = titles[index];
     qa("p span", block).forEach(span => { span.textContent = prettyKey(span.textContent.trim()); });
     const hasRows = !!q("p", block);
-    if (!hasRows) block.innerHTML = `<h3>${escapeHtml(titles[index])}</h3><div class="stat-empty-v084">${escapeHtml(empties[index])}</div>`;
+    if (!hasRows) { const emptyMarkup = `<h3>${escapeHtml(titles[index])}</h3><div class="stat-empty-v084">${escapeHtml(empties[index])}</div>`; if (block.innerHTML !== emptyMarkup) block.innerHTML = emptyMarkup; }
   });
 }
 
@@ -17614,6 +17623,7 @@ function bagSignature() {
 function renderBagInventory() {
   const body = id("economyBodyV080");
   if (!body || !q('[data-v080-tab="bag"].active')) return;
+  if (document.documentElement.classList.contains('android-lobby-device') && !visible(id('chests'))) return;
   const signature = bagSignature();
   if (body.dataset.v084BagSignature === signature && q(".bag-inventory-v084", body)) return;
   body.dataset.v084BagSignature = signature;
@@ -17790,13 +17800,13 @@ function mountResourceBar() {
   if(visible(menu)){
     const right=q(".menu-right",menu);if(!right)return;
     let dock=id("menuDockV084");if(!dock){dock=document.createElement("div");dock.id="menuDockV084";dock.className="menu-dock-v084";right.prepend(dock);}
-    if(tools)dock.appendChild(tools);dock.appendChild(bar);bar.classList.add("resource-inline-v084");bar.classList.remove("resource-hidden-v084");return;
+    if(tools&&tools.parentElement!==dock)dock.appendChild(tools);if(bar.parentElement!==dock)dock.appendChild(bar);bar.classList.add("resource-inline-v084");bar.classList.remove("resource-hidden-v084");return;
   }
   if(visible(id("arsenalV070"))){bar.classList.add("resource-hidden-v084");return;}
   bar.classList.remove("resource-hidden-v084");
   const panels=[...qa("#app > .panel"),id("chests"),id("libraryV0551")].filter(visible);
   const panel=panels[0];const header=panel&&q(".panel-head,.economy-head-v080,.gear-header-v0560",panel);
-  if(header){header.appendChild(bar);header.classList.add("header-resources-v084");bar.classList.add("resource-inline-v084");}
+  if(header){if(bar.parentElement!==header)header.appendChild(bar);header.classList.add("header-resources-v084");bar.classList.add("resource-inline-v084");}
   q(".economy-wallet-v080",panel)?.classList.add("economy-wallet-hidden-v084");
 }
 
@@ -19456,8 +19466,15 @@ function markSkinsSeen(){
 }
 
 function finalRefresh(){
-  patchVersion();deviceClass();decorateSkinNavigation();ensureSkinNotice();window.CHERRIFT_V082?.bindMenuTools?.();stabilizeSkinSplash();
-  window.CHERRIFT_V060?.ensureGearLayout?.();
+  patchVersion();deviceClass();decorateSkinNavigation();ensureSkinNotice();window.CHERRIFT_V082?.bindMenuTools?.();
+  const android = document.documentElement.classList.contains('android-lobby-device');
+  if (!android || !id('skins')?.classList.contains('hidden')) stabilizeSkinSplash();
+  if (!android || !id('gear')?.classList.contains('hidden')) window.CHERRIFT_V060?.ensureGearLayout?.();
+}
+let mobileFinalRefreshFrame=0;
+function refreshAfterNavigation(){
+  if (!document.documentElement.classList.contains('android-lobby-device')) { finalRefresh(); requestAnimationFrame(finalRefresh); return; }
+  if (!mobileFinalRefreshFrame) mobileFinalRefreshFrame=requestAnimationFrame(()=>{mobileFinalRefreshFrame=0;finalRefresh();});
 }
 
 const previousInit=UI.init?.bind(UI);
@@ -19471,12 +19488,12 @@ if(previousInit&&!UI.__v090Init){
 }
 const previousRefresh=UI.refreshMenu?.bind(UI);
 if(previousRefresh&&!UI.__v090Refresh){
-  UI.refreshMenu=function refreshMenuV090(...args){const result=previousRefresh(...args);finalRefresh();requestAnimationFrame(finalRefresh);return result;};
+  UI.refreshMenu=function refreshMenuV090(...args){const result=previousRefresh(...args);refreshAfterNavigation();return result;};
   UI.__v090Refresh=true;
 }
 const previousOpen=UI.open?.bind(UI);
 if(previousOpen&&!UI.__v090Open){
-  UI.open=function openV090(...args){const result=previousOpen(...args);finalRefresh();requestAnimationFrame(finalRefresh);return result;};
+  UI.open=function openV090(...args){const result=previousOpen(...args);refreshAfterNavigation();return result;};
   UI.__v090Open=true;
 }
 const previousCarousel=UI.renderSkinCarousel?.bind(UI);
@@ -20616,7 +20633,8 @@ function patchUi() {
       patchVersion();
     });
   });
-  observer.observe(document.documentElement, {
+  // Version labels are refreshed on init, navigation and language change.
+  if (!document.documentElement.classList.contains('android-lobby-device')) observer.observe(document.documentElement, {
     childList:true,
     subtree:true,
     attributes:true,
@@ -22135,7 +22153,8 @@ function decorateArsenalCosts() {
     const cap = window.CHERRIFT_BALANCE?.arsenal?.maxLevel || 30;
     if (state.level >= cap) return;
     const target = q(".arsenal-cost-v070 p", card);
-    if (target) target.textContent = arsenalCostText(arsenalCost(state));
+    const costText = arsenalCostText(arsenalCost(state));
+    if (target && target.textContent !== costText) target.textContent = costText;
   });
 }
 
@@ -22468,7 +22487,8 @@ function decorateWorldStars() {
       holder.className = "chapter-stars-v0931";
       button.appendChild(holder);
     }
-    holder.textContent = `${"★".repeat(stars)}${"☆".repeat(STAR_CAP - stars)}`;
+    const starText = `${"★".repeat(stars)}${"☆".repeat(STAR_CAP - stars)}`;
+    if (holder.textContent !== starText) holder.textContent = starText;
   });
   const detail = q(".chapter-detail-v093 .chapter-title-v093");
   const selectedId = window.CHERRIFT_V093?.state?.chapterId;
@@ -22480,7 +22500,8 @@ function decorateWorldStars() {
       detail.appendChild(holder);
     }
     const stars = clamp(count(UI.save.stageStars?.[selectedId] || UI.save.stageStats?.[selectedId]?.stars), 0, STAR_CAP);
-    holder.textContent = `${"★".repeat(stars)}${"☆".repeat(STAR_CAP - stars)}`;
+    const starText = `${"★".repeat(stars)}${"☆".repeat(STAR_CAP - stars)}`;
+    if (holder.textContent !== starText) holder.textContent = starText;
   }
 }
 
@@ -23190,6 +23211,7 @@ function decorateGearModal(itemId = runtime.pendingGearId) {
   }
 }
 function decorateGearUi() {
+  if (document.documentElement.classList.contains('android-lobby-device') && id('gear')?.classList.contains('hidden') && id('gearModalV0560')?.classList.contains('hidden')) return;
   removeWrongRarityFilter();
   ensureRareSelectionButton();
   decorateLoadoutSlots();
@@ -23331,9 +23353,10 @@ function shortenEconomyText() {
   qa(".chest-card-v080").forEach(card=>{
     const button=q("[data-v080-open-chest]",card); const paragraph=q(":scope > p",card); if(!button||!paragraph)return;
     const type=button.dataset.v080OpenChest;
-    paragraph.textContent=type==="common"?copy("Common gear/skin · 10. nyitás: skin","Common gear/skin · 10th: skin"):
+    const description=type==="common"?copy("Common gear/skin · 10. nyitás: skin","Common gear/skin · 10th: skin"):
       type==="rare"?copy("Common–Rare gear · 15. nyitás: Rare skin","Common–Rare gear · 15th: Rare skin"):
       copy("Rare–Epic gear · 25. nyitás: Epic reward","Rare–Epic gear · 25th: Epic reward");
+    if(paragraph.textContent!==description)paragraph.textContent=description;
   });
 }
 
