@@ -11,20 +11,68 @@
   const rarityKey = skin => rarity(skin).toLowerCase();
   const coverSkins = ["cherry_default", "sport_cherry", "school_uniform_cherry",
     "fairy_cherry", "warrior_cherry", "ninja_cherry"];
-  const amethystAssets = ["panel", "button-wide", "button-standard", "button-square", "button-round",
-    "header-simple", "header-decorated", "scroll-arrow-up", "scroll-arrow-down", "scroll-track", "scroll-thumb"];
+  const galleryAssets = ["stage", "banner", "portrait", "details-button", "rarity", "back", "expand"];
+  const scrollAssets = ["scroll-arrow-up", "scroll-arrow-down", "scroll-track", "scroll-thumb"];
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let focusOnRender = false;
 
   function applyQuality(panel) {
     const saved = window.UI?.save?.settings?.effectQuality;
     const quality = ["low", "medium", "high"].includes(saved) ? saved : "high";
-    if (panel.dataset.albumQuality === quality) return;
+    if (panel.dataset.albumQuality === quality) return quality;
     panel.dataset.albumQuality = quality;
-    const url = path => `url("${new URL(path, document.baseURI).href}")`;
-    for (const asset of amethystAssets) {
-      panel.style.setProperty(`--amethyst-${asset}`, url(`assets/ui/amethyst/${quality}/${asset}.webp`));
+    const setArt = (name, path) => panel.style.setProperty(`--${name}`, `url("${new URL(path, document.baseURI).href}")`);
+    for (const asset of galleryAssets) {
+      setArt(`gallery-${asset}`, `assets/ui/cherry-gallery/${quality}/${asset}.webp`);
     }
-    panel.style.setProperty("--album-landscape", url(`assets/ui/android-lobby/${quality}/landscape.webp`));
+    for (const asset of scrollAssets) {
+      setArt(`gallery-${asset}`, `assets/ui/amethyst/${quality}/${asset}.webp`);
+    }
+    setArt("gallery-equip", `assets/ui/android-lobby/${quality}/play.webp`);
+    return quality;
+  }
+
+  function animatePortrait(portrait, previous, quality) {
+    if (!portrait?.animate || reducedMotion.matches) return;
+    if (previous?.complete && previous.naturalWidth && previous.src !== portrait.src) {
+      previous.classList.add("android-skin-art-previous");
+      previous.removeAttribute("srcset");
+      previous.alt = "";
+      previous.setAttribute("aria-hidden", "true");
+      portrait.before(previous);
+      portrait.style.opacity = "0";
+    }
+    const duration = quality === "low" ? 160 : 290;
+    const reveal = () => {
+      if (!portrait.isConnected) return;
+      portrait.style.removeProperty("opacity");
+      const transition = portrait.animate(
+        [{opacity: 0, translate: "0 6px"}, {opacity: 1, translate: "0 0"}],
+        {duration, easing: "ease-out"}
+      );
+      if (previous?.isConnected) transition.finished.then(() => previous.remove(), () => previous.remove());
+    };
+    if (portrait.decode) portrait.decode().then(reveal, reveal);
+    else reveal();
+  }
+
+  function bindParallax(hero, quality) {
+    if (quality === "low") return;
+    const depth = quality === "high" ? 8 : 4;
+    hero.addEventListener("pointermove", event => {
+      if (reducedMotion.matches || event.target.closest("button")) return;
+      const rect = hero.getBoundingClientRect();
+      hero.style.setProperty("--gallery-x", `${((event.clientX - rect.left) / rect.width - .5) * depth}px`);
+      hero.style.setProperty("--gallery-y", `${((event.clientY - rect.top) / rect.height - .5) * depth}px`);
+    }, {passive: true});
+
+    const reset = () => {
+      hero.style.removeProperty("--gallery-x");
+      hero.style.removeProperty("--gallery-y");
+    };
+    for (const event of ["pointerleave", "pointercancel", "pointerup"]) {
+      hero.addEventListener(event, reset, {passive: true});
+    }
   }
 
   function syncScrollbar(list) {
@@ -54,7 +102,8 @@
     const selectedName = name(skin);
     const assetsFor = entry => window.CHERRIFT_SKIN_UI?.assetsForSkin?.(entry);
     const art = assetsFor(skin)?.splash || skin.splash;
-    const cutout = skin.id === "cherry_default" ? "assets/ui/skins/base-cherry-panorama-pc.webp" : "";
+    const isBase = skin.id === "cherry_default";
+    const cutout = isBase ? "assets/ui/skins/base-cherry-panorama-pc.webp" : "";
     const element = window.CHERRIFT_SKIN_UI?.skinElement?.(skin);
     const weapon = translated(skin, "weapon", skin.weapon || copy("Fegyver", "Weapon"));
     const skill = translated(skin, "skill", skin.skill || "Skill");
@@ -138,16 +187,23 @@
 
     panel.classList.add("android-skin-album");
     panel.dataset.i18nIgnore = "true";
-    applyQuality(panel);
+    const quality = applyQuality(panel);
+    const changedSkin = panel.dataset.gallerySkin !== skin.id;
+    const previousArt = changedSkin ? panel.querySelector(".android-skin-art:not(.android-skin-art-previous)")?.cloneNode() : null;
+    panel.dataset.gallerySkin = skin.id;
+    const iconPath = icon => `assets/ui/cherry-gallery/${quality}/${icon}.webp`;
+    const gallerySkillIcon = isBase ? iconPath("dash") : skillIcon;
+    const galleryWeaponIcon = isBase ? iconPath("orb") : skin.weaponIcon || `assets/ui/android-lobby/${quality}/gear.webp`;
     panel.innerHTML = `
       <div class="android-skin-layout">
         <header class="android-skin-header">
-          <button type="button" data-v093-back aria-label="${esc(copy("Vissza", "Back"))}">←</button>
+          <button type="button" data-v093-back aria-label="${esc(copy("Vissza", "Back"))}"></button>
           <h2>Cherry</h2>
         </header>
-        <section class="android-skin-hero${cutout ? " android-skin-hero-cutout" : ""}" data-rarity="${esc(rarityKey(skin))}">
-          ${art ? `<img class="android-skin-art" src="${esc(cutout || art)}" alt="${esc(selectedName)}" decoding="async" draggable="false">
-            <button type="button" class="android-skin-expand" data-album-open="art" aria-label="${esc(copy("Teljes kép", "Full artwork"))}">⤢</button>` : ""}
+        <section class="android-skin-hero" data-rarity="${esc(rarityKey(skin))}">
+          <div class="android-skin-stage" aria-hidden="true"></div>
+          ${art ? `<img class="android-skin-art${cutout ? " android-skin-cutout" : ""}" src="${esc(cutout || art)}" alt="${esc(selectedName)}" decoding="async" draggable="false">
+            <button type="button" class="android-skin-expand" data-album-open="art" aria-label="${esc(copy("Teljes kép", "Full artwork"))}"></button>` : ""}
           <div class="android-skin-caption">
             <h3>${esc(selectedName)}</h3>
             <span>${esc(rarity(skin))}</span>
@@ -159,10 +215,12 @@
           <div class="android-skin-grid">${album.slice(start, start + 6).map(entry => tile(entry)).join("")}</div>
         </section>
         <div class="android-skin-actions">
-          <button type="button" data-album-open="weapon"><small>${esc(copy("Fegyver", "Weapon"))}</small><b>${esc(weapon)}</b></button>
-          <button type="button" data-album-open="skill">
-            ${skillIcon ? `<img src="${esc(skillIcon)}" alt="">` : ""}
-            <span><small>${esc(t("skin.skill"))}</small><b>${esc(skill)}</b></span>
+          <button type="button" data-album-open="weapon" aria-label="${esc(copy("Fegyver", "Weapon"))}: ${esc(weapon)}">
+            <img src="${esc(galleryWeaponIcon)}" alt=""><b>${esc(weapon)}</b>
+          </button>
+          <button type="button" data-album-open="skill" aria-label="${esc(t("skin.skill"))}: ${esc(skill)}">
+            ${gallerySkillIcon ? `<img src="${esc(gallerySkillIcon)}" alt="">` : ""}
+            <b>${esc(skill)}</b>
           </button>
         </div>
         <button type="button" class="android-skin-equip" data-v093-equip ${canEquip ? "" : "disabled"}>
@@ -172,6 +230,9 @@
       </div>
       ${list}${weaponDetail}${skillDetail}${artDetail}${elementDetail}`;
 
+    const hero = panel.querySelector(".android-skin-hero");
+    if (changedSkin) animatePortrait(hero.querySelector(".android-skin-art"), previousArt, quality);
+    bindParallax(hero, quality);
     panel.scrollTop = scrollTop;
     if (focusOnRender) {
       focusOnRender = false;
