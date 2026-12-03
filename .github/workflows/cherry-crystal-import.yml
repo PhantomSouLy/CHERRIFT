@@ -1,0 +1,67 @@
+name: Import Cherry Crystal UI (one time)
+on:
+  push:
+    branches: [cherry-crystal-ui-import]
+    paths: ['.cherry-crystal-import/ui.zip']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: |
+            .cherry-crystal-import
+            assets/ui/cherry-crystal
+            assets/cherrift_cherry_crystal.css
+            src/cherrift_cherry_crystal.js
+            src/cherrift_manifest.json
+            index.html
+            cherry-crystal-preview.html
+          sparse-checkout-cone-mode: false
+      - name: Validate and unpack only approved paths
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import hashlib, json, re
+          archive = Path('.cherry-crystal-import/ui.zip')
+          assert hashlib.md5(archive.read_bytes()).hexdigest() == 'abf7c374b06e05d381818b869310bb47'
+          exact = {'assets/cherrift_cherry_crystal.css', 'src/cherrift_cherry_crystal.js', 'assets/ui/cherry-crystal/manifest.json', 'README.md', 'preview.html'}
+          with ZipFile(archive) as z:
+              assert z.testzip() is None
+              images = [n for n in z.namelist() if re.fullmatch(r'assets/ui/cherry-crystal/(low|medium|high)/(popups|banners|buttons|icons|navigation|decorations)/[a-z0-9-]+\.webp',n)]
+              assert len(images)==162 and len(set(images))==162
+              for n in images+sorted(exact):
+                  dest = Path('assets/ui/cherry-crystal/README.md' if n=='README.md' else 'cherry-crystal-preview.html' if n=='preview.html' else n)
+                  data = z.read(n)
+                  if n in images:
+                      assert data[:4]==b'RIFF' and data[8:12]==b'WEBP'
+                  dest.parent.mkdir(parents=True,exist_ok=True)
+                  dest.write_bytes(data)
+          p=Path('index.html')
+          s=p.read_text(encoding='utf-8')
+          for file,tag,end in [('assets/cherrift_cherry_crystal.css','<link rel="stylesheet" href="assets/cherrift_cherry_crystal.css?v=1.0.0" />','head'),('src/cherrift_cherry_crystal.js','<script src="src/cherrift_cherry_crystal.js?v=1.0.0"></script>','body')]:
+              if file not in s:
+                  s,n=re.subn(r'</'+end+r'\s*>',lambda m:'  '+tag+'\n'+m.group(),s,count=1,flags=re.I)
+                  assert n==1
+          p.write_text(s,encoding='utf-8')
+          p=Path('src/cherrift_manifest.json')
+          m=json.loads(p.read_text(encoding='utf-8'))
+          m['entrypoints']['cherryCrystal']='src/cherrift_cherry_crystal.js'
+          p.write_text(json.dumps(m,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
+          for q in ['low','medium','high']:
+              assert len(list(Path('assets/ui/cherry-crystal',q).rglob('*.webp')))==54
+          PY
+          node --check src/cherrift_cherry_crystal.js
+      - name: Commit extracted UI library to isolated branch
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- index.html src/cherrift_manifest.json src/cherrift_cherry_crystal.js assets/cherrift_cherry_crystal.css assets/ui/cherry-crystal cherry-crystal-preview.html
+          git commit -m "Install shared Cherry Crystal UI v1.0 (162 WebP textures)"
+          git push origin HEAD:cherry-crystal-ui-import
