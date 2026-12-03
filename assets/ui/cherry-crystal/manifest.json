@@ -1,0 +1,1256 @@
+{
+  "version": "1.0.0",
+  "style": "CHERRIFT Concept 3 / Cherry Crystal",
+  "qualitySetting": "UI.save.settings.effectQuality",
+  "assets": {
+    "popup-large": {
+      "category": "popups",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/popups/popup-large.webp",
+          "width": 1261,
+          "height": 573,
+          "bytes": 113038
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/popups/popup-large.webp",
+          "width": 845,
+          "height": 384,
+          "bytes": 58078
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/popups/popup-large.webp",
+          "width": 504,
+          "height": 229,
+          "bytes": 26456
+        }
+      }
+    },
+    "popup-confirm": {
+      "category": "popups",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/popups/popup-confirm.webp",
+          "width": 722,
+          "height": 496,
+          "bytes": 70824
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/popups/popup-confirm.webp",
+          "width": 484,
+          "height": 332,
+          "bytes": 36378
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/popups/popup-confirm.webp",
+          "width": 289,
+          "height": 198,
+          "bytes": 15560
+        }
+      }
+    },
+    "popup-notice": {
+      "category": "popups",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/popups/popup-notice.webp",
+          "width": 552,
+          "height": 440,
+          "bytes": 56964
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/popups/popup-notice.webp",
+          "width": 370,
+          "height": 295,
+          "bytes": 29306
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/popups/popup-notice.webp",
+          "width": 221,
+          "height": 176,
+          "bytes": 12214
+        }
+      }
+    },
+    "button-primary": {
+      "category": "buttons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/buttons/button-primary.webp",
+          "width": 1312,
+          "height": 306,
+          "bytes": 118710
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/buttons/button-primary.webp",
+          "width": 879,
+          "height": 205,
+          "bytes": 60328
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/buttons/button-primary.webp",
+          "width": 525,
+          "height": 122,
+          "bytes": 23686
+        }
+      }
+    },
+    "button-long-dark": {
+      "category": "buttons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/buttons/button-long-dark.webp",
+          "width": 1166,
+          "height": 137,
+          "bytes": 51622
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/buttons/button-long-dark.webp",
+          "width": 781,
+          "height": 92,
+          "bytes": 26000
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/buttons/button-long-dark.webp",
+          "width": 466,
+          "height": 55,
+          "bytes": 10406
+        }
+      }
+    },
+    "button-long-blossom": {
+      "category": "buttons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/buttons/button-long-blossom.webp",
+          "width": 1182,
+          "height": 146,
+          "bytes": 50038
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/buttons/button-long-blossom.webp",
+          "width": 792,
+          "height": 98,
+          "bytes": 25750
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/buttons/button-long-blossom.webp",
+          "width": 473,
+          "height": 58,
+          "bytes": 10022
+        }
+      }
+    },
+    "button-long-crystal": {
+      "category": "buttons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/buttons/button-long-crystal.webp",
+          "width": 1173,
+          "height": 147,
+          "bytes": 51744
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/buttons/button-long-crystal.webp",
+          "width": 786,
+          "height": 98,
+          "bytes": 26156
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/buttons/button-long-crystal.webp",
+          "width": 469,
+          "height": 59,
+          "bytes": 10482
+        }
+      }
+    },
+    "banner-light": {
+      "category": "banners",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/banners/banner-light.webp",
+          "width": 1283,
+          "height": 165,
+          "bytes": 66906
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/banners/banner-light.webp",
+          "width": 860,
+          "height": 111,
+          "bytes": 34878
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/banners/banner-light.webp",
+          "width": 513,
+          "height": 66,
+          "bytes": 13142
+        }
+      }
+    },
+    "banner-dark": {
+      "category": "banners",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/banners/banner-dark.webp",
+          "width": 1324,
+          "height": 186,
+          "bytes": 65070
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/banners/banner-dark.webp",
+          "width": 887,
+          "height": 125,
+          "bytes": 33656
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/banners/banner-dark.webp",
+          "width": 530,
+          "height": 74,
+          "bytes": 13164
+        }
+      }
+    },
+    "button-side-shop": {
+      "category": "buttons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/buttons/button-side-shop.webp",
+          "width": 556,
+          "height": 175,
+          "bytes": 29870
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/buttons/button-side-shop.webp",
+          "width": 373,
+          "height": 117,
+          "bytes": 15698
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/buttons/button-side-shop.webp",
+          "width": 222,
+          "height": 70,
+          "bytes": 6586
+        }
+      }
+    },
+    "button-side-missions": {
+      "category": "buttons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/buttons/button-side-missions.webp",
+          "width": 559,
+          "height": 174,
+          "bytes": 29042
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/buttons/button-side-missions.webp",
+          "width": 375,
+          "height": 117,
+          "bytes": 15146
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/buttons/button-side-missions.webp",
+          "width": 224,
+          "height": 70,
+          "bytes": 6774
+        }
+      }
+    },
+    "button-side-events": {
+      "category": "buttons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/buttons/button-side-events.webp",
+          "width": 556,
+          "height": 176,
+          "bytes": 29604
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/buttons/button-side-events.webp",
+          "width": 373,
+          "height": 118,
+          "bytes": 15690
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/buttons/button-side-events.webp",
+          "width": 222,
+          "height": 70,
+          "bytes": 6180
+        }
+      }
+    },
+    "button-side-achievements": {
+      "category": "buttons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/buttons/button-side-achievements.webp",
+          "width": 556,
+          "height": 175,
+          "bytes": 31424
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/buttons/button-side-achievements.webp",
+          "width": 373,
+          "height": 117,
+          "bytes": 15700
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/buttons/button-side-achievements.webp",
+          "width": 222,
+          "height": 70,
+          "bytes": 6674
+        }
+      }
+    },
+    "tab-active": {
+      "category": "buttons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/buttons/tab-active.webp",
+          "width": 400,
+          "height": 167,
+          "bytes": 24206
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/buttons/tab-active.webp",
+          "width": 268,
+          "height": 112,
+          "bytes": 13050
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/buttons/tab-active.webp",
+          "width": 160,
+          "height": 67,
+          "bytes": 5566
+        }
+      }
+    },
+    "tab-inactive": {
+      "category": "buttons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/buttons/tab-inactive.webp",
+          "width": 399,
+          "height": 123,
+          "bytes": 16054
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/buttons/tab-inactive.webp",
+          "width": 267,
+          "height": 82,
+          "bytes": 8470
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/buttons/tab-inactive.webp",
+          "width": 160,
+          "height": 49,
+          "bytes": 3640
+        }
+      }
+    },
+    "pill-active": {
+      "category": "buttons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/buttons/pill-active.webp",
+          "width": 452,
+          "height": 134,
+          "bytes": 19062
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/buttons/pill-active.webp",
+          "width": 303,
+          "height": 90,
+          "bytes": 10638
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/buttons/pill-active.webp",
+          "width": 181,
+          "height": 54,
+          "bytes": 4516
+        }
+      }
+    },
+    "pill-inactive": {
+      "category": "buttons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/buttons/pill-inactive.webp",
+          "width": 439,
+          "height": 131,
+          "bytes": 14710
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/buttons/pill-inactive.webp",
+          "width": 294,
+          "height": 88,
+          "bytes": 8416
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/buttons/pill-inactive.webp",
+          "width": 176,
+          "height": 52,
+          "bytes": 3516
+        }
+      }
+    },
+    "button-confirm": {
+      "category": "buttons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/buttons/button-confirm.webp",
+          "width": 236,
+          "height": 95,
+          "bytes": 8048
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/buttons/button-confirm.webp",
+          "width": 158,
+          "height": 64,
+          "bytes": 4570
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/buttons/button-confirm.webp",
+          "width": 94,
+          "height": 38,
+          "bytes": 2078
+        }
+      }
+    },
+    "button-cancel": {
+      "category": "buttons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/buttons/button-cancel.webp",
+          "width": 238,
+          "height": 94,
+          "bytes": 6932
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/buttons/button-cancel.webp",
+          "width": 159,
+          "height": 63,
+          "bytes": 3986
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/buttons/button-cancel.webp",
+          "width": 95,
+          "height": 38,
+          "bytes": 2020
+        }
+      }
+    },
+    "icon-round-mail": {
+      "category": "icons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/icons/icon-round-mail.webp",
+          "width": 189,
+          "height": 197,
+          "bytes": 15378
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/icons/icon-round-mail.webp",
+          "width": 127,
+          "height": 132,
+          "bytes": 8468
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/icons/icon-round-mail.webp",
+          "width": 76,
+          "height": 79,
+          "bytes": 3868
+        }
+      }
+    },
+    "icon-round-settings": {
+      "category": "icons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/icons/icon-round-settings.webp",
+          "width": 186,
+          "height": 197,
+          "bytes": 16256
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/icons/icon-round-settings.webp",
+          "width": 125,
+          "height": 132,
+          "bytes": 8734
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/icons/icon-round-settings.webp",
+          "width": 74,
+          "height": 79,
+          "bytes": 4044
+        }
+      }
+    },
+    "icon-round-gift": {
+      "category": "icons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/icons/icon-round-gift.webp",
+          "width": 186,
+          "height": 197,
+          "bytes": 15768
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/icons/icon-round-gift.webp",
+          "width": 125,
+          "height": 132,
+          "bytes": 8722
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/icons/icon-round-gift.webp",
+          "width": 74,
+          "height": 79,
+          "bytes": 3930
+        }
+      }
+    },
+    "icon-round-star": {
+      "category": "icons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/icons/icon-round-star.webp",
+          "width": 186,
+          "height": 196,
+          "bytes": 15696
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/icons/icon-round-star.webp",
+          "width": 125,
+          "height": 131,
+          "bytes": 8446
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/icons/icon-round-star.webp",
+          "width": 74,
+          "height": 78,
+          "bytes": 3876
+        }
+      }
+    },
+    "icon-round-heart": {
+      "category": "icons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/icons/icon-round-heart.webp",
+          "width": 185,
+          "height": 195,
+          "bytes": 15386
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/icons/icon-round-heart.webp",
+          "width": 124,
+          "height": 131,
+          "bytes": 8362
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/icons/icon-round-heart.webp",
+          "width": 74,
+          "height": 78,
+          "bytes": 3752
+        }
+      }
+    },
+    "icon-round-refresh": {
+      "category": "icons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/icons/icon-round-refresh.webp",
+          "width": 178,
+          "height": 196,
+          "bytes": 14924
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/icons/icon-round-refresh.webp",
+          "width": 119,
+          "height": 131,
+          "bytes": 7968
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/icons/icon-round-refresh.webp",
+          "width": 71,
+          "height": 78,
+          "bytes": 3684
+        }
+      }
+    },
+    "icon-round-blossom": {
+      "category": "icons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/icons/icon-round-blossom.webp",
+          "width": 188,
+          "height": 195,
+          "bytes": 16298
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/icons/icon-round-blossom.webp",
+          "width": 126,
+          "height": 131,
+          "bytes": 8972
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/icons/icon-round-blossom.webp",
+          "width": 75,
+          "height": 78,
+          "bytes": 3946
+        }
+      }
+    },
+    "icon-round-crystal": {
+      "category": "icons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/icons/icon-round-crystal.webp",
+          "width": 191,
+          "height": 195,
+          "bytes": 16448
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/icons/icon-round-crystal.webp",
+          "width": 128,
+          "height": 131,
+          "bytes": 8978
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/icons/icon-round-crystal.webp",
+          "width": 76,
+          "height": 78,
+          "bytes": 3966
+        }
+      }
+    },
+    "icon-square-sword": {
+      "category": "icons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/icons/icon-square-sword.webp",
+          "width": 188,
+          "height": 193,
+          "bytes": 14566
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/icons/icon-square-sword.webp",
+          "width": 126,
+          "height": 129,
+          "bytes": 7920
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/icons/icon-square-sword.webp",
+          "width": 75,
+          "height": 77,
+          "bytes": 3454
+        }
+      }
+    },
+    "icon-square-shield": {
+      "category": "icons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/icons/icon-square-shield.webp",
+          "width": 186,
+          "height": 193,
+          "bytes": 14516
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/icons/icon-square-shield.webp",
+          "width": 125,
+          "height": 129,
+          "bytes": 7824
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/icons/icon-square-shield.webp",
+          "width": 74,
+          "height": 77,
+          "bytes": 3394
+        }
+      }
+    },
+    "icon-square-potion": {
+      "category": "icons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/icons/icon-square-potion.webp",
+          "width": 186,
+          "height": 193,
+          "bytes": 14626
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/icons/icon-square-potion.webp",
+          "width": 125,
+          "height": 129,
+          "bytes": 7942
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/icons/icon-square-potion.webp",
+          "width": 74,
+          "height": 77,
+          "bytes": 3348
+        }
+      }
+    },
+    "icon-square-crown": {
+      "category": "icons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/icons/icon-square-crown.webp",
+          "width": 184,
+          "height": 193,
+          "bytes": 13632
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/icons/icon-square-crown.webp",
+          "width": 123,
+          "height": 129,
+          "bytes": 7362
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/icons/icon-square-crown.webp",
+          "width": 74,
+          "height": 77,
+          "bytes": 3328
+        }
+      }
+    },
+    "icon-square-book": {
+      "category": "icons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/icons/icon-square-book.webp",
+          "width": 185,
+          "height": 193,
+          "bytes": 16142
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/icons/icon-square-book.webp",
+          "width": 124,
+          "height": 129,
+          "bytes": 8700
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/icons/icon-square-book.webp",
+          "width": 74,
+          "height": 77,
+          "bytes": 3628
+        }
+      }
+    },
+    "icon-square-shop": {
+      "category": "icons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/icons/icon-square-shop.webp",
+          "width": 184,
+          "height": 193,
+          "bytes": 15454
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/icons/icon-square-shop.webp",
+          "width": 123,
+          "height": 129,
+          "bytes": 8328
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/icons/icon-square-shop.webp",
+          "width": 74,
+          "height": 77,
+          "bytes": 3658
+        }
+      }
+    },
+    "icon-square-trophy": {
+      "category": "icons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/icons/icon-square-trophy.webp",
+          "width": 185,
+          "height": 193,
+          "bytes": 16360
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/icons/icon-square-trophy.webp",
+          "width": 124,
+          "height": 129,
+          "bytes": 8630
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/icons/icon-square-trophy.webp",
+          "width": 74,
+          "height": 77,
+          "bytes": 3618
+        }
+      }
+    },
+    "icon-square-grid": {
+      "category": "icons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/icons/icon-square-grid.webp",
+          "width": 184,
+          "height": 193,
+          "bytes": 13626
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/icons/icon-square-grid.webp",
+          "width": 123,
+          "height": 129,
+          "bytes": 7372
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/icons/icon-square-grid.webp",
+          "width": 74,
+          "height": 77,
+          "bytes": 3302
+        }
+      }
+    },
+    "nav-close": {
+      "category": "navigation",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/navigation/nav-close.webp",
+          "width": 231,
+          "height": 229,
+          "bytes": 17504
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/navigation/nav-close.webp",
+          "width": 155,
+          "height": 153,
+          "bytes": 9246
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/navigation/nav-close.webp",
+          "width": 92,
+          "height": 92,
+          "bytes": 4298
+        }
+      }
+    },
+    "nav-back": {
+      "category": "navigation",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/navigation/nav-back.webp",
+          "width": 231,
+          "height": 228,
+          "bytes": 17540
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/navigation/nav-back.webp",
+          "width": 155,
+          "height": 153,
+          "bytes": 9382
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/navigation/nav-back.webp",
+          "width": 92,
+          "height": 91,
+          "bytes": 4732
+        }
+      }
+    },
+    "nav-left": {
+      "category": "navigation",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/navigation/nav-left.webp",
+          "width": 218,
+          "height": 221,
+          "bytes": 16222
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/navigation/nav-left.webp",
+          "width": 146,
+          "height": 148,
+          "bytes": 8962
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/navigation/nav-left.webp",
+          "width": 87,
+          "height": 88,
+          "bytes": 3992
+        }
+      }
+    },
+    "nav-right": {
+      "category": "navigation",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/navigation/nav-right.webp",
+          "width": 221,
+          "height": 221,
+          "bytes": 16636
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/navigation/nav-right.webp",
+          "width": 148,
+          "height": 148,
+          "bytes": 9492
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/navigation/nav-right.webp",
+          "width": 88,
+          "height": 88,
+          "bytes": 4184
+        }
+      }
+    },
+    "nav-up": {
+      "category": "navigation",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/navigation/nav-up.webp",
+          "width": 219,
+          "height": 221,
+          "bytes": 16396
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/navigation/nav-up.webp",
+          "width": 147,
+          "height": 148,
+          "bytes": 9096
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/navigation/nav-up.webp",
+          "width": 88,
+          "height": 88,
+          "bytes": 4586
+        }
+      }
+    },
+    "nav-down": {
+      "category": "navigation",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/navigation/nav-down.webp",
+          "width": 220,
+          "height": 221,
+          "bytes": 16958
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/navigation/nav-down.webp",
+          "width": 147,
+          "height": 148,
+          "bytes": 9166
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/navigation/nav-down.webp",
+          "width": 88,
+          "height": 88,
+          "bytes": 4168
+        }
+      }
+    },
+    "nav-plus": {
+      "category": "navigation",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/navigation/nav-plus.webp",
+          "width": 282,
+          "height": 263,
+          "bytes": 22210
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/navigation/nav-plus.webp",
+          "width": 189,
+          "height": 176,
+          "bytes": 11890
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/navigation/nav-plus.webp",
+          "width": 113,
+          "height": 105,
+          "bytes": 5226
+        }
+      }
+    },
+    "nav-minus": {
+      "category": "navigation",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/navigation/nav-minus.webp",
+          "width": 281,
+          "height": 263,
+          "bytes": 21636
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/navigation/nav-minus.webp",
+          "width": 188,
+          "height": 176,
+          "bytes": 11462
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/navigation/nav-minus.webp",
+          "width": 112,
+          "height": 105,
+          "bytes": 4914
+        }
+      }
+    },
+    "nav-alert": {
+      "category": "navigation",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/navigation/nav-alert.webp",
+          "width": 298,
+          "height": 294,
+          "bytes": 24004
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/navigation/nav-alert.webp",
+          "width": 200,
+          "height": 197,
+          "bytes": 13606
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/navigation/nav-alert.webp",
+          "width": 119,
+          "height": 118,
+          "bytes": 5684
+        }
+      }
+    },
+    "nav-dot-active": {
+      "category": "navigation",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/navigation/nav-dot-active.webp",
+          "width": 126,
+          "height": 129,
+          "bytes": 7964
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/navigation/nav-dot-active.webp",
+          "width": 84,
+          "height": 86,
+          "bytes": 4672
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/navigation/nav-dot-active.webp",
+          "width": 50,
+          "height": 52,
+          "bytes": 2162
+        }
+      }
+    },
+    "nav-dot-inactive": {
+      "category": "navigation",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/navigation/nav-dot-inactive.webp",
+          "width": 126,
+          "height": 129,
+          "bytes": 7018
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/navigation/nav-dot-inactive.webp",
+          "width": 84,
+          "height": 86,
+          "bytes": 4100
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/navigation/nav-dot-inactive.webp",
+          "width": 50,
+          "height": 52,
+          "bytes": 2012
+        }
+      }
+    },
+    "divider-blossom": {
+      "category": "decorations",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/decorations/divider-blossom.webp",
+          "width": 1107,
+          "height": 105,
+          "bytes": 31614
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/decorations/divider-blossom.webp",
+          "width": 742,
+          "height": 70,
+          "bytes": 17618
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/decorations/divider-blossom.webp",
+          "width": 443,
+          "height": 42,
+          "bytes": 7810
+        }
+      }
+    },
+    "divider-crystal": {
+      "category": "decorations",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/decorations/divider-crystal.webp",
+          "width": 1084,
+          "height": 88,
+          "bytes": 19382
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/decorations/divider-crystal.webp",
+          "width": 726,
+          "height": 59,
+          "bytes": 11698
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/decorations/divider-crystal.webp",
+          "width": 434,
+          "height": 35,
+          "bytes": 4978
+        }
+      }
+    },
+    "badge-new": {
+      "category": "decorations",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/decorations/badge-new.webp",
+          "width": 288,
+          "height": 105,
+          "bytes": 13544
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/decorations/badge-new.webp",
+          "width": 193,
+          "height": 70,
+          "bytes": 7466
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/decorations/badge-new.webp",
+          "width": 115,
+          "height": 42,
+          "bytes": 3370
+        }
+      }
+    },
+    "scroll-track": {
+      "category": "navigation",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/navigation/scroll-track.webp",
+          "width": 1126,
+          "height": 99,
+          "bytes": 23512
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/navigation/scroll-track.webp",
+          "width": 754,
+          "height": 66,
+          "bytes": 12740
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/navigation/scroll-track.webp",
+          "width": 450,
+          "height": 40,
+          "bytes": 6034
+        }
+      }
+    },
+    "scroll-thumb": {
+      "category": "navigation",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/navigation/scroll-thumb.webp",
+          "width": 452,
+          "height": 47,
+          "bytes": 4654
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/navigation/scroll-thumb.webp",
+          "width": 303,
+          "height": 31,
+          "bytes": 2544
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/navigation/scroll-thumb.webp",
+          "width": 181,
+          "height": 19,
+          "bytes": 1312
+        }
+      }
+    },
+    "scroll-track-vertical": {
+      "category": "navigation",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/navigation/scroll-track-vertical.webp",
+          "width": 99,
+          "height": 1126,
+          "bytes": 23228
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/navigation/scroll-track-vertical.webp",
+          "width": 66,
+          "height": 754,
+          "bytes": 12686
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/navigation/scroll-track-vertical.webp",
+          "width": 40,
+          "height": 450,
+          "bytes": 5914
+        }
+      }
+    },
+    "scroll-thumb-vertical": {
+      "category": "navigation",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/navigation/scroll-thumb-vertical.webp",
+          "width": 47,
+          "height": 452,
+          "bytes": 4554
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/navigation/scroll-thumb-vertical.webp",
+          "width": 31,
+          "height": 303,
+          "bytes": 2368
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/navigation/scroll-thumb-vertical.webp",
+          "width": 19,
+          "height": 181,
+          "bytes": 1232
+        }
+      }
+    },
+    "frame-square": {
+      "category": "buttons",
+      "files": {
+        "high": {
+          "path": "assets/ui/cherry-crystal/high/buttons/frame-square.webp",
+          "width": 94,
+          "height": 94,
+          "bytes": 4382
+        },
+        "medium": {
+          "path": "assets/ui/cherry-crystal/medium/buttons/frame-square.webp",
+          "width": 63,
+          "height": 63,
+          "bytes": 2556
+        },
+        "low": {
+          "path": "assets/ui/cherry-crystal/low/buttons/frame-square.webp",
+          "width": 38,
+          "height": 38,
+          "bytes": 1292
+        }
+      }
+    }
+  },
+  "aliases": {
+    "tooltip": "button-cancel",
+    "badge-counter": "button-cancel",
+    "icon-circle-empty": "nav-dot-inactive",
+    "icon-square-empty": "frame-square",
+    "title-banner": "banner-light"
+  }
+}
