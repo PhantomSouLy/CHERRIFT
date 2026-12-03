@@ -71,9 +71,9 @@
   function chrome(root){
     let chrome=q('.sp-chrome',root);
     if(!chrome){chrome=make('div','sp-chrome',root);const brand=make('header','crystal-brand',chrome);const logo=document.createElement('img');logo.src='assets/ui/cherrift_logo.png';logo.alt='CHERRIFT';brand.append(logo);const caption=document.createElement('p');caption.textContent='CHERRY SKIN SELECTOR';brand.append(caption);
+      const room=make('div','sp-room',root);room.setAttribute('aria-hidden','true');
       const scene=make('div','sp-scene',root);scene.setAttribute('aria-hidden','true');
       const scenery=make('div','sp-scene-image',scene);scenery.setAttribute('aria-hidden','true');
-      const trim=make('div','sp-trim',root);trim.setAttribute('aria-hidden','true');
       const controls=make('div','sp-filter-controls',chrome);
       button(controls,'sp-pill sp-list-open','☷  Skin List','spList');
       const select=make('select','sp-rarity-select',controls);select.setAttribute('aria-label','Rarity');
@@ -91,7 +91,7 @@
       const atmosphere=make('div','sp-petals',chrome);atmosphere.setAttribute('aria-hidden','true');for(let i=0;i<12;i++){const petal=document.createElement('i');petal.style.setProperty('--i',i);atmosphere.append(petal);}
     }
     text(q('.sp-back span',chrome),copy('Vissza','Back'));
-    if(root.dataset.spQuality!==quality())root.dataset.spQuality=quality();
+    if(root.dataset.spQuality!==quality()){root.dataset.spQuality=quality();if(quality()==='low'){root.style.removeProperty('--sp-drift-x');root.style.removeProperty('--sp-drift-y');}}
     const source=q('#crystalDesktopMenu>.crystal-topbar');
     const signature=source?.innerHTML || '';
     if(source && chrome.dataset.header!==signature){

@@ -92,3 +92,16 @@ test('Sakura details tabs and independent background do not replace the native e
   assert(equip.disabled);
  }finally{f.close();}
 });
+
+test('selector has independent fixed room and movable window, no main menu foreground',()=>{
+ const f=fixture();try{
+  const room=f.root.querySelector('.sp-room'),scene=f.root.querySelector('.sp-scene');
+  assert(room && scene);assert.equal(room.parentElement,f.root);assert.equal(scene.parentElement,f.root);
+  assert(scene.querySelector('.sp-scene-image'));assert(!room.contains(scene));assert(!f.root.querySelector('.sp-trim'));
+  f.w.CHERRIFT_DESKTOP_SKINS.sync();assert.equal(f.root.querySelectorAll('.sp-room').length,1);
+  f.root.classList.add('hidden');f.w.CHERRIFT_DESKTOP_SKINS.sync();assert(!f.root.querySelector('.sp-room'));assert(!f.root.querySelector('.sp-scene'));
+ }finally{f.close();}
+ const css=readFileSync(new URL('../assets/cherrift_desktop_skins.css',import.meta.url),'utf8');
+ assert(!css.includes('main-menu-quality/'));assert(!css.includes('--sp-trim'));assert(css.includes('sakura-selector-pc.png'));
+ assert(css.includes('data-sp-quality="low"] .sp-scene-image{transform:none!important}'));
+});
