@@ -6,3 +6,6 @@ Uses the existing Sakura Elegance tiered WebP pack, native skin selection/equip 
 
 ## Layer isolation hotfix (116)
 The stationary interior (`.sp-room`) and clipped arched window (`.sp-scene`) are independent. Only `.sp-scene-image` contains the replaceable castle scenery and receives parallax. Character art is above both background layers; there is no circular platform. The selector no longer references main-menu foreground artwork at any quality. Interior/window frame is a CSS-only interim treatment; the existing castle PNG remains the replaceable scenery. The active selector fits the app viewport, including landscape phone desktop mode. Only selector CSS/JS cache keys are changed.
+
+## Artwork layers (117)
+Replaces the interim CSS-drawn interior with ImageGen artwork. `assets/ui/skin-selector-pc/{low,medium,high}/room.webp` is a static transparent architectural frame and floor without a platform; `landscape.webp` is the independently cropped night kingdom artwork. The scene moves behind the frame, while character art and controls remain above both. CSS only positions/composites the assets. The two assets total 65,246 bytes on Low, 162,850 bytes on Medium and 376,284 bytes on High.

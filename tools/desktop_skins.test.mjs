@@ -102,6 +102,15 @@ test('selector has independent fixed room and movable window, no main menu foreg
   f.root.classList.add('hidden');f.w.CHERRIFT_DESKTOP_SKINS.sync();assert(!f.root.querySelector('.sp-room'));assert(!f.root.querySelector('.sp-scene'));
  }finally{f.close();}
  const css=readFileSync(new URL('../assets/cherrift_desktop_skins.css',import.meta.url),'utf8');
- assert(!css.includes('main-menu-quality/'));assert(!css.includes('--sp-trim'));assert(css.includes('sakura-selector-pc.png'));
+ assert(!css.includes('main-menu-quality/'));assert(!css.includes('--sp-trim'));assert(css.includes('skin-selector-pc/high/landscape.webp'));
  assert(css.includes('data-sp-quality="low"] .sp-scene-image{transform:none!important}'));
+});
+
+test('all artwork quality tiers exist and no CSS room is drawn',()=>{
+ const css=readFileSync(new URL('../assets/cherrift_desktop_skins.css',import.meta.url),'utf8');
+ assert(!css.includes('.sp-room::before'));assert(!css.includes('.sp-room::after'));assert(!css.includes('.sp-scene::after'));
+ for(const tier of ['low','medium','high'])for(const kind of ['room','landscape']){
+  const path='assets/ui/skin-selector-pc/'+tier+'/'+kind+'.webp';const bytes=readFileSync(new URL('../'+path,import.meta.url));
+  assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');assert(css.includes(path.replace('assets/','')));
+ }
 });
