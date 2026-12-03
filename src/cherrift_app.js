@@ -1781,7 +1781,7 @@ window.UI = {
       normalizeSave(this.save);
       setText("menuBuildVersion",window.CHERRIFT_BUILD?.label||"TESZTVERZIÓ · v0.9.0");
       setText("menuCoins", this.save.coins); setText("menuKeys", this.save.keys);
-      setText("mobileCoinsValue", this.save.coins); setText("mobileKeysValue", this.save.keys); setText("mobileEnergyValue", "5");
+      setText("mobileCoinsValue", this.save.coins); setText("mobileKeysValue", this.save.keys);
       const skin=CHERRIFT_DATA.skins.find(s=>s.id===this.save.selectedSkin)||CHERRIFT_DATA.skins[0];
       setText("selectedSkinText", `${skin.emoji} ${skin.name}`);
       setText("bestRun", `${this.fmt(this.save.best.time)} · ${this.save.best.kills} kills`);
@@ -8239,7 +8239,7 @@ function renderSlots() {
     const slot = button.dataset.v0560Slot;
     const item = save.equipped?.[slot];
     const signature = JSON.stringify([item || null, save.arsenal?.slots?.[slot] || null]);
-    if (button.dataset.slotRender === signature) return;
+    if (button.dataset.slotRender === signature && button.__cherriftSlotItem === item) return;
     button.dataset.slotRender = signature;
 
     button.className =
@@ -8248,6 +8248,7 @@ function renderSlots() {
     button.innerHTML = slotMarkup(slot, item);
 
     const replacement = button.cloneNode(true);
+    replacement.__cherriftSlotItem = item;
     button.replaceWith(replacement);
 
     if (item) {
@@ -10092,20 +10093,6 @@ function ensureGachaLayout() {
     </main>`;
 }
 
-function ensureUpgradePreview() {
-  const layout = q("#playerUpgrade .v052-upgrade-layout");
-  if (!layout || id("upgradePreviewV060")) return;
-  const preview = document.createElement("section");
-  preview.id = "upgradePreviewV060";
-  preview.className = "upgrade-preview-v060 glass";
-  preview.innerHTML = `
-    <header><small>ACTIVE CHERRY</small><h3 id="upgradeSkinNameV060">Cherry</h3><p>Your equipped skin and stable idle preview.</p></header>
-    <div class="upgrade-character-v060"><div class="upgrade-aura-v060"></div><canvas id="upgradeCherryCanvasV060" class="v060-stable-sprite" width="320" height="360"></canvas><div class="upgrade-floor-v060"></div></div>
-    <button type="button" data-v060-open="skins">Change skin</button>`;
-  layout.insertBefore(preview, layout.firstChild);
-  id("playerUpgrade")?.classList.add("player-upgrade-v060");
-}
-
 function ensureGearPreview() {
   const original = id("gearCherryCanvasV0560");
   if (!original || id("gearCherryStableV060")) return;
@@ -10210,25 +10197,6 @@ function ensureCompleteGearLayout() {
 }
 
 function ensureMobilePanelTabs() {
-  const upgradeLayout = q("#playerUpgrade .v052-upgrade-layout");
-  if (upgradeLayout && !id("upgradeTabsV061")) {
-    const preview = id("upgradePreviewV060");
-    const level = q(".v052-level-card", upgradeLayout);
-    const tree = q(".v052-tree", upgradeLayout);
-    if (preview && level && tree) {
-      preview.dataset.v061UpgradePane = "cherry";
-      level.dataset.v061UpgradePane = "level";
-      tree.dataset.v061UpgradePane = "tree";
-      upgradeLayout.insertAdjacentHTML("beforebegin", `
-        <nav id="upgradeTabsV061" class="mobile-panel-tabs-v061" aria-label="Player upgrade sections">
-          <button type="button" data-v061-upgrade-tab="cherry">Cherry</button>
-          <button type="button" data-v061-upgrade-tab="level">Level</button>
-          <button type="button" data-v061-upgrade-tab="tree" class="active">Skill tree</button>
-        </nav>`);
-      selectUpgradeTab("tree");
-    }
-  }
-
   const gearMain = q("#gear .gear-main-v0560");
   if (gearMain && !id("gearTabsV061")) {
     const loadout = q(".gear-loadout-v0560", gearMain);
@@ -10245,11 +10213,6 @@ function ensureMobilePanelTabs() {
       selectGearTab("loadout");
     }
   }
-}
-
-function selectUpgradeTab(tab) {
-  qa("[data-v061-upgrade-tab]").forEach(button => button.classList.toggle("active", button.dataset.v061UpgradeTab === tab));
-  qa("[data-v061-upgrade-pane]").forEach(pane => pane.classList.toggle("active-mobile-pane-v061", pane.dataset.v061UpgradePane === tab));
 }
 
 function selectGearTab(tab) {
@@ -10297,13 +10260,6 @@ function updateBadges() {
 
 function bindNavigation() {
   document.addEventListener("click", event => {
-    const upgradeTab = event.target.closest("[data-v061-upgrade-tab]");
-    if (upgradeTab) {
-      event.preventDefault();
-      selectUpgradeTab(upgradeTab.dataset.v061UpgradeTab);
-      return;
-    }
-
     const gearTab = event.target.closest("[data-v061-gear-tab]");
     if (gearTab) {
       event.preventDefault();
@@ -10634,7 +10590,6 @@ function updateResourceDisplays() {
     }
   }
   if (id("dashboardSkinNameV060")) id("dashboardSkinNameV060").textContent = skin?.name || "Cherry";
-  if (id("upgradeSkinNameV060")) id("upgradeSkinNameV060").textContent = skin?.name || "Cherry";
   if (id("railProfileNameV060")) id("railProfileNameV060").textContent = save.profile?.name || "Cherry Player";
   if (id("railProfileLevelV060")) id("railProfileLevelV060").textContent = `Level ${save.account?.level || 1}`;
   const selectedStage = window.CHERRIFT_V040?.stages?.find(stage => stage.id === save.selectedStageId) || window.CHERRIFT_V040?.stages?.[0];
@@ -10747,7 +10702,6 @@ function observeDynamicPanels() {
     if (!mutations.some(mutation => mutation.type === "childList")) return;
     observer.disconnect();
     try {
-      if (!id("upgradePreviewV060")) ensureUpgradePreview();
       if (!id("gearCherryStableV060")) ensureGearPreview();
       ensureCompleteGearLayout();
       ensureMobilePanelTabs();
@@ -10822,7 +10776,7 @@ function finishBoot() {
 function diagnostics() {
   const requiredIds = [
     "globalRailV060", "menuDashboardV060", "settingsShellV060", "gachaV060",
-    "openChest", "chestResult", "gearCherryStableV060", "upgradeCherryCanvasV060"
+    "openChest", "chestResult", "gearCherryStableV060"
   ];
   return {
     version: VERSION,
@@ -10839,7 +10793,6 @@ ensureGlobalRail();
 ensureMenuDashboard();
 ensureSettingsLayout();
 ensureGachaLayout();
-ensureUpgradePreview();
 ensureGearPreview();
 ensureCompleteGearLayout();
 ensureMobilePanelTabs();
@@ -14712,11 +14665,11 @@ function renderSkillTree(){
   if(id("skillPlayerLevelV082"))id("skillPlayerLevelV082").textContent=level;
   if(id("skillPointsV082"))id("skillPointsV082").textContent=save.account.skillPoints;
   const track=id("skillTreeTrackV082");if(!track)return;
-  const infoPanel=id("skillInfoV096");if(infoPanel)infoPanel.hidden=true;
   const selectedBranch=SKILL_BRANCHES.find(branch=>branch.id===runtime.skillBranch)||SKILL_BRANCHES[0];
   runtime.skillBranch=selectedBranch.id;
   const signature=JSON.stringify([language(),ranks,level,save.account.skillPoints,selectedBranch.id]);
   if(track.dataset.renderSignature===signature && track.firstElementChild)return;
+  const infoPanel=id("skillInfoV096");if(infoPanel)infoPanel.hidden=true;
   track.dataset.renderSignature=signature;
   const tabs=id("skillBranchTabsV096");
   if(tabs)tabs.innerHTML=SKILL_BRANCHES.map(branch=>`<button type="button" class="${branch.id===selectedBranch.id?"active":""}" data-v096-skill-branch="${branch.id}" aria-pressed="${branch.id===selectedBranch.id}" style="--skill-branch:${branch.color};--skill-glow:${branch.glow}"><span>${branch.icon}</span><b>${escapeHtml(language()==="hu"?branch.nameHu:branch.nameEn)}</b></button>`).join("");
@@ -14837,11 +14790,18 @@ function toggleSelectionMode(){
   decorateGearSelection();
 }
 function inventoryItem(itemId){return UI.save?.inventory?.find(item=>item?.id===itemId);}
-function selectCommon(){
-  const save=normalize(UI.save);runtime.selectedGear.clear();
-  for(const item of save.inventory)if(!item.locked&&["Common","Uncommon"].includes(item.rarity))runtime.selectedGear.add(item.id);
+function selectVisibleGearRarities(rarities){
+  const grid=id("gearInventoryGridV0560");if(!grid||!runtime.selectionMode)return;
+  const visible=new Set(qa("[data-v0560-item-id]",grid).map(card=>card.dataset.v0560ItemId));
+  const allowed=new Set(rarities);
+  for(const item of UI.save?.inventory||[]){
+    if(!item||!visible.has(String(item.id)))continue;
+    if(!item.locked&&allowed.has(item.rarity))runtime.selectedGear.add(String(item.id));
+    else runtime.selectedGear.delete(String(item.id));
+  }
   decorateGearSelection();
 }
+function selectCommon(){selectVisibleGearRarities(["Common","Uncommon"]);}
 function selectedItems(){
   const save=normalize(UI.save);
   return save.inventory.filter(item=>runtime.selectedGear.has(item.id)&&!item.locked);
@@ -15287,7 +15247,7 @@ updateVersion();
 window.CHERRIFT_V082={
   version:VERSION,displayVersion:DISPLAY_VERSION,normalize,skillBonuses,renderSkillTree,
   compactArsenal,renderProfile,renderWeekly,renderStatSummary,refresh:refreshAll,
-  bindMenuTools,openMenuTool,setActiveRoute:updateActiveRoute
+  bindMenuTools,openMenuTool,setActiveRoute:updateActiveRoute,selectVisibleGearRarities
 };
 console.info("[CHERRIFT] v0.8.2 Systems, navigation, Arsenal, Gear and Skill Tree rework loaded.");
 })();
@@ -21914,10 +21874,6 @@ function patchSkinScroll() {
 /* -------------------------------------------------------------------------
  * Gear selection, layout, upgrade recommendations and stat comparison
  * ---------------------------------------------------------------------- */
-function removeWrongRarityFilter() {
-  id("gearRarityFiltersV0931")?.remove();
-  qa(".rarity-hidden-v0931").forEach(card => card.classList.remove("rarity-hidden-v0931"));
-}
 function ensureRareSelectionButton() {
   const tools = id("gearBulkToolsV082");
   if (!tools || q("[data-v0932-select-rare]", tools)) return;
@@ -21928,16 +21884,6 @@ function ensureRareSelectionButton() {
   button.className = common?.className || "hidden";
   button.textContent = copy("Rare kijelölése", "Select Rare");
   common?.insertAdjacentElement("afterend", button) || tools.appendChild(button);
-}
-function selectVisibleRarity(rarities) {
-  const grid = id("gearInventoryGridV0560");
-  if (!grid) return;
-  qa("[data-v0560-item-id].selected-v082", grid).forEach(card => card.click());
-  qa("[data-v0560-item-id]", grid).forEach(card => {
-    const item = UI.save?.inventory?.find(entry => String(entry?.id) === card.dataset.v0560ItemId);
-    if (!item || item.locked || !rarities.includes(item.rarity)) return;
-    if (!card.classList.contains("selected-v082")) card.click();
-  });
 }
 function gearScore(item) {
   if (!item) return -Infinity;
@@ -22047,7 +21993,6 @@ function decorateGearModal(itemId = runtime.pendingGearId) {
 }
 function decorateGearUi() {
   if (document.documentElement.classList.contains('android-lobby-device') && id('gear')?.classList.contains('hidden') && id('gearModalV0560')?.classList.contains('hidden')) return;
-  removeWrongRarityFilter();
   ensureRareSelectionButton();
   decorateLoadoutSlots();
   decorateGearRecommendations();
@@ -22260,10 +22205,10 @@ function bindEvents() {
     if(bagGacha){event.preventDefault();event.stopImmediatePropagation();closeBagPopover();UI.open("gachaV082");return;}
 
     if(target.closest("[data-v082-select-common]")){
-      event.preventDefault();event.stopImmediatePropagation();selectVisibleRarity(["Common","Uncommon"]);return;
+      event.preventDefault();event.stopImmediatePropagation();window.CHERRIFT_V082?.selectVisibleGearRarities(["Common","Uncommon"]);return;
     }
     if(target.closest("[data-v0932-select-rare]")){
-      event.preventDefault();event.stopImmediatePropagation();selectVisibleRarity(["Rare"]);return;
+      event.preventDefault();event.stopImmediatePropagation();window.CHERRIFT_V082?.selectVisibleGearRarities(["Rare"]);return;
     }
 
     const support=target.closest("[data-v0932-support]");

@@ -1252,7 +1252,12 @@ try {
   const patchCopy=document.querySelector("#menu .patch-card > p");
   const patchTextNode=patchCopy?.firstChild;
   const patchText=patchCopy?.textContent;
+  const walletNodes = [...document.querySelectorAll("#resourceBarV082 span")];
+  const drawerNodes = [...document.querySelectorAll("#mobileMenuV082 button")];
   for(let refresh=0;refresh<3;refresh++) window.UI.refreshMenu();
+  assert.deepEqual([...document.querySelectorAll("#resourceBarV082 span")], walletNodes, "wallet nodes remain stable");
+  assert.deepEqual([...document.querySelectorAll("#mobileMenuV082 button")], drawerNodes, "drawer nodes remain stable");
+  assert.equal(document.querySelectorAll("#gearRarityFiltersV0931, #upgradePreviewV060, #upgradeTabsV061, #v052Tree").length, 0, "retired panels stay absent");
   await Promise.resolve();
   await new Promise(resolve=>setTimeout(resolve,80));
   const currentProfileImages=Array.from(document.querySelectorAll("#railProfileIconV060 img,#railProfileIconV082 img"));
