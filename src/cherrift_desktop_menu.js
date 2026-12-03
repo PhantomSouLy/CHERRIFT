@@ -21,12 +21,27 @@
     ['settings','SETTINGS','settings','A te világod. A te beállításaid.','Tailor your experience']
   ];
   let root, observer, sourceObserver, frame = 0, pending = 0, lastRoute = '', lastFocus = null, dialogFocus;
+  // The prepared Sakura pack is optional until its binary files reach Pages.
+  // Never request every image from a missing pack on each navigation.
+  let sakuraPackReady = false, sakuraPackCheck;
+  const sakuraNames = ['button-primary','button-long-blossom','button-long-dark','button-shortcut','panel-blossom','panel-plain','icon-round-mail','icon-round-settings','icon-round-blossom','icon-square-sword','icon-square-gacha','icon-square-shop','icon-square-missions','icon-square-events','icon-square-trophy','popup-large','nav-close'];
+  function checkSakuraPack() {
+    if (sakuraPackCheck || typeof window.fetch !== 'function') return;
+    sakuraPackCheck = window.fetch('assets/ui/sakura-elegance/manifest.json', {cache:'no-cache'})
+      .then(response => response.ok ? response.json() : null)
+      .then(pack => {
+        sakuraPackReady = !!pack && sakuraNames.every(name => ['low','medium','high'].every(tier => pack.assets?.[name]?.files?.[tier]?.path));
+        if (root) root.dataset.sakuraArt = sakuraPackReady ? 'ready' : 'fallback';
+      }).catch(() => { if (root) root.dataset.sakuraArt = 'fallback'; });
+  }
   let px = 0, py = 0, lastHover = 0, parallaxFrame = 0;
   const set = (name,value) => { const node = root?.querySelector(`[data-crystal-value="${name}"]`); if (node && node.textContent !== String(value)) node.textContent = value; };
   const num = n => Math.max(0, Math.floor(Number(n) || 0)).toLocaleString();
   function create() {
     root = document.createElement('div'); root.id = 'crystalDesktopMenu'; root.dataset.i18nIgnore = 'true';
     root.dataset.quality = menuQuality();
+    root.dataset.sakuraMenu = '2.0';
+    root.dataset.sakuraArt = sakuraPackReady ? 'ready' : 'fallback';
     root.innerHTML = `
       <div class="crystal-scenery" aria-hidden="true"></div>
       <div class="crystal-atmosphere" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="--n:${i};--x:${(i*47+9)%100}%;--delay:-${i*1.7}s;--duration:${15+i%6*2}s"></i>`).join('')}</div>
@@ -39,8 +54,8 @@
         <button class="crystal-tool" data-crystal-route="settings" aria-label="Settings">⚙</button>
       </header>
       <nav class="crystal-navigation" aria-label="Main menu">
-        ${main.map(([route,label,art,hu,en])=>`<button class="crystal-button crystal-${art}" data-crystal-route="${route}"><img data-menu-art="button-${art}" alt="" draggable="false"><span class="crystal-button-copy"><b>${label}</b><small data-crystal-copy="${art}">${esc(copy(hu,en))}</small></span><i aria-hidden="true">›</i></button>`).join('')}
-        <div class="crystal-secondary">${[['shopV082','SHOP','◇'],['dailyQuests','MISSIONS','✧'],['eventHubPrebeta','EVENTS','❀'],['achievements','ACHIEVEMENTS','♛']].map(([route,label,icon])=>`<button data-crystal-route="${route}"><i aria-hidden="true">${icon}</i><span>${label}<small data-crystal-status="${route}"></small></span></button>`).join('')}</div>
+        ${main.map(([route,label,art,hu,en])=>`<button class="crystal-button crystal-${art}" data-crystal-route="${route}"><span class="sakura-menu-icon" aria-hidden="true">${({play:'✿',cherry:'✿',gear:'⚔',collection:'◇',settings:'⚙'})[art]}</span><span class="crystal-button-copy"><b>${label}</b><small data-crystal-copy="${art}">${esc(copy(hu,en))}</small></span></button>`).join('')}
+        <div class="crystal-secondary">${[['shopV082','SHOP','◇'],['dailyQuests','MISSIONS','✧'],['eventHubPrebeta','EVENTS','❀'],['achievements','ACHIEVEMENTS','♛']].map(([route,label,icon])=>`<button data-crystal-route="${route}"><i class="sakura-shortcut-icon" aria-hidden="true">${icon}</i><span class="sakura-shortcut-copy"><b>${label}</b><small data-crystal-status="${route}"></small></span></button>`).join('')}</div>
       </nav>
       <section class="crystal-news" aria-label="News and updates">
         <button class="crystal-news-event" data-crystal-route="eventHubPrebeta"><small data-crystal-value="eventLabel"></small><b data-crystal-value="eventTitle"></b><span data-crystal-value="eventProgress"></span><i aria-hidden="true">›</i></button>
@@ -51,6 +66,7 @@
       <dialog class="crystal-update-dialog" aria-labelledby="crystalUpdateTitle"><button class="crystal-dialog-close" aria-label="Close">×</button><small>LATEST UPDATES</small><h2 id="crystalUpdateTitle"></h2><strong data-crystal-dialog-version></strong><p data-crystal-dialog-copy></p></dialog>`;
     refreshArt();
     $('menu')?.append(root);
+    checkSakuraPack();
     root.addEventListener('click', click);
     root.addEventListener('pointerover', event => {
       const button = event.target.closest('button');
@@ -131,6 +147,10 @@
     set('eventProgress',event ? `${copy('Belépési napok','Login days')} · ${Math.min(7,eventSave?.loginDays?.length || 0)} / ${event.rewards.length}` : '');
     set('stage',$('dashboardStageV060')?.textContent || $('mobileStageTitle')?.textContent || 'CHERRIFT');
     set('journey',copy('A következő kalandod vár.','Your next adventure awaits.'));
+    for (const name of ['profile','coins','gems','essence','scrap','energy','stage','version','updateTitle','updateCopy','eventTitle']) {
+      const node=root.querySelector(`[data-crystal-value="${name}"]`);
+      if (node && node.title !== node.textContent) node.title=node.textContent;
+    }
     for (const [route,,art,hu,en] of main) {
       const node=root.querySelector(`[data-crystal-copy="${art}"]`);const value=copy(hu,en);if(node.textContent!==value)node.textContent=value;
     }

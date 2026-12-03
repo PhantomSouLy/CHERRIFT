@@ -77,8 +77,10 @@ test('unchanged desktop sync does not rewrite body classes or wake global observ
 });
 test('desktop menu follows the graphics setting after a change or cloud save update',async()=>{
   const f=fixture();try{
-    const expectedArt = ['logo', 'coin', 'blossom_gem', 'sakura_potion', 'scraps',
-      'button-play', 'button-cherry', 'button-gear', 'button-collection', 'button-settings', 'update'];
+    const expectedArt = ['logo', 'coin', 'blossom_gem', 'sakura_potion', 'scraps', 'update'];
+    assert.equal(f.root().dataset.sakuraMenu,'2.0');
+    assert.equal(f.root().dataset.sakuraArt,'fallback');
+    assert.equal(f.root().querySelectorAll('img[data-menu-art^="button-"]').length,0);
     function assertArt(quality) {
       assert.equal(f.root().dataset.quality, quality);
       const images = [...f.root().querySelectorAll('img[data-menu-art]')];
@@ -126,5 +128,23 @@ test('menu avatar and frame follow the chosen quality and keep custom sources av
     f.w.CHERRIFT_DESKTOP_MENU.refresh();
     assert.equal(sources()[0], 'https://cdn.discordapp.com/avatars/123/example.png');
     assert.match(sources()[1], /\/low\/frame-frame0lvl/);
+  }finally{f.close();}
+});
+
+
+test('Sakura main menu is the only desktop home renderer and retains safe text nodes',()=>{
+  const f=fixture(1024,600);try{
+    const root=f.root();assert(root);assert.equal(root.dataset.sakuraMenu,'2.0');
+    assert.equal(root.querySelectorAll('.crystal-navigation>.crystal-button').length,5);
+    assert.equal(root.querySelectorAll('.crystal-news>button').length,3);
+    assert.equal(root.querySelectorAll('.crystal-secondary button').length,4);
+    assert.equal(root.querySelectorAll('img[data-menu-art^="button-"]').length,0);
+    f.w.UI.save.profile.name='A very long profile name that should never break the wallet';
+    f.w.CHERRIFT_DESKTOP_MENU.refresh();
+    assert.equal(root.querySelector('[data-crystal-value="profile"]').title,f.w.UI.save.profile.name);
+    const stylesheet=readFileSync(new URL('../assets/cherrift_desktop_menu.css',import.meta.url),'utf8');
+    assert.match(stylesheet,/text-overflow:ellipsis/);
+    assert.match(stylesheet,/data-sakura-art="ready"/);
+    assert.match(stylesheet,/minmax\(0,1fr\)/);
   }finally{f.close();}
 });

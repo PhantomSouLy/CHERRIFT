@@ -38,41 +38,13 @@
  .crystal-desktop .crystal-profile{display:flex;gap:9px;align-items:center;text-align:left;flex:1;min-width:70px;padding:0}.crystal-desktop .crystal-profile-art{display:block;flex:none;position:relative;width:clamp(30px,2.8vw,52px);height:clamp(30px,2.8vw,52px);border:1px solid #fc9bcd87;border-radius:50%;background:#23112e}.crystal-desktop .crystal-profile span{min-width:0}.crystal-desktop .crystal-profile-art .prebeta-avatar{width:100%;height:100%;display:block}.crystal-desktop .crystal-profile-art img{width:100%;height:100%;object-fit:contain}.crystal-desktop .crystal-profile b{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:8vw;font-size:clamp(10px,.8vw,15px)}.crystal-desktop .crystal-profile small{display:block;font-size:clamp(9px,.65vw,12px);margin-top:4px;color:#d4b9d5}
  .crystal-desktop .crystal-wallet{display:flex;gap:.45vw}.crystal-desktop .crystal-wallet>span,.crystal-desktop .crystal-wallet>button{display:flex;align-items:center;gap:4px;font-size:clamp(8px,.65vw,13px);white-space:nowrap;border-bottom:1px solid #e791c14a;padding:3px 2px}.crystal-desktop .crystal-wallet img{height:clamp(18px,1.7vw,32px);width:clamp(18px,1.7vw,32px);object-fit:contain}.crystal-desktop .crystal-wallet .crystal-energy{border-radius:0;min-height:0;padding:3px 2px}.crystal-desktop .crystal-wallet .crystal-energy:hover{background:#ff9fd31a}.crystal-desktop .crystal-wallet b{font-weight:500;font-variant-numeric:tabular-nums}
  .crystal-desktop .crystal-tool{position:relative;font-size:clamp(20px,1.7vw,30px);padding:0 3px}
- .crystal-desktop .crystal-navigation{position:absolute;right:1.5%;top:10.5%;width:min(44.5%,84vh);height:63.8%;display:grid;grid-template-rows:2.05fr repeat(4,1fr) .83fr;gap:.1vh;perspective:1100px}
- .crystal-desktop .crystal-button{position:relative;display:block;border:0;border-radius:0;background:none;box-shadow:none;cursor:pointer;min-height:0;padding:0;isolation:isolate;transform:rotate(-2deg);transition:transform 170ms cubic-bezier(.2,.75,.3,1),filter 170ms,opacity 130ms;color:#fff2ff;text-align:left;overflow:visible}
- .crystal-desktop .crystal-button>img{position:absolute;inset:-6% 0;width:100%;height:112%;object-fit:fill;pointer-events:none;z-index:-1;filter:drop-shadow(0 5px 7px #0009)}
- .crystal-desktop .crystal-button-copy{display:flex;flex-direction:column;position:absolute;left:13%;top:46%;transform:translateY(-50%);width:68%;pointer-events:none}
- .crystal-desktop .crystal-button-copy b{font:italic 500 clamp(21px,min(2.45vw,4.4vh),64px)/1.04 Georgia,serif;letter-spacing:-.035em;text-shadow:0 2px 9px #17071e}
- .crystal-desktop .crystal-button-copy small{font:clamp(7px,.59vw,12px)/1.2 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.17em;margin-top:3px;color:#eccee8;max-width:73%}
- .crystal-desktop .crystal-play{margin-left:-4%;margin-bottom:1vh}.crystal-desktop .crystal-play .crystal-button-copy{left:30%;top:53%;width:62%}.crystal-desktop .crystal-play .crystal-button-copy b{font-size:clamp(58px,min(6.6vw,12vh),168px);color:#3b092c;text-shadow:0 2px 1px #fff7}.crystal-desktop .crystal-play .crystal-button-copy small{color:#7e295b;font-weight:600;letter-spacing:.12em;margin-left:4px}
- .crystal-desktop .crystal-settings .crystal-button-copy{top:37%}
- .crystal-desktop .crystal-button>i{position:absolute;right:6%;top:50%;transform:translateY(-50%);font:26px/1 Georgia,serif;width:25px;height:25px;border:1px solid #f8d0f9a3;border-radius:50%;text-align:center;font-style:normal;color:#ffe8fc;pointer-events:none}.crystal-desktop .crystal-play>i{color:#842359;border-color:#84235980}
- .crystal-desktop .crystal-button::after{content:'';position:absolute;inset:9% 6%;clip-path:polygon(2% 4%,100% 0,97% 94%,0 100%);background:linear-gradient(110deg,transparent 30%,#fff7 48%,transparent 64%);opacity:0;transform:translateX(-15%);pointer-events:none}
- .crystal-desktop .crystal-button:hover,.crystal-desktop .crystal-button:focus-visible{transform:translate3d(-12px,-3px,18px) rotate(-2deg) scale(1.025);filter:brightness(1.17) drop-shadow(0 0 9px #f073cf80);outline:none}
- .crystal-desktop .crystal-button:hover::after,.crystal-desktop .crystal-button:focus-visible::after{animation:crystal-sheen 650ms ease-out}.crystal-desktop .crystal-button:active{transform:translateX(-4px) rotate(-2deg) scale(.99)}
- .crystal-desktop [data-leaving=true] .crystal-navigation>button:not(.is-selected){opacity:.35;transform:translateX(15px) rotate(-2deg)}.crystal-desktop .crystal-navigation .is-selected{filter:brightness(1.3);transform:translateX(-15px) rotate(-2deg) scale(1.03)}
- .crystal-desktop .crystal-secondary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45vw;padding:1vh 3% 0 4%;transform:rotate(-1deg)}.crystal-desktop .crystal-secondary button{display:flex;gap:.5vw;align-items:center;justify-content:center;padding:.3vw;background:#25152bba;border:1px solid #b67ba45c;box-shadow:inset 0 1px #fff1;color:#ebcbe7;cursor:pointer;min-width:0;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);transition:background 150ms,transform 150ms}.crystal-desktop .crystal-secondary i{font-size:clamp(14px,1.4vw,26px);font-style:normal}.crystal-desktop .crystal-secondary span{font-size:clamp(7px,.73vw,14px)}.crystal-desktop .crystal-secondary small{display:block;font:clamp(6px,.49vw,10px)/1.3 system-ui,sans-serif;letter-spacing:.08em;margin-top:5px;color:#ba91b7}.crystal-desktop .crystal-secondary button:hover{background:#59284fc9;transform:translateY(-3px)}
- .crystal-desktop .crystal-news{position:absolute;left:2.4%;right:2.4%;bottom:6.5%;height:16.8%;display:grid;grid-template-columns:1.18fr 1.52fr .68fr;gap:1.2%;transform:rotate(-.3deg)}
- .crystal-desktop .crystal-news>button{position:relative;overflow:hidden;min-width:0;text-align:left;cursor:pointer;border:1px solid #f6a1d698;border-radius:0;background:#1b1027e6;color:#ffeafa;padding:1.2vw 1.5vw;box-shadow:inset 0 0 0 3px #1d0c2580,0 0 18px #fc6bc02b;transition:filter 150ms,transform 150ms;clip-path:polygon(0 0,96% 0,100% 100%,2% 100%)}
- .crystal-desktop .crystal-news>button:hover{filter:brightness(1.18);transform:translateY(-4px)}.crystal-desktop .crystal-news small{display:block;font:clamp(8px,.65vw,13px)/1.4 system-ui,sans-serif;letter-spacing:.16em;margin-bottom:.8vh;color:#efafd3}.crystal-desktop .crystal-news b{display:block;font:500 clamp(18px,2.1vw,40px)/1.1 Georgia,serif;letter-spacing:.015em}.crystal-desktop .crystal-news span{display:block;font:clamp(8px,.7vw,14px)/1.6 system-ui,sans-serif;margin-top:.6vh;color:#e5bddc}.crystal-desktop .crystal-news i{position:absolute;right:7%;bottom:13%;font-style:normal;font-size:25px;color:#ffbef0}
- .crystal-desktop .crystal-news .crystal-news-event{background:linear-gradient(90deg,#1e102aed 8%,#3215317a),var(--menu-event-art) center/cover}.crystal-desktop .crystal-news-event b{max-width:64%;font-size:clamp(22px,2.4vw,46px)}
- .crystal-desktop .crystal-news-update{display:grid;grid-template-columns:1.15fr .85fr 1.2fr;gap:1vw;align-items:center}.crystal-desktop .crystal-news-update img{width:100%;height:11vh;object-fit:cover;border:1px solid #cb8ed080}.crystal-desktop .crystal-news-update b{font-size:clamp(15px,1.5vw,29px);overflow-wrap:anywhere}.crystal-desktop .crystal-news-update span{font-size:clamp(8px,.65vw,13px)}.crystal-desktop .crystal-news-update p{font:clamp(8px,.73vw,14px)/1.7 system-ui,sans-serif;color:#cdb6ce;margin:0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
- .crystal-desktop .crystal-news .crystal-news-journey{background:linear-gradient(120deg,#351647f2,#68285899),var(--menu-journey-art) center/cover}.crystal-desktop .crystal-news-journey b{font-size:clamp(16px,1.65vw,32px)}
- .crystal-desktop .crystal-footer{position:absolute;left:2.7%;right:2.7%;bottom:1.6%;display:flex;align-items:center;justify-content:space-between;font:clamp(7px,.55vw,11px)/1.5 system-ui,sans-serif;letter-spacing:.08em;color:#cba7c8}.crystal-desktop .crystal-footer nav{display:flex;gap:1.2vw}.crystal-desktop .crystal-footer button{border:0;background:none;color:#dfc8de;padding:4px 0;font:inherit;cursor:pointer}.crystal-desktop .crystal-footer button:hover{color:#ffbce8}.crystal-desktop .crystal-footer b{font-weight:400}
  .crystal-desktop button:focus-visible{outline:2px solid #ffd4f2;outline-offset:4px}.crystal-desktop button:disabled{opacity:.45;cursor:default}
  .crystal-desktop .crystal-atmosphere{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}.crystal-desktop .crystal-atmosphere i{position:absolute;top:-6%;left:var(--x);width:clamp(5px,.6vw,12px);height:clamp(8px,1vw,19px);background:linear-gradient(130deg,#ffe0f6,#ee5da9 70%,#9f276f);border-radius:90% 10% 75% 20%;opacity:0;animation:crystal-petal var(--duration) linear var(--delay) infinite;box-shadow:0 0 9px #ff6ec160}
  .crystal-desktop .crystal-atmosphere i:nth-child(4n){width:3px;height:3px;border-radius:50%;background:#d5c1ff;box-shadow:0 0 10px #e1c4ff;animation-duration:24s}
  .crystal-desktop #crystalDesktopMenu[data-quality="medium"] .crystal-atmosphere i:nth-child(n+11),
  .crystal-desktop #crystalDesktopMenu[data-quality="low"] .crystal-atmosphere i:nth-child(n+5){display:none}
- .crystal-desktop #crystalDesktopMenu[data-quality="medium"] .crystal-button>img{filter:drop-shadow(0 3px 4px #0008)}
- .crystal-desktop #crystalDesktopMenu[data-quality="medium"] .crystal-news>button{box-shadow:inset 0 0 0 3px #1d0c2580,0 0 8px #fc6bc020}
- .crystal-desktop #crystalDesktopMenu[data-quality="low"] .crystal-button>img{filter:none}
- .crystal-desktop #crystalDesktopMenu[data-quality="low"] .crystal-button:is(:hover,:focus-visible){filter:brightness(1.12)}
- .crystal-desktop #crystalDesktopMenu[data-quality="low"] .crystal-button::after{display:none}
- .crystal-desktop #crystalDesktopMenu[data-quality="low"] .crystal-news>button{box-shadow:inset 0 0 0 3px #1d0c2580}
  .crystal-desktop #crystalDesktopMenu[data-quality="low"] .crystal-atmosphere i{box-shadow:none}
  .crystal-desktop #crystalDesktopMenu[data-quality="low"] .crystal-update-dialog::backdrop{backdrop-filter:none}
- .crystal-desktop .crystal-update-dialog{position:fixed;inset:0;margin:auto;width:min(620px,80vw);padding:42px;border:1px solid #f8a6d6;background:#1b1028f5;color:#f9e6f6;box-shadow:0 0 65px #e265b94a;font-family:system-ui,sans-serif}.crystal-desktop .crystal-update-dialog::backdrop{background:#100719ad;backdrop-filter:blur(8px)}.crystal-desktop .crystal-update-dialog h2{font:italic 36px Georgia,serif}.crystal-desktop .crystal-update-dialog small{letter-spacing:.2em;color:#f0abd6}.crystal-desktop .crystal-update-dialog p{line-height:1.8;color:#d5bdd7}.crystal-desktop .crystal-dialog-close{position:absolute;right:12px;top:8px;background:none;border:0;color:#ffd4ee;font-size:30px;cursor:pointer}
  /* Existing PC panels retain their layouts and handlers, with a matching shell. */
  body.crystal-desktop:not(.is-playing):not(.crystal-lobby) #app>.panel{background-image:linear-gradient(110deg,#100a1add,#1d1029e0),url('ui/backgrounds/crystal-realm-pc.webp')!important;background-size:cover!important;background-position:center!important;border-color:#d790c54d!important}
  body.crystal-desktop:not(.is-playing) #app>.panel .panel-head{border-bottom:1px solid #dc8ebe55!important;background:linear-gradient(90deg,#381731aa,transparent)!important}
@@ -82,7 +54,6 @@
  body.crystal-desktop:not(.is-playing) #desktopSubnavV0933{border-bottom-color:#dc8ebe35!important;background:#1b1027ed!important}
 }
 @keyframes crystal-petal{0%{opacity:0;transform:translate3d(0,-20px,0) rotate(0deg)}8%{opacity:.65}85%{opacity:.5}100%{opacity:0;transform:translate3d(-16vw,110vh,0) rotate(480deg)}}
-@keyframes crystal-sheen{0%{opacity:0;transform:translateX(-25%)}25%{opacity:.45}100%{opacity:0;transform:translateX(25%)}}
 @media(prefers-reduced-motion:reduce){.crystal-desktop #crystalDesktopMenu *,.crystal-desktop #crystalDesktopMenu *::after{animation:none!important;transition:none!important}.crystal-desktop .crystal-scenery{transform:none!important}}
 @media(min-width:821px){
  body.crystal-desktop:not(.is-playing) #app>.panel :is(.panel-head,.selector-head-v0942,.gear-header-v0560){background-image:linear-gradient(90deg,#28112988 45%,transparent),url('ui/buttons/crystal-settings-pc.webp')!important;background-position:center,right center!important;background-size:100% 100%,auto 100%!important;background-repeat:no-repeat!important;border-bottom:1px solid #f3a3d36b!important}
@@ -92,4 +63,241 @@
  body.crystal-desktop:not(.is-playing) #app>.panel :is(.selector-actions-v0942 button.primary,.menu-btn.primary){background:linear-gradient(110deg,#4a103450,#471537b0),url('ui/buttons/crystal-cherry-pc.webp') center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;color:#fff0fa!important;text-shadow:0 1px 5px #220519}
  body.crystal-desktop:not(.is-playing) #app>.panel :is(.selector-card-v0942,.gco-pity,.event-shell-pb){border-color:#e59bce85!important;box-shadow:0 0 25px #cf6bb32b!important}
  body.crystal-desktop:not(.is-playing) #app>.panel .panel-head .back{border-radius:0!important;border-color:#e4a4cf85!important;box-shadow:inset 0 0 16px #f594d01a!important}
+}
+
+/* Sakura Elegance 2.0: the PC home screen owns its layout. Other routes keep
+   their existing shared chrome until individually reworked.
+   The CSS glass fallback is intentional while the approved WebP pack is absent. */
+@media (min-width:821px) {
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] {
+    --se-edge:#e8a4c4; --se-dark:#3a254a; --se-text:#fff1f9;
+    --se-glass:linear-gradient(180deg,#291b3fef 0%,#51334ce8 65%,#98617bbf 100%);
+    --se-card:linear-gradient(135deg,#472d4fe9,#75415fcf 72%,#b87592cd);
+    --se-play:linear-gradient(155deg,#ffe6f4 0%,#eeb0d3 25%,#f8c5e1 45%,#da86b6 70%,#f8badc 100%);
+    --se-gap:clamp(6px,1.15vh,14px);
+    height:max(100dvh,580px); box-sizing:border-box; overflow:hidden;
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] *, html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] *::before, html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] *::after {box-sizing:border-box;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-navigation {
+    position:absolute; top:10.5%; right:3.1%; width:44%; height:58.3%;
+    display:grid; grid-template-rows:minmax(0,2.1fr) repeat(4,minmax(0,1fr)) minmax(0,1.08fr);
+    gap:var(--se-gap); align-items:stretch; perspective:none; min-width:0;
+  }
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-navigation>.crystal-button {
+    position:relative; min-width:0; min-height:0; width:92%; height:100%; margin:0 auto;
+    display:grid; grid-template-columns:clamp(28px,4.4vw,82px) minmax(0,1fr);
+    align-items:center; gap:clamp(5px,.7vw,14px);
+    padding:0 16% 0 3.5%!important; border:1px solid var(--se-edge)!important;
+    border-radius:999px!important; background:var(--se-glass)!important;
+    box-shadow:inset 0 1px 5px #ffe2ed39,0 1px 7px #ed91bb33!important;
+    color:var(--se-text)!important; text-shadow:0 1px 3px #24152f!important;
+    cursor:pointer; overflow:hidden!important; transform:none!important; clip-path:none!important;
+    transition:filter 140ms ease,opacity 140ms ease;
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-button::after {content:none!important;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-button .sakura-menu-icon {
+    display:grid; place-items:center; min-width:0; height:56%; max-height:40px;
+    color:#fac3df; font:clamp(15px,min(2vw,3vh),32px)/1 Georgia,serif;
+    border-right:1px solid #e8adc178; overflow:hidden;
+    background-repeat:no-repeat; background-position:center; background-size:contain;
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-button-copy {
+    position:static!important; width:auto!important; min-width:0; max-width:100%;
+    transform:none!important; display:block; text-align:left; overflow:hidden; pointer-events:none;
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-button-copy b {
+    display:block; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    font:500 clamp(13px,min(2.05vw,3.8vh),36px)/1.16 Georgia,serif!important;
+    letter-spacing:.025em; color:inherit!important; text-shadow:inherit!important;
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-button-copy small {display:none!important;}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-navigation>.crystal-play {
+    width:100%; padding:0 9% 0 25%!important; grid-template-columns:minmax(0,1fr);
+    background:var(--se-play)!important; border:2px solid #fbe0cd!important;
+    border-radius:999px!important; box-shadow:0 0 13px #f4a8d05e,inset 0 0 0 3px #fff4f255!important;
+    color:#41112e!important; text-shadow:0 1px 1px #fff7!important;
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-play .sakura-menu-icon {
+    position:absolute; left:3%; width:20%; height:70%; max-height:none; border:0;
+    font:clamp(32px,min(5vw,9vh),90px)/1 Georgia,serif; color:#f8e6f4; text-shadow:0 0 8px #9b437e;
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-play .crystal-button-copy {text-align:center;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-play .crystal-button-copy b {font:italic 600 clamp(28px,min(5.4vw,8.5vh),90px)/1 Georgia,serif!important;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-navigation>[data-crystal-route]:hover:not(:disabled), html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-navigation .is-selected {filter:brightness(1.12);}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-leaving="true"] .crystal-navigation>.crystal-button:not(.is-selected) {opacity:.55;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-secondary {
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(5px,.7vw,13px);
+    min-width:0; min-height:0; margin-top:1%; transform:none; padding:0;
+  }
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-secondary button {
+    display:grid; grid-template-columns:minmax(16px,26%) minmax(0,1fr); gap:5%; align-items:center;
+    padding:5% 7%!important; min-width:0; min-height:0; width:100%; height:100%;
+    border:1px solid var(--se-edge)!important; border-radius:clamp(8px,1vw,18px)!important;
+    background:var(--se-glass)!important; box-shadow:inset 0 0 4px #f5cee345!important;
+    color:var(--se-text)!important; clip-path:none!important; transform:none!important;
+    text-align:left; overflow:hidden!important; cursor:pointer;
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-secondary button>i {
+    display:grid!important; place-items:center; font:clamp(12px,min(1.7vw,2.9vh),30px)/1 Georgia,serif;
+    color:#ffcbe5; height:70%; min-width:0; overflow:hidden; background-position:center; background-repeat:no-repeat; background-size:contain;
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .sakura-shortcut-copy {min-width:0; overflow:hidden; display:block;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .sakura-shortcut-copy b, html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .sakura-shortcut-copy small {
+    display:block; min-width:0; max-width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .sakura-shortcut-copy b {font:500 clamp(8px,min(.88vw,1.65vh),16px)/1.15 Georgia,serif; color:#fff1f9;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .sakura-shortcut-copy small {font:clamp(7px,min(.55vw,1.18vh),11px)/1.35 system-ui,sans-serif; color:#efcfe2; margin-top:3px;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news {
+    position:absolute; left:3%; right:3%; bottom:13.1%; height:12.2%;
+    display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1.46fr) minmax(0,1fr); gap:1.2%; transform:none;
+  }
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news>button {
+    position:relative; display:flex; flex-direction:column; justify-content:center;
+    min-width:0; min-height:0; width:100%; max-height:100%; text-align:left; cursor:pointer;
+    padding:clamp(7px,1.05vh,15px) 9%!important; border:1px solid var(--se-edge)!important;
+    border-radius:clamp(12px,2.2vw,32px)!important; background:var(--se-card)!important;
+    box-shadow:inset 0 1px 5px #ffe7f16b,0 0 9px #f093c02e!important;
+    color:var(--se-text)!important; clip-path:none!important; transform:none!important; overflow:hidden!important;
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news>button:hover, html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-secondary button:hover {filter:brightness(1.1);}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news>button>i {display:none!important;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news small, html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news b, html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news span, html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news p {
+    display:block; min-width:0; max-width:100%; margin:0; overflow:hidden;
+    text-overflow:ellipsis; overflow-wrap:anywhere; color:inherit;
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news small {font:clamp(8px,min(.72vw,1.45vh),13px)/1.15 system-ui,sans-serif; letter-spacing:.09em; white-space:nowrap;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news b {font:500 clamp(13px,min(1.75vw,3.1vh),30px)/1.1 Georgia,serif; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; margin:3px 0;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news span {font:clamp(8px,min(.77vw,1.4vh),14px)/1.3 system-ui,sans-serif; white-space:nowrap;}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news>.crystal-news-update {display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,.95fr); align-items:center; gap:3%; padding-inline:6%!important;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news-update>div {min-width:0; max-width:100%; overflow:hidden;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news-update b {font-size:clamp(11px,min(1.35vw,2.6vh),25px);}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news-update img {width:100%; height:100%; min-width:0; min-height:0; max-height:9vh; object-fit:cover; border:1px solid #e3b2ca; border-radius:4px;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news-update p {font:clamp(8px,min(.73vw,1.35vh),13px)/1.35 system-ui,sans-serif; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news-journey b {font-size:clamp(12px,min(1.48vw,2.8vh),27px);}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-topbar {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) auto auto;
+    gap:clamp(4px,.45vw,8px); align-items:center; width:44%!important; max-width:none!important;
+    top:2.1%; right:3.1%; height:6.1%; min-height:35px; padding:3px 7px!important;
+    border:1px solid #e9b3cc91; border-radius:999px!important; background:#39253eaa!important;
+    box-shadow:none!important;
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-profile {min-width:0; width:100%; overflow:hidden; gap:4px; padding:0; min-height:0!important;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-profile-art {width:clamp(23px,2.4vw,42px); height:clamp(23px,2.4vw,42px);}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-profile b, html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-profile small {max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin:0;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-wallet {min-width:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; align-items:center; overflow:hidden;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-wallet>span, html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-wallet>button {min-width:0; padding:1px!important; gap:2px; border:0!important; overflow:hidden;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-wallet img {width:clamp(12px,1.25vw,23px); height:clamp(12px,1.25vw,23px); flex:none;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-wallet b {min-width:0; overflow:hidden; text-overflow:ellipsis; font-size:clamp(8px,.72vw,13px);}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-topbar .crystal-tool {width:clamp(25px,2.3vw,40px); height:clamp(25px,2.3vw,40px); min-width:0!important; min-height:0!important; padding:0!important; border:1px solid #e3a8c6!important; border-radius:50%!important; background:var(--se-glass)!important; color:#fff0fa!important; text-shadow:none!important; font-size:clamp(13px,1.2vw,20px); line-height:1;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-topbar .mail-badge-v063 {position:absolute; top:0; right:0; font-size:9px; color:#fff!important; max-width:100%; overflow:hidden;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-footer {position:absolute; left:3%; right:3%; bottom:2.1%; min-width:0; display:flex; justify-content:space-between; align-items:center; gap:1vw; font:clamp(8px,.65vw,12px)/1.3 system-ui,sans-serif; color:#edcfe2;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-footer nav {display:flex; flex-wrap:wrap; gap:.3vh 1vw; min-width:0;}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-footer button {background:none!important; border:0!important; padding:4px 0!important; color:#f4dce9!important; font:inherit; cursor:pointer; white-space:nowrap; box-shadow:none!important;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-footer>span {max-width:25%; text-overflow:ellipsis; white-space:nowrap; overflow:hidden;}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-update-dialog {position:fixed; inset:0; margin:auto; width:min(660px,88vw); max-height:85dvh; padding:32px!important; overflow:auto; border:1px solid var(--se-edge)!important; border-image:none!important; border-radius:24px!important; background:var(--se-card)!important; color:#fff2fb; box-shadow:0 12px 40px #140b29a6!important; overflow-wrap:anywhere;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-update-dialog::backdrop {background:#100719bb;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-update-dialog h2 {max-width:100%; padding-right:32px; font:500 clamp(20px,3vw,35px)/1.15 Georgia,serif;}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-dialog-close {position:absolute; top:10px; right:10px; width:32px; height:32px; padding:0!important; border:1px solid var(--se-edge)!important; border-radius:50%!important; background:var(--se-glass)!important; color:#fff!important; font:22px/1 system-ui,sans-serif; cursor:pointer;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] button:focus-visible {outline:2px solid #ffecfa!important; outline-offset:3px!important;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] button:disabled {opacity:.48; cursor:not-allowed;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-brand {width:27%; top:3%;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-brand p {display:none;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-world-poem {top:25%; font-size:clamp(14px,1.45vw,25px);}
+}
+@media(min-width:821px) and (max-width:1199px) {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-topbar {width:55%!important;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-navigation {width:46%; right:2.6%;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-secondary {grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .sakura-shortcut-copy small {display:none;}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news>.crystal-news-update {grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news-update p {display:none;}
+}
+@media(min-width:821px) and (max-height:579px) {
+  body.crystal-desktop.crystal-lobby #menu {overflow-y:auto!important; overflow-x:hidden!important;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] {min-height:580px;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news-update img {max-height:50px;}
+}
+@media(min-width:821px) {
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-quality="low"] * {transition:none!important; filter:none!important;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-quality="low"] .crystal-atmosphere {display:none!important;}
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-quality="low"] .crystal-scenery {transform:none!important;}
+}
+@media(min-width:821px) {
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"][data-quality="low"] {
+    --se-menu-primary:url("ui/sakura-elegance/low/buttons/button-primary.webp");
+    --se-menu-long:url("ui/sakura-elegance/low/buttons/button-long-blossom.webp");
+    --se-menu-dark:url("ui/sakura-elegance/low/buttons/button-long-dark.webp");
+    --se-menu-shortcut:url("ui/sakura-elegance/low/buttons/button-shortcut.webp");
+    --se-menu-card:url("ui/sakura-elegance/low/panels/panel-blossom.webp");
+    --se-menu-plain:url("ui/sakura-elegance/low/panels/panel-plain.webp");
+    --se-menu-mail:url("ui/sakura-elegance/low/icons/icon-round-mail.webp");
+    --se-menu-settings:url("ui/sakura-elegance/low/icons/icon-round-settings.webp");
+    --se-menu-cherry:url("ui/sakura-elegance/low/icons/icon-round-blossom.webp");
+    --se-menu-gear:url("ui/sakura-elegance/low/icons/icon-square-sword.webp");
+    --se-menu-gacha:url("ui/sakura-elegance/low/icons/icon-square-gacha.webp");
+    --se-menu-shop:url("ui/sakura-elegance/low/icons/icon-square-shop.webp");
+    --se-menu-missions:url("ui/sakura-elegance/low/icons/icon-square-missions.webp");
+    --se-menu-events:url("ui/sakura-elegance/low/icons/icon-square-events.webp");
+    --se-menu-trophy:url("ui/sakura-elegance/low/icons/icon-square-trophy.webp");
+    --se-menu-popup:url("ui/sakura-elegance/low/popups/popup-large.webp");
+    --se-menu-close:url("ui/sakura-elegance/low/navigation/nav-close.webp");
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"][data-quality="medium"] {
+    --se-menu-primary:url("ui/sakura-elegance/medium/buttons/button-primary.webp");
+    --se-menu-long:url("ui/sakura-elegance/medium/buttons/button-long-blossom.webp");
+    --se-menu-dark:url("ui/sakura-elegance/medium/buttons/button-long-dark.webp");
+    --se-menu-shortcut:url("ui/sakura-elegance/medium/buttons/button-shortcut.webp");
+    --se-menu-card:url("ui/sakura-elegance/medium/panels/panel-blossom.webp");
+    --se-menu-plain:url("ui/sakura-elegance/medium/panels/panel-plain.webp");
+    --se-menu-mail:url("ui/sakura-elegance/medium/icons/icon-round-mail.webp");
+    --se-menu-settings:url("ui/sakura-elegance/medium/icons/icon-round-settings.webp");
+    --se-menu-cherry:url("ui/sakura-elegance/medium/icons/icon-round-blossom.webp");
+    --se-menu-gear:url("ui/sakura-elegance/medium/icons/icon-square-sword.webp");
+    --se-menu-gacha:url("ui/sakura-elegance/medium/icons/icon-square-gacha.webp");
+    --se-menu-shop:url("ui/sakura-elegance/medium/icons/icon-square-shop.webp");
+    --se-menu-missions:url("ui/sakura-elegance/medium/icons/icon-square-missions.webp");
+    --se-menu-events:url("ui/sakura-elegance/medium/icons/icon-square-events.webp");
+    --se-menu-trophy:url("ui/sakura-elegance/medium/icons/icon-square-trophy.webp");
+    --se-menu-popup:url("ui/sakura-elegance/medium/popups/popup-large.webp");
+    --se-menu-close:url("ui/sakura-elegance/medium/navigation/nav-close.webp");
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"][data-quality="high"] {
+    --se-menu-primary:url("ui/sakura-elegance/high/buttons/button-primary.webp");
+    --se-menu-long:url("ui/sakura-elegance/high/buttons/button-long-blossom.webp");
+    --se-menu-dark:url("ui/sakura-elegance/high/buttons/button-long-dark.webp");
+    --se-menu-shortcut:url("ui/sakura-elegance/high/buttons/button-shortcut.webp");
+    --se-menu-card:url("ui/sakura-elegance/high/panels/panel-blossom.webp");
+    --se-menu-plain:url("ui/sakura-elegance/high/panels/panel-plain.webp");
+    --se-menu-mail:url("ui/sakura-elegance/high/icons/icon-round-mail.webp");
+    --se-menu-settings:url("ui/sakura-elegance/high/icons/icon-round-settings.webp");
+    --se-menu-cherry:url("ui/sakura-elegance/high/icons/icon-round-blossom.webp");
+    --se-menu-gear:url("ui/sakura-elegance/high/icons/icon-square-sword.webp");
+    --se-menu-gacha:url("ui/sakura-elegance/high/icons/icon-square-gacha.webp");
+    --se-menu-shop:url("ui/sakura-elegance/high/icons/icon-square-shop.webp");
+    --se-menu-missions:url("ui/sakura-elegance/high/icons/icon-square-missions.webp");
+    --se-menu-events:url("ui/sakura-elegance/high/icons/icon-square-events.webp");
+    --se-menu-trophy:url("ui/sakura-elegance/high/icons/icon-square-trophy.webp");
+    --se-menu-popup:url("ui/sakura-elegance/high/popups/popup-large.webp");
+    --se-menu-close:url("ui/sakura-elegance/high/navigation/nav-close.webp");
+  }
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-navigation>.crystal-button {background:var(--se-menu-long) center/100% 100% no-repeat!important; border:0!important; box-shadow:none!important;}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-navigation>.crystal-play {background:var(--se-menu-primary) center/100% 100% no-repeat!important; border:0!important; box-shadow:none!important;}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-play .sakura-menu-icon {visibility:hidden;}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-button:not(.crystal-play) .sakura-menu-icon {color:transparent!important; text-shadow:none!important; background-size:auto 90%;}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-cherry .sakura-menu-icon {background-image:var(--se-menu-cherry);}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-gear .sakura-menu-icon {background-image:var(--se-menu-gear);}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-collection .sakura-menu-icon {background-image:var(--se-menu-gacha);}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-settings .sakura-menu-icon {background-image:var(--se-menu-settings);}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-secondary button {background:var(--se-menu-shortcut) center/100% 100% no-repeat!important; border:0!important; box-shadow:none!important;}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-secondary button>i {color:transparent!important; text-shadow:none!important;}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-secondary [data-crystal-route="shopV082"]>i {background-image:var(--se-menu-shop);}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-secondary [data-crystal-route="dailyQuests"]>i {background-image:var(--se-menu-missions);}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-secondary [data-crystal-route="eventHubPrebeta"]>i {background-image:var(--se-menu-events);}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-secondary [data-crystal-route="achievements"]>i {background-image:var(--se-menu-trophy);}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-news>button {background:var(--se-menu-card) center/100% 100% no-repeat!important; border:0!important; box-shadow:none!important;}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-news>.crystal-news-update {background-image:var(--se-menu-plain)!important;}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-news-event, html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-news-journey {padding-right:22%!important;}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-topbar .crystal-tool[data-crystal-tool="mail"] {background:var(--se-menu-mail) center/contain no-repeat!important; color:transparent!important; border:0!important;}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-topbar .crystal-tool[data-crystal-route="settings"] {background:var(--se-menu-settings) center/contain no-repeat!important; color:transparent!important; border:0!important;}
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-dialog-close {background:var(--se-menu-close) center/contain no-repeat!important; color:transparent!important; border:0!important;}
 }

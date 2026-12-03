@@ -407,39 +407,6 @@
   html:root[data-crystal-quality]:not(.android-lobby-device) body #app [data-library-tab][aria-current="page"] {
     background:var(--cc-tab-active) center/100% 100% no-repeat!important; border:0!important; border-radius:0!important; box-shadow:none!important; color:#fff1fa!important; text-shadow:0 1px 3px #210e20!important; clip-path:none!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #crystalDesktopMenu .crystal-button {
-    background:var(--cc-button-long-crystal) center/100% 100% no-repeat!important; border:0!important; border-radius:0!important; box-shadow:none!important; color:#fff1fa!important; text-shadow:0 1px 3px #210e20!important; overflow:visible;
-  }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #crystalDesktopMenu .crystal-button>img {
-    display:none!important;
-  }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #crystalDesktopMenu .crystal-button.crystal-play {
-    background:var(--cc-button-primary) center/100% 100% no-repeat!important; border:0!important; border-radius:0!important; box-shadow:none!important; color:#fff1fa!important; text-shadow:0 1px 3px #210e20!important;
-  }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #crystalDesktopMenu .crystal-play .crystal-button-copy b {
-    color:#381129!important; text-shadow:0 1px 1px #fff8!important;
-  }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #crystalDesktopMenu .crystal-play .crystal-button-copy small {
-    color:#5d2347!important;
-  }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #crystalDesktopMenu .crystal-button>i {
-    background:var(--cc-nav-right) center/contain no-repeat; border:0!important; color:transparent!important;
-  }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #crystalDesktopMenu .crystal-secondary button[data-crystal-route="shopV082"] {
-    background:var(--cc-button-side-shop) center/100% 100% no-repeat!important; border:0!important; border-radius:0!important; box-shadow:none!important; color:#fff1fa!important; text-shadow:0 1px 3px #210e20!important; clip-path:none!important; padding-inline:34% 8%!important;
-  }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #crystalDesktopMenu .crystal-secondary button[data-crystal-route="dailyQuests"] {
-    background:var(--cc-button-side-missions) center/100% 100% no-repeat!important; border:0!important; border-radius:0!important; box-shadow:none!important; color:#fff1fa!important; text-shadow:0 1px 3px #210e20!important; clip-path:none!important; padding-inline:34% 8%!important;
-  }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #crystalDesktopMenu .crystal-secondary button[data-crystal-route="eventHubPrebeta"] {
-    background:var(--cc-button-side-events) center/100% 100% no-repeat!important; border:0!important; border-radius:0!important; box-shadow:none!important; color:#fff1fa!important; text-shadow:0 1px 3px #210e20!important; clip-path:none!important; padding-inline:34% 8%!important;
-  }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #crystalDesktopMenu .crystal-secondary button[data-crystal-route="achievements"] {
-    background:var(--cc-button-side-achievements) center/100% 100% no-repeat!important; border:0!important; border-radius:0!important; box-shadow:none!important; color:#fff1fa!important; text-shadow:0 1px 3px #210e20!important; clip-path:none!important; padding-inline:34% 8%!important;
-  }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #crystalDesktopMenu .crystal-secondary button>i {
-    display:none;
-  }
   html:root[data-crystal-quality]:not(.android-lobby-device) body .crystal-topbar .crystal-tool[data-crystal-tool="mail"] {
     background:var(--cc-icon-round-mail) center/100% 100% no-repeat!important; border:0!important; border-radius:0!important; box-shadow:none!important; color:#fff1fa!important; text-shadow:0 1px 3px #210e20!important; color:transparent!important; text-shadow:none!important;
   }

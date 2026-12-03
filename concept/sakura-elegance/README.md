@@ -13,3 +13,7 @@ The companion archive CHERRIFT_Sakura_Elegance_UI_Pack.zip contains the followin
 - `preview.html`: standalone visual catalog with quality selector (preview locally; do not add to game navigation).
 
 Copy the archive's assets and concept directories into the repository root. Do not delete the previous cherry-crystal assets or change index.html before the new menus are individually integrated and tested. The master style prompt is committed here; the reference images and asset binaries are currently in the companion ZIP, not yet in GitHub.
+
+## Build 110: PC main menu integration
+
+The existing desktop home renderer now uses Sakura Elegance 2.0. Legacy main button images and direct Cherry Crystal home rules are disconnected; navigation handlers, game data, and existing landscape/foreground remain. The renderer checks for the optional Sakura manifest once and selects the corresponding WebP tier when the full prepared pack is installed. While the binary pack is not in the repository, the menu deliberately uses a lightweight CSS glass fallback rather than old button textures or broken images. Copy the full `assets/ui/sakura-elegance` directory from the ZIP into the repository and push it; a reload activates the approved textures. Other desktop routes and Android keep their current UI. Browser visual verification is still required.
