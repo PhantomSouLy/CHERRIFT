@@ -175,3 +175,18 @@ test('failed Sakura manifest request leaves the desktop menu usable',async()=>{
     assert.equal(f.calls.at(-1),'gear');
   } finally {f.close();}
 });
+
+
+test('installed Sakura production pack activates the real main-menu art',async()=>{
+  const pack=JSON.parse(readFileSync(new URL('../assets/ui/sakura-elegance/manifest.json',import.meta.url),'utf8'));
+  assert.equal(Object.keys(pack.assets).length,77);
+  for(const a of Object.values(pack.assets)) for(const tier of ['low','medium','high']){
+    const f=a.files[tier];
+    const bytes=readFileSync(new URL('../'+f.path,import.meta.url));
+    assert.equal(bytes.length,f.bytes,f.path);
+    assert.equal(bytes.subarray(8,12).toString(),'WEBP',f.path);
+  }
+  const f=fixture(1920,1080,false,async()=>({ok:true,json:async()=>pack}));
+  try {await pause();assert.equal(f.root().dataset.sakuraArt,'ready');}
+  finally {f.close();}
+});

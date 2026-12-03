@@ -1,8 +1,2241 @@
 {
   "version": "2.0.0",
-  "style": "CHERRIFT Sakura Elegance",
-  "status": "pending-assets",
-  "description": "Bootstrap manifest: production WebP files are not installed. Replace this manifest with the complete asset pack; CSS fallback remains active.",
+  "style": "Sakura Elegance",
   "qualitySetting": "UI.save.settings.effectQuality",
-  "assets": {}
+  "source": "concept/sakura-elegance/production-source.png",
+  "assets": {
+    "button-primary": {
+      "category": "buttons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/buttons/button-primary.webp",
+          "width": 1138,
+          "height": 258,
+          "bytes": 84406,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/buttons/button-primary.webp",
+          "width": 762,
+          "height": 173,
+          "bytes": 46974,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/buttons/button-primary.webp",
+          "width": 455,
+          "height": 103,
+          "bytes": 18128,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "button-long-blossom": {
+      "category": "buttons",
+      "usage": "stretch-x",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/buttons/button-long-blossom.webp",
+          "width": 749,
+          "height": 105,
+          "bytes": 20602,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/buttons/button-long-blossom.webp",
+          "width": 502,
+          "height": 70,
+          "bytes": 11710,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/buttons/button-long-blossom.webp",
+          "width": 300,
+          "height": 42,
+          "bytes": 5464,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "button-long-dark": {
+      "category": "buttons",
+      "usage": "stretch-x",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/buttons/button-long-dark.webp",
+          "width": 744,
+          "height": 105,
+          "bytes": 16386,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/buttons/button-long-dark.webp",
+          "width": 498,
+          "height": 70,
+          "bytes": 9862,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/buttons/button-long-dark.webp",
+          "width": 298,
+          "height": 42,
+          "bytes": 4936,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "panel-blossom": {
+      "category": "panels",
+      "usage": "fixed-aspect",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/panels/panel-blossom.webp",
+          "width": 765,
+          "height": 237,
+          "bytes": 30736,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/panels/panel-blossom.webp",
+          "width": 513,
+          "height": 159,
+          "bytes": 16668,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/panels/panel-blossom.webp",
+          "width": 306,
+          "height": 95,
+          "bytes": 7870,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "panel-plain": {
+      "category": "panels",
+      "usage": "nine-slice",
+      "nineSliceHighPx": 38,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/panels/panel-plain.webp",
+          "width": 701,
+          "height": 239,
+          "bytes": 21178,
+          "nineSlicePx": 38
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/panels/panel-plain.webp",
+          "width": 470,
+          "height": 160,
+          "bytes": 11738,
+          "nineSlicePx": 25
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/panels/panel-plain.webp",
+          "width": 280,
+          "height": 96,
+          "bytes": 5650,
+          "nineSlicePx": 15
+        }
+      }
+    },
+    "popup-ornate": {
+      "category": "popups",
+      "usage": "fixed-aspect",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/popups/popup-ornate.webp",
+          "width": 696,
+          "height": 264,
+          "bytes": 42678,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/popups/popup-ornate.webp",
+          "width": 466,
+          "height": 177,
+          "bytes": 23880,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/popups/popup-ornate.webp",
+          "width": 278,
+          "height": 106,
+          "bytes": 9808,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "banner-crystal": {
+      "category": "banners",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/banners/banner-crystal.webp",
+          "width": 726,
+          "height": 129,
+          "bytes": 24562,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/banners/banner-crystal.webp",
+          "width": 486,
+          "height": 86,
+          "bytes": 15042,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/banners/banner-crystal.webp",
+          "width": 290,
+          "height": 52,
+          "bytes": 6698,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "button-confirm": {
+      "category": "buttons",
+      "usage": "nine-slice",
+      "nineSliceHighPx": 50,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/buttons/button-confirm.webp",
+          "width": 343,
+          "height": 108,
+          "bytes": 10148,
+          "nineSlicePx": 50
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/buttons/button-confirm.webp",
+          "width": 230,
+          "height": 72,
+          "bytes": 6298,
+          "nineSlicePx": 34
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/buttons/button-confirm.webp",
+          "width": 137,
+          "height": 43,
+          "bytes": 2824,
+          "nineSlicePx": 20
+        }
+      }
+    },
+    "button-cancel": {
+      "category": "buttons",
+      "usage": "nine-slice",
+      "nineSliceHighPx": 50,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/buttons/button-cancel.webp",
+          "width": 325,
+          "height": 108,
+          "bytes": 9642,
+          "nineSlicePx": 50
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/buttons/button-cancel.webp",
+          "width": 218,
+          "height": 72,
+          "bytes": 5632,
+          "nineSlicePx": 34
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/buttons/button-cancel.webp",
+          "width": 130,
+          "height": 43,
+          "bytes": 2780,
+          "nineSlicePx": 20
+        }
+      }
+    },
+    "tab-active": {
+      "category": "tabs",
+      "usage": "stretch-x",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/tabs/tab-active.webp",
+          "width": 252,
+          "height": 116,
+          "bytes": 6872,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/tabs/tab-active.webp",
+          "width": 169,
+          "height": 78,
+          "bytes": 4630,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/tabs/tab-active.webp",
+          "width": 101,
+          "height": 46,
+          "bytes": 2154,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "tab-inactive": {
+      "category": "tabs",
+      "usage": "stretch-x",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/tabs/tab-inactive.webp",
+          "width": 254,
+          "height": 116,
+          "bytes": 6574,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/tabs/tab-inactive.webp",
+          "width": 170,
+          "height": 78,
+          "bytes": 4224,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/tabs/tab-inactive.webp",
+          "width": 102,
+          "height": 46,
+          "bytes": 2070,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "frame-square": {
+      "category": "frames",
+      "usage": "nine-slice",
+      "nineSliceHighPx": 34,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/frames/frame-square.webp",
+          "width": 154,
+          "height": 151,
+          "bytes": 7266,
+          "nineSlicePx": 34
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/frames/frame-square.webp",
+          "width": 103,
+          "height": 101,
+          "bytes": 4696,
+          "nineSlicePx": 23
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/frames/frame-square.webp",
+          "width": 62,
+          "height": 60,
+          "bytes": 2098,
+          "nineSlicePx": 14
+        }
+      }
+    },
+    "icon-circle-empty": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-circle-empty.webp",
+          "width": 159,
+          "height": 158,
+          "bytes": 8948,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-circle-empty.webp",
+          "width": 107,
+          "height": 106,
+          "bytes": 5538,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-circle-empty.webp",
+          "width": 64,
+          "height": 63,
+          "bytes": 2724,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "panel-card": {
+      "category": "panels",
+      "usage": "nine-slice",
+      "nineSliceHighPx": 38,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/panels/panel-card.webp",
+          "width": 420,
+          "height": 280,
+          "bytes": 16970,
+          "nineSlicePx": 38
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/panels/panel-card.webp",
+          "width": 281,
+          "height": 188,
+          "bytes": 9256,
+          "nineSlicePx": 25
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/panels/panel-card.webp",
+          "width": 168,
+          "height": 112,
+          "bytes": 4558,
+          "nineSlicePx": 15
+        }
+      }
+    },
+    "panel-tall": {
+      "category": "panels",
+      "usage": "nine-slice",
+      "nineSliceHighPx": 38,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/panels/panel-tall.webp",
+          "width": 560,
+          "height": 740,
+          "bytes": 26606,
+          "nineSlicePx": 38
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/panels/panel-tall.webp",
+          "width": 375,
+          "height": 496,
+          "bytes": 14268,
+          "nineSlicePx": 25
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/panels/panel-tall.webp",
+          "width": 224,
+          "height": 296,
+          "bytes": 7052,
+          "nineSlicePx": 15
+        }
+      }
+    },
+    "popup-large": {
+      "category": "popups",
+      "usage": "nine-slice",
+      "nineSliceHighPx": 38,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/popups/popup-large.webp",
+          "width": 820,
+          "height": 520,
+          "bytes": 28518,
+          "nineSlicePx": 38
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/popups/popup-large.webp",
+          "width": 549,
+          "height": 348,
+          "bytes": 15336,
+          "nineSlicePx": 25
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/popups/popup-large.webp",
+          "width": 328,
+          "height": 208,
+          "bytes": 7530,
+          "nineSlicePx": 15
+        }
+      }
+    },
+    "popup-confirm": {
+      "category": "popups",
+      "usage": "nine-slice",
+      "nineSliceHighPx": 38,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/popups/popup-confirm.webp",
+          "width": 580,
+          "height": 360,
+          "bytes": 21654,
+          "nineSlicePx": 38
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/popups/popup-confirm.webp",
+          "width": 389,
+          "height": 241,
+          "bytes": 12076,
+          "nineSlicePx": 25
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/popups/popup-confirm.webp",
+          "width": 232,
+          "height": 144,
+          "bytes": 5744,
+          "nineSlicePx": 15
+        }
+      }
+    },
+    "popup-notice": {
+      "category": "popups",
+      "usage": "nine-slice",
+      "nineSliceHighPx": 38,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/popups/popup-notice.webp",
+          "width": 460,
+          "height": 300,
+          "bytes": 18338,
+          "nineSlicePx": 38
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/popups/popup-notice.webp",
+          "width": 308,
+          "height": 201,
+          "bytes": 10070,
+          "nineSlicePx": 25
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/popups/popup-notice.webp",
+          "width": 184,
+          "height": 120,
+          "bytes": 5116,
+          "nineSlicePx": 15
+        }
+      }
+    },
+    "input-text": {
+      "category": "controls",
+      "usage": "nine-slice",
+      "nineSliceHighPx": 30,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/controls/input-text.webp",
+          "width": 500,
+          "height": 72,
+          "bytes": 11662,
+          "nineSlicePx": 30
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/controls/input-text.webp",
+          "width": 335,
+          "height": 48,
+          "bytes": 6382,
+          "nineSlicePx": 20
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/controls/input-text.webp",
+          "width": 200,
+          "height": 29,
+          "bytes": 3140,
+          "nineSlicePx": 12
+        }
+      }
+    },
+    "button-shortcut": {
+      "category": "buttons",
+      "usage": "nine-slice",
+      "nineSliceHighPx": 38,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/buttons/button-shortcut.webp",
+          "width": 230,
+          "height": 110,
+          "bytes": 9058,
+          "nineSlicePx": 38
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/buttons/button-shortcut.webp",
+          "width": 154,
+          "height": 74,
+          "bytes": 5216,
+          "nineSlicePx": 25
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/buttons/button-shortcut.webp",
+          "width": 92,
+          "height": 44,
+          "bytes": 2628,
+          "nineSlicePx": 15
+        }
+      }
+    },
+    "pill-active": {
+      "category": "buttons",
+      "usage": "stretch-x",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/buttons/pill-active.webp",
+          "width": 260,
+          "height": 80,
+          "bytes": 8182,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/buttons/pill-active.webp",
+          "width": 174,
+          "height": 54,
+          "bytes": 4392,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/buttons/pill-active.webp",
+          "width": 104,
+          "height": 32,
+          "bytes": 1898,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "pill-inactive": {
+      "category": "buttons",
+      "usage": "stretch-x",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/buttons/pill-inactive.webp",
+          "width": 260,
+          "height": 80,
+          "bytes": 8282,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/buttons/pill-inactive.webp",
+          "width": 174,
+          "height": 54,
+          "bytes": 4328,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/buttons/pill-inactive.webp",
+          "width": 104,
+          "height": 32,
+          "bytes": 1990,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "badge-counter": {
+      "category": "badges",
+      "usage": "stretch-x",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/badges/badge-counter.webp",
+          "width": 144,
+          "height": 54,
+          "bytes": 4092,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/badges/badge-counter.webp",
+          "width": 96,
+          "height": 36,
+          "bytes": 2394,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/badges/badge-counter.webp",
+          "width": 58,
+          "height": 22,
+          "bytes": 1130,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "badge-new": {
+      "category": "badges",
+      "usage": "stretch-x",
+      "nineSliceHighPx": null,
+      "notes": "Text NEW remains live HTML.",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/badges/badge-new.webp",
+          "width": 160,
+          "height": 60,
+          "bytes": 4490,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/badges/badge-new.webp",
+          "width": 107,
+          "height": 40,
+          "bytes": 2640,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/badges/badge-new.webp",
+          "width": 64,
+          "height": 24,
+          "bytes": 1176,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "tooltip": {
+      "category": "popups",
+      "usage": "nine-slice",
+      "nineSliceHighPx": 38,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/popups/tooltip.webp",
+          "width": 360,
+          "height": 120,
+          "bytes": 11766,
+          "nineSlicePx": 38
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/popups/tooltip.webp",
+          "width": 241,
+          "height": 80,
+          "bytes": 6756,
+          "nineSlicePx": 25
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/popups/tooltip.webp",
+          "width": 144,
+          "height": 48,
+          "bytes": 3230,
+          "nineSlicePx": 15
+        }
+      }
+    },
+    "banner-dark": {
+      "category": "banners",
+      "usage": "stretch-x",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/banners/banner-dark.webp",
+          "width": 700,
+          "height": 88,
+          "bytes": 15834,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/banners/banner-dark.webp",
+          "width": 469,
+          "height": 59,
+          "bytes": 9354,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/banners/banner-dark.webp",
+          "width": 280,
+          "height": 35,
+          "bytes": 4074,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "banner-light": {
+      "category": "banners",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/banners/banner-light.webp",
+          "width": 700,
+          "height": 105,
+          "bytes": 24842,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/banners/banner-light.webp",
+          "width": 469,
+          "height": 70,
+          "bytes": 12834,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/banners/banner-light.webp",
+          "width": 280,
+          "height": 42,
+          "bytes": 4978,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-square-empty": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-square-empty.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 8068,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-square-empty.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 4242,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-square-empty.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 1994,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "nav-close": {
+      "category": "navigation",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/navigation/nav-close.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 10196,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/navigation/nav-close.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5202,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/navigation/nav-close.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2736,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "nav-back": {
+      "category": "navigation",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/navigation/nav-back.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 10064,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/navigation/nav-back.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5206,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/navigation/nav-back.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2672,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "nav-left": {
+      "category": "navigation",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/navigation/nav-left.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 9938,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/navigation/nav-left.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5056,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/navigation/nav-left.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2628,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "nav-right": {
+      "category": "navigation",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/navigation/nav-right.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 9930,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/navigation/nav-right.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5052,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/navigation/nav-right.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2632,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "nav-up": {
+      "category": "navigation",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/navigation/nav-up.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 9976,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/navigation/nav-up.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5070,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/navigation/nav-up.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2622,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "nav-down": {
+      "category": "navigation",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/navigation/nav-down.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 9944,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/navigation/nav-down.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5046,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/navigation/nav-down.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2640,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "nav-plus": {
+      "category": "navigation",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/navigation/nav-plus.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 9878,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/navigation/nav-plus.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5016,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/navigation/nav-plus.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2544,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "nav-minus": {
+      "category": "navigation",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/navigation/nav-minus.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 9682,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/navigation/nav-minus.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 4944,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/navigation/nav-minus.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2508,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "nav-alert": {
+      "category": "navigation",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/navigation/nav-alert.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 9702,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/navigation/nav-alert.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 4950,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/navigation/nav-alert.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2494,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "nav-help": {
+      "category": "navigation",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/navigation/nav-help.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 10020,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/navigation/nav-help.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5136,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/navigation/nav-help.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2630,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "nav-expand": {
+      "category": "navigation",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/navigation/nav-expand.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 10168,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/navigation/nav-expand.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5236,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/navigation/nav-expand.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2760,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-round-mail": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-round-mail.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 10478,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-round-mail.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5382,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-round-mail.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2784,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-round-settings": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-round-settings.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 11264,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-round-settings.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5842,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-round-settings.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2984,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-round-gift": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-round-gift.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 10534,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-round-gift.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5554,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-round-gift.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2830,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-round-star": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-round-star.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 10606,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-round-star.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5450,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-round-star.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2848,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-round-heart": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-round-heart.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 10466,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-round-heart.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5390,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-round-heart.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2830,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-round-refresh": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-round-refresh.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 10624,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-round-refresh.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5492,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-round-refresh.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2874,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-round-blossom": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-round-blossom.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 10724,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-round-blossom.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5488,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-round-blossom.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2866,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-round-crystal": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-round-crystal.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 10606,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-round-crystal.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5498,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-round-crystal.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2820,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-square-sword": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-square-sword.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 9032,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-square-sword.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 4844,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-square-sword.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2356,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-square-shield": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-square-shield.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 9232,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-square-shield.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 4934,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-square-shield.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2422,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-square-potion": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-square-potion.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 8946,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-square-potion.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 4828,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-square-potion.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2364,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-square-crown": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-square-crown.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 9194,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-square-crown.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 4976,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-square-crown.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2434,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-square-book": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-square-book.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 8948,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-square-book.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 4780,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-square-book.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2386,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-square-shop": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-square-shop.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 8928,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-square-shop.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 4820,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-square-shop.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2344,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-square-trophy": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-square-trophy.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 9102,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-square-trophy.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 4892,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-square-trophy.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2390,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-square-grid": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-square-grid.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 9118,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-square-grid.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5104,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-square-grid.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2416,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-square-search": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-square-search.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 8982,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-square-search.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 4774,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-square-search.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2360,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-square-gacha": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-square-gacha.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 8804,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-square-gacha.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 4858,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-square-gacha.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2364,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-square-missions": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-square-missions.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 8740,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-square-missions.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 4814,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-square-missions.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2374,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-square-events": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-square-events.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 9044,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-square-events.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5038,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-square-events.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2416,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "icon-square-bunny": {
+      "category": "icons",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/icons/icon-square-bunny.webp",
+          "width": 144,
+          "height": 144,
+          "bytes": 9574,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/icons/icon-square-bunny.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5096,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/icons/icon-square-bunny.webp",
+          "width": 58,
+          "height": 58,
+          "bytes": 2472,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "checkbox-off": {
+      "category": "controls",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/controls/checkbox-off.webp",
+          "width": 80,
+          "height": 80,
+          "bytes": 3436,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/controls/checkbox-off.webp",
+          "width": 54,
+          "height": 54,
+          "bytes": 2080,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/controls/checkbox-off.webp",
+          "width": 32,
+          "height": 32,
+          "bytes": 914,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "checkbox-on": {
+      "category": "controls",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/controls/checkbox-on.webp",
+          "width": 80,
+          "height": 80,
+          "bytes": 3686,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/controls/checkbox-on.webp",
+          "width": 54,
+          "height": 54,
+          "bytes": 2226,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/controls/checkbox-on.webp",
+          "width": 32,
+          "height": 32,
+          "bytes": 996,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "radio-off": {
+      "category": "controls",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/controls/radio-off.webp",
+          "width": 80,
+          "height": 80,
+          "bytes": 4124,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/controls/radio-off.webp",
+          "width": 54,
+          "height": 54,
+          "bytes": 2550,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/controls/radio-off.webp",
+          "width": 32,
+          "height": 32,
+          "bytes": 1126,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "radio-on": {
+      "category": "controls",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/controls/radio-on.webp",
+          "width": 80,
+          "height": 80,
+          "bytes": 4370,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/controls/radio-on.webp",
+          "width": 54,
+          "height": 54,
+          "bytes": 2710,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/controls/radio-on.webp",
+          "width": 32,
+          "height": 32,
+          "bytes": 1200,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "nav-dot-active": {
+      "category": "navigation",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/navigation/nav-dot-active.webp",
+          "width": 52,
+          "height": 26,
+          "bytes": 1310,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/navigation/nav-dot-active.webp",
+          "width": 35,
+          "height": 17,
+          "bytes": 856,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/navigation/nav-dot-active.webp",
+          "width": 21,
+          "height": 12,
+          "bytes": 522,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "nav-dot-inactive": {
+      "category": "navigation",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/navigation/nav-dot-inactive.webp",
+          "width": 52,
+          "height": 26,
+          "bytes": 1300,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/navigation/nav-dot-inactive.webp",
+          "width": 35,
+          "height": 17,
+          "bytes": 880,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/navigation/nav-dot-inactive.webp",
+          "width": 21,
+          "height": 12,
+          "bytes": 526,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "scroll-track": {
+      "category": "scroll",
+      "usage": "stretch-x",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/scroll/scroll-track.webp",
+          "width": 300,
+          "height": 24,
+          "bytes": 3264,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/scroll/scroll-track.webp",
+          "width": 201,
+          "height": 16,
+          "bytes": 1776,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/scroll/scroll-track.webp",
+          "width": 120,
+          "height": 12,
+          "bytes": 1196,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "scroll-track-vertical": {
+      "category": "scroll",
+      "usage": "stretch-y",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/scroll/scroll-track-vertical.webp",
+          "width": 24,
+          "height": 300,
+          "bytes": 3464,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/scroll/scroll-track-vertical.webp",
+          "width": 16,
+          "height": 201,
+          "bytes": 1784,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/scroll/scroll-track-vertical.webp",
+          "width": 12,
+          "height": 120,
+          "bytes": 1138,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "scroll-thumb": {
+      "category": "scroll",
+      "usage": "stretch-x",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/scroll/scroll-thumb.webp",
+          "width": 100,
+          "height": 24,
+          "bytes": 1790,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/scroll/scroll-thumb.webp",
+          "width": 67,
+          "height": 16,
+          "bytes": 1070,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/scroll/scroll-thumb.webp",
+          "width": 40,
+          "height": 12,
+          "bytes": 650,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "scroll-thumb-vertical": {
+      "category": "scroll",
+      "usage": "stretch-y",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/scroll/scroll-thumb-vertical.webp",
+          "width": 24,
+          "height": 100,
+          "bytes": 1714,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/scroll/scroll-thumb-vertical.webp",
+          "width": 16,
+          "height": 67,
+          "bytes": 986,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/scroll/scroll-thumb-vertical.webp",
+          "width": 12,
+          "height": 40,
+          "bytes": 668,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "slider-track": {
+      "category": "controls",
+      "usage": "stretch-x",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/controls/slider-track.webp",
+          "width": 380,
+          "height": 22,
+          "bytes": 3974,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/controls/slider-track.webp",
+          "width": 255,
+          "height": 15,
+          "bytes": 1880,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/controls/slider-track.webp",
+          "width": 152,
+          "height": 12,
+          "bytes": 1306,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "slider-fill": {
+      "category": "controls",
+      "usage": "stretch-x",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/controls/slider-fill.webp",
+          "width": 380,
+          "height": 22,
+          "bytes": 3870,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/controls/slider-fill.webp",
+          "width": 255,
+          "height": 15,
+          "bytes": 2038,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/controls/slider-fill.webp",
+          "width": 152,
+          "height": 12,
+          "bytes": 1232,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "slider-thumb": {
+      "category": "controls",
+      "usage": "contain",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/controls/slider-thumb.webp",
+          "width": 72,
+          "height": 72,
+          "bytes": 4300,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/controls/slider-thumb.webp",
+          "width": 48,
+          "height": 48,
+          "bytes": 2418,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/controls/slider-thumb.webp",
+          "width": 29,
+          "height": 29,
+          "bytes": 1172,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "progress-track": {
+      "category": "controls",
+      "usage": "stretch-x",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/controls/progress-track.webp",
+          "width": 380,
+          "height": 22,
+          "bytes": 3974,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/controls/progress-track.webp",
+          "width": 255,
+          "height": 15,
+          "bytes": 1880,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/controls/progress-track.webp",
+          "width": 152,
+          "height": 12,
+          "bytes": 1306,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "progress-fill": {
+      "category": "controls",
+      "usage": "stretch-x",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/controls/progress-fill.webp",
+          "width": 380,
+          "height": 22,
+          "bytes": 3870,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/controls/progress-fill.webp",
+          "width": 255,
+          "height": 15,
+          "bytes": 2038,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/controls/progress-fill.webp",
+          "width": 152,
+          "height": 12,
+          "bytes": 1232,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "divider-crystal": {
+      "category": "decorations",
+      "usage": "stretch-x",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/decorations/divider-crystal.webp",
+          "width": 500,
+          "height": 24,
+          "bytes": 770,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/decorations/divider-crystal.webp",
+          "width": 335,
+          "height": 16,
+          "bytes": 640,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/decorations/divider-crystal.webp",
+          "width": 200,
+          "height": 12,
+          "bytes": 434,
+          "nineSlicePx": null
+        }
+      }
+    },
+    "divider-blossom": {
+      "category": "decorations",
+      "usage": "stretch-x",
+      "nineSliceHighPx": null,
+      "notes": "",
+      "files": {
+        "high": {
+          "path": "assets/ui/sakura-elegance/high/decorations/divider-blossom.webp",
+          "width": 500,
+          "height": 24,
+          "bytes": 770,
+          "nineSlicePx": null
+        },
+        "medium": {
+          "path": "assets/ui/sakura-elegance/medium/decorations/divider-blossom.webp",
+          "width": 335,
+          "height": 16,
+          "bytes": 640,
+          "nineSlicePx": null
+        },
+        "low": {
+          "path": "assets/ui/sakura-elegance/low/decorations/divider-blossom.webp",
+          "width": 200,
+          "height": 12,
+          "bytes": 434,
+          "nineSlicePx": null
+        }
+      }
+    }
+  }
 }
