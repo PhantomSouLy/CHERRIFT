@@ -114,3 +114,14 @@ test('all artwork quality tiers exist and no CSS room is drawn',()=>{
   assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');assert(css.includes(path.replace('assets/','')));
  }
 });
+
+ test('polish: rarity control stays native and the scrolling roster has its own stationary frame',()=>{
+ const f=fixture();try{
+  const select=f.root.querySelector('.sp-rarity-wrap > select.sp-rarity-select');assert(select);assert.equal(select.value,'all');
+  const frame=f.root.querySelector('.sp-list-frame'),list=f.root.querySelector('.skin-list-v093');assert(frame);assert.equal(frame.parentElement,f.root);assert(!list.contains(frame));assert.equal(frame.getAttribute('aria-hidden'),'true');
+  select.value='rare';select.dispatchEvent(new f.w.Event('change',{bubbles:true}));assert(f.root.querySelector('[data-v093-skin="cherry_default"]').hasAttribute('data-sp-filtered'));
+  f.w.CHERRIFT_DESKTOP_SKINS.sync();assert.equal(f.root.querySelectorAll('.sp-list-frame').length,1);assert.equal(f.root.querySelectorAll('.sp-roster-arrow').length,2);
+  f.root.classList.add('hidden');f.w.CHERRIFT_DESKTOP_SKINS.sync();assert(!f.root.querySelector('.sp-list-frame'));assert(!f.root.querySelector('.sp-rarity-wrap'));
+ }finally{f.close();}
+ const css=readFileSync(new URL('../assets/cherrift_desktop_skins.css',import.meta.url),'utf8');assert(css.includes('text-align-last:center!important'));assert(css.includes('contain:paint;clip-path:inset(0 round .65vw)'));assert(!css.includes('--sp-left:'));assert(!css.includes('--sp-right:'));
+});

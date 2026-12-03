@@ -31,7 +31,7 @@
     for(const item of qa('[data-sp-pick]',root))item.hidden=filter!=='all'&&item.dataset.rarity!==filter;
     updateArrows(root,q('.skin-list-v093',root));
   }
-  function selectFilter(root,value){filter=value;state.scroll=0;const list=q('.skin-list-v093',root);if(list)list.scrollTop=0;filterList(root);}
+  function selectFilter(root,value){filter=value;state.scroll=0;const list=q('.skin-list-v093',root);filterList(root);if(list)list.scrollTop=0;}
   function openList(root){
     const dialog=q('.sp-list-dialog',root);if(!dialog)return;
     const grid=q('.sp-dialog-grid',dialog);grid.replaceChildren();
@@ -76,7 +76,7 @@
       const scenery=make('div','sp-scene-image',scene);scenery.setAttribute('aria-hidden','true');
       const controls=make('div','sp-filter-controls',chrome);
       button(controls,'sp-pill sp-list-open','☷  Skin List','spList');
-      const select=make('select','sp-rarity-select',controls);select.setAttribute('aria-label','Rarity');
+      const rarityWrap=make('div','sp-rarity-wrap',controls);const select=make('select','sp-rarity-select',rarityWrap);select.setAttribute('aria-label','Rarity');
       const bar=make('div','sp-filter-bar',controls);
       const rarities=[...new Set((window.CHERRIFT_DATA?.skins||[]).map(rarityOf))].sort((a,b)=>(order.indexOf(a)<0?99:order.indexOf(a))-(order.indexOf(b)<0?99:order.indexOf(b)));
       for(const value of ['all',...rarities]){const name=value==='all'?'All':value[0].toUpperCase()+value.slice(1);const o=document.createElement('option');o.value=value;o.textContent=value==='all'?'Rarity: All':name;select.append(o);button(bar,'sp-pill',name,'spFilter',value);}
@@ -104,6 +104,7 @@
   function decorateList(root,skin){
     const list=q('.skin-list-v093',root);if(!list)return;
     const replaced=list!==state.list;
+    if(!q('.sp-list-frame',root)){const frame=make('div','sp-list-frame',root);frame.setAttribute('aria-hidden','true');}
     for(const button of qa('[data-v093-skin]',list)){
       const entry=window.CHERRIFT_DATA?.skins?.find(s=>s.id===button.dataset.v093Skin);if(!entry)continue;
       if(!button.hasAttribute('data-sp-card')){
@@ -120,6 +121,7 @@
     }
     if(!q('.sp-roster-arrow',root))for(const step of [-1,1]){const arrow=make('button',`sp-roster-arrow ${step<0?'sp-prev':'sp-next'}`,root);arrow.type='button';arrow.dataset.spStep=step;arrow.setAttribute('aria-label',step<0?copy('Előző skinek','Previous skins'):copy('Következő skinek','Next skins'));arrow.textContent=step<0?'‹':'›';}
     const counter=q('.sp-roster-count',root)||make('p','sp-roster-count',root);const buttons=qa('[data-v093-skin]',list);text(counter,`${buttons.findIndex(b=>b.dataset.v093Skin===skin.id)+1} / ${buttons.length} · ${copy('CHERRY GYŰJTEMÉNY','CHERRY COLLECTION')}`);
+    filterList(root);
     if(replaced){
       state.list=list;list.scrollTop=state.scroll;
       list.addEventListener('scroll',()=>{if(state.list===list){state.scroll=list.scrollTop;updateArrows(root,list);}},{passive:true});
@@ -132,10 +134,9 @@
     }
     const active=q('.active[data-v093-skin]',list);
     if(active && (state.selected!==skin.id || replaced)){
-      if(!active.hasAttribute('data-sp-filtered'))list.scrollTop=Math.max(0,active.offsetTop-list.offsetTop-(list.clientHeight-active.offsetHeight)/2);
+      if(!active.hasAttribute('data-sp-filtered')){const itemRect=active.getBoundingClientRect(),listRect=list.getBoundingClientRect();list.scrollTop=Math.max(0,list.scrollTop+itemRect.top-listRect.top-(list.clientHeight-itemRect.height)/2);}
     }
     if(state.focusKey){const target=q(`[data-v093-skin="${state.focusKey}"]`,list);target?.focus({preventScroll:true});state.focusKey=null;}
-    filterList(root);
   }
   function updateArrows(root,list){if(!list)return;const buttons=visibleButtons(root);const active=buttons.findIndex(b=>b.classList.contains('active'));for(const button of qa('[data-sp-step]',root))button.disabled=!buttons.length||(active>=0&&(Number(button.dataset.spStep)<0?active===0:active===buttons.length-1));}
   function hero(root,skin,changed){
