@@ -244,6 +244,8 @@ window.CHERRIFT_GEAR_REWORK = createGearProgression();
           // Identical text replacements do not require another decoration pass.
           if (document.documentElement.classList.contains('android-lobby-device')) {
             records = records.filter(record => {
+              if (record.type === 'attributes' && record.attributeName === 'class' &&
+                  record.oldValue !== null && record.oldValue === record.target.getAttribute('class')) return false;
               if (record.type !== 'childList' || record.addedNodes.length !== 1 || record.removedNodes.length !== 1) return true;
               const added = record.addedNodes[0], removed = record.removedNodes[0];
               return added.nodeType !== 3 || removed.nodeType !== 3 || added.data !== removed.data;
@@ -264,6 +266,12 @@ window.CHERRIFT_GEAR_REWORK = createGearProgression();
             if (batch.length) callback(batch, observer);
           });
         });
+      }
+      observe(target, options) {
+        if (options?.attributes && options.attributeFilter?.includes("class") && options.attributeOldValue !== true) {
+          options = {...options, attributeOldValue:true};
+        }
+        return super.observe(target, options);
       }
     };
     window.__CHERRIFT_MENU_OBSERVER_GUARD__ = true;
@@ -10731,9 +10739,10 @@ function drawStablePreview(canvas, timestamp) {
 function startStablePreviews() {
   if (runtime.previewRequest) return;
   const loop = timestamp => {
-    const canvases=qa("canvas.v060-stable-sprite"),visible=!document.hidden&&!document.body.classList.contains("is-playing")&&canvases.some(canvas=>canvas.offsetParent!==null);
-    runtime.previewRequest=window.setTimeout(()=>requestAnimationFrame(loop),visible?70:320);
-    if(visible)canvases.forEach(canvas => drawStablePreview(canvas, timestamp));
+    const inactive=document.hidden||document.body.classList.contains("is-playing");
+    const canvases=inactive?[]:qa("canvas.v060-stable-sprite").filter(canvas=>canvas.offsetParent!==null);
+    runtime.previewRequest=window.setTimeout(()=>requestAnimationFrame(loop),canvases.length?70:500);
+    canvases.forEach(canvas => drawStablePreview(canvas, timestamp));
   };
   runtime.previewRequest = requestAnimationFrame(loop);
 }
@@ -17858,7 +17867,9 @@ async function submitReport(type,button) {
 }
 
 function refreshAll() {
-  decorateArsenal();decorateSkillTree();decorateStatSummary();renderBagInventory();decorateShop();renderCollection();mountResourceBar();decorateSupport();patchVersion();
+  if (visible(id("arsenalV070"))) decorateArsenal();
+  if (visible(id("playerUpgrade"))) decorateSkillTree();
+  decorateStatSummary();renderBagInventory();decorateShop();renderCollection();mountResourceBar();decorateSupport();patchVersion();
 }
 function scheduleRefresh(){if(state.decorateQueued)return;state.decorateQueued=true;requestAnimationFrame(()=>{state.decorateQueued=false;refreshAll();});}
 function installObserver(){if(state.observer||!document.body)return;state.observer=new MutationObserver(scheduleRefresh);state.observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});}
@@ -22117,24 +22128,10 @@ function patchGearGenerator() {
   }
 }
 
-function ensureGearRarityFilters() {
-  const base = id("gearFiltersV0560");
-  if (!base || id("gearRarityFiltersV0931")) return;
-  const nav = document.createElement("nav");
-  nav.id = "gearRarityFiltersV0931";
-  nav.className = "gear-rarity-filters-v0931";
-  nav.innerHTML = `<small>${copy("RITKASÁG", "RARITY")}</small><button type="button" data-v0931-gear-rarity="all" class="active">${copy("Összes", "All")}</button><button type="button" data-v0931-gear-rarity="Common">Common</button><button type="button" data-v0931-gear-rarity="Rare">Rare</button><button type="button" data-v0931-gear-rarity="Epic">Epic</button><button type="button" data-v0931-gear-rarity="Legendary">Legendary</button>`;
-  base.insertAdjacentElement("afterend", nav);
-}
-
-function applyGearRarityFilter() {
-  ensureGearRarityFilters();
-  qa("[data-v0931-gear-rarity]").forEach(button => button.classList.toggle("active", button.dataset.v0931GearRarity === runtime.gearRarity));
-  qa("#gearInventoryGridV0560 .gear-item-v0560").forEach(card => {
-    const visible = runtime.gearRarity === "all" || card.classList.contains(`rarity-${runtime.gearRarity.toLowerCase()}`);
-    card.classList.toggle("rarity-hidden-v0931", !visible);
-  });
-}
+// v0.9.3.2 supersedes the v0.9.3.1 rarity controls. Do not recreate
+// a node that the newer decorator removes: that caused a perpetual observer loop.
+function ensureGearRarityFilters() {}
+function applyGearRarityFilter() {}
 
 function arsenalCost(state) {
   return window.CHERRIFT_BALANCE?.arsenalCost?.(count(state?.level) + 1) || {target:count(state?.level)+1,coins:100,scrap:2,copper:0,silver:0};
@@ -23364,12 +23361,10 @@ function shortenEconomyText() {
  * Lifecycle, events and observer
  * ---------------------------------------------------------------------- */
 function refreshAll() {
-  removeWrongRarityFilter();
-  ensureRareSelectionButton();
-  cleanBagLayout();
-  decorateGearUi();
-  ensureMobileHomePolish();
-  shortenEconomyText();
+  const shown = key => { const panel = id(key); return panel && !panel.hidden && !panel.classList.contains("hidden"); };
+  if (shown("gear") || shown("gearModalV0560")) decorateGearUi();
+  if (shown("chests")) { cleanBagLayout(); shortenEconomyText(); }
+  if (shown("menu")) ensureMobileHomePolish();
 }
 function observeRuntime() {
   if (!runtime.observer || !document.body) return;
@@ -26505,12 +26500,12 @@ function addInteractionFeedback() {
 }
 
 function polishDynamicUi() {
-  polishMobileDrawer();
-  polishArsenal();
-  polishGear();
-  polishGearInventory();
-  polishProfilePanel();
-  polishSkinSelector();
+  const shown = key => { const panel = document.getElementById(key); return panel && !panel.hidden && !panel.classList.contains("hidden"); };
+  if (shown("mobileMenuV082")) polishMobileDrawer();
+  if (shown("arsenalV070")) polishArsenal();
+  if (shown("gear")) { polishGear(); polishGearInventory(); }
+  if (shown("profile") || shown("profileV082") || shown("profileBugfixV0941")) polishProfilePanel();
+  if (shown("skins")) polishSkinSelector();
   removeHeaderExplanations();
   ensurePerformanceSetting();
   detectEconomyRoute();
