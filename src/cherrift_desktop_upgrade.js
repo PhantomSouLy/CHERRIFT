@@ -78,7 +78,7 @@
       if(window.ResizeObserver){treeObserver=new ResizeObserver(()=>drawLinks(track));treeObserver.observe(track);}
     }
     const scroll=q('.cc-scroll',map),track=q('.cc-track',map),container=q('.cc-nodes',map);
-    const signature=JSON.stringify([state.nodes,copy('hu','en')]);if(state.graph===signature)return;
+    const signature=JSON.stringify([state.nodes,Number(window.UI?.save?.account?.level)||1,copy('hu','en')]);if(state.graph===signature)return;
     const first=!state.graph,oldBottom=scroll.scrollHeight-scroll.clientHeight-scroll.scrollTop,focused=q('.cc-nodes :focus',map)?.dataset.ccSelect;
     state.graph=signature;container.replaceChildren();
     const levels=new Map();
@@ -121,12 +121,12 @@
   }
   function detail(root){
     const node=state.nodes.find(n=>n.id===state.selected);if(!node)return;
-    let panel=q('.cc-detail',root);if(!panel){panel=make('aside','cc-detail',root);panel.setAttribute('aria-live','polite');panel.innerHTML='<div class="cc-account"><div><small></small><b></b></div><div><small></small><b></b></div></div><div class="cc-selected-icon"><img alt=""></div><p class="cc-category"></p><h2></h2><div class="cc-ranks"></div><p class="cc-description"></p><div class="cc-values"><div><small></small><b></b></div><div><small></small><b></b></div></div><section class="cc-requirements"><h3></h3><p class="cc-cost"></p><p class="cc-level"></p><p class="cc-prereq"></p></section><button type="button" class="cc-upgrade" data-cc-upgrade></button><p class="cc-status"></p><div class="cc-tools"><button type="button" data-cc-resonance></button></div>';}
+    let panel=q('.cc-detail',root);if(!panel){panel=make('aside','cc-detail',root);panel.setAttribute('aria-live','polite');panel.innerHTML='<div class="cc-account"><div><small></small><b></b></div><div><small></small><b></b></div></div><div class="cc-selected-icon"><img alt=""></div><p class="cc-category"></p><h2></h2><p class="cc-rank-text"></p><div class="cc-ranks"></div><p class="cc-description"></p><div class="cc-values"><div><small></small><b></b></div><div><small></small><b></b></div></div><section class="cc-requirements"><h3></h3><p class="cc-cost"></p><p class="cc-level"></p><p class="cc-prereq"></p></section><button type="button" class="cc-upgrade" data-cc-upgrade></button><p class="cc-status"></p><div class="cc-tools"><button type="button" data-cc-resonance></button></div>';}
     const points=Number(window.UI?.save?.account?.skillPoints)||0,level=Number(window.UI?.save?.account?.level)||1;
     const accounts=qa('.cc-account>div',panel);text(q('small',accounts[0]),copy('JÁTÉKOSSZINT','PLAYER LEVEL'));text(q('b',accounts[0]),level);text(q('small',accounts[1]),copy('KÉPESSÉGPONT','SKILL POINTS'));text(q('b',accounts[1]),points);
     const iconBox=q('.cc-selected-icon',panel);if(iconBox.dataset.icon!==node.icon+'|'+node.glyph){iconBox.dataset.icon=node.icon+'|'+node.glyph;iconBox.replaceChildren();if(node.icon){const img=document.createElement('img');img.src=node.icon;img.alt='';iconBox.append(img);}else iconBox.textContent=node.glyph;}
     text(q('.cc-category',panel),state.branches.find(b=>b.id===node.branch)?.name||'');text(q('h2',panel),node.name);text(q('.cc-description',panel),node.desc);
-    const pips=q('.cc-ranks',panel),rankKey=`${node.rank}/${node.max}`;if(pips.dataset.rank!==rankKey){pips.replaceChildren();for(let i=0;i<node.max;i++){const p=document.createElement('i');p.className=i<node.rank?'filled':'';pips.append(p);}pips.dataset.rank=rankKey;}pips.setAttribute('aria-label',rankKey);
+    const pips=q('.cc-ranks',panel),rankKey=`${node.rank}/${node.max}`;text(q('.cc-rank-text',panel),copy('Jelenlegi rang: ','Current Rank: ')+rankKey);if(pips.dataset.rank!==rankKey){pips.replaceChildren();for(let i=0;i<node.max;i++){const p=document.createElement('i');p.className=i<node.rank?'filled':'';pips.append(p);}pips.dataset.rank=rankKey;}pips.setAttribute('aria-label',rankKey);
     const values=qa('.cc-values>div',panel);text(q('small',values[0]),copy('JELENLEGI','CURRENT'));text(q('b',values[0]),node.current);text(q('small',values[1]),copy('KÖVETKEZŐ','NEXT'));text(q('b',values[1]),node.next);
     text(q('.cc-requirements h3',panel),copy('KÖVETELMÉNYEK','REQUIREMENTS'));text(q('.cc-cost',panel),copy('Költség: 1 képességpont','Cost: 1 skill point'));text(q('.cc-level',panel),`${copy('Szükséges játékosszint','Required player level')}: ${Math.max(1,node.unlock)}`);
     const list=state.nodes.filter(n=>n.branch===node.branch),previous=node.branch==='unique'?null:list[node.index-1];text(q('.cc-prereq',panel),previous?`${copy('Előfeltétel','Prerequisite')}: ${previous.name} ${previous.max}/${previous.max}`:copy('Az ág kezdő fejlesztése.','First upgrade in this branch.'));
@@ -153,7 +153,7 @@
   function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;
     // Android has its own presentation; no PC-only DOM observer on phones.
     if (document.documentElement.classList.contains('android-lobby-device')) return;
-    if(state.started)return;const app=q('#app');if(!app)return;state.started=true;new MutationObserver(records=>{const root=q('#playerUpgrade');if(!state.reading&&records.some(r=>!r.target.closest?.('[data-cc-owned]')&&(r.target===root||r.target===app||(state.active&&root?.contains(r.target)))))schedule();}).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});sync();}
+    if(state.started)return;const app=q('#app');if(!app)return;state.started=true;new MutationObserver(records=>{const root=q('#playerUpgrade');if(!state.reading&&records.some(r=>!r.target.closest?.('[data-cc-owned]')&&(r.target===root||r.target===app||(visible(root)&&root?.contains(r.target)))))schedule();}).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});sync();}
   document.addEventListener('click',event=>{
     if(!state.active||!desktop()||state.reading)return;const b=event.target.closest('button');if(!b)return;
     if(b.dataset.ccSelect){state.selected=b.dataset.ccSelect;sync();}

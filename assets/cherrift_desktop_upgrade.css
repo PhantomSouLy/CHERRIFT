@@ -53,6 +53,7 @@ html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-selecte
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-selected-icon img{width:80%;height:80%;object-fit:contain}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-detail h2{text-align:center;font:500 clamp(17px,1.8vw,34px)/1.15 Georgia,serif}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-category{text-align:center;color:#e5b7d8;font-size:.85em}
+html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-rank-text{text-align:center;color:#ffe5f5;font-size:.95em}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-ranks{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;padding:.4vh}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-ranks i{width:7px;height:7px;transform:rotate(45deg);border:1px solid #ddb5d6;background:#39253e}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-ranks i.filled{background:#fbb0df}
@@ -78,6 +79,7 @@ html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-back{po
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade button:focus-visible{outline:2px solid #ffe4f7!important;outline-offset:-2px}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade button:not(:disabled):hover{filter:brightness(1.13)}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-node.locked:hover{filter:grayscale(1) brightness(1.15)}
+@supports selector(::-webkit-scrollbar){html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade :is(.cc-scroll,.cc-sidebar,.cc-detail,.cc-bonuses){scrollbar-width:auto;scrollbar-color:auto}}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade :is(.cc-scroll,.cc-sidebar,.cc-detail,.cc-bonuses)::-webkit-scrollbar{width:8px;display:block}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade :is(.cc-scroll,.cc-sidebar,.cc-detail,.cc-bonuses)::-webkit-scrollbar-track{background:var(--pu-track) center/100% 100% no-repeat}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade :is(.cc-scroll,.cc-sidebar,.cc-detail,.cc-bonuses)::-webkit-scrollbar-thumb{background:var(--pu-thumb) center/100% 100% no-repeat;min-height:24px}
