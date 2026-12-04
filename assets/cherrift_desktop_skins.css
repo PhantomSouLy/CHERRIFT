@@ -56,6 +56,8 @@ body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="low"]{--sp-room-a
  body.sakura-skins #skins .sp-card-label{position:absolute;inset:11% 13% 10% 33%;display:flex;flex-direction:column;justify-content:center;text-align:left;gap:.3vh;min-width:0;color:#ffedf8;pointer-events:none!important}
  body.sakura-skins #skins .sp-card-label b{font:500 clamp(11px,1.25vw,24px)/1.12 var(--sp-font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  body.sakura-skins #skins .sp-card-label small{align-self:flex-start;border:1px solid #d5a0c666;border-radius:999px;padding:.2em .7em;background:#1f142b99;font:clamp(8px,.75vw,14px)/1 var(--sp-font);color:#e8cde4}
+ body.sakura-skins #skins .rarity-common .sp-card-label small{color:#83e39b;border-color:#83e39b}
+ body.sakura-skins #skins .rarity-uncommon .sp-card-label small{color:#d7d7da;border-color:#d7d7da}
  body.sakura-skins #skins .rarity-rare .sp-card-label small{color:#abd7ff;border-color:#94baff}body.sakura-skins #skins .rarity-epic .sp-card-label small{color:#e9a5ff;border-color:#d58cff}body.sakura-skins #skins .rarity-legendary .sp-card-label small{color:#ffd69b;border-color:#ffbf78}
  body.sakura-skins #skins .skin-equipped-v093,body.sakura-skins #skins .skin-lock-v093{position:absolute!important;inset:30% 5% auto auto!important;max-width:10%!important;width:2vw!important;height:auto!important;min-height:0!important;background:none!important;color:#fff!important;font-size:clamp(9px,.8vw,15px)!important;overflow:hidden;text-overflow:ellipsis}
  body.sakura-skins #skins .skin-equipped-v093{font-size:0!important}body.sakura-skins #skins .skin-equipped-v093::after{content:'✓';font-size:clamp(14px,1.5vw,27px);color:#ffdcf4}

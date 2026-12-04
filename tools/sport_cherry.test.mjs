@@ -35,8 +35,8 @@ test('moving cast fires once at its event, keeps travel facing and keeps an inde
  const elapsed=p.sportAttack.elapsed;p.moving=false;game.drawPlayer(ctx,p);assert.equal(p.sportAttack.elapsed,elapsed);assert.equal(calls.at(-1)[1],2*192);assert.match(calls.at(-1)[0].key,/attack_up_right$/);
  game.autoFire();game.update(.1);assert.equal(game.bullets.length,1);assert.equal(game.bullets[0].style,'sport_bloom_v1');assert.equal(game.bullets[0].dmg,20);assert.equal(game.bullets[0].r,8);
 });
-test('real Common Shield heals 10%, caps HP, grants 2s shield, keeps cooldown, cancels pending shot and does not dash',()=>{
- const {game}=fixture(),p=game.player;game.autoFire();p.sportFacing='up_left';game.skill();assert.equal(p.hp,50);assert.equal(p.commonShieldTimer,2);assert.equal(p.invuln,2);assert.equal(p.skillTimer,8);assert.equal(p.skillDir,'up_left');assert.equal(p.sportAttack,null);assert.equal(p.dashTimer,undefined);game.update(.2);assert.equal(game.bullets.length,0);game.skill();assert.equal(p.hp,50);
+test('real Common Shield heals 5%, caps HP, grants 2s shield, keeps cooldown, cancels pending shot and does not dash',()=>{
+ const {game}=fixture(),p=game.player;game.autoFire();p.sportFacing='up_left';game.skill();assert.equal(p.hp,45);assert.equal(p.commonShieldTimer,2);assert.equal(p.invuln,2);assert.equal(p.skillTimer,8);assert.equal(p.skillDir,'up_left');assert.equal(p.sportAttack,null);assert.equal(p.dashTimer,undefined);game.update(.2);assert.equal(game.bullets.length,0);game.skill();assert.equal(p.hp,45);
  const b=fixture().game;b.player.hp=98;b.skill();assert.equal(b.player.hp,100);
 });
 test('walking phase follows actual travel, remains stable at walls and cast switches, pauses safely',()=>{

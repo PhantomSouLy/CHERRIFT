@@ -112,7 +112,7 @@
   config.attackMovementMode = "mobile";
   config.attackMoveSpeedMultiplier = 1;
   config.skillType = "dash";
-  // Preserve dash travel, damage and cooldown; only the sprite cast lasts 6/14s.
+  // Preserve dash travel and cooldown; only the sprite cast lasts 6/14s.
 
   function direction(x, y, fallback = "down") {
     if (Math.hypot(x, y) < .04) return fallback;

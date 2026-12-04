@@ -2775,11 +2775,11 @@
     {
       "id": "cherry_default",
       "name": "Base Cherry",
-      "rarity": "Common",
+      "rarity": "Uncommon",
       "emoji": "🐰",
-      "weapon": "Pink Bloom Orb",
-      "skill": "Bloom Dash",
-      "desc": "Az alap Cherry skin. Ranged Bloom Orb támadás és gyors Bloom Dash skill.",
+      "weapon": "Magic Shot",
+      "skill": "Dash",
+      "desc": "The original ranged Cherry.",
       "stats": {
         "damage": 0,
         "speed": 0
@@ -2791,14 +2791,17 @@
       "splash": "assets/ui/skins/cherry_ui_skins/optimized/base_cherry_1.webp",
       "icon": "assets/ui/skins/cherry_ui_skins/optimized/base_cherry_icon_1.webp",
       "archetype": "offensive",
-      "passive": "+2% ATK Bonus",
+      "passive": "—",
       "nameKey": "skins.cherry_default.name",
       "descriptionKey": "skins.cherry_default.desc",
       "passiveKey": "skins.cherry_default.passive",
       "skillNameKey": "skins.cherry_default.skill",
       "skillDescriptionKey": "skins.cherry_default.skillDesc",
       "skillIcon": "assets/ui/skill_icons/cherry_default_skill_icon.png",
-      "elementalAffinity": "cute"
+      "elementalAffinity": "cute",
+      "cutout": "assets/ui/skins/cherry_ui_skins/optimized/base_cherry_transp_1.webp",
+      "thumbnail": "assets/ui/skins/cherry_ui_skins/optimized/base_cherry_thumb_1.webp",
+      "skillDesc": "Dash forward with brief invulnerability and no damage."
     },
     {
       "id": "fairy_cherry",
@@ -2807,7 +2810,7 @@
       "emoji": "🧚‍♀️",
       "weapon": "Fairy Bloom Orb",
       "skill": "Magic Burst",
-      "desc": "Tündér Cherry skin.",
+      "desc": "A nimble magical Cherry.",
       "stats": {
         "damage": 2,
         "speed": 8
@@ -2824,7 +2827,11 @@
       "skillNameKey": "skins.fairy_cherry.skill",
       "skillDescriptionKey": "skins.fairy_cherry.skillDesc",
       "skillIcon": "assets/ui/skill_icons/fairy_cherry_skill_icon.png",
-      "elementalAffinity": "windborne"
+      "elementalAffinity": "windborne",
+      "cutout": "assets/ui/skins/cherry_ui_skins/optimized/fairy_cherry_transp_1.webp",
+      "thumbnail": "assets/ui/skins/cherry_ui_skins/optimized/fairy_cherry_thumb_1.webp",
+      "passive": "+5% Movement Speed",
+      "skillDesc": "Deals 250% ATK in an area and stuns for 1.5s."
     },
     {
       "id": "beastclaw_cherry",
@@ -2833,7 +2840,7 @@
       "emoji": "🐺",
       "weapon": "Beast Claws",
       "skill": "Savage Rend",
-      "desc": "Közelharci karmolás és Savage Rend skill.",
+      "desc": "A close-range claw fighter.",
       "stats": {
         "damage": 4,
         "speed": 3
@@ -2850,17 +2857,21 @@
       "skillNameKey": "skins.beastclaw_cherry.skill",
       "skillDescriptionKey": "skins.beastclaw_cherry.skillDesc",
       "skillIcon": "assets/ui/skill_icons/beastclaw_cherry_skill_icon.png",
-      "elementalAffinity": "stoneveil"
+      "elementalAffinity": "stoneveil",
+      "cutout": "assets/ui/skins/cherry_ui_skins/optimized/beastclaw_cherry_transp_1.webp",
+      "thumbnail": "assets/ui/skins/cherry_ui_skins/optimized/beastclaw_cherry_thumb_1.webp",
+      "passive": "+4% base ATK · +4% Movement Speed",
+      "skillDesc": "Dash forward with a wide claw strike that deals 300% ATK."
     },
     {
       "id": "ninja_cherry",
       "name": "Ninja Cherry",
       "rarity": "Epic",
       "emoji": "🥷",
-      "weapon": "Twin Shuriken",
-      "skill": "Shuriken Shots",
-      "passive": "5% Poison Damage",
-      "desc": "Két shurikent dobó ranged skin. A skill 360°-ban shurikeneket lő ki és ideiglenesen megnöveli a movement speedet.",
+      "weapon": "Twin Shuriken / Katana",
+      "skill": "Shuriken Shots / Katana Spin",
+      "passive": "Hits poison for 2% of the target’s Max HP over 10s. New hits refresh the duration.",
+      "desc": "A fast mobile shuriken fighter.",
       "stats": {
         "damage": 3,
         "speed": 8
@@ -2877,7 +2888,10 @@
       "skillNameKey": "skins.ninja_cherry.skill",
       "skillDescriptionKey": "skins.ninja_cherry.skillDesc",
       "skillIcon": "assets/ui/skill_icons/ninja_cherry_skill_icon.png",
-      "elementalAffinity": "windborne"
+      "elementalAffinity": "abyssal",
+      "cutout": "assets/ui/skins/cherry_ui_skins/optimized/ninja_cherry_transp_1.webp",
+      "thumbnail": "assets/ui/skins/cherry_ui_skins/optimized/ninja_cherry_thumb_1.webp",
+      "skillDesc": "At range, throws 12 shuriken in a circle for 90% ATK each. In melee, the spinning katana deals 150% ATK in an area. Both grant +35% movement speed for 3s. Weapons switch automatically by distance."
     },
     {
       "id": "succubus_cherry",
@@ -2886,8 +2900,8 @@
       "emoji": "😈",
       "weapon": "Crimson Claws",
       "skill": "Soul Drain",
-      "passive": "5% HP Drain",
-      "desc": "Vörös karmolásokkal támad. A Soul Drain célkövető lelkekkel sebez, gyógyít, teljes HP-n pedig shieldet készít.",
+      "passive": "+5% HP Drain · +10% ATK. Close-range claws gain +10% Attack Speed after 3s stationary. Moving removes the bonus.",
+      "desc": "A life-draining ranged Cherry.",
       "stats": {
         "damage": 5,
         "speed": 2
@@ -2904,7 +2918,10 @@
       "skillNameKey": "skins.succubus_cherry.skill",
       "skillDescriptionKey": "skins.succubus_cherry.skillDesc",
       "skillIcon": "assets/ui/skill_icons/succubus_cherry_skill_icon.png",
-      "elementalAffinity": "abyssal"
+      "elementalAffinity": "abyssal",
+      "cutout": "assets/ui/skins/cherry_ui_skins/optimized/succubus_cherry_transp_1.webp",
+      "thumbnail": "assets/ui/skins/cherry_ui_skins/optimized/succubus_cherry_thumb_1.webp",
+      "skillDesc": "Releases 6–10 homing souls for 40% ATK each. Heals for 5% of the damage, with overheal forming a shield up to 15% Max HP. Cherry claws at close range while stationary and fires magic claws at range or while moving."
     },
     {
       "id": "warrior_cherry",
@@ -2915,8 +2932,8 @@
       "emoji": "⚔️",
       "weapon": "Warrior Sword",
       "skill": "Whirlwind",
-      "passive": "+5% HP Bonus",
-      "desc": "Közelharci kardforgató Cherry. A Whirlwind körbeforduló területi kardcsapásokkal sebzi a körülötte lévő ellenfeleket.",
+      "passive": "+5% Max HP",
+      "desc": "A durable close-range sword fighter.",
       "stats": {
         "damage": 4,
         "speed": 0
@@ -2931,7 +2948,10 @@
       "skillNameKey": "skins.warrior_cherry.skill",
       "skillDescriptionKey": "skins.warrior_cherry.skillDesc",
       "skillIcon": "assets/ui/skill_icons/warrior_cherry_skill_icon.png",
-      "elementalAffinity": "stoneveil"
+      "elementalAffinity": "stoneveil",
+      "cutout": "assets/ui/skins/cherry_ui_skins/optimized/warrior_cherry_transp_1.webp",
+      "thumbnail": "assets/ui/skins/cherry_ui_skins/optimized/warrior_cherry_thumb_1.webp",
+      "skillDesc": "A spinning sword attack that hits three times for 70% ATK each."
     },
     {
       "id": "wuxia_sakura_cherry",
@@ -2940,9 +2960,9 @@
       "emoji": "🌸",
       "weapon": "Twin Sakura Jian",
       "skill": "Blossom Spin",
-      "passive": "Every 10 kills: -30% remaining Skill CD",
-      "uniquePassive": "+5% Movement Speed · +5% Attack Speed · Sakura petal trail",
-      "desc": "Legendary dual-sword melee skin. Every 10 defeated enemies reduces the remaining Blossom Spin cooldown by 30%. Sakura Dance Cherry moves 5% faster, attacks 5% faster, and leaves small fading sakura petals while walking. Blossom Spin cuts a medium area and grants a 2% movement-speed burst that fades to zero over one second.",
+      "passive": "+8% Movement Speed · +8% Attack Speed. Every 10th kill reduces remaining skill cooldown by 15%. +5 Movement Speed after 3s of continuous movement.",
+      "uniquePassive": "+8% Movement Speed · +8% Attack Speed · +5 Movement Speed after moving for 3s",
+      "desc": "A swift dual-sword fighter.",
       "stats": {
         "damage": 0,
         "speed": 0
@@ -2959,7 +2979,10 @@
       "skillNameKey": "skins.wuxia_sakura_cherry.skill",
       "skillDescriptionKey": "skins.wuxia_sakura_cherry.skillDesc",
       "skillIcon": "assets/ui/skill_icons/wuxia_sakura_cherry_skill_icon.png",
-      "elementalAffinity": "celestial"
+      "elementalAffinity": "celestial",
+      "cutout": "assets/ui/skins/cherry_ui_skins/optimized/sakura_dancer_cherry_transp_1.webp",
+      "thumbnail": "assets/ui/skins/cherry_ui_skins/optimized/sakura_dancer_cherry_thumb_1.webp",
+      "skillDesc": "A twin-sword spin for 310% ATK area damage with a brief, decaying +2% movement bonus. Cherry leaves Sakura petals as she moves."
     },
     {
       "id": "mage_cherry",
@@ -2968,8 +2991,8 @@
       "emoji": "🔮",
       "weapon": "Bloom Staff",
       "skill": "Magical Shot",
-      "passive": "+5% HP recovery",
-      "desc": "A staff-wielding ranged Cherry. Magical Shot releases five homing magic orbs; all five focus the same target when only one enemy is present.",
+      "passive": "Regenerates 1% Max HP per second",
+      "desc": "A staff-wielding ranged caster.",
       "stats": {
         "damage": 2,
         "speed": 0
@@ -2978,7 +3001,7 @@
         "#ff9fd6",
         "#4c245f"
       ],
-      "icon": "assets/ui/skin_thumbs/mage_cherry.webp",
+      "icon": "assets/ui/skins/cherry_ui_skins/optimized/mage_cherry_icon_1.webp",
       "splash": "assets/ui/skins/cherry_ui_skins/optimized/mage_cherry_1.webp",
       "nameKey": "skins.mage_cherry.name",
       "descriptionKey": "skins.mage_cherry.desc",
@@ -2986,7 +3009,10 @@
       "skillNameKey": "skins.mage_cherry.skill",
       "skillDescriptionKey": "skins.mage_cherry.skillDesc",
       "skillIcon": "assets/ui/skill_icons/mage_cherry_skill_icon.png",
-      "elementalAffinity": "blaze"
+      "elementalAffinity": "blaze",
+      "cutout": "assets/ui/skins/cherry_ui_skins/optimized/mage_cherry_transp_1.webp",
+      "thumbnail": "assets/ui/skins/cherry_ui_skins/optimized/mage_cherry_thumb_1.webp",
+      "skillDesc": "Five homing orbs for 40% ATK each. All five track the same enemy when there is only one."
     },
     {
       "id": "archer_cherry",
@@ -2995,8 +3021,8 @@
       "emoji": "🏹",
       "weapon": "Bloom Bow",
       "skill": "Four Arrow Shot",
-      "passive": "+10% critical chance",
-      "desc": "A mobile ranged Cherry. Her skill fires four arrows in a wide cone while her raised bow stays clear during movement.",
+      "passive": "+5% Critical Chance · +5% Attack Speed",
+      "desc": "A mobile ranged bow user.",
       "stats": {
         "damage": 2,
         "speed": 4
@@ -3013,22 +3039,25 @@
       "skillNameKey": "skins.archer_cherry.skill",
       "skillDescriptionKey": "skins.archer_cherry.skillDesc",
       "skillIcon": "assets/ui/skill_icons/archer_cherry_skill_icon.png",
-      "elementalAffinity": "windborne"
+      "elementalAffinity": "windborne",
+      "cutout": "assets/ui/skins/cherry_ui_skins/optimized/archer_cherry_transp_1.webp",
+      "thumbnail": "assets/ui/skins/cherry_ui_skins/optimized/archer_cherry_thumb_1.webp",
+      "skillDesc": "Four arrows fired in a fan for 150% ATK each."
     },
     {
       "id": "cake_deliver_cherry",
-      "name": "Cake Deliver Cherry",
+      "name": "Cake Delivery Cherry",
       "rarity": "Common",
       "archetype": "hybrid",
       "emoji": "🐰",
-      "weapon": "Pink Bloom Orb",
+      "weapon": "Magic Shot (Red)",
       "skill": "Pink Burst",
-      "passive": "+1% ATK · +1% HP",
+      "passive": "+1% ATK · +1% Max HP",
       "passiveHu": "+1% ATK · +1% HP",
       "passiveEn": "+1% ATK · +1% HP",
-      "skillHu": "Pink Burst · sebzés, hátralökés, +5% mozgás 1 mp-ig",
-      "skillEn": "Pink Burst · damage, knockback, +5% movement for 1s",
-      "desc": "Pink Burst · damage, knockback, +5% movement for 1s",
+      "skillHu": "Pink Burst · 150% ATK területi sebzés, hátralökés, +5% mozgás 1 mp-ig",
+      "skillEn": "Pink Burst · 150% ATK area damage, knockback, +5% movement for 1s",
+      "desc": "A hybrid Common Cherry.",
       "stats": {
         "damage": 0,
         "speed": 0
@@ -3045,7 +3074,8 @@
       "skillNameKey": "skins.cake_deliver_cherry.skill",
       "skillDescriptionKey": "skins.cake_deliver_cherry.skillDesc",
       "skillIcon": "assets/ui/skill_icons/cake_delivery_cherry_skill_icon.png",
-      "elementalAffinity": "blaze"
+      "elementalAffinity": "blaze",
+      "skillDesc": "Deals 150% ATK in an area, knocks enemies back and grants +5% movement speed for 1s."
     },
     {
       "id": "kimono_cherry",
@@ -3053,14 +3083,14 @@
       "rarity": "Common",
       "archetype": "support",
       "emoji": "🐰",
-      "weapon": "Pink Bloom Orb",
+      "weapon": "Magic Shot (Green)",
       "skill": "Healing",
       "passive": "+1% Movement Speed · +1% HP Recovery",
       "passiveHu": "+1% mozgási sebesség · +1% HP regeneráció",
       "passiveEn": "+1% Movement Speed · +1% HP Recovery",
-      "skillHu": "Healing · 40% HP és +5% mozgás 2 mp-ig",
-      "skillEn": "Healing · restore 40% HP and +5% movement for 2s",
-      "desc": "Healing · restore 40% HP and +5% movement for 2s",
+      "skillHu": "Healing · 25% HP és +5% mozgás 2 mp-ig",
+      "skillEn": "Healing · restore 25% HP and +5% movement for 2s",
+      "desc": "A support Common Cherry.",
       "stats": {
         "damage": 0,
         "speed": 0
@@ -3077,7 +3107,8 @@
       "skillNameKey": "skins.kimono_cherry.skill",
       "skillDescriptionKey": "skins.kimono_cherry.skillDesc",
       "skillIcon": "assets/ui/skill_icons/kimono_cherry_skill_icon.png",
-      "elementalAffinity": "tidecall"
+      "elementalAffinity": "tidecall",
+      "skillDesc": "Restores 25% Max HP and grants +5% movement speed for 2s."
     },
     {
       "id": "pajama_cherry",
@@ -3085,14 +3116,14 @@
       "rarity": "Common",
       "archetype": "defensive",
       "emoji": "🐰",
-      "weapon": "Pink Bloom Orb",
+      "weapon": "Magic Shot (Blue)",
       "skill": "Shield",
-      "passive": "+2% HP Bonus",
+      "passive": "+2% Max HP",
       "passiveHu": "+2% HP bónusz",
       "passiveEn": "+2% HP Bonus",
-      "skillHu": "Shield · 2 mp védelem és 10% HP gyógyítás",
-      "skillEn": "Shield · block damage for 2s and restore 10% HP",
-      "desc": "Shield · block damage for 2s and restore 10% HP",
+      "skillHu": "Shield · 2 mp védelem és 5% HP gyógyítás",
+      "skillEn": "Shield · block damage for 2s and restore 5% HP",
+      "desc": "A defensive Common Cherry.",
       "stats": {
         "damage": 0,
         "speed": 0
@@ -3109,7 +3140,8 @@
       "skillNameKey": "skins.pajama_cherry.skill",
       "skillDescriptionKey": "skins.pajama_cherry.skillDesc",
       "skillIcon": "assets/ui/skill_icons/pajama_cherry_skill_icon.png",
-      "elementalAffinity": "tidecall"
+      "elementalAffinity": "tidecall",
+      "skillDesc": "Grants full protection for 2s and restores 5% Max HP."
     },
     {
       "id": "school_uniform_cherry",
@@ -3117,14 +3149,14 @@
       "rarity": "Common",
       "archetype": "hybrid",
       "emoji": "🐰",
-      "weapon": "Pink Bloom Orb",
+      "weapon": "Magic Shot (Red)",
       "skill": "Pink Burst",
-      "passive": "+1% ATK · +1% HP",
+      "passive": "+1% ATK · +1% Max HP",
       "passiveHu": "+1% ATK · +1% HP",
       "passiveEn": "+1% ATK · +1% HP",
-      "skillHu": "Pink Burst · sebzés, hátralökés, +5% mozgás 1 mp-ig",
-      "skillEn": "Pink Burst · damage, knockback, +5% movement for 1s",
-      "desc": "Pink Burst · damage, knockback, +5% movement for 1s",
+      "skillHu": "Pink Burst · 150% ATK területi sebzés, hátralökés, +5% mozgás 1 mp-ig",
+      "skillEn": "Pink Burst · 150% ATK area damage, knockback, +5% movement for 1s",
+      "desc": "An offensive Common Cherry.",
       "stats": {
         "damage": 0,
         "speed": 0
@@ -3141,7 +3173,8 @@
       "skillNameKey": "skins.school_uniform_cherry.skill",
       "skillDescriptionKey": "skins.school_uniform_cherry.skillDesc",
       "skillIcon": "assets/ui/skill_icons/school_uniform_cherry_skill_icon.png",
-      "elementalAffinity": "blaze"
+      "elementalAffinity": "blaze",
+      "skillDesc": "Deals 150% ATK in an area, knocks enemies back and grants +5% movement speed for 1s."
     },
     {
       "id": "sport_cherry",
@@ -3149,14 +3182,14 @@
       "rarity": "Common",
       "archetype": "defensive",
       "emoji": "🐰",
-      "weapon": "Pink Bloom Orb",
+      "weapon": "Magic Shot (Blue)",
       "skill": "Shield",
-      "passive": "+2% HP Bonus",
+      "passive": "+2% Max HP",
       "passiveHu": "+2% HP bónusz",
       "passiveEn": "+2% HP Bonus",
-      "skillHu": "Shield · 2 mp védelem és 10% HP gyógyítás",
-      "skillEn": "Shield · block damage for 2s and restore 10% HP",
-      "desc": "Shield · block damage for 2s and restore 10% HP",
+      "skillHu": "Shield · 2 mp védelem és 5% HP gyógyítás",
+      "skillEn": "Shield · block damage for 2s and restore 5% HP",
+      "desc": "An offensive Common Cherry.",
       "stats": {
         "damage": 0,
         "speed": 0
@@ -3173,19 +3206,20 @@
       "skillNameKey": "skins.sport_cherry.skill",
       "skillDescriptionKey": "skins.sport_cherry.skillDesc",
       "skillIcon": "assets/ui/skill_icons/sport_cherry_skill_icon.png",
-      "elementalAffinity": "stoneveil"
+      "elementalAffinity": "stoneveil",
+      "skillDesc": "Grants full protection for 2s and restores 5% Max HP."
     },
     {
       "id": "gunner_cherry",
       "name": "Gunner Cherry",
-      "rarity": "Rare",
+      "rarity": "Epic",
       "emoji": "🔫",
       "archetype": "offensive",
-      "weapon": "Twin Cherry Pistols",
+      "weapon": "Twin Pistols",
       "skill": "Bullet Ballet",
-      "passive": "Fire while moving at full speed",
-      "desc": "A mobile ranged Cherry with twin pistols and softly glowing pink bullets.",
-      "skillDesc": "Spins once and fires 48 bullets around her over 0.8 seconds. Each bullet deals 35% ATK damage.",
+      "passive": "+10% Movement Speed · +10% Critical Damage. Every fifth shot deals double damage.",
+      "desc": "A mobile ranged Cherry wielding twin pistols and softly glowing pink bullets.",
+      "skillDesc": "Cherry spins once and fires 48 bullets over 0.8s for 35% ATK each, then gains +5% Attack Speed for 3s.",
       "stats": {
         "damage": 2,
         "speed": 4
@@ -3194,11 +3228,13 @@
         "#ff9bc9",
         "#352038"
       ],
-      "element": "cute",
+      "element": "blaze",
       "icon": "assets/ui/skins/cherry_ui_skins/optimized/gunner_cherry_icon_1.webp",
       "splash": "assets/ui/skins/cherry_ui_skins/optimized/gunner_cherry_1.webp",
       "skillIcon": "assets/player/skins/gunner_cherry/gunner_cherry_skill_icon.png",
-      "elementalAffinity": "cute",
+      "elementalAffinity": "blaze",
+      "cutout": "assets/ui/skins/cherry_ui_skins/optimized/gunner_cherry_transp_1.webp",
+      "thumbnail": "assets/ui/skins/cherry_ui_skins/optimized/gunner_cherry_thumb_1.webp",
       "nameKey": "skins.gunner_cherry.name",
       "descriptionKey": "skins.gunner_cherry.desc",
       "passiveKey": "skins.gunner_cherry.passive",

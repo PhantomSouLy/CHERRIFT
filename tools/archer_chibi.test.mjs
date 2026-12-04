@@ -90,13 +90,14 @@ test('Four Arrow Shot keeps exactly four arrows, spread, damage, speed, effects 
     const mean=angleOfVolley(b.bullets);
     assert.ok(Math.abs(b.effects[0].angle-mean)<1e-8);
     assert.deepEqual(Array.from(b.bullets,p=>p.phase),[-.27,-.09,.09,.27]);
-    assert.ok(b.bullets.every(p=>Math.abs(Math.hypot(p.vx,p.vy)-540)<1e-8&&p.dmg===18.400000000000002));
+    assert.ok(b.bullets.every(p=>Math.abs(Math.hypot(p.vx,p.vy)-540)<1e-8&&p.dmg===30));
     b.skill();assert.equal(b.bullets.length,4);
   }
 });
-test('crit passive remains +10% and attack movement preserves the existing 0.68 speed multiplier',async()=>{
+test('crit and attack speed passives grant +5% and attack movement preserves the existing 0.68 speed multiplier',async()=>{
   const a=fixture(false).game,b=fixture().game;await a.start();await b.start();
-  assert.equal(a.player.crit,.2);assert.equal(b.player.crit,.2);
+  assert.ok(Math.abs(a.player.crit-.15)<1e-8);assert.ok(Math.abs(b.player.crit-.15)<1e-8);
+  assert.equal(b.player.fireInterval,.65/1.05);
   for(const g of [a,b]){g.autoFire();g.input.getMoveVector=()=>({x:1,y:0});g.movePlayer({x:1,y:0},.1);}
   for (const key of ['x','y','speed','crit','fireTimer','attackCastTimer']) assert.equal(snapshot(b)[key],snapshot(a)[key]);
   assert.ok(Math.abs(b.player.x-235*.68*.1)<1e-8);assert.equal(b.player.speed,235);

@@ -982,6 +982,7 @@ class CherriftGame {
     for (const e of this.enemies) {
       if (e.dead) continue;
       e.hit = Math.max(0, e.hit - dt);
+      if (e.fairyStunnedUntil > this.t) continue;
       const dx = p.x - e.x;
       const dy = p.y - e.y;
       const l = Math.hypot(dx, dy) || 1;
@@ -1052,7 +1053,7 @@ class CherriftGame {
       p.dashSpeed = skin.dashSpeed || 760;
       p.invuln = Math.max(p.invuln || 0, p.dashTimer);
       if (p.skin !== "cherry_default") this.effects.push({ type:"dash", x:p.x, y:p.y, vx:v.x, vy:v.y, t:0, life:.32 });
-      for (const e of this.enemies) if (Math.hypot(e.x - p.x, e.y - p.y) < skin.dashDamageRadius) this.damageEnemy(e, p.damage * skin.dashDamageMult);
+      if (skin.dashDamageMult > 0) for (const e of this.enemies) if (Math.hypot(e.x - p.x, e.y - p.y) < skin.dashDamageRadius) this.damageEnemy(e, p.damage * skin.dashDamageMult);
       return;
     }
 
@@ -1965,7 +1966,13 @@ window.UI = {
       for(let i=0;i<count;i++){ const off=(i-(count-1)/2)*spread, a=count>1?base+off:base; this.bullets.push({x:p.x,y:p.y-10,vx:(count>1?Math.cos(a):dx/l)*p.bulletSpeed,vy:(count>1?Math.sin(a):dy/l)*p.bulletSpeed,r:style==="petal"?8:7,dmg:p.damage,life:1.45,style}); }
     };
     proto.meleeHit=function(angle,range,coneDeg,damage){ const half=coneDeg*Math.PI/180/2; for(const e of this.enemies){ if(e.dead) continue; const dx=e.x-this.player.x,dy=e.y-this.player.y,d=Math.hypot(dx,dy); if(d>range+e.r) continue; const ea=Math.atan2(dy,dx); const da=Math.atan2(Math.sin(ea-angle),Math.cos(ea-angle)); if(Math.abs(da)<=half||d<50) this.damageEnemy(e,damage); } };
-    proto.skill=function(){ const p=this.player; if(!p||p.skillTimer>0) return; const skin=this.activeSkinConfig(), state=skin.states.skill, duration=state.duration||.4, dir=p.lastDir||"down"; p.skillTimer=p.skillCooldown; p.skillCastTimer=duration; p.skillCastDuration=duration; p.skillDir=dir; if(skin.skillType==="savage_rend"){ const v=this.dirVector(dir), angle=Math.atan2(v.y,v.x); p.invuln=Math.max(p.invuln||0,.24); p.dashDir=v; p.dashTimer=.16; p.dashSpeed=640; this.meleeHit(angle,185*(p.meleeRangeMult||1),150+(p.meleeConeBonus||0),p.damage*3.2); this.effects.push({type:"slash",x:p.x,y:p.y,a:angle,r:190*(p.meleeRangeMult||1),t:0,life:.38}); return; } if(skin.skillType==="dash"){ const mv=this.input.getMoveVector(), v=Math.hypot(mv.x,mv.y)>.08?mv:this.dirVector(dir); p.dashDir=v; p.dashTimer=skin.dashDuration||duration; p.dashSpeed=skin.dashSpeed||760; p.invuln=Math.max(p.invuln||0,p.dashTimer); if(p.skin!=="cherry_default") this.effects.push({type:"dash",x:p.x,y:p.y,vx:v.x,vy:v.y,t:0,life:.32}); for(const e of this.enemies) if(Math.hypot(e.x-p.x,e.y-p.y)<skin.dashDamageRadius) this.damageEnemy(e,p.damage*skin.dashDamageMult); return; } const radius=skin.burstRadius||185; this.effects.push({type:"burst",x:p.x,y:p.y,r:radius,t:0,life:.45}); for(const e of this.enemies) if(Math.hypot(e.x-p.x,e.y-p.y)<radius+e.r) this.damageEnemy(e,p.damage*3.2); };
+    proto.skill=function(){ const p=this.player; if(!p||p.skillTimer>0) return; const skin=this.activeSkinConfig(), state=skin.states.skill, duration=state.duration||.4, dir=p.lastDir||"down"; p.skillTimer=p.skillCooldown; p.skillCastTimer=duration; p.skillCastDuration=duration; p.skillDir=dir; if(skin.skillType==="savage_rend"){ const v=this.dirVector(dir), angle=Math.atan2(v.y,v.x); p.invuln=Math.max(p.invuln||0,.24); p.dashDir=v; p.dashTimer=.16; p.dashSpeed=640; this.meleeHit(angle,185*(p.meleeRangeMult||1),150+(p.meleeConeBonus||0),p.damage*3); this.effects.push({type:"slash",x:p.x,y:p.y,a:angle,r:190*(p.meleeRangeMult||1),t:0,life:.38}); return; } if(skin.skillType==="dash"){ const mv=this.input.getMoveVector(), v=Math.hypot(mv.x,mv.y)>.08?mv:this.dirVector(dir); p.dashDir=v; p.dashTimer=skin.dashDuration||duration; p.dashSpeed=skin.dashSpeed||760; p.invuln=Math.max(p.invuln||0,p.dashTimer); if(p.skin!=="cherry_default") this.effects.push({type:"dash",x:p.x,y:p.y,vx:v.x,vy:v.y,t:0,life:.32}); if(skin.dashDamageMult>0) for(const e of this.enemies) if(Math.hypot(e.x-p.x,e.y-p.y)<skin.dashDamageRadius) this.damageEnemy(e,p.damage*skin.dashDamageMult); return; } const radius=skin.burstRadius||185; this.effects.push({type:"burst",x:p.x,y:p.y,r:radius,t:0,life:.45}); const fairy = p.skin === "fairy_cherry";
+      for (const enemy of this.enemies) {
+        if (enemy.dead || Math.hypot(enemy.x-p.x, enemy.y-p.y) >= radius + enemy.r) continue;
+        this.damageEnemy(enemy, p.damage * (fairy ? 2.5 : 3.2));
+        if (fairy && !enemy.dead) enemy.fairyStunnedUntil = (this.t || 0) + 1.5;
+      }
+    };
     proto.damageEnemy=function(enemy,damage){ const was=enemy.dead; if(UI.save?.settings?.damageNumbers!==false&&damage>0) this.effects.push({type:"damageText",x:enemy.x+(Math.random()-.5)*18,y:enemy.y-enemy.r-8,value:Math.max(1,Math.round(damage)),t:0,life:.48,big:damage>(this.player?.damage||20)*1.45}); baseDamageEnemy.call(this,enemy,damage); if(!was&&enemy.dead) this.effects.push({type:"deathPop",x:enemy.x,y:enemy.y,r:enemy.r||24,t:0,life:.28}); };
     proto.updateEnemies=function(dt){ baseUpdateEnemies.call(this,dt); };
     proto.drawWorld=function(c){ c.fillStyle="#1f7d45"; c.fillRect(0,0,this.w,this.h); this.zoom=computeZoom(this); const zoom=this.zoom; c.save(); c.translate(this.w/2,this.h/2); c.scale(zoom,zoom); c.translate(-this.camera.x,-this.camera.y); this.drawGround(c,zoom); const ground=this.obstacles.filter(o=>o.kind==="flowers"||o.kind==="mushroom"), solid=this.obstacles.filter(o=>!(o.kind==="flowers"||o.kind==="mushroom")); for(const o of ground) this.drawObstacle(c,o); const drawables=[...solid,...this.pickups,...this.enemies,...(this.player?[this.player]:[]),...this.bullets,...this.effects]; drawables.sort((a,b)=>(a.y||0)-(b.y||0)); for(const o of drawables) this.drawObj(c,o); c.restore(); };
@@ -3032,7 +3039,7 @@ window.UI = {
     if (!this.player || this.mode !== "playing") return;
     const p = this.player;
     for (const e of this.enemies) {
-      if (!e || e.dead) continue;
+      if (!e || e.dead || e.fairyStunnedUntil > this.t) continue;
       const spec = e.spec || specFor(e.enemyType || e.type);
       e.spec = spec;
       if (!spec.ranged) continue;
@@ -3524,7 +3531,7 @@ window.UI = {
 
     const p = this.player;
     for (const e of this.enemies) {
-      if (!e || e.dead) continue;
+      if (!e || e.dead || e.fairyStunnedUntil > this.t) continue;
       const spec = e.spec || specFor(e.enemyType || e.type);
       e.spec = spec;
       if (!spec.ranged) continue;
@@ -5247,7 +5254,7 @@ ensure();const oldInit=UI.init.bind(UI);UI.init=function(s,g){normalize(s);const
 'use strict';
 const id=n=>document.getElementById(n);
 if(!window.UI)return;
-const CONFIG={xpMultiplier:1,coinMultiplier:1,skinBonuses:{cherry_default:{coin:.05},fairy_cherry:{xp:.05},beastclaw_cherry:{crit:.02}},recommendedPower:{1:100,2:350,3:700},flags:{daily:true,shop:true,stars:true}};window.CHERRIFT_REMOTE_CONFIG=CONFIG;
+const CONFIG={xpMultiplier:1,coinMultiplier:1,skinBonuses:{},recommendedPower:{1:100,2:350,3:700},flags:{daily:true,shop:true,stars:true}};window.CHERRIFT_REMOTE_CONFIG=CONFIG;
 const EXTRA=[{id:'stars10',name:'Rising Star',desc:'Earn 10 stage stars.',icon:'⭐',reward:{coins:250},test:s=>Object.values(s.stageStars||{}).reduce((a,b)=>a+b,0)>=10},{id:'stars20',name:'Star Collector',desc:'Earn 20 stage stars.',icon:'🌟',reward:{coins:500,keys:2},test:s=>Object.values(s.stageStars||{}).reduce((a,b)=>a+b,0)>=20},{id:'world3',name:'Savannah Hero',desc:'Clear World 3-5.',icon:'🦁',reward:{coins:700,keys:3},test:s=>!!s.clearedStages?.world_3_5},{id:'power1000',name:'Powerful Bloom',desc:'Reach 1000 total power.',icon:'💥',reward:{coins:350},test:s=>100+Object.values(s.equipped||{}).reduce((a,g)=>a+(CHERRIFT_V050?.itemPower?.(g)||0),0)>=1000}];if(window.CHERRIFT_V052?.ACH&&!CHERRIFT_V052.ACH.some(x=>x.id==='stars10'))CHERRIFT_V052.ACH.push(...EXTRA);
 function normalize(s){s.stageStars=s.stageStars||{};return s}
 function stars(game){let n=1;if((game.player?.hp||0)>0)n++;if((game.time||999)<150)n++;return n}
@@ -5540,7 +5547,7 @@ const SKINS = {
     attackType:"ranged",
     skillType:"soul_drain",
     hpDrainRate:.05,
-    skillDrainRate:.10,
+    skillDrainRate:.05,
     shieldRate:.15,
     states:{
       idle:{fps:3,frames:4,dynamicFrameSize:true,dirs:{
@@ -5573,9 +5580,9 @@ const skinData = [
     name:"Ninja Cherry",
     rarity:"Epic",
     emoji:"🥷",
-    weapon:"Twin Shuriken",
-    skill:"Shuriken Shots",
-    passive:"5% Poison Damage",
+    weapon:"Twin Shuriken / Katana",
+    skill:"Shuriken Shots / Katana Spin",
+    passive:"2% of target Max HP over 10s, refreshed on hit",
     desc:"Két shurikent dobó ranged skin. A skill 360°-ban shurikeneket lő ki és ideiglenesen megnöveli a movement speedet.",
     stats:{damage:3,speed:8},
     gradient:["#9a62ff","#25143d"],
@@ -5588,7 +5595,7 @@ const skinData = [
     emoji:"😈",
     weapon:"Crimson Claws",
     skill:"Soul Drain",
-    passive:"5% HP Drain",
+    passive:"+5% HP Drain · +10% ATK",
     desc:"Területi vörös karmolásokkal támad. A Soul Drain vörös lelkeket küld az ellenfelekre, gyógyít és teljes HP-n shieldet készít.",
     stats:{damage:5,speed:2},
     gradient:["#ff9a3f","#4b1028"],
@@ -5787,8 +5794,7 @@ function advanceNinjaSpin(game, player) {
       if (distance > 0 && (turn > phase + 1e-8 || turn < cast.phase - 1e-8)) continue;
       cast.hits.add(enemy);
       game.damageEnemy(enemy,cast.damage);
-      enemy.poisonDamageV0553 = (enemy.poisonDamageV0553 || 0) + cast.poison;
-      enemy.poisonTimeV0553 = Math.max(enemy.poisonTimeV0553 || 0,2);
+      game.applyNinjaPoison(enemy);
       game.effects.push({type:"ninjaEpicHit",x:enemy.x,y:enemy.y,angle:start+angle,t:0,life:.24});
     }
     cast.phase = phase;
@@ -5824,14 +5830,13 @@ proto.skill = function skillV0553() {
 
   if (p.skin === "ninja_cherry") {
     p.ninjaSpeedBuff = skin.skillSpeedDuration || 3;
-    p.skillBuff = Math.max(p.skillBuff || 0, skin.skillSpeedDuration || 3);
 
     const target = this.nearest();
     const katana = this.ninjaUsesKatana(target);
     p.ninjaSkillKind = katana ? "katana" : "shuriken";
     p.ninjaSpinCast = katana
-      ? {kind:"katana",target,damage:p.damage * 1.75,poison:p.damage * .05,hits:new Set(),phase:0}
-      : {kind:"shuriken",next:0,count:skin.skillShurikenCount || 12,damage:p.damage * 1.05};
+      ? {kind:"katana",target,damage:p.damage * 1.5,hits:new Set(),phase:0}
+      : {kind:"shuriken",next:0,count:skin.skillShurikenCount || 12,damage:p.damage * .90};
     if (katana) p.ninjaKatanaCombo = null;
     else this.effects.push({type:"shuriken_storm",x:p.x,y:p.y,t:0,life:.55});
     return;
@@ -5921,10 +5926,7 @@ proto.updateBullets = function updateBulletsV0553(dt) {
 
       const keep = general ? general.damageBullet(this,bullet,enemy,damage) : (this.damageEnemy(enemy,damage),false);
 
-      if (bullet.poisonRate) {
-        enemy.poisonDamageV0553 = (enemy.poisonDamageV0553 || 0) + damage*bullet.poisonRate;
-        enemy.poisonTimeV0553 = Math.max(enemy.poisonTimeV0553 || 0,2);
-      }
+      if (bullet.poisonRate) this.applyNinjaPoison(enemy);
 
       if (bullet.drainRate) {
         healFromDamage(this,damage,bullet.drainRate,!!bullet.shieldOnFull);
@@ -5948,14 +5950,19 @@ proto.updateBullets = function updateBulletsV0553(dt) {
   this.bullets = standard.concat(custom.filter(b => !b.dead && b.life > 0));
 };
 
+const NINJA_POISON_SECONDS = 10;
+proto.applyNinjaPoison = function applyNinjaPoison(enemy) {
+  if (enemy.dead || !(enemy.maxHp > 0)) return;
+  enemy.poisonTimeV0553 = NINJA_POISON_SECONDS;
+};
+
 const oldUpdateEnemies = proto.updateEnemies;
 proto.updateEnemies = function updateEnemiesV0553(dt) {
   for (const enemy of this.enemies) {
     if (enemy.dead || !(enemy.poisonTimeV0553 > 0)) continue;
-    enemy.poisonTimeV0553 = Math.max(0,enemy.poisonTimeV0553-dt);
-    const total = enemy.poisonDamageV0553 || 0;
-    this.damageEnemy(enemy,total/2*dt);
-    if (enemy.poisonTimeV0553 <= 0) enemy.poisonDamageV0553 = 0;
+    const elapsed = Math.min(dt, enemy.poisonTimeV0553);
+    enemy.poisonTimeV0553 -= elapsed;
+    this.damageEnemy(enemy, enemy.maxHp * .02 * elapsed / NINJA_POISON_SECONDS);
   }
 
   const p = this.player;
@@ -6303,8 +6310,7 @@ function hitNinjaKatana(game,player,combo,side){
     const dx=enemy.x-player.x,dy=enemy.y-player.y,distance=Math.hypot(dx,dy);
     if(distance>145+enemy.r || (distance>0 && (dx*nx+dy*ny)/distance<NINJA_SLASH_DOT)) continue;
     game.damageEnemy(enemy,player.damage*.625);
-    enemy.poisonDamageV0553=(enemy.poisonDamageV0553||0)+player.damage*.025;
-    enemy.poisonTimeV0553=Math.max(enemy.poisonTimeV0553||0,2);
+    game.applyNinjaPoison(enemy);
   }
 }
 
@@ -6961,7 +6967,7 @@ Object.assign(succubusConfig,{
   attackType:"ranged",
   skillType:"soul_drain",
   hpDrainRate:.05,
-  skillDrainRate:.10,
+  skillDrainRate:.05,
   shieldRate:.15,
   states:{
     idle:{fps:3,frames:4,pivot:{x:96,y:184},dirs:makeDirs("succubus_cherry","succubus_cherry","idle")},
@@ -6987,8 +6993,8 @@ CHERRIFT_CONFIG.player.skins.warrior_cherry = {
   meleeDamageMult:1.18,
   whirlwindRadius:185,
   whirlwindDuration:.72,
-  whirlwindTicks:5,
-  whirlwindDamagePerTick:.72,
+  whirlwindTicks:3,
+  whirlwindDamagePerTick:.70,
   hpBonus:.05,
   states:{
     idle:{fps:3,frames:4,dirs:makeDirs("warrior_cherry","warrior_cherry","idle")},
@@ -7015,7 +7021,7 @@ const skinInfo = {
     splash:PATHS.succubus.splash,icon:PATHS.succubus.icon,
     name:"Succubus Cherry",rarity:"Legendary",
     weapon:"Crimson Claws",skill:"Soul Drain",
-    passive:"5% HP Drain",
+    passive:"+5% HP Drain · +10% ATK",
     desc:"Vörös karmolásokkal támad. A Soul Drain célkövető lelkekkel sebez, gyógyít, teljes HP-n pedig shieldet készít."
   },
   warrior_cherry:{
@@ -7189,14 +7195,14 @@ proto.update=function(dt){
     p.whirlwindTickTimer-=dt;
 
     const cfg=this.activeSkinConfig();
-    if (p.whirlwindTickTimer<=0 && p.whirlwindTick<(cfg.whirlwindTicks || 5)) {
+    if (p.whirlwindTickTimer<=0 && p.whirlwindTick<(cfg.whirlwindTicks || 3)) {
       p.whirlwindTick++;
-      p.whirlwindTickTimer=(cfg.whirlwindDuration || .72)/(cfg.whirlwindTicks || 5);
+      p.whirlwindTickTimer=(cfg.whirlwindDuration || .72)/(cfg.whirlwindTicks || 3);
 
       for (const enemy of this.enemies) {
         if (enemy.dead) continue;
         if (Math.hypot(enemy.x-p.x,enemy.y-p.y)<(cfg.whirlwindRadius || 185)+enemy.r) {
-          this.damageEnemy(enemy,p.damage*(cfg.whirlwindDamagePerTick || .72));
+          this.damageEnemy(enemy,p.damage*(cfg.whirlwindDamagePerTick || .70));
         }
       }
 
@@ -8834,17 +8840,17 @@ CHERRIFT_CONFIG.player.skins[SKIN_ID] = {
   folder: "wuxia_sakura_cherry",
   attackType: "melee",
   skillType: "blossom_spin",
-  movementSpeedBonus: 0.05,
-  attackSpeedBonus: 0.05,
+  movementSpeedBonus: 0.08,
+  attackSpeedBonus: 0.08,
   meleeRange: 154,
   meleeCone: 112,
   meleeDamageMult: 1.18,
   blossomRadius: 188,
-  blossomDamageMult: 2.85,
+  blossomDamageMult: 3.10,
   blossomSpeedBonus: 0.02,
   blossomSpeedDuration: 1,
   killThreshold: 10,
-  cooldownReduction: 0.30,
+  cooldownReduction: 0.15,
   states: {
     idle: { fps: 3, frames: 4, dirs: makeDirections("idle") },
     walk: { fps: 8, frames: 6, dirs: makeDirections("walk") },
@@ -8870,11 +8876,11 @@ const wuxiaData = {
   emoji: "🌸",
   weapon: "Twin Sakura Jian",
   skill: "Blossom Spin",
-  passive: "Every 10 kills: -30% remaining Skill CD",
-  uniquePassive: "+5% Movement Speed · +5% Attack Speed · Sakura petal trail",
+  passive: "Every 10 kills: -15% remaining Skill CD",
+  uniquePassive: "+8% Movement Speed · +8% Attack Speed · +5 Movement Speed after moving for 3s",
   desc:
-    "Legendary dual-sword melee skin. Every 10 defeated enemies reduces the remaining Blossom Spin cooldown by 30%. " +
-    "Sakura Dance Cherry moves 5% faster, attacks 5% faster, and leaves small fading sakura petals while walking. " +
+    "Legendary dual-sword melee skin. Every 10 defeated enemies reduces the remaining Blossom Spin cooldown by 15%. " +
+    "Sakura Dance Cherry moves 8% faster, attacks 8% faster, and leaves small fading sakura petals while walking. " +
     "Blossom Spin cuts a medium area and grants a 2% movement-speed burst that fades to zero over one second.",
   stats: { damage: 0, speed: 0 },
   gradient: ["#ffb2d3", "#5b1839"],
@@ -9066,7 +9072,7 @@ prototype.start = async function startV0561(...args) {
   player.attackCastTimer = 0;
   player.attackCastDuration = config.states.attack.duration || 6 / 18;
   player.wuxiaKillProgress = 0;
-  player.wuxiaNextCastDiscount = false;
+  player.wuxiaMovingTime = 0;
   player.blossomSpeedTimer = 0;
   player.blossomSpeedDuration = config.blossomSpeedDuration || 1;
   player.wuxiaPetalTimer = 0;
@@ -9077,13 +9083,11 @@ const previousMovePlayer = prototype.movePlayer;
 prototype.movePlayer = function movePlayerV0561(moveVector, dt) {
   const player = this.player;
 
-  if (
-    !player ||
-    player.skin !== SKIN_ID ||
-    !(player.blossomSpeedTimer > 0)
-  ) {
-    return previousMovePlayer.call(this, moveVector, dt);
-  }
+  if (player?.skin !== SKIN_ID) return previousMovePlayer.call(this, moveVector, dt);
+  const moving = Math.hypot(moveVector.x, moveVector.y) > .04;
+  if (!moving) player.wuxiaMovingTime = 0;
+  const x = player.x;
+  const y = player.y;
 
   const duration = Math.max(
     0.001,
@@ -9091,18 +9095,21 @@ prototype.movePlayer = function movePlayerV0561(moveVector, dt) {
   );
   const remainingRatio = Math.max(
     0,
-    Math.min(1, player.blossomSpeedTimer / duration)
+    Math.min(1, (player.blossomSpeedTimer || 0) / duration)
   );
   const temporaryBonus =
     (this.activeSkinConfig().blossomSpeedBonus || 0.02) *
     remainingRatio;
 
   const originalSpeed = player.speed;
-  player.speed = originalSpeed * (1 + temporaryBonus);
+  const petalSpeed = moving && player.wuxiaMovingTime >= 3 ? 5 : 0;
+  player.speed = originalSpeed * (1 + temporaryBonus) + petalSpeed;
   try {
     return previousMovePlayer.call(this, moveVector, dt);
   } finally {
     player.speed = originalSpeed;
+    player.wuxiaMovingTime = moving && (player.x !== x || player.y !== y)
+      ? (player.wuxiaMovingTime || 0) + dt : 0;
   }
 };
 
@@ -9264,13 +9271,7 @@ prototype.skill = function skillV0561() {
   const config = this.activeSkinConfig();
   const state = config.states.skill;
   const duration = state.duration || 6 / 16;
-  const cooldownMultiplier =
-    player.wuxiaNextCastDiscount
-      ? 1 - (config.cooldownReduction || 0.30)
-      : 1;
-
-  player.wuxiaNextCastDiscount = false;
-  player.skillTimer = player.skillCooldown * cooldownMultiplier;
+  player.skillTimer = player.skillCooldown;
   player.skillCastTimer = duration;
   player.skillCastDuration = duration;
   player.skillDir = player.lastDir || "down";
@@ -9288,7 +9289,7 @@ prototype.skill = function skillV0561() {
     ) {
       this.damageEnemy(
         enemy,
-        player.damage * (config.blossomDamageMult || 2.85)
+        player.damage * (config.blossomDamageMult || 3.10)
       );
     }
   }
@@ -9327,39 +9328,17 @@ prototype.damageEnemy = function damageEnemyV0561(enemy, damage) {
   if (player.wuxiaKillProgress < threshold) return result;
   player.wuxiaKillProgress -= threshold;
 
-  const reduction = config.cooldownReduction || 0.30;
-
-  if (player.skillTimer > 0.001) {
-    player.skillTimer *= 1 - reduction;
-
-    this.effects.push({
-      type: "wuxia_cdr",
-      x: player.x,
-      y: player.y - 42,
-      text: "-30% SKILL CD",
-      t: 0,
-      life: 0.80
-    });
-
-    UI.toast?.(
-      `Wuxia passive: Blossom Spin CD -${Math.round(reduction * 100)}%`
-    );
-  } else {
-    player.wuxiaNextCastDiscount = true;
-
-    this.effects.push({
-      type: "wuxia_cdr",
-      x: player.x,
-      y: player.y - 42,
-      text: "NEXT CD -30%",
-      t: 0,
-      life: 0.80
-    });
-
-    UI.toast?.(
-      "Wuxia passive ready: next Blossom Spin cooldown -30%"
-    );
-  }
+  if (!(player.skillTimer > 0)) return result;
+  const reduction = config.cooldownReduction || 0.15;
+  player.skillTimer *= 1 - reduction;
+  this.effects.push({
+    type: "wuxia_cdr",
+    x: player.x,
+    y: player.y - 42,
+    text: `-${Math.round(reduction * 100)}% SKILL CD`,
+    t: 0,
+    life: 0.80
+  });
 
   return result;
 };
@@ -10984,11 +10963,11 @@ const pairs = [
   ["Két shurikent dobó ranged skin. A skill 360°-ban shurikeneket lő ki és ideiglenesen megnöveli a movement speedet.", "A ranged skin that throws two shuriken. Its skill fires in every direction and briefly increases movement speed."],
   ["Vörös karmolásokkal támad. A Soul Drain célkövető lelkekkel sebez, gyógyít, teljes HP-n pedig shieldet készít.", "Attacks with crimson claws. Soul Drain sends homing spirits that deal damage, heal, and grant a shield at full HP."],
   ["Közelharci kardforgató Cherry. A Whirlwind körbeforduló területi kardcsapásokkal sebzi a körülötte lévő ellenfeleket.", "A melee sword-wielding Cherry. Whirlwind damages nearby enemies with a spinning area attack."],
-  ["Every 10 kills: -30% remaining Skill CD", "Minden 10. ölés: a hátralévő képességidő -30%"],
+  ["Every 10 kills: -15% remaining Skill CD", "Minden 10. ölés: a hátralévő képességidő -30%"],
   ["Every 10 kills: remaining Skill CD -30%", "Minden 10. ölés: a hátralévő képességidő -30%"],
   ["+5% Movement · +5% Attack Speed · Sakura walking trail", "+5% mozgás · +5% támadási sebesség · Sakura járási nyom"],
-  ["+5% Movement Speed · +5% Attack Speed · Sakura petal trail", "+5% mozgási sebesség · +5% támadási sebesség · Sakura sziromnyom"],
-  ["Legendary dual-sword melee skin. Every 10 defeated enemies reduces the remaining Blossom Spin cooldown by 30%.", "Legendás, kétkardos közelharci kinézet. Minden 10 legyőzött ellenfél 30%-kal csökkenti a Blossom Spin hátralévő töltési idejét."],
+  ["+8% Movement Speed · +8% Attack Speed · +5 Movement Speed after moving for 3s", "+5% mozgási sebesség · +5% támadási sebesség · Sakura sziromnyom"],
+  ["Legendary dual-sword melee skin. Every 10 defeated enemies reduces the remaining Blossom Spin cooldown by 15%.", "Legendás, kétkardos közelharci kinézet. Minden 10 legyőzött ellenfél 30%-kal csökkenti a Blossom Spin hátralévő töltési idejét."],
   ["Blossom Spin cuts a medium area and grants a 2% movement-speed burst that fades to zero over one second.", "A Blossom Spin közepes területet vág le, és 2% mozgásisebesség-löketet ad, amely egy másodperc alatt lecseng."],
 
   ["Current Appearance", "Jelenlegi kinézet"], ["Equipped", "Felszerelt"], ["Inventory", "Tárgylista"],
@@ -11449,21 +11428,21 @@ window.CHERRIFT_LOCALES.en = {
     lockedStage: "Chapter locked"
   },
   skins: {
-    cherry_default: { name:"Base Cherry", desc:"The original ranged Cherry.", passive:"+2% ATK bonus", skill:"Bloom Dash", skillDesc:"A fast forward dash with a brief invulnerable window." },
-    fairy_cherry: { name:"Fairy Cherry", desc:"A nimble magical Cherry.", passive:"Increased movement speed", skill:"Magic Burst", skillDesc:"Damages enemies in an area around Cherry." },
-    beastclaw_cherry: { name:"Beastclaw Cherry", desc:"A close-range claw fighter.", passive:"Melee pressure", skill:"Savage Rend", skillDesc:"A forward lunge followed by a wide claw strike." },
-    ninja_cherry: { name:"Ninja Cherry", desc:"A fast mobile shuriken fighter.", passive:"5% poison damage", skill:"Shuriken Shots", skillDesc:"Throws shuriken in every direction and gains movement speed." },
-    succubus_cherry: { name:"Succubus Cherry", desc:"A life-draining ranged Cherry.", passive:"5% HP drain", skill:"Soul Drain", skillDesc:"Homing souls damage enemies and restore health." },
-    warrior_cherry: { name:"Warrior Cherry", desc:"A durable close-range sword fighter.", passive:"+5% HP bonus", skill:"Whirlwind", skillDesc:"A multi-hit spinning sword attack around Cherry." },
-    wuxia_sakura_cherry: { name:"Sakura Dance Cherry", desc:"A swift dual-sword fighter.", passive:"Kills reduce remaining skill cooldown", skill:"Blossom Spin", skillDesc:"A Sakura sword spin that damages nearby enemies." },
-    mage_cherry: { name:"Mage Cherry", desc:"A staff-wielding ranged caster.", passive:"HP recovery", skill:"Magical Shot", skillDesc:"Releases five homing magic orbs." },
-    archer_cherry: { name:"Archer Cherry", desc:"A mobile ranged bow user.", passive:"+10% critical chance", skill:"Four Arrow Shot", skillDesc:"Fires four arrows in a wide cone." },
-    gunner_cherry: { name:"Gunner Cherry", desc:"A mobile ranged Cherry wielding twin pistols and softly glowing pink bullets.", passive:"Fire while moving at full speed", skill:"Bullet Ballet", skillDesc:"Spins once and fires 48 bullets in every direction over 0.8 seconds. Each bullet deals 35% ATK damage." },
-    cake_deliver_cherry: { name:"Cake Deliver Cherry", desc:"A hybrid Common Cherry.", passive:"+1% ATK · +1% HP", skill:"Pink Burst", skillDesc:"Damage, knockback and a short movement boost." },
-    kimono_cherry: { name:"Kimono Cherry", desc:"A support Common Cherry.", passive:"Support bonus", skill:"Sakura Heal", skillDesc:"Restores health and briefly increases movement speed." },
-    pajama_cherry: { name:"Pajama Cherry", desc:"A defensive Common Cherry.", passive:"Defensive bonus", skill:"Dream Shield", skillDesc:"Restores health and grants a short invulnerable shield." },
-    school_uniform_cherry: { name:"School Uniform Cherry", desc:"An offensive Common Cherry.", passive:"Attack bonus", skill:"Focused Bloom", skillDesc:"An offensive Cherry skill." },
-    sport_cherry: { name:"Sport Cherry", desc:"An offensive Common Cherry.", passive:"Attack bonus", skill:"Power Shot", skillDesc:"An offensive Cherry skill." }
+    cherry_default: { name:"Base Cherry", desc:"The original ranged Cherry.", passive:"—", skill:"Dash", skillDesc:"Dash forward with brief invulnerability and no damage." },
+    fairy_cherry: { name:"Fairy Cherry", desc:"A nimble magical Cherry.", passive:"+5% Movement Speed", skill:"Magic Burst", skillDesc:"Deals 250% ATK in an area and stuns for 1.5s." },
+    beastclaw_cherry: { name:"Beastclaw Cherry", desc:"A close-range claw fighter.", passive:"+4% base ATK · +4% Movement Speed", skill:"Savage Rend", skillDesc:"Dash forward with a wide claw strike that deals 300% ATK." },
+    ninja_cherry: { name:"Ninja Cherry", desc:"A fast mobile shuriken fighter.", passive:"Hits poison for 2% of the target’s Max HP over 10s. New hits refresh the duration.", skill:"Shuriken Shots / Katana Spin", skillDesc:"At range, throws 12 shuriken in a circle for 90% ATK each. In melee, the spinning katana deals 150% ATK in an area. Both grant +35% movement speed for 3s. Weapons switch automatically by distance." },
+    succubus_cherry: { name:"Succubus Cherry", desc:"A life-draining ranged Cherry.", passive:"+5% HP Drain · +10% ATK. Close-range claws gain +10% Attack Speed after 3s stationary. Moving removes the bonus.", skill:"Soul Drain", skillDesc:"Releases 6–10 homing souls for 40% ATK each. Heals for 5% of the damage, with overheal forming a shield up to 15% Max HP. Cherry claws at close range while stationary and fires magic claws at range or while moving." },
+    warrior_cherry: { name:"Warrior Cherry", desc:"A durable close-range sword fighter.", passive:"+5% Max HP", skill:"Whirlwind", skillDesc:"A spinning sword attack that hits three times for 70% ATK each." },
+    wuxia_sakura_cherry: { name:"Sakura Dance Cherry", desc:"A swift dual-sword fighter.", passive:"+8% Movement Speed · +8% Attack Speed. Every 10th kill reduces remaining skill cooldown by 15%. +5 Movement Speed after 3s of continuous movement.", skill:"Blossom Spin", skillDesc:"A twin-sword spin for 310% ATK area damage with a brief, decaying +2% movement bonus. Cherry leaves Sakura petals as she moves." },
+    mage_cherry: { name:"Mage Cherry", desc:"A staff-wielding ranged caster.", passive:"Regenerates 1% Max HP per second", skill:"Magical Shot", skillDesc:"Five homing orbs for 40% ATK each. All five track the same enemy when there is only one." },
+    archer_cherry: { name:"Archer Cherry", desc:"A mobile ranged bow user.", passive:"+5% Critical Chance · +5% Attack Speed", skill:"Four Arrow Shot", skillDesc:"Four arrows fired in a fan for 150% ATK each." },
+    gunner_cherry: { name:"Gunner Cherry", desc:"A mobile ranged Cherry wielding twin pistols and softly glowing pink bullets.", passive:"+10% Movement Speed · +10% Critical Damage. Every fifth shot deals double damage.", skill:"Bullet Ballet", skillDesc:"Cherry spins once and fires 48 bullets over 0.8s for 35% ATK each, then gains +5% Attack Speed for 3s." },
+    cake_deliver_cherry: { name:"Cake Delivery Cherry", desc:"A hybrid Common Cherry.", passive:"+1% ATK · +1% Max HP", skill:"Pink Burst", skillDesc:"Deals 150% ATK in an area, knocks enemies back and grants +5% movement speed for 1s." },
+    kimono_cherry: { name:"Kimono Cherry", desc:"A support Common Cherry.", passive:"+1% Movement Speed · +1% HP Recovery", skill:"Healing", skillDesc:"Restores 25% Max HP and grants +5% movement speed for 2s." },
+    pajama_cherry: { name:"Pajama Cherry", desc:"A defensive Common Cherry.", passive:"+2% Max HP", skill:"Shield", skillDesc:"Grants full protection for 2s and restores 5% Max HP." },
+    school_uniform_cherry: { name:"School Uniform Cherry", desc:"An offensive Common Cherry.", passive:"+1% ATK · +1% Max HP", skill:"Pink Burst", skillDesc:"Deals 150% ATK in an area, knocks enemies back and grants +5% movement speed for 1s." },
+    sport_cherry: { name:"Sport Cherry", desc:"An offensive Common Cherry.", passive:"+2% Max HP", skill:"Shield", skillDesc:"Grants full protection for 2s and restores 5% Max HP." }
   },
   worlds: {
     w1: { name:"World 1 · Blooming Meadow", desc:"Bright meadows, Slime raids and the Slime King." },
@@ -11567,21 +11546,21 @@ window.CHERRIFT_LOCALES.hu = {
     lockedStage: "A chapter zárolva van"
   },
   skins: {
-    cherry_default: { name:"Base Cherry", desc:"Az eredeti ranged Cherry.", passive:"+2% ATK bónusz", skill:"Bloom Dash", skillDesc:"Gyors előretörés rövid sérthetetlenséggel." },
-    fairy_cherry: { name:"Fairy Cherry", desc:"Fürge mágikus Cherry.", passive:"Nagyobb mozgási sebesség", skill:"Magic Burst", skillDesc:"Cherry körül területi sebzést okoz." },
-    beastclaw_cherry: { name:"Beastclaw Cherry", desc:"Közelharci karomharcos.", passive:"Közelharci nyomás", skill:"Savage Rend", skillDesc:"Előretörés, majd széles karmolás." },
-    ninja_cherry: { name:"Ninja Cherry", desc:"Gyors, mozgó shurikenharcos.", passive:"5% méregsebzés", skill:"Shuriken Shots", skillDesc:"Minden irányba shurikent dob és gyorsabbá válik." },
-    succubus_cherry: { name:"Succubus Cherry", desc:"Életerőt elszívó ranged Cherry.", passive:"5% HP Drain", skill:"Soul Drain", skillDesc:"Célkövető lelkek sebeznek és gyógyítanak." },
-    warrior_cherry: { name:"Warrior Cherry", desc:"Tartós közelharci kardforgató.", passive:"+5% HP bónusz", skill:"Whirlwind", skillDesc:"Többször sebző forgó kardcsapás Cherry körül." },
-    wuxia_sakura_cherry: { name:"Sakura Dance Cherry", desc:"Gyors, kétkardos harcos.", passive:"A killek csökkentik a maradék skill cooldownját", skill:"Blossom Spin", skillDesc:"Sakura kardforgás, amely a közeli ellenfeleket sebzi." },
-    mage_cherry: { name:"Mage Cherry", desc:"Bottal harcoló távolsági mágus.", passive:"HP regeneráció", skill:"Magical Shot", skillDesc:"Öt célkövető mágikus gömböt idéz." },
-    archer_cherry: { name:"Archer Cherry", desc:"Mozgékony távolsági íjász.", passive:"+10% kritikus esély", skill:"Four Arrow Shot", skillDesc:"Négy nyilat lő ki széles kúpban." },
-    gunner_cherry: { name:"Gunner Cherry", desc:"Mozgékony távolsági Cherry két pisztollyal és enyhén rózsaszínen ragyogó golyókkal.", passive:"Teljes sebességű mozgás közben is lő", skill:"Bullet Ballet", skillDesc:"Egyet fordul, és 0,8 másodperc alatt 48 golyót lő ki minden irányba. Golyónként 35% ATK sebzést okoz." },
-    cake_deliver_cherry: { name:"Cake Deliver Cherry", desc:"Hybrid Common Cherry.", passive:"+1% ATK · +1% HP", skill:"Pink Burst", skillDesc:"Sebzés, hátralökés és rövid mozgási bónusz." },
-    kimono_cherry: { name:"Kimono Cherry", desc:"Support Common Cherry.", passive:"Support bónusz", skill:"Sakura Heal", skillDesc:"Gyógyít és röviden növeli a mozgási sebességet." },
-    pajama_cherry: { name:"Pajama Cherry", desc:"Defensive Common Cherry.", passive:"Defenzív bónusz", skill:"Dream Shield", skillDesc:"Gyógyít és rövid sérthetetlen pajzsot ad." },
-    school_uniform_cherry: { name:"School Uniform Cherry", desc:"Offensive Common Cherry.", passive:"Támadási bónusz", skill:"Focused Bloom", skillDesc:"Offenzív Cherry-képesség." },
-    sport_cherry: { name:"Sport Cherry", desc:"Offensive Common Cherry.", passive:"Támadási bónusz", skill:"Power Shot", skillDesc:"Offenzív Cherry-képesség." }
+    cherry_default: { name:"Base Cherry", desc:"Az eredeti ranged Cherry.", passive:"—", skill:"Dash", skillDesc:"Gyors, sebzés nélküli előretörés rövid sérthetetlenséggel." },
+    fairy_cherry: { name:"Fairy Cherry", desc:"Fürge mágikus Cherry.", passive:"+5% mozgási sebesség", skill:"Magic Burst", skillDesc:"250% ATK területi sebzés és 1,5 mp kábítás." },
+    beastclaw_cherry: { name:"Beastclaw Cherry", desc:"Közelharci karomharcos.", passive:"+4% alap ATK · +4% mozgási sebesség", skill:"Savage Rend", skillDesc:"Rövid előretörés széles karmolással, 300% ATK sebzés." },
+    ninja_cherry: { name:"Ninja Cherry", desc:"Gyors, mozgó shurikenharcos.", passive:"A találatok 10 mp alatt a célpont Max HP-jának 2%-át sebzik. Új találat frissíti a mérget.", skill:"Shuriken Shots / Katana Spin", skillDesc:"Távol 12 shuriken 360°-ban, egyenként 90% ATK. Közel a katana 150% ATK területi sebzést okoz. Mindkét mód +35% mozgási sebességet ad 3 mp-re. A fegyver a távolság szerint automatikusan vált." },
+    succubus_cherry: { name:"Succubus Cherry", desc:"Életerőt elszívó ranged Cherry.", passive:"+5% HP Drain · +10% ATK. A közeli karmolás +10% támadási sebességet kap 3 mp egy helyben állás után, mozgásra a bónusz megszűnik.", skill:"Soul Drain", skillDesc:"6–10 célkövető lélek, egyenként 40% ATK sebzéssel. A sebzés 5%-a gyógyít, a túlheal pajzzsá alakul, legfeljebb a Max HP 15%-áig. Cherry állva közelre karmol, távolra vagy mozgás közben mágikus karmokat lő." },
+    warrior_cherry: { name:"Warrior Cherry", desc:"Tartós közelharci kardforgató.", passive:"+5% Max HP", skill:"Whirlwind", skillDesc:"Forgó kardcsapás, amely háromszor sebez, találatonként 70% ATK-val." },
+    wuxia_sakura_cherry: { name:"Sakura Dance Cherry", desc:"Gyors, kétkardos harcos.", passive:"+8% mozgási sebesség · +8% támadási sebesség. Minden 10. ölés −15% a skill hátralévő töltési idejéből. 3 mp folyamatos mozgás után +5 mozgási sebesség.", skill:"Blossom Spin", skillDesc:"Forgó kétkardos támadás 310% ATK területi sebzéssel és fokozatosan megszűnő +2% mozgási sebességgel. Cherry mozgás közben Sakura szirmokat hagy maga után." },
+    mage_cherry: { name:"Mage Cherry", desc:"Bottal harcoló távolsági mágus.", passive:"Másodpercenként 1% Max HP regeneráció", skill:"Magical Shot", skillDesc:"Öt célkövető gömb, egyenként 40% ATK sebzéssel. Ha egy ellenfél van, mind az öt őt követi." },
+    archer_cherry: { name:"Archer Cherry", desc:"Mozgékony távolsági íjász.", passive:"+5% kritikus esély · +5% támadási sebesség", skill:"Four Arrow Shot", skillDesc:"Négy nyíl legyező alakban, nyilanként 150% ATK sebzéssel." },
+    gunner_cherry: { name:"Gunner Cherry", desc:"Mozgékony távolsági Cherry két pisztollyal és enyhén rózsaszínen ragyogó golyókkal.", passive:"+10% mozgási sebesség · +10% kritikus sebzés. Minden 5. lövés dupla sebzésű.", skill:"Bullet Ballet", skillDesc:"Cherry teljesen megfordul és 0,8 mp alatt 48 lövedéket lő ki, egyenként 35% ATK sebzéssel. A forgás után 3 mp-ig +5% támadási sebesség." },
+    cake_deliver_cherry: { name:"Cake Delivery Cherry", desc:"Hybrid Common Cherry.", passive:"+1% ATK · +1% Max HP", skill:"Pink Burst", skillDesc:"150% ATK területi sebzés, hátralökés és +5% mozgási sebesség 1 mp-re." },
+    kimono_cherry: { name:"Kimono Cherry", desc:"Support Common Cherry.", passive:"+1% mozgási sebesség · +1% HP Recovery", skill:"Healing", skillDesc:"25% Max HP gyógyítás és +5% mozgási sebesség 2 mp-re." },
+    pajama_cherry: { name:"Pajama Cherry", desc:"Defensive Common Cherry.", passive:"+2% Max HP", skill:"Shield", skillDesc:"2 mp teljes védelem és 5% Max HP gyógyítás." },
+    school_uniform_cherry: { name:"School Uniform Cherry", desc:"Offensive Common Cherry.", passive:"+1% ATK · +1% Max HP", skill:"Pink Burst", skillDesc:"150% ATK területi sebzés, hátralökés és +5% mozgási sebesség 1 mp-re." },
+    sport_cherry: { name:"Sport Cherry", desc:"Offensive Common Cherry.", passive:"+2% Max HP", skill:"Shield", skillDesc:"2 mp teljes védelem és 5% Max HP gyógyítás." }
   },
   worlds: {
     w1: { name:"World 1 · Virágzó rét", desc:"Világos mezők, Slime raid és a Slime King." },
@@ -17313,7 +17292,7 @@ Object.assign(CHERRIFT_CONFIG.player.skins, {
     folder:"mage_cherry",
     attackType:"ranged",
     skillType:"magical_shot",
-    passiveRecovery:.005,
+    passiveRecovery:.01,
     states:{
       idle:state("mage_cherry","idle",4,3),
       walk:state("mage_cherry","walk",6,8),
@@ -17339,7 +17318,7 @@ Object.assign(CHERRIFT_CONFIG.player.skins, {
 const skinData = [
   {
     id:"mage_cherry", name:"Mage Cherry", rarity:"Rare", emoji:"🔮",
-    weapon:"Bloom Staff", skill:"Magical Shot", passive:"+5% HP recovery",
+    weapon:"Bloom Staff", skill:"Magical Shot", passive:"Regenerates 1% Max HP per second",
     desc:"A staff-wielding ranged Cherry. Magical Shot releases five homing magic orbs; all five focus the same target when only one enemy is present.",
     stats:{damage:2,speed:0}, gradient:["#ff9fd6","#4c245f"],
     icon:"assets/ui/skins/cherry_ui_skins/optimized/mage_cherry_icon_1.webp",
@@ -17347,7 +17326,7 @@ const skinData = [
   },
   {
     id:"archer_cherry", name:"Archer Cherry", rarity:"Rare", emoji:"🏹",
-    weapon:"Bloom Bow", skill:"Four Arrow Shot", passive:"+10% critical chance",
+    weapon:"Bloom Bow", skill:"Four Arrow Shot", passive:"+5% Critical Chance · +5% Attack Speed",
     desc:"A mobile ranged Cherry. Her skill fires four arrows in a wide cone while her raised bow stays clear during movement.",
     stats:{damage:2,speed:4}, gradient:["#ffb4ce","#5d392a"],
     icon:"assets/ui/skins/cherry_ui_skins/optimized/archer_cherry_icon_1.webp",
@@ -17373,11 +17352,6 @@ for (const skin of skinData) {
   else CHERRIFT_DATA.skins.push(skin);
 }
 
-if (window.CHERRIFT_REMOTE_CONFIG?.skinBonuses) {
-  CHERRIFT_REMOTE_CONFIG.skinBonuses.mage_cherry = {hpRecovery:.05};
-  CHERRIFT_REMOTE_CONFIG.skinBonuses.archer_cherry = {crit:.10};
-}
-
 function normalize(save) {
   if (!save) return save;
   save.unlockedSkins = Array.isArray(save.unlockedSkins) ? save.unlockedSkins : [];
@@ -17397,8 +17371,17 @@ const proto = CherriftGame.prototype;
 const previousStart = proto.start;
 proto.start = async function startV087(...args) {
   const result = await previousStart.apply(this, args);
-  if (this.player?.skin === "archer_cherry") this.player.crit = Math.min(.95, (this.player.crit || 0) + .10);
-  if (this.player?.skin === "mage_cherry") this.player.regen = (this.player.regen || 0) + this.player.maxHp * .005;
+  const player = this.player;
+  if (player?.skin === "archer_cherry") {
+    player.crit = Math.min(.95, (player.crit || 0) + .05);
+    player.fireInterval /= 1.05;
+  }
+  if (player?.skin === "mage_cherry") player.regen = (player.regen || 0) + player.maxHp * mageConfig.passiveRecovery;
+  if (player?.skin === "fairy_cherry") player.speed *= 1.05;
+  if (player?.skin === "beastclaw_cherry") {
+    player.damage += 20 * .04;
+    player.speed *= 1.04;
+  }
   return result;
 };
 
@@ -17492,7 +17475,7 @@ proto.skill = function skillV087() {
     const offsets = [-.27,-.09,.09,.27];
     for (const offset of offsets) {
       const angle = base + offset;
-      spawn(this,{vx:Math.cos(angle)*player.bulletSpeed*1.08,vy:Math.sin(angle)*player.bulletSpeed*1.08,dmg:player.damage*.92,style:"archer_arrow_skill",archerAim,life:1.55,phase:offset});
+      spawn(this,{vx:Math.cos(angle)*player.bulletSpeed*1.08,vy:Math.sin(angle)*player.bulletSpeed*1.08,dmg:player.damage*1.5,style:"archer_arrow_skill",archerAim,life:1.55,phase:offset});
     }
     this.effects.push({type:"archerGoldRelease",x:player.x,y:player.y-10,angle:base,skill:true,t:0,life:.20});
     this.__shakeV085 = Math.max(this.__shakeV085 || 0,.35);
@@ -17749,7 +17732,7 @@ function releaseMageSkill(game, player) {
   const targetCount = targets.length;
   for (let index = 0; index < 5; index++) {
     spawnMageOrb(game, origin, base + (index - 2) * .12, player.bulletSpeed * .78, {
-      dmg:player.damage * .72, style:"mage_orb_skill",
+      dmg:player.damage * .40, style:"mage_orb_skill",
       target:targetCount ? targets[index % targetCount] : null, turnRate:6.3, life:2.35, phase:index, spreadAngle:base
     });
   }
@@ -18051,7 +18034,7 @@ proto.updateEnemies=function updateEnemiesV088(dt) {
   const player=this.player;
   if (player) {
     for (const enemy of this.enemies||[]) {
-      if (!enemy?.isBoss||enemy.dead) continue;
+      if (!enemy?.isBoss||enemy.dead||enemy.fairyStunnedUntil > this.t) continue;
       enemy.__bossAbilityV088=(enemy.__bossAbilityV088??4)-dt;
       const ratio=enemy.maxHp?enemy.hp/enemy.maxHp:1;
       if (ratio<.5&&enemy.__bossPhaseV088>=.5) {
@@ -18530,25 +18513,25 @@ const COMMON = {
   cherry_default:{
     folder:"base_cherry",
     archetype:"offensive",
-    passive:{attackBonus:.02},
+    passive:{},
     skillType:"dash",
-    skillName:"Bloom Dash",
-    passiveHu:"+2% ATK bónusz",
-    passiveEn:"+2% ATK Bonus",
+    skillName:"Dash",
+    passiveHu:"—",
+    passiveEn:"—",
     skillHu:"Dash",
     skillEn:"Dash"
   },
   cake_deliver_cherry:{
     folder:"cake_deliver_cherry",
-    name:"Cake Deliver Cherry",
+    name:"Cake Delivery Cherry",
     archetype:"hybrid",
     passive:{attackBonus:.01, hpBonus:.01},
     skillType:"common_pink_burst",
     skillName:"Pink Burst",
     passiveHu:"+1% ATK · +1% HP",
     passiveEn:"+1% ATK · +1% HP",
-    skillHu:"Pink Burst · sebzés, hátralökés, +5% mozgás 1 mp-ig",
-    skillEn:"Pink Burst · damage, knockback, +5% movement for 1s",
+    skillHu:"Pink Burst · 150% ATK területi sebzés, hátralökés, +5% mozgás 1 mp-ig",
+    skillEn:"Pink Burst · 150% ATK area damage, knockback, +5% movement for 1s",
     gradient:["#ffd0df", "#8d335e"]
   },
   kimono_cherry:{
@@ -18560,8 +18543,8 @@ const COMMON = {
     skillName:"Healing",
     passiveHu:"+1% mozgási sebesség · +1% HP regeneráció",
     passiveEn:"+1% Movement Speed · +1% HP Recovery",
-    skillHu:"Healing · 40% HP és +5% mozgás 2 mp-ig",
-    skillEn:"Healing · restore 40% HP and +5% movement for 2s",
+    skillHu:"Healing · 25% HP és +5% mozgás 2 mp-ig",
+    skillEn:"Healing · restore 25% HP and +5% movement for 2s",
     gradient:["#ffe3ec", "#a44275"]
   },
   pajama_cherry:{
@@ -18573,8 +18556,8 @@ const COMMON = {
     skillName:"Shield",
     passiveHu:"+2% HP bónusz",
     passiveEn:"+2% HP Bonus",
-    skillHu:"Shield · 2 mp védelem és 10% HP gyógyítás",
-    skillEn:"Shield · block damage for 2s and restore 10% HP",
+    skillHu:"Shield · 2 mp védelem és 5% HP gyógyítás",
+    skillEn:"Shield · block damage for 2s and restore 5% HP",
     gradient:["#ffc9e4", "#603153"]
   },
   school_uniform_cherry:{
@@ -18586,8 +18569,8 @@ const COMMON = {
     skillName:"Pink Burst",
     passiveHu:"+1% ATK · +1% HP",
     passiveEn:"+1% ATK · +1% HP",
-    skillHu:"Pink Burst · sebzés, hátralökés, +5% mozgás 1 mp-ig",
-    skillEn:"Pink Burst · damage, knockback, +5% movement for 1s",
+    skillHu:"Pink Burst · 150% ATK területi sebzés, hátralökés, +5% mozgás 1 mp-ig",
+    skillEn:"Pink Burst · 150% ATK area damage, knockback, +5% movement for 1s",
     gradient:["#ffbad4", "#76304d"]
   },
   sport_cherry:{
@@ -18599,8 +18582,8 @@ const COMMON = {
     skillName:"Shield",
     passiveHu:"+2% HP bónusz",
     passiveEn:"+2% HP Bonus",
-    skillHu:"Shield · 2 mp védelem és 10% HP gyógyítás",
-    skillEn:"Shield · block damage for 2s and restore 10% HP",
+    skillHu:"Shield · 2 mp védelem és 5% HP gyógyítás",
+    skillEn:"Shield · block damage for 2s and restore 5% HP",
     gradient:["#ff9fc8", "#633354"]
   }
 };
@@ -18611,6 +18594,7 @@ function configureCommonSkins() {
     base.attackType = "ranged";
     base.archetype = "offensive";
     base.passive = COMMON.cherry_default.passive;
+    base.dashDamageMult = 0;
     base.states.attack = state("base_cherry", "ranged", 6, 18, 6 / 18);
     for (const current of Object.values(base.states)) current.pivot = FRAME_PIVOT;
   }
@@ -18625,7 +18609,7 @@ function configureCommonSkins() {
       skillType:definition.skillType,
       passive:definition.passive,
       burstRadius:185,
-      burstDamageMult:2.4,
+      burstDamageMult:1.5,
       knockbackDistance:112,
       states:{
         idle:{...state(definition.folder, "idle", 4, 3), pivot:FRAME_PIVOT},
@@ -18661,11 +18645,12 @@ function configureSkinData() {
   const baseData = CHERRIFT_DATA.skins.find(skin => skin.id === "cherry_default");
   if (baseData) {
     Object.assign(baseData, {
-      rarity:"Common",
+      rarity:"Uncommon",
       archetype:"offensive",
       passive:COMMON.cherry_default.passiveEn,
-      skill:"Bloom Dash",
-      weapon:"Pink Bloom Orb"
+      skill:"Dash",
+      weapon:"Magic Shot",
+      desc:"The original ranged Cherry with a non-damaging dash."
     });
   }
 
@@ -18678,7 +18663,7 @@ function configureSkinData() {
       rarity:"Common",
       archetype:definition.archetype,
       emoji:"🐰",
-      weapon:"Pink Bloom Orb",
+      weapon:`Magic Shot (${definition.archetype === "defensive" ? "Blue" : definition.archetype === "hybrid" ? "Red" : "Green"})`,
       skill:definition.skillName,
       passive:definition.passiveEn,
       passiveHu:definition.passiveHu,
@@ -18936,7 +18921,7 @@ function patchGameplay() {
     player.skillDir = player.lastDir || "down";
 
     if (definition.archetype === "defensive") {
-      const restored = player.maxHp * .10;
+      const restored = player.maxHp * .05;
       player.hp = Math.min(player.maxHp, player.hp + restored);
       player.commonShieldTimer = 2;
       player.invuln = Math.max(player.invuln || 0, 2);
@@ -18956,7 +18941,7 @@ function patchGameplay() {
         const dy = enemy.y - player.y;
         const distance = Math.hypot(dx, dy);
         if (distance >= radius + (enemy.r || 0)) continue;
-        this.damageEnemy(enemy, player.damage * (config.burstDamageMult || 2.4));
+        this.damageEnemy(enemy, player.damage * (config.burstDamageMult || 1.5));
         const fallback = vectorFromDirection(player.lastDir);
         const nx = distance > .001 ? dx / distance : fallback.x;
         const ny = distance > .001 ? dy / distance : fallback.y;
@@ -18975,7 +18960,7 @@ function patchGameplay() {
         life:.48
       });
     } else {
-      const restored = player.maxHp * .40;
+      const restored = player.maxHp * .25;
       player.hp = Math.min(player.maxHp, player.hp + restored);
       player.commonSpeedBuffRate = .05;
       player.commonSpeedBuffTimer = Math.max(player.commonSpeedBuffTimer || 0, 2);
@@ -20038,12 +20023,30 @@ function roleFor(skin) {
   return "offensive";
 }
 
+const SKIN_SKILL_AMOUNTS = {
+  cherry_default:"0% ATK",
+  fairy_cherry:"250% ATK",
+  beastclaw_cherry:"300% ATK",
+  ninja_cherry:"12 × 90% / 150% ATK",
+  succubus_cherry:"6–10 × 40% ATK",
+  warrior_cherry:"3 × 70% ATK",
+  wuxia_sakura_cherry:"310% ATK",
+  mage_cherry:"5 × 40% ATK",
+  archer_cherry:"4 × 150% ATK",
+  gunner_cherry:"48 × 35% ATK",
+  kimono_cherry:"25% Max HP",
+  school_uniform_cherry:"150% ATK",
+  cake_deliver_cherry:"150% ATK",
+  pajama_cherry:"5% Max HP",
+  sport_cherry:"5% Max HP"
+};
+
 function skillMeta(skin) {
   const config = CHERRIFT_CONFIG.player.skins[skin.id] || {};
   const melee = config.attackType === "melee";
   return {
     cooldown:Number(config.skillCooldown || 8),
-    amount:melee ? "100–240%" : skin.id === "kimono_cherry" ? "40% Max HP" : "100–250%",
+    amount:SKIN_SKILL_AMOUNTS[skin.id] || "—",
     range:melee ? `${Math.round(config.whirlwindRadius || config.meleeRange || 150)} px` : skin.id === "cherry_default" ? "Dash" : "185–980 px",
     type:roleFor(skin)
   };
@@ -25660,7 +25663,7 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
       attackMoveSpeedMultiplier:.82,
       skillType:"soul_drain",
       hpDrainRate:.05,
-      skillDrainRate:.10,
+      skillDrainRate:.05,
       shieldRate:.15,
       // Measure the trigger to the enemy's near edge. This lets the claws take
       // over before Cherry visually overlaps the target while keeping ranged
@@ -25745,7 +25748,7 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
     return variant;
   }
 
-  function applyDrainV095(game, damage, rate, shieldOnFull) {
+  function applyDrainV095(game, damage, rate) {
     const player = game.player;
     const amount = Math.max(0, Number(damage) || 0) * Math.max(0, Number(rate) || 0);
     if (!player || !amount) return;
@@ -25763,11 +25766,11 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
     }
 
     const overflow = amount - restored;
-    if (!shieldOnFull || overflow <= .001) return;
+    if (overflow <= 0) return;
     const cap = Math.max(1, player.maxHp * .15);
     const previousShield = Math.max(0, Number(player.soulShield) || 0);
     const nextShield = Math.min(cap, previousShield + overflow);
-    if (nextShield <= previousShield + .001) return;
+    if (nextShield <= previousShield) return;
     player.soulShield = nextShield;
     player.soulShieldMax = cap;
     player.__succubusShieldFxStartV095 = game.t || 0;
@@ -25799,7 +25802,6 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
       maxLife:.72,
       style:"succubus_ranged_v095",
       drainRate:.05,
-      shieldOnFull:false,
       pierce:1,
       hitIds:new Set(),
       angle:Math.atan2(dy, dx)
@@ -25827,7 +25829,7 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
       if (dot < threshold) continue;
       const damage = player.damage * (phase === 0 ? .52 : .60);
       game.damageEnemy(enemy, damage);
-      applyDrainV095(game, damage, .05, false);
+      applyDrainV095(game, damage, .05);
       addEffect(game, "succubus_claw_mark_v095", {
         x:enemy.x,
         y:enemy.y,
@@ -25864,13 +25866,12 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
         vy:Math.sin(angle) * 250,
         speed:250,
         r:9,
-        dmg:player.damage * .50,
+        dmg:player.damage * .40,
         life:2.35,
         maxLife:2.35,
         launchDelay:index * .025,
         style:"succubus_soul_v095",
-        drainRate:.10,
-        shieldOnFull:true,
+        drainRate:.05,
         pierce:1,
         target,
         turnRate:5.2,
@@ -25894,6 +25895,8 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
       player.attackType = "ranged";
       player.projectileCount = 1;
       player.hpDrainRate = .05;
+      player.damage *= 1.10;
+      player.succubusStationaryTime = 0;
       player.soulShield = Math.max(0, Number(player.soulShield) || 0);
       player.soulShieldMax = Math.max(1, player.maxHp * .15);
       player.__succubusAttackV095 = null;
@@ -25904,6 +25907,15 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
       player.__succubusLastSlashVariantV095 = null;
       player.__succubusSlashRepeatV095 = 0;
       return result;
+    };
+
+    const previousMove = prototype.movePlayer;
+    prototype.movePlayer = function moveSuccubusLegendaryV095(vector, dt) {
+      const player = this.player;
+      if (player?.skin === SKIN_ID) {
+        player.succubusStationaryTime = player.moving ? 0 : (player.succubusStationaryTime || 0) + dt;
+      }
+      return previousMove.call(this, vector, dt);
     };
 
     const previousAutoFire = prototype.autoFire;
@@ -25927,7 +25939,8 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
       const state = config.states[animation] || STATE_SPECS[animation];
       const duration = Number(state.duration) || Number(state.frames) / Number(state.fps);
       const now = this.t || 0;
-      player.fireTimer = player.fireInterval * (player.skillBuff > 0 ? .55 : 1);
+      const attackSpeed = melee && player.succubusStationaryTime >= 3 ? 1.10 : 1;
+      player.fireTimer = player.fireInterval * (player.skillBuff > 0 ? .55 : 1) / attackSpeed;
       player.attackCastDuration = duration;
       player.attackCastTimer = duration;
       player.attackDir = directionV095(dx, dy);
@@ -25972,8 +25985,10 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
 
     const previousUpdate = prototype.update;
     prototype.update = function updateSuccubusLegendaryV095(dt) {
+      const advancing = this.mode === "playing" && !(this.__hitStopV085 > 0);
       const result = previousUpdate.call(this, dt);
       const player = this.player;
+      if (!advancing) return result;
       if (!player || player.skin !== SKIN_ID) return result;
       const delta = Math.max(0, Number(dt) || 0);
       const now = this.t || 0;
@@ -26096,7 +26111,7 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
             addEffect(this, "crit", {x:enemy.x, y:enemy.y, life:.35});
           }
           const keep = general ? general.damageBullet(this,bullet,enemy,damage) : (this.damageEnemy(enemy,damage),false);
-          applyDrainV095(this, damage, bullet.drainRate, bullet.shieldOnFull);
+          applyDrainV095(this, damage, bullet.drainRate);
           addEffect(this, "succubus_ranged_hit_v095", {
             x:enemy.x,
             y:enemy.y,

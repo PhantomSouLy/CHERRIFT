@@ -18,8 +18,8 @@
   const copy = (hu, en) => language() === "en" ? en : hu;
 
   const RARITY_COLORS = Object.freeze({
-    common:"#f4e8ef",
-    uncommon:"#83e39b",
+    common:"#83e39b",
+    uncommon:"#d7d7da",
     rare:"#69c9ff",
     epic:"#c276ff",
     legendary:"#f2c454",
@@ -28,14 +28,14 @@
 
   const SKIN_ELEMENTS = Object.freeze({
     cherry_default:"cute",
-    gunner_cherry:"cute",
+    gunner_cherry:"blaze",
     archer_cherry:"windborne",
     beastclaw_cherry:"stoneveil",
     cake_deliver_cherry:"blaze",
     fairy_cherry:"windborne",
     kimono_cherry:"tidecall",
     mage_cherry:"blaze",
-    ninja_cherry:"windborne",
+    ninja_cherry:"abyssal",
     pajama_cherry:"tidecall",
     school_uniform_cherry:"blaze",
     sport_cherry:"stoneveil",
@@ -265,6 +265,8 @@
   function passiveText(skin, root) {
     const dialog = q(".skin-skill-dialog-v093");
     const dialogPassive = clean(q(".cr-passive p", dialog)?.textContent);
+    const localized = window.CHERRIFT_LOCALIZATION?.t?.(`skins.${skin?.id}.passive`);
+    if (localized && localized !== `skins.${skin?.id}.passive`) return localized;
     const raw =
       skin?.passiveDescription ??
       skin?.passiveText ??
@@ -312,7 +314,10 @@
       skin?.abilityDescription ??
       skillObject?.description ??
       skillObject?.desc;
+    const key = `skins.${skin?.id}.skillDesc`;
+    const localized = window.CHERRIFT_LOCALIZATION?.t?.(key);
     const description =
+      (localized !== key && localized) ||
       (typeof rawDescription === "string" ? clean(rawDescription) : "") ||
       dialogDescription ||
       clean(skin?.desc);

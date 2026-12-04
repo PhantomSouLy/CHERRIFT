@@ -9,6 +9,7 @@ const hybrid=source.split('/* ===== BEGIN src/cherrift_v0554.js ===== */')[1].sp
 function between(s,a,b){assert.ok(s.includes(a)&&s.includes(b));return s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));}
 const attacks=between(legacy,'const oldAutoFire = proto.autoFire;','const oldUpdateBullets = proto.updateBullets;');
 const helpers=between(legacy,'function rotate(x,y,angle)','function healFromDamage(');
+const poison=between(legacy,'const NINJA_POISON_SECONDS','const oldUpdateEnemies');
 const melee=between(hybrid,'function dirFromVector(dx,dy)','const oldDrawPlayer=proto.drawPlayer;');
 
 function fixture(patched=true,vfx=false){
@@ -27,7 +28,7 @@ function fixture(patched=true,vfx=false){
   const ninja=between(legacy,'  ninja_cherry: {','  succubus_cherry: {');
   config.player.skins=vm.runInContext('({'+ninja+'})',context);
   Object.assign(config.player.skins.ninja_cherry,{hybridAttack:true,meleeRange:132,meleeDamageMult:1.25,attackMovementMode:'mobile',attackMoveSpeedMultiplier:.68});
-  vm.runInContext('(()=>{const proto=CherriftGame.prototype;'+helpers+attacks+'})();',context);
+  vm.runInContext('(()=>{const proto=CherriftGame.prototype;'+helpers+attacks+poison+'})();',context);
   vm.runInContext('(()=>{const proto=CherriftGame.prototype;'+melee+'})();',context);
   const before=JSON.parse(JSON.stringify(config.player.skins.ninja_cherry));
   if(patched)vm.runInContext(readFileSync('src/cherrift_ninja_chibi.js','utf8'),context);
@@ -71,10 +72,10 @@ test('katana hits left then right on frames three and five, then repeats',()=>{
     const {game,ctx,calls}=fixture(), p=game.player;
     p.moving=moving;
     game.enemies=[
-      {x:100,y:0,r:16,hp:100},
-      {x:55,y:-105,r:16,hp:100},
-      {x:55,y:105,r:16,hp:100},
-      {x:-80,y:0,r:16,hp:100}
+      {x:100,y:0,r:16,hp:100,maxHp:100},
+      {x:55,y:-105,r:16,hp:100,maxHp:100},
+      {x:55,y:105,r:16,hp:100,maxHp:100},
+      {x:-80,y:0,r:16,hp:100,maxHp:100}
     ];
     const hp=()=>game.enemies.map(enemy=>enemy.hp);
     game.autoFire();
@@ -90,7 +91,7 @@ test('katana hits left then right on frames three and five, then repeats',()=>{
     game.update(.111);assert.deepEqual(hp(),[87.5,87.5,100,100]);
     game.update(.003);assert.deepEqual(hp(),[75,87.5,87.5,100]);
     game.drawPlayer(ctx,p);assert.equal(calls.at(-1)[1],(moving?8:4)*192);
-    assert.equal(game.enemies[0].poisonDamageV0553,1);
+    assert.equal(game.enemies[0].poisonTimeV0553,10);
     assert.equal(game.bullets.length,0);
     assert.deepEqual(game.effects.map(e=>e.side),[-1,1]);
     game.update(.2);game.autoFire();game.update(.34);
@@ -101,7 +102,7 @@ test('katana hits left then right on frames three and five, then repeats',()=>{
 test('a moving combo checks enemy position independently at the second swing',()=>{
   const {game}=fixture(true,true), p=game.player;
   p.moving=true;
-  game.enemies=[{x:125,y:0,r:16,hp:100}];
+  game.enemies=[{x:125,y:0,r:16,hp:100,maxHp:100}];
   game.autoFire();
   game.update(.12); assert.equal(game.enemies[0].hp,87.5);
   game.input.getMoveVector=()=>({x:-1,y:0});
@@ -126,7 +127,7 @@ test('skill keeps all 12 radial real stars, damage, poison, cast duration, buff 
   g.mode='playing';
   g.update(.32);
   assert.equal(g.bullets.length,12);
-  assert.ok(g.bullets.every(p=>Math.abs(Math.hypot(p.vx,p.vy)-650)<1e-8&&p.dmg===21&&p.poisonRate===.05));
+  assert.ok(g.bullets.every(p=>Math.abs(Math.hypot(p.vx,p.vy)-650)<1e-8&&p.dmg===18&&p.poisonRate===.05));
   g.bullets.forEach((star,i)=>assert.ok(Math.abs(star.spin-g.bullets[0].spin-i*Math.PI/6)<1e-8));
   g.skill();
   g.update(.01);
@@ -334,26 +335,26 @@ test('smoothed walk uses intermediate frames on the existing distance clock',()=
 
 test('close Ninja skill sweeps all sectors with a katana once per enemy and throws no stars',()=>{
   const f=fixture(true,true),g=f.game,{c,events}=canvasFixture(f);
-  g.enemies=[[75,0],[0,75],[-75,0],[0,-75],[180,0]].map(([x,y])=>({x,y,r:10,hp:100}));
+  g.enemies=[[75,0],[0,75],[-75,0],[0,-75],[180,0]].map(([x,y])=>({x,y,r:10,hp:100,maxHp:100}));
   const hp=()=>g.enemies.map(e=>e.hp);
   g.skill();
   assert.equal(g.player.ninjaSkillKind,'katana');
   assert.ok(!g.effects.some(e=>e.type==='ninjaShadowStorm'));
   g.update(.12);
-  assert.deepEqual(hp(),[65,65,100,100,100]);
+  assert.deepEqual(hp(),[70,70,100,100,100]);
   g.drawPlayer(c,g.player);
   assert.ok(events.at(-1).key.endsWith('attack_melee_down'));
   g.enemies[0].x=180;
   g.mode='paused';
   g.update(.4);
-  assert.deepEqual(hp(),[65,65,100,100,100]);
+  assert.deepEqual(hp(),[70,70,100,100,100]);
   g.mode='playing';
   g.update(.30);
-  assert.deepEqual(hp(),[65,65,65,65,100]);
-  assert.equal(g.enemies[3].poisonDamageV0553,1);
+  assert.deepEqual(hp(),[70,70,70,70,100]);
+  assert.equal(g.enemies[3].poisonTimeV0553,10);
   assert.equal(g.bullets.length,0);
   g.update(.2);
-  assert.deepEqual(hp(),[65,65,65,65,100]);
+  assert.deepEqual(hp(),[70,70,70,70,100]);
 });
 
 test('side throws keep the gait phase even when the attack clock restarts',()=>{

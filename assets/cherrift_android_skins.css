@@ -217,7 +217,8 @@ html.android-lobby-device body #skins.android-skin-album:not(.hidden) {
   color: #fff1fb;
   font: normal 9px/1.1 system-ui, sans-serif;
 }
-.android-skin-album [data-rarity="uncommon"] { --album-rarity: #9fde9c; }
+.android-skin-album [data-rarity="uncommon"] { --album-rarity: #d7d7da; }
+.android-skin-album [data-rarity="common"] { --album-rarity: #9fde9c; }
 .android-skin-album [data-rarity="rare"] { --album-rarity: #83caff; }
 .android-skin-album [data-rarity="epic"] { --album-rarity: #ce99ff; }
 .android-skin-album [data-rarity="legendary"] { --album-rarity: #f7bd67; }

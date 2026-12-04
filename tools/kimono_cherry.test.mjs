@@ -36,8 +36,8 @@ test('moving cast fires once at its event, faces the target and keeps the stride
  game.drawPlayer(ctx,p);assert.equal(calls.at(-1)[1],0);assert.match(calls.at(-1)[0].key,/walk_attack_up_right$/);p.moving=false;game.drawPlayer(ctx,p);assert.equal(calls.at(-1)[1],2*192);assert.match(calls.at(-1)[0].key,/attack_up_right$/);
  game.autoFire();game.update(.1);assert.equal(game.bullets.length,1);assert.equal(game.bullets[0].style,'common_attack_v091');assert.equal(game.bullets[0].dmg,20);assert.equal(game.bullets[0].r,8);
 });
-test('real Common Healing restores 40% HP and 2-second speed buff, preserves cooldown, cancels the pending shot',()=>{
- const{game}=fixture(),p=game.player;game.autoFire();p.kimonoFacing='up_left';game.skill();assert.equal(p.hp,80);assert.equal(p.commonSpeedBuffRate,.05);assert.equal(p.commonSpeedBuffTimer,2);assert.equal(p.skillTimer,8);assert.equal(p.skillDir,'up_left');assert.equal(p.kimonoAttack,null);assert.equal(p.dashTimer,undefined);game.update(.2);assert.equal(game.bullets.length,0);game.skill();assert.equal(p.hp,80);
+test('real Common Healing restores 25% HP and 2-second speed buff, preserves cooldown, cancels the pending shot',()=>{
+ const{game}=fixture(),p=game.player;game.autoFire();p.kimonoFacing='up_left';game.skill();assert.equal(p.hp,65);assert.equal(p.commonSpeedBuffRate,.05);assert.equal(p.commonSpeedBuffTimer,2);assert.equal(p.skillTimer,8);assert.equal(p.skillDir,'up_left');assert.equal(p.kimonoAttack,null);assert.equal(p.dashTimer,undefined);game.update(.2);assert.equal(game.bullets.length,0);game.skill();assert.equal(p.hp,65);
 });
 test('walking phase follows actual travel, remains stable at walls and cast switches, pauses safely',()=>{
  const {game}=fixture(),p=game.player;game.movePlayer({x:1,y:0},.25);assert.equal(p.kimonoStride,.25);game.blocked=true;game.movePlayer({x:1,y:0},.3);assert.equal(p.kimonoStride,.25);game.autoFire();assert.equal(p.kimonoStride,.25);game.mode='paused';const e=p.kimonoAttack.elapsed;game.update(.4);assert.equal(p.kimonoAttack.elapsed,e);

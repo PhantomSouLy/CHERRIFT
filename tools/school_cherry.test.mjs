@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {readFileSync,existsSync} from 'node:fs';
 const read=p=>readFileSync(p,'utf8');
 function fixture(){
- const config={worldSize:4000,player:{displayWidth:116,displayHeight:116,skins:{school_uniform_cherry:{skillType:'common_pink_burst',passive:{attackBonus:.01,hpBonus:.01},burstRadius:185,burstDamageMult:2.4,knockbackDistance:112},cherry_default:{sentinel:true}}}};
+ const config={worldSize:4000,player:{displayWidth:116,displayHeight:116,skins:{school_uniform_cherry:{skillType:'common_pink_burst',passive:{attackBonus:.01,hpBonus:.01},burstRadius:185,burstDamageMult:1.5,knockbackDistance:112},cherry_default:{sentinel:true}}}};
  class Game{
   movePlayer(v,dt){if(!this.blocked){this.player.x+=v.x*this.player.speed*dt;this.player.y+=v.y*this.player.speed*dt;}}
   autoFire(){this.delegated='fire';} skill(){this.delegated='skill';}
@@ -35,9 +35,9 @@ test('moving cast fires once at its event, faces the enemy while keeping the ste
  game.drawPlayer(ctx,p);assert.equal(calls.at(-1)[1],0);assert.match(calls.at(-1)[0].key,/walk_attack_up_right$/);p.moving=false;game.drawPlayer(ctx,p);assert.equal(calls.at(-1)[1],2*192);assert.match(calls.at(-1)[0].key,/attack_up_right$/);
  game.autoFire();game.update(.1);assert.equal(game.bullets.length,1);assert.equal(game.bullets[0].style,'common_attack_v091');assert.equal(game.bullets[0].dmg,20);assert.equal(game.bullets[0].r,8);
 });
-test('real Pink Burst preserves damage, knockback, 5% speed for 1s and cooldown; cancels the pending shot',()=>{
+test('real Pink Burst deals 150% ATK, applies knockback, 5% speed for 1s and cooldown; cancels the pending shot',()=>{
  const {game}=fixture(),p=game.player,e=game.enemies[0];e.hp=100;game.autoFire();p.schoolFacing='up_left';game.skill();
- assert.equal(e.hp,52);assert.ok(Math.hypot(e.x,e.y)>Math.hypot(100,100));assert.equal(p.commonSpeedBuffRate,.05);assert.equal(p.commonSpeedBuffTimer,1);assert.equal(p.skillTimer,8);assert.equal(p.skillDir,'up_left');assert.equal(p.schoolAttack,null);assert.equal(p.hp,40);assert.equal(p.dashTimer,undefined);game.update(.2);assert.equal(game.bullets.length,0);game.skill();assert.equal(e.hp,52);
+ assert.equal(e.hp,70);assert.ok(Math.hypot(e.x,e.y)>Math.hypot(100,100));assert.equal(p.commonSpeedBuffRate,.05);assert.equal(p.commonSpeedBuffTimer,1);assert.equal(p.skillTimer,8);assert.equal(p.skillDir,'up_left');assert.equal(p.schoolAttack,null);assert.equal(p.hp,40);assert.equal(p.dashTimer,undefined);game.update(.2);assert.equal(game.bullets.length,0);game.skill();assert.equal(e.hp,70);
 });
 test('walking phase follows actual travel, remains stable at walls and cast switches, pauses safely',()=>{
  const {game}=fixture(),p=game.player;game.movePlayer({x:1,y:0},.25);assert.equal(p.schoolStride,.25);game.blocked=true;game.movePlayer({x:1,y:0},.3);assert.equal(p.schoolStride,.25);game.autoFire();assert.equal(p.schoolStride,.25);game.mode='paused';const e=p.schoolAttack.elapsed;game.update(.4);assert.equal(p.schoolAttack.elapsed,e);

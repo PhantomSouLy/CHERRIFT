@@ -67,7 +67,7 @@ test('Soul Drain retains its burst time, soul count, projectiles and existing ef
  const a=fixture(false).game,b=fixture().game;
  a.skill();b.skill();assert.deepEqual(snapshot(b),snapshot(a));
  for(const dt of [.3,.04,.2,.2]){a.update(dt);b.update(dt);assert.deepEqual(snapshot(b),snapshot(a));}
- assert.equal(b.bullets.length,6);assert.ok(b.bullets.every(x=>x.style==='succubus_soul_v095'&&x.dmg===10&&x.shieldOnFull));
+ assert.equal(b.bullets.length,6);assert.ok(b.bullets.every(x=>x.style==='succubus_soul_v095'&&x.dmg===8&&x.drainRate===.05));
  assert.equal(b.effects.filter(e=>e.type==='succubus_skill_burst_v095').length,1);
  b.skill();assert.equal(b.effects.length,a.effects.length);
 });
@@ -137,7 +137,7 @@ test('Crimson Hunger preserves actual melee, ranged, Soul Drain and lifesteal ga
  assert.deepEqual(combatSnapshot(b),combatSnapshot(a));assert.equal(b.effects.filter(e=>e.type==='crimsonSiphon').length,1);
  const full=fixture(true,true).game;full.player.hp=full.player.maxHp;full.autoFire();full.update(.3);
  Object.assign(full.bullets[0],{x:full.enemies[0].x,y:full.enemies[0].y,vx:0,vy:0});full.updateBullets(0);
- assert.equal(full.effects.filter(e=>e.type==='crimsonSiphon').length,0,'no drain visual if health and shield do not increase');
+ assert.ok(full.player.soulShield>0,'overheal from a basic attack forms a shield');
 });
 test('Holdfátyol draws both claw phases and keeps the veil and shield behind the body',()=>{
  const f=fixture(true,true),g=f.game,{c,calls}=crimsonCanvas();

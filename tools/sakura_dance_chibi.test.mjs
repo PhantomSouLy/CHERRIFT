@@ -41,13 +41,13 @@ test('two-sword melee and Blossom Spin preserve damage, area, effects and cooldo
  const a=fixture(false).game,b=fixture().game;
  a.autoFire();b.autoFire();assert.deepEqual(combat(a),combat(b));assert.equal(b.enemies[0].hp,976.4);
  for(const g of [a,b]){g.enemies.push({x:-100,y:0,hp:1000,r:16});g.skill();}
- assert.deepEqual(combat(a),combat(b));assert.equal(b.enemies[0].hp,919.4);assert.equal(b.enemies[1].hp,943);assert.equal(b.player.skillTimer,8);
+ assert.deepEqual(combat(a),combat(b));assert.equal(b.enemies[0].hp,914.4);assert.equal(b.enemies[1].hp,938);assert.equal(b.player.skillTimer,8);
  for(const dt of [.1,.2,.1]){a.update(dt);b.update(dt);assert.deepEqual(combat(a),combat(b));}
 });
-test('every tenth kill reduces remaining cooldown and ready-skill discount is preserved',()=>{
+test('every tenth kill reduces remaining cooldown by 15% only while cooling',()=>{
  for(const cooling of [false,true]){const a=fixture(false).game,b=fixture().game;
   for(const g of [a,b]){g.player.skillTimer=cooling?5:0;for(let i=0;i<10;i++)g.damageEnemy({hp:1},100);}
-  assert.deepEqual(combat(a),combat(b));if(cooling)assert.equal(b.player.skillTimer,3.5);else{assert.equal(b.player.wuxiaNextCastDiscount,true);a.skill();b.skill();assert.equal(b.player.skillTimer,5.6);assert.deepEqual(combat(a),combat(b));}
+  assert.deepEqual(combat(a),combat(b));if(cooling)assert.equal(b.player.skillTimer,4.25);else{a.skill();b.skill();assert.equal(b.player.skillTimer,8);assert.deepEqual(combat(a),combat(b));}
  }
 });
 test('three idles alternate at random waits, return to default, and interrupt on movement/attack/skill',()=>{
@@ -69,9 +69,9 @@ test('moving attack keeps its whole painted pose; pause freezes cast and travel 
 test('other skins delegate and double initialization cannot stack combat',()=>{
  const {game,context,ctx}=fixture();vm.runInContext(patch,context);game.player.skin='cherry_default';game.autoFire();assert.equal(game.delegated,'fire');game.skill();assert.equal(game.delegated,'skill');game.drawPlayer(ctx,game.player);assert.equal(game.delegated,'draw');
 });
-test('Legendary movement and attack speed bonuses remain unchanged at start',async()=>{
+test('Legendary movement and attack speed bonuses grant 8% at start',async()=>{
  const a=fixture(false).game,b=fixture().game;await a.start();await b.start();
- assert.deepEqual(combat(a),combat(b));assert.equal(b.player.speed,235*1.05);assert.equal(b.player.fireInterval,.8/1.05);
+ assert.deepEqual(combat(a),combat(b));assert.equal(b.player.speed,235*1.08);assert.equal(b.player.fireInterval,.8/1.08);
  a.skill();b.skill();for(const dt of [.1,.2,.3]){a.movePlayer({x:1,y:0},dt);b.movePlayer({x:1,y:0},dt);assert.equal(b.player.x,a.player.x);assert.equal(b.player.speed,a.player.speed);}
 });
 test('eight directions share the same scale and pivot, missing art uses only new idle',()=>{

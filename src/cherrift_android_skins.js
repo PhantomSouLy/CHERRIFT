@@ -6,7 +6,7 @@
   const esc = value => String(value ?? "").replace(/[&<>"']/g, character => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[character]);
-  const rarityOrder = ["common", "uncommon", "rare", "epic", "legendary", "mythical", "unique", "extreme"];
+  const rarityOrder = ["uncommon", "common", "rare", "epic", "legendary", "mythical", "unique", "extreme"];
   const rarity = skin => String(skin.rarity || "Common").trim();
   const rarityKey = skin => rarity(skin).toLowerCase();
   const coverSkins = ["cherry_default", "sport_cherry", "school_uniform_cherry",

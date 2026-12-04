@@ -29,14 +29,14 @@
 
   const SKIN_ELEMENTS = Object.freeze({
     cherry_default:"cute",
-    gunner_cherry:"cute",
+    gunner_cherry:"blaze",
     archer_cherry:"windborne",
     beastclaw_cherry:"stoneveil",
     cake_deliver_cherry:"blaze",
     fairy_cherry:"windborne",
     kimono_cherry:"tidecall",
     mage_cherry:"blaze",
-    ninja_cherry:"windborne",
+    ninja_cherry:"abyssal",
     pajama_cherry:"tidecall",
     school_uniform_cherry:"blaze",
     sport_cherry:"stoneveil",

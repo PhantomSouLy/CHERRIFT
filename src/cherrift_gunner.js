@@ -4,39 +4,70 @@
   if (window.CHERRIFT_GUNNER || !window.CherriftGame) return;
   const ID = "gunner_cherry";
   const ROOT = "assets/player/skins/gunner_cherry/";
-  const DIRECTIONS = ["down", "up", "left", "right"];
+  const SHEETS = "assets/player/cherry_skins/gunner_cherry/sheets192/";
+  const DIRECTIONS = ["down", "down_left", "left", "up_left", "up", "up_right", "right", "down_right"];
+  const TURN_STEP = Math.PI / 4;
+  const CELL = 192;
+  const PIVOT = {x:96,y:184};
   const SPIN_DURATION = .8;
   const SPIN_PAIRS = 24;
   const SPIN_START = .1;
   const SPIN_END = .65;
-  const animation = (name, frames, fps, duration) => ({
-    frames, fps, ...(duration ? {duration} : {}), pivot:{x:96,y:184},
-    dirs:Object.fromEntries(DIRECTIONS.map(dir => [dir, `${ROOT}strips/gunner_cherry_${name}_${dir}.png`]))
+  const IDLE_WAIT = 8;
+  const animation = (name, frames, fps, duration, headings = DIRECTIONS) => ({
+    frames, fps, ...(duration ? {duration} : {}), pivot:PIVOT,
+    dirs:Object.fromEntries(headings.map(
+      dir => [dir, `${SHEETS}gunner_cherry_${name}_${dir}.png`]
+    ))
   });
   const config = {
     id:ID, folder:ID, attackType:"ranged", skillType:"bullet_ballet",
     skillCooldown:8, attackMovementMode:"mobile", attackMoveSpeedMultiplier:1,
     states:{
-      idle:animation("idle",4,4), walk:animation("walk",6,10),
+      idle:animation("idle",6,3), idle2:animation("idle2",6,5,1.2),
+      walk:animation("walk",6,8),
       attack:animation("attack",6,18,1/3),
-      attackMove:animation("attackMove",6,18,1/3),
-      skill:animation("skill",8,10,SPIN_DURATION)
+      attackMove:animation("walk_attack",6,8,1/3),
+      skill:animation("skill",8,10,SPIN_DURATION,["down"]),
+      skillMove:animation("skill_move",8,10,SPIN_DURATION,["down"])
     }
   };
   CHERRIFT_CONFIG.player.skins[ID] = config;
   CHERRIFT_DATA.skins.push({
-    id:ID, name:"Gunner Cherry", rarity:"Rare", emoji:"🔫", archetype:"offensive",
-    weapon:"Twin Cherry Pistols", skill:"Bullet Ballet", passive:"Fire while moving at full speed",
+    id:ID, name:"Gunner Cherry", rarity:"Epic", emoji:"🔫", archetype:"offensive",
+    weapon:"Twin Pistols", skill:"Bullet Ballet", passive:"+10% Movement Speed · +10% Critical Damage · Every fifth shot deals double damage",
     desc:"A mobile ranged Cherry with twin pistols and softly glowing pink bullets.",
-    skillDesc:"Spins once and fires 48 bullets around her over 0.8 seconds. Each bullet deals 35% ATK damage.",
-    stats:{damage:2,speed:4}, gradient:["#ff9bc9","#352038"], element:"cute",
+    skillDesc:"Spins once and fires 48 bullets around her over 0.8 seconds. Each bullet deals 35% ATK damage. After the spin, gain +5% Attack Speed for 3 seconds.",
+    stats:{damage:2,speed:4}, gradient:["#ff9bc9","#352038"], element:"blaze",
     icon:"assets/ui/skins/cherry_ui_skins/optimized/gunner_cherry_icon_1.webp", splash:"assets/ui/skins/cherry_ui_skins/optimized/gunner_cherry_1.webp",
     skillIcon:`${ROOT}gunner_cherry_skill_icon.png`
   });
   const proto = CherriftGame.prototype;
-  const facing = (dx, dy) => Math.abs(dx) > Math.abs(dy)
-    ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
-  const angles = {down:Math.PI/2, up:-Math.PI/2, left:Math.PI, right:0};
+  const facing = (dx, dy) => DIRECTIONS[(Math.round((Math.atan2(dy, dx) - Math.PI / 2) / TURN_STEP) + 8) % 8];
+  const turnIndex = dir => Math.max(0, DIRECTIONS.indexOf(dir));
+
+  const start = proto.start;
+  proto.start = async function startGunner(...args) {
+    const result = await start.apply(this, args);
+    if (this.player?.skin === ID) {
+      this.player.speed *= 1.10;
+      this.player.critDamage += .10;
+    }
+    return result;
+  };
+
+  const movePlayer = proto.movePlayer;
+  proto.movePlayer = function moveGunner(vector, dt) {
+    const p = this.player;
+    if (p?.skin !== ID) return movePlayer.call(this, vector, dt);
+    const {x,y} = p;
+    const result = movePlayer.call(this, vector, dt);
+    if (this.player === p) {
+      if (Math.hypot(vector.x, vector.y) > .04) p.gunnerFacing = facing(vector.x, vector.y);
+      if (dt > 0) p.gunnerStride = (p.gunnerStride || 0) + Math.min(dt, Math.hypot(p.x - x, p.y - y) / (p.speed || 235));
+    }
+    return result;
+  };
 
   function spawn(game, angle, damage, skill = false, lateral = 0) {
     const p = game.player;
@@ -57,15 +88,19 @@
     const target = this.nearest(760);
     if (!target || target.dead) return;
     const angle = Math.atan2(target.y-(p.y-10),target.x-p.x);
-    p.fireTimer = p.fireInterval * (p.skillBuff > 0 ? .55 : 1);
+    p.gunnerIdleTime = 0;
+    const attackSpeed = p.gunnerAttackSpeedTime > 0 ? 1.05 : 1;
+    p.fireTimer = p.fireInterval * (p.skillBuff > 0 ? .55 : 1) / attackSpeed;
     p.attackCastDuration = config.states.attack.duration;
     p.attackCastTimer = p.attackCastDuration;
     p.attackDir = facing(target.x-p.x,target.y-p.y);
-    if (!p.moving) p.lastDir = p.attackDir;
+    if (!p.moving) p.lastDir = p.gunnerFacing = p.attackDir;
     p.gunnerHand = -(p.gunnerHand || 1);
+    p.gunnerShotCount = ((p.gunnerShotCount || 0) + 1) % 5;
+    const damage = p.damage * (p.gunnerShotCount === 0 ? 2 : 1);
     const count = Math.max(1, Math.floor(p.projectileCount || 1));
     for (let i=0;i<count;i++) {
-      spawn(this, angle+(i-(count-1)/2)*(p.projectileSpread || .13), p.damage, false, p.gunnerHand*8);
+      spawn(this, angle+(i-(count-1)/2)*(p.projectileSpread || .13), damage, false, p.gunnerHand*8);
     }
   };
 
@@ -74,12 +109,13 @@
     const p = this.player;
     if (p?.skin !== ID) return skill.apply(this,args);
     if (this.mode !== "playing" || p.hp <= 0 || p.skillTimer > 0 || p.gunnerSpin) return;
+    p.gunnerIdleTime = 0;
     p.skillTimer = p.skillCooldown;
     p.skillCastDuration = SPIN_DURATION;
     p.skillCastTimer = SPIN_DURATION;
     p.attackCastTimer = 0;
-    p.skillDir = p.lastDir || "down";
-    p.gunnerSpin = {elapsed:0, emitted:0, angle:angles[p.skillDir] ?? Math.PI/2};
+    p.skillDir = p.gunnerFacing || p.lastDir || "down";
+    p.gunnerSpin = {elapsed:0, emitted:0, moving:!!p.moving, angle:Math.PI / 2 + turnIndex(p.skillDir) * TURN_STEP};
   };
 
   // Advance on simulation time only: pausing or opening a level-up never fires
@@ -87,7 +123,9 @@
   const update = proto.update;
   proto.update = function updateGunner(dt) {
     const p = this.player;
-    if (p?.skin === ID && p.gunnerSpin && this.mode === "playing" && p.hp > 0 && !(this.__hitStopV085 > 0)) {
+    const advancing = p?.skin === ID && this.mode === "playing" && p.hp > 0 && !(this.__hitStopV085 > 0);
+    if (advancing) p.gunnerAttackSpeedTime = Math.max(0, (p.gunnerAttackSpeedTime || 0) - dt);
+    if (advancing && p.gunnerSpin) {
       const cast = p.gunnerSpin;
       cast.elapsed = Math.min(SPIN_DURATION, cast.elapsed + Math.max(0,dt));
       while (cast.emitted < SPIN_PAIRS && cast.elapsed >= SPIN_START + cast.emitted*(SPIN_END-SPIN_START)/(SPIN_PAIRS-1)) {
@@ -96,9 +134,18 @@
         spawn(this,angle+Math.PI,p.damage*.35,true);
         cast.emitted++;
       }
-      if (cast.elapsed >= SPIN_DURATION) p.gunnerSpin = null;
+      if (cast.elapsed >= SPIN_DURATION) {
+        p.gunnerSpin = null;
+        p.gunnerAttackSpeedTime = 3;
+      }
     }
-    return update.call(this,dt);
+    const result = update.call(this,dt);
+    if (advancing && this.player === p && this.mode === "playing" && p.hp > 0) {
+      const idleCycle = IDLE_WAIT + config.states.idle2.duration;
+      p.gunnerIdleTime = p.moving || p.attackCastTimer > 0 || p.skillCastTimer > 0
+        ? 0 : ((p.gunnerIdleTime || 0) + Math.max(0,dt)) % idleCycle;
+    }
+    return result;
   };
 
   // Swept collision prevents fast bullets passing through small enemies at
@@ -159,17 +206,38 @@
   proto.drawPlayer = function drawPlayerGunner(ctx,p) {
     if (p?.skin !== ID) return drawPlayer.call(this,ctx,p);
     const casting=p.skillCastTimer>0, shooting=!casting && p.attackCastTimer>0;
-    const name=casting ? "skill" : shooting ? (p.moving ? "attackMove" : "attack") : p.moving ? "walk" : "idle";
-    const dir=(casting ? p.skillDir : shooting ? p.attackDir : p.lastDir) || "down";
-    const anim=config.states[name];
-    const image=this.assets.get(`player_${ID}_${name}_${dir}`);
+    const idleTime = p.gunnerIdleTime || 0;
+    let name = casting ? (p.gunnerSpin?.moving ? "skillMove" : "skill")
+      : shooting ? (p.moving ? "attackMove" : "attack")
+      : p.moving ? "walk" : idleTime >= IDLE_WAIT ? "idle2" : "idle";
+    const direction = (casting ? p.skillDir : shooting ? p.attackDir : p.gunnerFacing || p.lastDir) || "down";
+    const dir = casting ? "down" : DIRECTIONS[turnIndex(direction)];
+    let image = this.assets.get(`player_${ID}_${name}_${dir}`)
+      || (name === "skillMove" ? this.assets.get(`player_${ID}_skill_down`) : null);
+    if (!image && name === "idle2") {
+      name = "idle";
+      image = this.assets.get(`player_${ID}_idle_${dir}`);
+    }
     if (!image) return;
-    const elapsed=casting ? p.skillCastDuration-p.skillCastTimer : shooting ? p.attackCastDuration-p.attackCastTimer : this.t;
-    const frame=casting || shooting ? Math.min(anim.frames-1,Math.floor(Math.max(0,elapsed)*anim.fps)) : Math.floor(elapsed*anim.fps)%anim.frames;
-    const size=(CHERRIFT_CONFIG.player.displayWidth||116)*.95, scale=size/192;
-    ctx.save(); ctx.globalAlpha=.2; ctx.fillStyle="#000";
+    const anim = config.states[name];
+    const elapsed = casting ? p.skillCastDuration - p.skillCastTimer
+      : shooting ? p.attackCastDuration - p.attackCastTimer : name === "idle2" ? idleTime - IDLE_WAIT : this.t || 0;
+    const phase = !casting && p.moving ? (p.gunnerStride || 0) * anim.fps : Math.max(0, elapsed) * anim.fps;
+    let frame;
+    if (casting) {
+      // Use the same clock as the volley, including its wind-up and recovery.
+      const turnTime = (p.gunnerSpin?.elapsed ?? elapsed) - SPIN_START;
+      const progress = Math.max(0, Math.min(1, turnTime / (SPIN_END - SPIN_START)));
+      frame = (turnIndex(direction) + Math.round(progress * anim.frames)) % anim.frames;
+    } else {
+      frame = shooting && !p.moving ? Math.min(anim.frames - 1, Math.floor(phase)) : Math.floor(phase) % anim.frames;
+    }
+    const width = (CHERRIFT_CONFIG.player.displayWidth || 116) * .95;
+    const height = (CHERRIFT_CONFIG.player.displayHeight || 116) * .95;
+    ctx.save(); ctx.globalAlpha *= .2; ctx.fillStyle="#000";
     ctx.beginPath(); ctx.ellipse(p.x,p.y+25,26,8,0,0,Math.PI*2); ctx.fill(); ctx.restore();
-    ctx.drawImage(image,frame*192,0,192,192,Math.round(p.x-96*scale),Math.round(p.y+30-184*scale),size,size);
+    ctx.drawImage(image, frame * CELL, 0, CELL, CELL,
+      Math.round(p.x - PIVOT.x * width / CELL), Math.round(p.y + 30 - PIVOT.y * height / CELL), width, height);
   };
   window.CHERRIFT_GUNNER = Object.freeze({id:ID,spinDuration:SPIN_DURATION,spinBullets:SPIN_PAIRS*2});
 })();

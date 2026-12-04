@@ -14,7 +14,7 @@
   const CUTOUT='assets/ui/skins/cherry_ui_skins/optimized/base_cherry_transp_1.webp';
   const ownSelector='[data-sp-owned]';
   let filter='all', tab='skin', driftFrame=0, driftX=0, driftY=0;
-  const order=['common','rare','epic','legendary','uncommon','mythical','unique','extreme'];
+  const order=['uncommon','common','rare','epic','legendary','mythical','unique','extreme'];
   const rarityOf=entry=>String(entry?.rarity||'Common').toLowerCase();
   const quality=()=>{const v=window.UI?.save?.settings?.effectQuality;return ['low','medium','high'].includes(v)?v:'high';};
   const assetsForQuality=(tier,name,group)=>'assets/ui/sakura-elegance/'+tier+'/'+group+'/'+name+'.webp';

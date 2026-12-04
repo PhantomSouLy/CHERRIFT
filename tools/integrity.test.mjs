@@ -74,9 +74,9 @@ test("skin purchase checks the server catalogue, price and duplicate ownership",
   assert.throws(() => act(next, "buy_skin", { skin_id: skin.id }));
 });
 
-test("Gunner is a purchasable Rare skin in the authoritative catalogue", () => {
+test("Gunner is a purchasable Epic skin in the authoritative catalogue", () => {
   const skin = catalog.skins.find(skin => skin.id === "gunner_cherry");
-  assert.equal(skin?.rarity, "Rare");
+  assert.equal(skin?.rarity, "Epic");
   const save = starter();
   save.sakuraEssence = 10000;
   const bought = act(save, "buy_skin", {skin_id:"gunner_cherry"}).save;
