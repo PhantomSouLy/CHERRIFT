@@ -437,10 +437,10 @@
   html:root[data-crystal-quality]:not(.android-lobby-device) body #app #gcoDots [data-gco-tier]:is(.active,[aria-current="true"],[aria-selected="true"],[aria-pressed="true"]) {
     background:var(--cc-nav-dot-active) center/100% 100% no-repeat!important; border:0!important; border-radius:0!important; box-shadow:none!important; color:#fff1fa!important; text-shadow:0 1px 3px #210e20!important; background-size:contain!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #app #gear :is(#gearInventoryZoneV0560,.cg-overview) {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body:not(.celestial-gear) #app #gear :is(#gearInventoryZoneV0560,.cg-overview) {
     border:1px solid transparent!important; border-image:var(--cc-frame-square) 22% / 12px / 0 stretch!important; border-radius:0!important; background-color:#24102f!important; background-clip:padding-box!important; box-shadow:none!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #app #gearModalV0560 .gear-modal-card-v0560 {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body:not(.celestial-gear) #app #gearModalV0560 .gear-modal-card-v0560 {
     border:1px solid transparent!important; border-image:var(--cc-frame-square) 22% / 12px / 0 stretch!important; border-radius:0!important; background-color:#24102f!important; background-clip:padding-box!important; box-shadow:none!important;
   }
   html:root[data-crystal-quality]:not(.android-lobby-device) body #app #playerUpgrade .cc-detail {
@@ -521,16 +521,16 @@
   html:root[data-crystal-quality]:not(.android-lobby-device) body .modal:not(#levelModal)>.modal-card {
     border:1px solid transparent!important; border-image:var(--cc-frame-square) 22% / 12px / 0 stretch!important; border-radius:0!important; background-color:#24102f!important; background-clip:padding-box!important; box-shadow:none!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #app #gear :is(#gearInventoryZoneV0560,.cg-overview)::before {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body:not(.celestial-gear) #app #gear :is(#gearInventoryZoneV0560,.cg-overview)::before {
     content:none!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #app #gear :is(#gearInventoryZoneV0560,.cg-overview)::after {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body:not(.celestial-gear) #app #gear :is(#gearInventoryZoneV0560,.cg-overview)::after {
     content:none!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #app #gearModalV0560 .gear-modal-card-v0560::before {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body:not(.celestial-gear) #app #gearModalV0560 .gear-modal-card-v0560::before {
     content:none!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #app #gearModalV0560 .gear-modal-card-v0560::after {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body:not(.celestial-gear) #app #gearModalV0560 .gear-modal-card-v0560::after {
     content:none!important;
   }
   html:root[data-crystal-quality]:not(.android-lobby-device) body #app #playerUpgrade .cc-detail::before {
@@ -539,7 +539,7 @@
   html:root[data-crystal-quality]:not(.android-lobby-device) body #app #skins .skin-icon-v093::after {
     background:var(--cc-frame-square) center/100% 100% no-repeat!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #app #gear #gearStageV0560 [data-v0560-slot]::after {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body:not(.celestial-gear) #app #gear #gearStageV0560 [data-v0560-slot]::after {
     background:var(--cc-frame-square) center/100% 100% no-repeat!important; border:0!important; inset:0!important;
   }
   html:root[data-crystal-quality]:not(.android-lobby-device) body #app :is(.gear-item-v0560,.profile-stat-bf,.cr-ach-card,.mail-row-bf,.shop-item-v098,.v055-login,.collection-card-v084,.prebeta-player-row) {
