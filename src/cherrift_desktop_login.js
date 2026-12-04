@@ -57,20 +57,26 @@
   }
   // Illustrations follow the native reward label; quantities are never duplicated.
   function artwork(card) {
-    const value = q(':scope > b', card)?.textContent || '';
+    const reward = q(':scope > b', card);
+    const value = reward?.textContent || '';
+    const assets = Array.from(reward?.querySelectorAll('img[src*="/currency/"]') || [], img => img.getAttribute('src'));
+    const names = {'ccoin.webp':copy('érme','CCoin'),'bloom-shard.webp':'Bloom Shard','energy-drink-small.webp':copy('Kis energiaital','Small Energy Drink'),'energy-drink-medium.webp':copy('Normál energiaital','Medium Energy Drink'),'energy-drink-large.webp':copy('Nagy energiaital','Large Energy Drink')};
+    const display = reward?.cloneNode(true);
+    for(const img of display?.querySelectorAll('img') || []) img.replaceWith(document.createTextNode(' '+(names[img.getAttribute('src').split('/').pop()] || img.alt || '')+' '));
     let art = q('.lr-art', card);
     if (!art) { art = own('div', 'lr-art', card); art.setAttribute('aria-hidden', 'true'); }
     let label = q('.lr-reward-label', card); if (!label) label = own('p', 'lr-reward-label', card);
-    text(label, value.replaceAll('🪙', copy('érme', 'Coin')).replaceAll('💎', 'Bloom Gem').replaceAll('🟢 Chest', 'Common Chest').replaceAll('🔵 Chest', 'Rare Chest').replaceAll('🧪 small', copy('· Kis energiaital', '· Small Energy Drink')).replaceAll('🧪 standard', copy('· Normál energiaital', '· Standard Energy Drink')));
-    if (art.dataset.source === value) return;
-    art.dataset.source = value; art.replaceChildren();
-    const assets = [];
-    if (value.includes('🪙')) assets.push('assets/items/coin.png');
-    if (value.includes('💎')) assets.push('assets/items/blossom_gem.png');
+    const description = (display?.textContent || value).replaceAll('🪙', copy('érme', 'CCoin')).replaceAll('💎', 'Bloom Shard').replaceAll('🟢 Chest', 'Common Chest').replaceAll('🔵 Chest', 'Rare Chest').replaceAll('🧪 small', copy('· Kis energiaital', '· Small Energy Drink')).replaceAll('🧪 standard', copy('· Normál energiaital', '· Medium Energy Drink')).replace(/\s+(small|standard|large)\b/g,'').replace(/\s+/g,' ').trim();
+    text(label, description);
+    if (value.includes('🪙')) assets.push('assets/ui/currency/medium/ccoin.webp');
+    if (value.includes('💎')) assets.push('assets/ui/currency/medium/bloom-shard.webp');
     if (value.includes('🟢')) assets.push('assets/items/chests/common_chest.png');
     if (value.includes('🔵')) assets.push('assets/items/chests/rare_chest.png');
-    if (value.includes('🧪')) assets.push('assets/items/buffs/support_drink.png');
-    for (const src of assets) { const img = document.createElement('img'); img.src = src; img.alt = ''; img.draggable = false; art.append(img); }
+    if (value.includes('🧪')) assets.push('assets/ui/currency/medium/energy-drink-'+(value.includes('small')?'small':value.includes('large')?'large':'medium')+'.webp');
+    const signature = JSON.stringify([description,assets]);
+    if (art.dataset.source === signature) return;
+    art.dataset.source = signature; art.replaceChildren();
+    for (const src of new Set(assets)) { const img = document.createElement('img'); img.src = src; img.alt = ''; img.draggable = false; art.append(img); }
     if (!art.childElementCount) { const icon = document.createElement('span'); icon.textContent = '✦'; art.append(icon); }
   }
   function countdown() {
