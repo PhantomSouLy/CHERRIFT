@@ -13,6 +13,7 @@
   const SPIN_PAIRS = 24;
   const SPIN_START = .1;
   const SPIN_END = .65;
+  const IDLE_WAIT = 8;
   const animation = (name, frames, fps, duration, headings = DIRECTIONS) => ({
     frames, fps, ...(duration ? {duration} : {}), pivot:PIVOT,
     dirs:Object.fromEntries(headings.map(
@@ -23,7 +24,8 @@
     id:ID, folder:ID, attackType:"ranged", skillType:"bullet_ballet",
     skillCooldown:8, attackMovementMode:"mobile", attackMoveSpeedMultiplier:1,
     states:{
-      idle:animation("idle",6,3), walk:animation("walk",6,8),
+      idle:animation("idle",6,3), idle2:animation("idle2",6,5,1.2),
+      walk:animation("walk",6,8),
       attack:animation("attack",6,18,1/3),
       attackMove:animation("walk_attack",6,8,1/3),
       skill:animation("skill",8,10,SPIN_DURATION,["down"]),
@@ -76,6 +78,7 @@
     const target = this.nearest(760);
     if (!target || target.dead) return;
     const angle = Math.atan2(target.y-(p.y-10),target.x-p.x);
+    p.gunnerIdleTime = 0;
     p.fireTimer = p.fireInterval * (p.skillBuff > 0 ? .55 : 1);
     p.attackCastDuration = config.states.attack.duration;
     p.attackCastTimer = p.attackCastDuration;
@@ -93,6 +96,7 @@
     const p = this.player;
     if (p?.skin !== ID) return skill.apply(this,args);
     if (this.mode !== "playing" || p.hp <= 0 || p.skillTimer > 0 || p.gunnerSpin) return;
+    p.gunnerIdleTime = 0;
     p.skillTimer = p.skillCooldown;
     p.skillCastDuration = SPIN_DURATION;
     p.skillCastTimer = SPIN_DURATION;
@@ -106,7 +110,8 @@
   const update = proto.update;
   proto.update = function updateGunner(dt) {
     const p = this.player;
-    if (p?.skin === ID && p.gunnerSpin && this.mode === "playing" && p.hp > 0 && !(this.__hitStopV085 > 0)) {
+    const advancing = p?.skin === ID && this.mode === "playing" && p.hp > 0 && !(this.__hitStopV085 > 0);
+    if (advancing && p.gunnerSpin) {
       const cast = p.gunnerSpin;
       cast.elapsed = Math.min(SPIN_DURATION, cast.elapsed + Math.max(0,dt));
       while (cast.emitted < SPIN_PAIRS && cast.elapsed >= SPIN_START + cast.emitted*(SPIN_END-SPIN_START)/(SPIN_PAIRS-1)) {
@@ -117,7 +122,13 @@
       }
       if (cast.elapsed >= SPIN_DURATION) p.gunnerSpin = null;
     }
-    return update.call(this,dt);
+    const result = update.call(this,dt);
+    if (advancing && this.player === p && this.mode === "playing" && p.hp > 0) {
+      const idleCycle = IDLE_WAIT + config.states.idle2.duration;
+      p.gunnerIdleTime = p.moving || p.attackCastTimer > 0 || p.skillCastTimer > 0
+        ? 0 : ((p.gunnerIdleTime || 0) + Math.max(0,dt)) % idleCycle;
+    }
+    return result;
   };
 
   // Swept collision prevents fast bullets passing through small enemies at
@@ -178,16 +189,22 @@
   proto.drawPlayer = function drawPlayerGunner(ctx,p) {
     if (p?.skin !== ID) return drawPlayer.call(this,ctx,p);
     const casting=p.skillCastTimer>0, shooting=!casting && p.attackCastTimer>0;
-    const name=casting ? (p.gunnerSpin?.moving ? "skillMove" : "skill")
-      : shooting ? (p.moving ? "attackMove" : "attack") : p.moving ? "walk" : "idle";
+    const idleTime = p.gunnerIdleTime || 0;
+    let name = casting ? (p.gunnerSpin?.moving ? "skillMove" : "skill")
+      : shooting ? (p.moving ? "attackMove" : "attack")
+      : p.moving ? "walk" : idleTime >= IDLE_WAIT ? "idle2" : "idle";
     const direction = (casting ? p.skillDir : shooting ? p.attackDir : p.gunnerFacing || p.lastDir) || "down";
-    const anim = config.states[name];
     const dir = casting ? "down" : DIRECTIONS[turnIndex(direction)];
-    const image = this.assets.get(`player_${ID}_${name}_${dir}`)
+    let image = this.assets.get(`player_${ID}_${name}_${dir}`)
       || (name === "skillMove" ? this.assets.get(`player_${ID}_skill_down`) : null);
+    if (!image && name === "idle2") {
+      name = "idle";
+      image = this.assets.get(`player_${ID}_idle_${dir}`);
+    }
     if (!image) return;
+    const anim = config.states[name];
     const elapsed = casting ? p.skillCastDuration - p.skillCastTimer
-      : shooting ? p.attackCastDuration - p.attackCastTimer : this.t || 0;
+      : shooting ? p.attackCastDuration - p.attackCastTimer : name === "idle2" ? idleTime - IDLE_WAIT : this.t || 0;
     const phase = !casting && p.moving ? (p.gunnerStride || 0) * anim.fps : Math.max(0, elapsed) * anim.fps;
     let frame;
     if (casting) {

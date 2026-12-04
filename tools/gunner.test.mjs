@@ -184,6 +184,43 @@ test("Bullet Ballet plays the moving spin while travel and both guns keep workin
   assert.equal(game.bullets.length,48);
 });
 
+test("the optional idle flourish waits for a quiet moment and stops for movement or combat",()=>{
+  const {game}=setup();
+  let current;
+  game.assets={get:key=>key};
+  const ctx={save(){},restore(){},beginPath(){},ellipse(){},fill(){},drawImage(key,x){current=[key,x/192];}};
+  const pose=()=>{
+    game.drawPlayer(ctx,game.player);
+    return current;
+  };
+  game.player.moving=false;
+  game.update(7.5);
+  assert.deepEqual(pose(),["player_gunner_cherry_idle_left",0]);
+  game.mode="paused";
+  game.update(1);
+  assert.deepEqual(pose(),["player_gunner_cherry_idle_left",0]);
+  game.mode="playing";
+  game.update(.75);
+  assert.deepEqual(pose(),["player_gunner_cherry_idle2_left",1]);
+  game.update(1);
+  assert.deepEqual(pose(),["player_gunner_cherry_idle_left",0]);
+  game.update(8);
+  game.player.moving=true;
+  game.update(.1);
+  assert.equal(pose()[0],"player_gunner_cherry_walk_left");
+  game.player.moving=false;
+  game.update(1);
+  assert.equal(pose()[0],"player_gunner_cherry_idle_left");
+  game.update(8);
+  game.autoFire();
+  assert.equal(pose()[0],"player_gunner_cherry_attack_right");
+  game.update(.4);
+  assert.equal(pose()[0],"player_gunner_cherry_idle_right");
+  game.update(8);
+  game.skill();
+  assert.equal(pose()[0],"player_gunner_cherry_skill_down");
+});
+
 test("other skins delegate and a replacement player never inherits the spin",()=>{
   const {game}=setup();
   game.skill();
