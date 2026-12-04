@@ -78,7 +78,7 @@ test('unchanged desktop sync does not rewrite body classes or wake global observ
 });
 test('desktop menu follows the graphics setting after a change or cloud save update',async()=>{
   const f=fixture();try{
-    const expectedArt = ['logo', 'coin', 'blossom_gem', 'sakura_potion', 'scraps', 'update'];
+    const expectedArt = ['logo', 'ccoin', 'bloom-shard', 'rift-essence', 'scrap', 'energy', 'update'];
     assert.equal(f.root().dataset.sakuraMenu,'2.0');
     assert.equal(f.root().dataset.sakuraArt,'fallback');
     assert.equal(f.root().querySelectorAll('img[data-menu-art^="button-"]').length,0);
@@ -87,7 +87,7 @@ test('desktop menu follows the graphics setting after a change or cloud save upd
       const images = [...f.root().querySelectorAll('img[data-menu-art]')];
       assert.deepEqual(images.map(image => image.dataset.menuArt), expectedArt);
       for (const image of images) {
-        assert.equal(image.getAttribute('src'), `assets/ui/main-menu-quality/${quality}/${image.dataset.menuArt}.webp`);
+        assert.equal(image.getAttribute('src'), `assets/ui/${['ccoin','bloom-shard','rift-essence','scrap','energy'].includes(image.dataset.menuArt)?'currency':'main-menu-quality'}/${quality}/${image.dataset.menuArt}.webp`);
       }
     }
     assertArt('high');
