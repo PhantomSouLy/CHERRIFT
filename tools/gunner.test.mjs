@@ -96,11 +96,11 @@ test("swept bullets hit the first live target, once, even when crossing it in on
   assert.equal(near.hp,80);
 });
 
-test("the animations resolve all eight directions and one shared spin strip",()=>{
+test("the animations resolve all eight directions and both spin strips",()=>{
   const {game,config,data}=setup();
   const skin=config.player.skins.gunner_cherry;
   for(const [name,anim] of Object.entries(skin.states)) {
-    assert.equal(Object.keys(anim.dirs).length, name === "skill" ? 1 : 8);
+    assert.equal(Object.keys(anim.dirs).length, name.startsWith("skill") ? 1 : 8);
     for(const path of Object.values(anim.dirs)) {
       assert.ok(existsSync(path),path);
       const png=readFileSync(path);
@@ -160,6 +160,27 @@ test("the skill pose follows the rotating volley and returns to the cast heading
   game.update(.276);
   game.drawPlayer(ctx,game.player);
   assert.deepEqual(frames,[6,6,2,6]);
+  assert.equal(game.bullets.length,48);
+});
+
+test("Bullet Ballet plays the moving spin while travel and both guns keep working",()=>{
+  const {game}=setup();
+  const frames=[];
+  game.assets={get:key=>key};
+  const ctx={save(){},restore(){},beginPath(){},ellipse(){},fill(){},drawImage(key,x){frames.push([key,x/192]);}};
+  game.player.lastDir="right";
+  game.skill();
+  game.drawPlayer(ctx,game.player);
+  game.movePlayer({x:1,y:0},.375);
+  game.update(.375);
+  game.drawPlayer(ctx,game.player);
+  assert.deepEqual(frames,[["player_gunner_cherry_skillMove_down",6],["player_gunner_cherry_skillMove_down",2]]);
+  assert.ok(game.player.x>0);
+  assert.ok(game.bullets.length>0);
+  game.player.moving=false;
+  game.update(.28);
+  game.drawPlayer(ctx,game.player);
+  assert.deepEqual(frames.at(-1),["player_gunner_cherry_skillMove_down",6]);
   assert.equal(game.bullets.length,48);
 });
 

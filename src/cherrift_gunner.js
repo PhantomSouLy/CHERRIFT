@@ -13,9 +13,9 @@
   const SPIN_PAIRS = 24;
   const SPIN_START = .1;
   const SPIN_END = .65;
-  const animation = (name, frames, fps, duration) => ({
+  const animation = (name, frames, fps, duration, headings = DIRECTIONS) => ({
     frames, fps, ...(duration ? {duration} : {}), pivot:PIVOT,
-    dirs:Object.fromEntries((name === "skill" ? ["down"] : DIRECTIONS).map(
+    dirs:Object.fromEntries(headings.map(
       dir => [dir, `${SHEETS}gunner_cherry_${name}_${dir}.png`]
     ))
   });
@@ -26,7 +26,8 @@
       idle:animation("idle",6,3), walk:animation("walk",6,8),
       attack:animation("attack",6,18,1/3),
       attackMove:animation("walk_attack",6,8,1/3),
-      skill:animation("skill",8,10,SPIN_DURATION)
+      skill:animation("skill",8,10,SPIN_DURATION,["down"]),
+      skillMove:animation("skill_move",8,10,SPIN_DURATION,["down"])
     }
   };
   CHERRIFT_CONFIG.player.skins[ID] = config;
@@ -97,7 +98,7 @@
     p.skillCastTimer = SPIN_DURATION;
     p.attackCastTimer = 0;
     p.skillDir = p.gunnerFacing || p.lastDir || "down";
-    p.gunnerSpin = {elapsed:0, emitted:0, angle:Math.PI / 2 + turnIndex(p.skillDir) * TURN_STEP};
+    p.gunnerSpin = {elapsed:0, emitted:0, moving:!!p.moving, angle:Math.PI / 2 + turnIndex(p.skillDir) * TURN_STEP};
   };
 
   // Advance on simulation time only: pausing or opening a level-up never fires
@@ -177,11 +178,13 @@
   proto.drawPlayer = function drawPlayerGunner(ctx,p) {
     if (p?.skin !== ID) return drawPlayer.call(this,ctx,p);
     const casting=p.skillCastTimer>0, shooting=!casting && p.attackCastTimer>0;
-    const name=casting ? "skill" : shooting ? (p.moving ? "attackMove" : "attack") : p.moving ? "walk" : "idle";
+    const name=casting ? (p.gunnerSpin?.moving ? "skillMove" : "skill")
+      : shooting ? (p.moving ? "attackMove" : "attack") : p.moving ? "walk" : "idle";
     const direction = (casting ? p.skillDir : shooting ? p.attackDir : p.gunnerFacing || p.lastDir) || "down";
     const anim = config.states[name];
     const dir = casting ? "down" : DIRECTIONS[turnIndex(direction)];
-    const image = this.assets.get(`player_${ID}_${name}_${dir}`);
+    const image = this.assets.get(`player_${ID}_${name}_${dir}`)
+      || (name === "skillMove" ? this.assets.get(`player_${ID}_skill_down`) : null);
     if (!image) return;
     const elapsed = casting ? p.skillCastDuration - p.skillCastTimer
       : shooting ? p.attackCastDuration - p.attackCastTimer : this.t || 0;
