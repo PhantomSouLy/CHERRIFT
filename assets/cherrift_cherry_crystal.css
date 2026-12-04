@@ -446,7 +446,7 @@
   html:root[data-crystal-quality]:not(.android-lobby-device) body #app #playerUpgrade .cc-detail {
     border:1px solid transparent!important; border-image:var(--cc-frame-square) 22% / 12px / 0 stretch!important; border-radius:0!important; background-color:#24102f!important; background-clip:padding-box!important; box-shadow:none!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #app #settings .settings-content-v060 {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body:not(.crystal-settings) #app #settings .settings-content-v060 {
     border:1px solid transparent!important; border-image:var(--cc-frame-square) 22% / 12px / 0 stretch!important; border-radius:0!important; background-color:#24102f!important; background-clip:padding-box!important; box-shadow:none!important;
   }
   html:root[data-crystal-quality]:not(.android-lobby-device) body #app #mailBugfixV0941 #mailBugfixBody {

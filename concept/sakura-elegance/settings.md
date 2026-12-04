@@ -1,0 +1,2 @@
+# Sakura Elegance Settings
+Approved concept: left vertical navigation, one large settings content panel, Back at bottom left, no dedicated Preview panel. Existing native controls, account actions, disabled controls, autosave and pause/resume are retained. The existing room and scenery assets from Skin Selector are reused independently, with all three graphics tiers. The settings backdrop is static to avoid decorative rendering overhead. Native checkbox on/off artwork is used rather than introducing a fake switch control. No unimplemented settings from the mockup are added.

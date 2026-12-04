@@ -49,8 +49,7 @@
       bar = make('header', 'cs-chrome', root);
       bar.innerHTML = '<img class="cs-logo" src="assets/ui/cherrift_logo.png" alt="CHERRIFT"><div class="cs-heading"><h1>SETTINGS</h1></div><button type="button" class="cs-back" data-cs-back hidden></button>';
       const scenery = make('div', 'cs-scenery', root); scenery.setAttribute('aria-hidden', 'true');
-      const ornament = make('img', 'cs-ornament', root); ornament.src = 'assets/ui/settings/crystal-settings-frame-pc.webp'; ornament.alt = ''; ornament.draggable = false;
-      const petals = make('div', 'cs-petals', root); petals.setAttribute('aria-hidden', 'true'); for (let i = 0; i < 8; i++) { const p = document.createElement('i'); p.style.setProperty('--i', i); petals.append(p); }
+      const ornament = make('div', 'cs-ornament', root); ornament.setAttribute('aria-hidden', 'true');
     }
     const paused = document.body.classList.contains('settings-from-pause') && window.UI?.game?.mode === 'paused';
     text(q('.cs-back', bar), paused ? copy('‹ SZÜNET MENÜ', '‹ PAUSE MENU') : copy('‹ FŐMENÜ', '‹ LOBBY'));
@@ -94,6 +93,9 @@
       let value = q('.cs-range-value', row); if (!value) value = make('output', 'cs-range-value', row);
       if (range.id) value.htmlFor = range.id;
       text(value, `${range.value}%`);
+      const min=Number(range.min||0),max=Number(range.max||100),pct=Math.max(0,Math.min(100,(Number(range.value)-min)/Math.max(1,max-min)*100));
+      const fill=pct.toFixed(2)+'%';
+      if(range.style.getPropertyValue('--cs-range-percent')!==fill){attr(range,'style',range.getAttribute('style')||'');range.style.setProperty('--cs-range-percent',fill);}
       if (range.disabled) { let badge = q('.cs-soon', row); if (!badge) badge = make('small', 'cs-soon', row); text(badge, copy('HAMAROSAN', 'COMING SOON')); }
     }
     // The native zoom uses numeric saves (1 / 1.1) and formatted option values
@@ -124,7 +126,7 @@
     }
     if(!document.body.classList.contains('crystal-settings'))document.body.classList.add('crystal-settings'); chrome(root); decorate(root);
   }
-  function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (state.queued || state.changing) return; state.queued = true; queueMicrotask(() => { state.queued = false; sync(); }); }
+  function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (state.queued || state.changing) return; state.queued = true; queueMicrotask(() => { state.queued = false; if (!window.document?.body) return; sync(); }); }
   function back(resume = false) {
     if (state.exit || !state.active) return;
     const root = q('#settings'), paused = document.body.classList.contains('settings-from-pause') && window.UI?.game?.mode === 'paused';
