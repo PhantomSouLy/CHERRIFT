@@ -11,7 +11,8 @@ jobs:
   validate:
     name: Validate source
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Allow for repository growth, cold dependency caches and runner cleanup.
+    timeout-minutes: 12
 
     steps:
       - name: Check out repository
