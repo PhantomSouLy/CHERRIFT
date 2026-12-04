@@ -1,7 +1,7 @@
 {
   "runtimeVersion": "0.9.8.3-structured-runtime",
   "gameVersion": "0.9.5-prebeta.1",
-  "buildId": "1204-player-upgrade-128",
+  "buildId": "1204-arsenal-upgrade-129",
   "entrypoints": {
     "layout": "src/cherrift_layout.js",
     "warriorCherry": "src/cherrift_warrior_cherry.js",
@@ -69,7 +69,8 @@
     "environment": "src/cherrift_environment.js",
     "cakeData": "src/cherrift_cake_data.js",
     "cakeCherry": "src/cherrift_cake_cherry.js",
-    "cherryCrystal": "src/cherrift_cherry_crystal.js"
+    "cherryCrystal": "src/cherrift_cherry_crystal.js",
+    "desktopArsenal": "src/cherrift_desktop_arsenal.js"
   },
   "stylesheets": {
     "shell": "assets/cherrift_shell.css",
