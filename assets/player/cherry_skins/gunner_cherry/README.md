@@ -7,9 +7,9 @@ supplied the wardrobe and weapon shapes.
 
 - Idle, Walk, Attack and Walk Attack use six frames for each of the eight
   directions. Walking and moving fire share a distance-driven clock.
-- Idle 2 adds a six-frame pistol flourish in all eight directions. It plays
-  for 1.2 seconds after eight seconds of uninterrupted idle. Moving, firing
-  or casting cancels it.
+- In Idle 2, Cherry lifts one pistol, looks at it, smiles and lowers it.
+  The six-frame animation has eight directions and plays for 1.2 seconds
+  after eight seconds of uninterrupted idle. Moving, firing or casting cancels it.
 - Separate whole-figure poses were generated for the opposite foot contact in
   front and side views. The short stride and the head anchor carry through
   the two phases. The straight rear walk mirrors its three-pose half-cycle
