@@ -4,13 +4,14 @@
 if(window.CHERRIFT_DESKTOP_ARSENAL)return;
 const q=(s,r=document)=>r?.querySelector(s),qa=(s,r=document)=>Array.from(r?.querySelectorAll(s)||[]);
 const copy=(hu,en)=>window.UI?.save?.settings?.language==='en'?en:hu;
-const desktop=()=>!document.documentElement.classList.contains('android-lobby-device')&&(window.CHERRIFT_DESKTOP_MENU?.isDesktop?.()??(innerWidth>=821&&!(navigator.maxTouchPoints>0&&innerHeight<=600)));
+const desktop=()=>!!window.document?.documentElement&&!document.documentElement.classList.contains('android-lobby-device')&&(window.CHERRIFT_DESKTOP_MENU?.isDesktop?.()??(innerWidth>=821&&!(navigator.maxTouchPoints>0&&innerHeight<=600)));
 const visible=n=>!!n&&!n.hidden&&!n.classList.contains('hidden')&&getComputedStyle(n).display!=='none';
 const slots=['Weapon','Helmet','Armor','Gloves','Boots','Ring','Necklace'];
 const labels={Weapon:'Fegyver',Helmet:'Sisak',Armor:'Páncél',Gloves:'Kesztyű',Boots:'Csizma',Ring:'Gyűrű',Necklace:'Nyaklánc'};
 const glyph={Weapon:'⚔',Helmet:'⛑',Armor:'🛡',Gloves:'🧤',Boots:'🥾',Ring:'◉',Necklace:'◇'};
 const name=s=>copy(labels[s]||s,s);
-let active=false,started=false,queued=false,observer=null,rootRef=null,slot='Weapon',target=0,key='',pending=false;
+let active=false,started=false,queued=false,observer=null,rootRef=null,slot='Weapon',target=0,pending=false,disposed=false;
+const lifecycleObservers=[];
 const txt=(n,v)=>{if(n&&n.textContent!==String(v))n.textContent=String(v);};
 function make(tag,cls,parent){const n=document.createElement(tag);n.className=cls;n.dataset.saOwned='';n.dataset.i18nIgnore='true';parent.append(n);return n;}
 function btn(parent,cls,action,label){const b=make('button',cls,parent);b.type='button';b.dataset.saAction=action;b.textContent=label;return b;}
@@ -19,7 +20,7 @@ function maxLevel(){return Math.max(1,Number(window.CHERRIFT_BALANCE?.arsenal?.m
 function native(root,s){return qa('[data-v070-slot-card]',root).find(n=>n.dataset.v070SlotCard===s);}
 function nativeAction(root,s){const card=native(root,s);return card?q('.arsenal-main-action-v082,[data-v070-level]',card):null;}
 function available(root,s){const b=nativeAction(root,s);return !!b&&!b.disabled&&b.hasAttribute('data-v070-level');}
-function restore(){if(rootRef){qa('[data-sa-owned]',rootRef).forEach(n=>n.remove());}observer?.disconnect();observer=null;rootRef=null;document.body.classList.remove('sakura-arsenal');active=false;key='';target=0;pending=false;}
+function restore(){if(rootRef){qa('[data-sa-owned]',rootRef).forEach(n=>n.remove());}observer?.disconnect();observer=null;rootRef=null;document.body.classList.remove('sakura-arsenal');active=false;target=0;}
 function chrome(root){
  let h=q('.sa-chrome',root);if(!h){h=make('header','sa-chrome',root);const img=make('img','sa-logo',h);img.src='assets/ui/cherrift_logo.png';img.alt='CHERRIFT';make('h1','sa-heading',h);btn(h,'sa-back','back','‹');}
  txt(q('.sa-heading',h),copy('Arsenal fejlesztés','Arsenal Upgrade'));const back=q('.sa-back',h);back.setAttribute('aria-label',copy('Vissza a Gear menübe','Back to Gear'));
@@ -62,6 +63,7 @@ function detail(root){
  txt(q('.sa-status',p),pending?copy('Fejlesztés…','Upgrading…'):status);const action=q('.sa-upgrade',p);action.disabled=!eligible;txt(action,now>=cap?'MAX':copy('Fejlesztés','Upgrade'));
 }
 function sync(){
+ if(disposed||!window.document?.body)return;
  const root=q('#arsenalV070');if(!desktop()||!visible(root)||!window.UI?.save?.arsenal?.slots||document.body.classList.contains('is-playing')){if(active||rootRef)restore();return;}
  if(rootRef!==root){observer?.disconnect();rootRef=root;observer=new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('[data-sa-owned]')))schedule();});observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['class','disabled']});}
  if(!qa('[data-v070-slot-card]',root).length)return;
@@ -69,18 +71,20 @@ function sync(){
  if(target<=0)target=Math.min(maxLevel(),current(slot)+1);
  chrome(root);sidebar(root);graph(root);detail(root);
 }
-function schedule(){if(queued||(!desktop()&&!active))return;queued=true;queueMicrotask(()=>{queued=false;sync();});}
+function schedule(){if(disposed||!window.document?.body||queued||(!desktop()&&!active))return;queued=true;queueMicrotask(()=>{queued=false;if(!disposed&&window.document?.body)sync();});}
 function route(r){if(pending)return;window.UI?.open?.(r);sync();}
 document.addEventListener('click',async e=>{
  if(!active||!desktop())return;const b=e.target.closest?.('#arsenalV070 [data-sa-owned]');if(!b)return;
  const node=e.target.closest('[data-sa-node]');if(node){if(pending)return;slot=node.dataset.saSlot;target=Number(node.dataset.saLevel);sync();return;}
  const action=e.target.closest('[data-sa-action]')?.dataset.saAction;
  if(action==='player')route('playerUpgrade');else if(action==='back')route('gear');else if(action==='upgrade'){
- const root=q('#arsenalV070'),nativeBtn=nativeAction(root,slot);if(!pending&&target===current(slot)+1&&available(root,slot)){const selectedSlot=slot,before=current(selectedSlot);pending=true;detail(root);try{if(window.CHERRIFT_ONLINE?.perform)await window.CHERRIFT_ONLINE.perform('upgrade_arsenal',{slot:selectedSlot});else nativeBtn.click();}catch{window.UI?.toast?.(copy('A fejlesztés sikertelen.','Upgrade failed.'));}finally{pending=false;if(slot===selectedSlot&&current(slot)>before)target=Math.min(maxLevel(),current(slot)+1);schedule();}}
+ const root=q('#arsenalV070'),nativeBtn=nativeAction(root,slot);if(!pending&&target===current(slot)+1&&available(root,slot)){const selectedSlot=slot,before=current(selectedSlot);pending=true;detail(root);try{if(window.CHERRIFT_ONLINE?.perform)await window.CHERRIFT_ONLINE.perform('upgrade_arsenal',{slot:selectedSlot});else nativeBtn.click();}catch{window.UI?.toast?.(copy('A fejlesztés sikertelen.','Upgrade failed.'));}finally{pending=false;if(!disposed&&window.document?.body){if(slot===selectedSlot&&current(slot)>before)target=Math.min(maxLevel(),current(slot)+1);schedule();}}}
  }else{const material=e.target.closest('[data-sa-material]');if(material){const original=qa('[data-v082-material]',q('#arsenalV070')).find(n=>!n.closest('[data-sa-owned]')&&n.dataset.v082Material===material.dataset.saMaterial);original?.click();}}
 },true);
 document.addEventListener('click',e=>{if(!active||!desktop())return;const b=e.target.closest('#arsenalV070 .sa-chrome button');if(!b||b.dataset.saAction)return;if(b.dataset.crystalRoute)route(b.dataset.crystalRoute);else if(b.dataset.crystalTool)window.CHERRIFT_V082?.openMenuTool?.(b.dataset.crystalTool);else if(b.hasAttribute('data-crystal-energy'))window.CHERRIFT_PREBETA?.showEnergyModal?.();},true);
-function start(){if(started||!desktop()||!document.body)return;started=true;new MutationObserver(records=>{if(records.some(r=>r.target===document.body&&(r.type==='childList'||r.attributeName==='class')))schedule();}).observe(document.body,{childList:true,attributes:true,attributeFilter:['class']});const app=q('#app');if(app)new MutationObserver(records=>{if(records.some(r=>r.target===app||r.target.id==='arsenalV070'))schedule();}).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});schedule();}
+function start(){if(disposed||started||!desktop()||!document.body)return;started=true;const body=document.body;const bodyObserver=new MutationObserver(records=>{if(records.some(r=>r.target===body&&(r.type==='childList'||r.attributeName==='class')))schedule();});bodyObserver.observe(body,{childList:true,attributes:true,attributeFilter:['class']});lifecycleObservers.push(bodyObserver);const app=q('#app');if(app){const appObserver=new MutationObserver(records=>{if(records.some(r=>r.target===app||r.target.id==='arsenalV070'))schedule();});appObserver.observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});lifecycleObservers.push(appObserver);}schedule();}
 window.addEventListener('cherrift:runtime-clean-ready',start,{once:true});window.addEventListener('resize',()=>{start();schedule();},{passive:true});for(const e of ['cherrift:layoutchange','cherrift:savechange','cherrift:languagechange','cherrift:economychange'])window.addEventListener(e,()=>{start();schedule();});
-window.CHERRIFT_DESKTOP_ARSENAL=Object.freeze({sync,isDesktop:desktop});
+function dispose(){disposed=true;for(const o of lifecycleObservers)o.disconnect();lifecycleObservers.length=0;if(window.document?.body)restore();else observer?.disconnect();}
+window.addEventListener('pagehide',e=>{if(!e.persisted)dispose();});
+window.CHERRIFT_DESKTOP_ARSENAL=Object.freeze({sync,isDesktop:desktop,dispose});
 })();
