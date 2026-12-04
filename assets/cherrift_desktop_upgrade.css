@@ -102,7 +102,7 @@ html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-heading{position:abs
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .crystal-topbar{position:absolute!important;top:2vh!important;right:2%!important;max-width:48%}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 :is(.sa-sidebar,.sa-map,.sa-detail){position:absolute;top:15%;bottom:14%;box-sizing:border-box;min-width:0;min-height:0;padding:clamp(10px,1.3vw,26px);background:var(--pu-tall) center/100% 100% no-repeat!important;background-color:transparent!important;border:0!important;border-radius:1vw!important;box-shadow:none!important;overflow:hidden;z-index:2;color:#fff0fa;font:clamp(11px,1vw,20px)/1.3 Georgia,serif}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-sidebar{left:2%;width:19%;display:flex;flex-direction:column;gap:.7vh;overflow-y:auto}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-map{left:21.7%;width:51.1%;padding:clamp(8px,1vw,20px);background-image:var(--pu-panel)!important;display:flex;flex-direction:column;gap:.5vh}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-map{left:21.7%;width:51.1%;padding:clamp(8px,1vw,20px);background-image:var(--pu-panel)!important;display:grid;grid-template-columns:minmax(0,24%) minmax(0,1fr);gap:clamp(6px,1vw,18px)}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-detail{right:2%;width:24.5%;display:flex;flex-direction:column;gap:.8vh;overflow-y:auto}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 :is(h2,h3,p){margin:0;overflow-wrap:anywhere}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-sidebar h2,html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-sidebar h3,html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-detail h3{font-size:clamp(12px,1.2vw,24px);text-align:center;padding-bottom:.5vh;border-bottom:1px solid #e8a2cb66}
@@ -112,23 +112,6 @@ html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-gate{text-align:cent
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-bonuses,html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-materials{display:flex;flex-direction:column;gap:3px}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-bonus{display:flex;justify-content:space-between;gap:.4vw;padding:.35vh 0;border-bottom:1px solid #e8a2cb28}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-bonus b{white-space:nowrap}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-columns,html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-row{display:grid;grid-template-columns:clamp(34px,4.2vw,76px) repeat(7,minmax(0,1fr));align-items:center;gap:clamp(2px,.4vw,8px);min-width:0}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-columns{flex:none;padding:0 9px .5vh 0;border-bottom:1px solid #e8a2cb66;color:#ffe2f4;text-align:center;font:clamp(9px,.78vw,16px)/1.1 Georgia,serif}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-column{overflow-wrap:anywhere;min-width:0}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-scroll{min-height:0;flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-row{min-height:clamp(52px,8vh,90px);padding:4px 0;box-sizing:border-box;background:#251c3528;border-bottom:1px solid #e8a2cb18}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-row.sa-milestone{background:#a65a9d1c;border-color:#e8a2cb66}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-lv{font:500 clamp(10px,1.1vw,22px)/1.1 Georgia,serif;color:#ffe2f4;text-align:center}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-cell{position:relative;display:grid;place-items:center;align-self:stretch;min-width:0}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-cell::before{content:'';position:absolute;top:-5px;bottom:-5px;left:50%;width:2px;background:#a5a0ae55;pointer-events:none}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-cell.sa-reached::before{background:#f9a2d9aa}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 :is(.sa-node,.sa-upgrade,.sa-swap,.sa-back,.sa-material){position:relative!important;min-width:0!important;min-height:0!important;margin:0!important;border:0!important;border-image:none!important;box-shadow:none!important;transform:none!important;background:var(--pu-tab) center/100% 100% no-repeat!important;background-color:transparent!important;color:#fff0fa!important;font:500 clamp(10px,1vw,20px)/1.15 Georgia,serif!important;cursor:pointer;box-sizing:border-box;overflow-wrap:anywhere}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-node{width:100%!important;max-width:66px;aspect-ratio:1.15;display:flex!important;align-items:center;justify-content:center;flex-direction:column;gap:1px;padding:3px!important;background-image:var(--pu-card)!important;border-radius:6px;overflow:hidden}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-glyph{font-size:clamp(15px,1.6vw,32px);line-height:1.05}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-node small{font-size:clamp(8px,.7vw,13px);line-height:1}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-node.locked{filter:grayscale(1);opacity:.55}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-node.available{background-image:var(--pu-active)!important}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-node[aria-pressed=true]{outline:2px solid #ffd1ed!important;outline-offset:-2px;box-shadow:0 0 9px #f782bd99!important}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-selected-icon{width:clamp(40px,7vh,84px);height:clamp(40px,7vh,84px);background:var(--pu-card) center/100% 100% no-repeat;display:grid;place-items:center;align-self:center;flex:none;font-size:clamp(24px,3vw,46px)}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-detail h2{text-align:center;font:500 clamp(17px,1.8vw,34px)/1.15 Georgia,serif}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-rank{text-align:center;color:#ffe5f5}
@@ -147,10 +130,43 @@ html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-swap{position:absolu
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-back{position:absolute!important;left:.7%!important;top:3.2vh!important;width:5%!important;min-height:4vh!important}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 button:focus-visible{outline:2px solid #ffe4f7!important;outline-offset:-2px}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 button:not(:disabled):hover{filter:brightness(1.13)}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-node.locked:hover{filter:grayscale(1) brightness(1.15)}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 :is(.sa-scroll,.sa-sidebar,.sa-detail)::-webkit-scrollbar{width:8px;display:block}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 :is(.sa-scroll,.sa-sidebar,.sa-detail)::-webkit-scrollbar-track{background:var(--pu-track) center/100% 100% no-repeat}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 :is(.sa-scroll,.sa-sidebar,.sa-detail)::-webkit-scrollbar-thumb{background:var(--pu-thumb) center/100% 100% no-repeat;min-height:24px}
 @media(max-height:650px){html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-detail{gap:4px}html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-selected-icon{width:36px;height:36px}html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-sidebar{gap:4px}}
 @media(prefers-reduced-motion:reduce){html:root body.sakura-arsenal #arsenalV070.arsenal-v070 *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-slots{display:flex;flex-direction:column;gap:clamp(4px,.9vh,10px);min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;padding:4px;box-sizing:border-box}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-slot{display:flex!important;align-items:center;gap:clamp(3px,.5vw,9px);flex:1 0 auto;min-width:0!important;width:100%!important;min-height:clamp(42px,6.6vh,78px)!important;margin:0!important;padding:5px!important;border:0!important;box-shadow:none!important;border-image:none!important;transform:none!important;background:var(--pu-tab) center/100% 100% no-repeat!important;background-color:transparent!important;color:#fff0fa!important;text-align:left!important;cursor:pointer;box-sizing:border-box}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-slot[aria-pressed=true]{background-image:var(--pu-active)!important;outline:1px solid #ffc7ed;outline-offset:-2px}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-slot:disabled{cursor:wait;opacity:.7}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-slot-art{flex:0 0 34%;min-width:0;aspect-ratio:1;display:grid;place-items:center}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-slot-art img,html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-selected-icon img{width:100%;height:100%;object-fit:contain;display:block}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-slot-copy{min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-slot-copy b{font:500 clamp(9px,.83vw,17px)/1.1 Georgia,serif}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-slot-copy small{font:clamp(9px,.8vw,16px)/1.1 Georgia,serif;color:#f5d2e8}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-showcase{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:clamp(4px,.9vh,12px);padding:clamp(4px,.5vw,10px);overflow:hidden}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-stage{flex:1 1 auto;min-height:48px;position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;border-radius:.9vw;background:linear-gradient(0deg,#271430c9,transparent 58%),var(--pu-scene) center/cover no-repeat}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-aura{position:absolute;height:86%;max-width:95%;aspect-ratio:1;background:url('ui/upgrade/constellation-frame-pc.webp') center/contain no-repeat;opacity:.9;pointer-events:none}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-hero{position:relative;width:min(54%,25vh);aspect-ratio:1;display:grid;place-items:center;filter:drop-shadow(0 0 14px #f7a9e3aa)}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-hero-icon{width:100%;height:100%;display:block;object-fit:contain}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-hero-title{flex:none;padding:clamp(6px,1vh,12px) 5%;text-align:center;background:var(--pu-active) center/100% 100% no-repeat;font:500 clamp(15px,1.65vw,32px)/1.15 Georgia,serif}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-hero-desc{text-align:center;font:clamp(10px,.95vw,18px)/1.25 Georgia,serif;color:#f5d7ed}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-progress{flex:none;padding:clamp(5px,1vh,12px) 8% 0}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-progress-label{text-align:center;font:clamp(10px,1vw,18px)/1.1 Georgia,serif;margin:0 0 10px}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-progress-track{position:relative;height:5px;border-radius:4px;background:#ada0bd66}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-progress-fill{height:100%;background:#ffa5df;border-radius:4px;box-shadow:0 0 7px #f4a1db;transition:width 180ms ease-out}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-milestones{position:relative;height:clamp(26px,4vh,42px)}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-milestone-marker{position:absolute;top:-2px;transform:translateX(-50%);display:flex;align-items:center;flex-direction:column;gap:6px;color:#c2b9cc;white-space:nowrap;pointer-events:none}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-milestone-marker i{width:8px;height:8px;transform:rotate(45deg);background:#81758d;border:1px solid #cec0d1;box-sizing:border-box}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-milestone-marker.reached i{background:#ffb6e4;border-color:#fff1fc}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-milestone-marker.reached{color:#ffe2f5}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-milestone-marker small{font:clamp(8px,.7vw,14px)/1.1 Georgia,serif}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 :is(.sa-upgrade,.sa-swap,.sa-back,.sa-material){position:relative!important;min-width:0!important;min-height:0!important;margin:0!important;border:0!important;border-image:none!important;box-shadow:none!important;background:var(--pu-tab) center/100% 100% no-repeat!important;background-color:transparent!important;color:#fff0fa!important;font:500 clamp(10px,1vw,20px)/1.15 Georgia,serif!important;cursor:pointer;box-sizing:border-box;overflow-wrap:anywhere}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-upgrade{flex:none;width:100%!important;min-height:clamp(34px,6.6vh,74px)!important;background-image:var(--pu-primary)!important;font-size:clamp(17px,1.7vw,34px)!important;padding:0 1vw!important;margin-top:auto!important}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-swap{position:absolute!important;left:50%!important;bottom:2.2%!important;transform:translateX(-50%)!important;width:30%!important;height:9%!important;z-index:3;background-image:var(--pu-primary)!important;font-size:clamp(20px,2vw,42px)!important}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-back{position:absolute!important;left:.7%!important;top:3.2vh!important;width:5%!important;min-height:4vh!important}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-material{min-height:clamp(23px,3.4vh,38px)!important;padding:4px 8px!important;font-size:clamp(10px,.8vw,16px)!important}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 :is(.sa-slots,.sa-sidebar,.sa-detail)::-webkit-scrollbar{width:7px;display:block}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 :is(.sa-slots,.sa-sidebar,.sa-detail)::-webkit-scrollbar-track{background:var(--pu-track) center/100% 100% no-repeat}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 :is(.sa-slots,.sa-sidebar,.sa-detail)::-webkit-scrollbar-thumb{background:var(--pu-thumb) center/100% 100% no-repeat;min-height:24px}
+@media(max-height:650px){html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-stage{min-height:40px}html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-slot{min-height:32px!important}html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-showcase{gap:4px}}
+@media(prefers-reduced-motion:reduce){html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-progress-fill{transition:none!important}}
+
 }
