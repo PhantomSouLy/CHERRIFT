@@ -17,7 +17,7 @@ function btn(parent,cls,action,label){const b=make('button',cls,parent);b.type='
 function current(s){return Math.max(1,Number(window.UI?.save?.arsenal?.slots?.[s]?.level)||1);}
 function maxLevel(){return Math.max(1,Number(window.CHERRIFT_BALANCE?.arsenal?.maxLevel)||30);}
 function native(root,s){return qa('[data-v070-slot-card]',root).find(n=>n.dataset.v070SlotCard===s);}
-function nativeAction(root,s){return q('.arsenal-main-action-v082,[data-v070-level]',native(root,s));}
+function nativeAction(root,s){const card=native(root,s);return card?q('.arsenal-main-action-v082,[data-v070-level]',card):null;}
 function available(root,s){const b=nativeAction(root,s);return !!b&&!b.disabled&&b.hasAttribute('data-v070-level');}
 function restore(){if(rootRef){qa('[data-sa-owned]',rootRef).forEach(n=>n.remove());}observer?.disconnect();observer=null;rootRef=null;document.body.classList.remove('sakura-arsenal');active=false;key='';target=0;pending=false;}
 function chrome(root){
@@ -32,7 +32,7 @@ function sidebar(root){
  txt(q('h2',p),'Arsenal');txt(q('.sa-level-title',p),copy('Átlagos Arsenal szint','Average Arsenal Level'));txt(q('.sa-level',p),'Lv. '+Number(avg.toFixed(1)));
  txt(q('.sa-gate',p),gate?copy('Következő szintkapu: ','Current level gate: ')+gate.cap+' · '+(slots.length-gate.lagging.length)+'/'+slots.length:'');
  txt(q('.sa-bonus-title',p),copy('Slot szorzók','Slot Multipliers'));txt(q('.sa-material-title',p),copy('Anyagok','Materials'));
- const list=q('.sa-bonuses',p),values=slots.map(s=>[s,current(s),q('header>b',native(root,s))?.textContent?.trim()||'×'+(window.CHERRIFT_V070?.arsenalMultiplier?.(save.arsenal.slots[s])??1).toFixed(3)]);
+ const list=q('.sa-bonuses',p),values=slots.map(s=>[s,current(s),(native(root,s)?q('header>b',native(root,s))?.textContent?.trim():null)||'×'+(window.CHERRIFT_V070?.arsenalMultiplier?.(save.arsenal.slots[s]||{level:1})??1).toFixed(3)]);
  const sig=JSON.stringify([values,copy('hu','en')]);if(list.dataset.signature!==sig){list.dataset.signature=sig;list.replaceChildren();for(const [s,l,m] of values){const row=make('p','sa-bonus',list);make('span','',row).textContent=name(s)+' · '+l;make('b','',row).textContent=m;}}
  const mats=q('.sa-materials',p),note=q('.arsenal-note-v070',root);const msig=JSON.stringify([save.coins,save.bag?.materials,note?.textContent,copy('hu','en')]);if(mats.dataset.signature!==msig){mats.dataset.signature=msig;mats.replaceChildren();for(const [k,v] of [['Coin',Math.floor(save.coins||0)],['Gear Scrap',save.bag?.materials?.gearScrap||0]]){const row=make('p','sa-bonus',mats);make('span','',row).textContent=k;make('b','',row).textContent=v;}for(const item of qa('[data-v082-material]',note)){if(item.dataset.v082Material==='gearScrap')continue;const b=make('button','sa-material',mats);b.type='button';b.dataset.saMaterial=item.dataset.v082Material;b.textContent=item.textContent.trim();}}
 }
@@ -56,13 +56,13 @@ function detail(root){
  const projected=1+(Math.min(cap,next)-1)*(window.CHERRIFT_BALANCE?.arsenal?.levelMultiplier||.025);
  txt(q('small',v[0]),copy('Jelenlegi','Current'));txt(q('b',v[0]),'×'+mult.toFixed(3));txt(q('small',v[1]),copy('Következő','Next'));txt(q('b',v[1]),'×'+projected.toFixed(3));
  txt(q('.sa-require-title',p),copy('Követelmények','Requirements'));txt(q('.sa-require',p),copy('Kiválasztott szint: ','Selected level: ')+'Lv. '+target+' · '+copy('Játékosszint: ','Player Lv. ')+(save.account?.level||1));
- txt(q('.sa-cost-title',p),copy('Következő fejlesztés költsége','Next Upgrade Cost'));const box=q('.sa-cost',p),source=q('.arsenal-compact-cost-v082>div,.arsenal-cost-v070',card);const csig=slot+'|'+(source?.textContent||'')+'|'+(source?.innerHTML||'');
+ txt(q('.sa-cost-title',p),copy('Következő fejlesztés költsége','Next Upgrade Cost'));const box=q('.sa-cost',p),source=card?q('.arsenal-compact-cost-v082>div,.arsenal-cost-v070',card):null;const csig=slot+'|'+(source?.textContent||'')+'|'+(source?.innerHTML||'');
  if(box.dataset.signature!==csig){box.dataset.signature=csig;box.replaceChildren();if(source){for(const node of source.children){const m=node.dataset.v082Material;if(m){const b=make('button','sa-material',box);b.type='button';b.dataset.saMaterial=m;b.textContent=node.textContent.trim();}else make('span','',box).textContent=node.textContent.trim();}if(!box.children.length)txt(box,source.textContent.trim());}else txt(box,'—');}
  const status=target<=now?copy('Ez a szint már elérve.','This level is already reached.'):target>next?copy('Előbb az előző szinteket fejleszd.','Upgrade previous levels first.'):!available(root,slot)?(nativeBtn?.textContent?.trim()||copy('Zárolva','Locked')):copy('A következő slot szint fejleszthető.','Next slot level is available.');
  txt(q('.sa-status',p),pending?copy('Fejlesztés…','Upgrading…'):status);const action=q('.sa-upgrade',p);action.disabled=!eligible;txt(action,now>=cap?'MAX':copy('Fejlesztés','Upgrade'));
 }
 function sync(){
- const root=q('#arsenalV070');if(!desktop()||!visible(root)||!window.UI?.save?.arsenal?.slots||document.body.classList.contains('is-playing')){if(active)restore();return;}
+ const root=q('#arsenalV070');if(!desktop()||!visible(root)||!window.UI?.save?.arsenal?.slots||document.body.classList.contains('is-playing')){if(active||rootRef)restore();return;}
  if(rootRef!==root){observer?.disconnect();rootRef=root;observer=new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('[data-sa-owned]')))schedule();});observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['class','disabled']});}
  if(!qa('[data-v070-slot-card]',root).length)return;
  if(!active){active=true;target=Math.min(maxLevel(),current(slot)+1);document.body.classList.add('sakura-arsenal');}
@@ -71,12 +71,12 @@ function sync(){
 }
 function schedule(){if(queued||(!desktop()&&!active))return;queued=true;queueMicrotask(()=>{queued=false;sync();});}
 function route(r){if(pending)return;window.UI?.open?.(r);sync();}
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
  if(!active||!desktop())return;const b=e.target.closest?.('#arsenalV070 [data-sa-owned]');if(!b)return;
- const node=e.target.closest('[data-sa-node]');if(node){slot=node.dataset.saSlot;target=Number(node.dataset.saLevel);sync();return;}
+ const node=e.target.closest('[data-sa-node]');if(node){if(pending)return;slot=node.dataset.saSlot;target=Number(node.dataset.saLevel);sync();return;}
  const action=e.target.closest('[data-sa-action]')?.dataset.saAction;
  if(action==='player')route('playerUpgrade');else if(action==='back')route('gear');else if(action==='upgrade'){
- const root=q('#arsenalV070'),nativeBtn=nativeAction(root,slot);if(!pending&&target===current(slot)+1&&available(root,slot)){const before=current(slot);pending=true;detail(root);nativeBtn.click();pending=false;if(current(slot)>before)target=Math.min(maxLevel(),current(slot)+1);schedule();}
+ const root=q('#arsenalV070'),nativeBtn=nativeAction(root,slot);if(!pending&&target===current(slot)+1&&available(root,slot)){const selectedSlot=slot,before=current(selectedSlot);pending=true;detail(root);try{if(window.CHERRIFT_ONLINE?.perform)await window.CHERRIFT_ONLINE.perform('upgrade_arsenal',{slot:selectedSlot});else nativeBtn.click();}catch{window.UI?.toast?.(copy('A fejlesztés sikertelen.','Upgrade failed.'));}finally{pending=false;if(slot===selectedSlot&&current(slot)>before)target=Math.min(maxLevel(),current(slot)+1);schedule();}}
  }else{const material=e.target.closest('[data-sa-material]');if(material){const original=qa('[data-v082-material]',q('#arsenalV070')).find(n=>!n.closest('[data-sa-owned]')&&n.dataset.v082Material===material.dataset.saMaterial);original?.click();}}
 },true);
 document.addEventListener('click',e=>{if(!active||!desktop())return;const b=e.target.closest('#arsenalV070 .sa-chrome button');if(!b||b.dataset.saAction)return;if(b.dataset.crystalRoute)route(b.dataset.crystalRoute);else if(b.dataset.crystalTool)window.CHERRIFT_V082?.openMenuTool?.(b.dataset.crystalTool);else if(b.hasAttribute('data-crystal-energy'))window.CHERRIFT_PREBETA?.showEnergyModal?.();},true);
