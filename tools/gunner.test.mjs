@@ -145,6 +145,24 @@ test("diagonal movement and aim use eight directions and moving fire keeps the s
   assert.equal(frames.at(-1),5*192);
 });
 
+test("the skill pose follows the rotating volley and returns to the cast heading",()=>{
+  const {game}=setup();
+  game.player.lastDir="right";
+  game.assets={get:()=>({})};
+  const frames=[];
+  const ctx={save(){},restore(){},beginPath(){},ellipse(){},fill(){},drawImage(_,x){frames.push(x/192);}};
+  game.skill();
+  game.drawPlayer(ctx,game.player);
+  game.update(.1);
+  game.drawPlayer(ctx,game.player);
+  game.update(.275);
+  game.drawPlayer(ctx,game.player);
+  game.update(.276);
+  game.drawPlayer(ctx,game.player);
+  assert.deepEqual(frames,[6,6,2,6]);
+  assert.equal(game.bullets.length,48);
+});
+
 test("other skins delegate and a replacement player never inherits the spin",()=>{
   const {game}=setup();
   game.skill();

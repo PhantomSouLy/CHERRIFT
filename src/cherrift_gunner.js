@@ -186,8 +186,15 @@
     const elapsed = casting ? p.skillCastDuration - p.skillCastTimer
       : shooting ? p.attackCastDuration - p.attackCastTimer : this.t || 0;
     const phase = !casting && p.moving ? (p.gunnerStride || 0) * anim.fps : Math.max(0, elapsed) * anim.fps;
-    const frame = casting ? (Math.min(anim.frames - 1, Math.floor(phase)) + turnIndex(direction)) % anim.frames
-      : shooting && !p.moving ? Math.min(anim.frames - 1, Math.floor(phase)) : Math.floor(phase) % anim.frames;
+    let frame;
+    if (casting) {
+      // Use the same clock as the volley, including its wind-up and recovery.
+      const turnTime = (p.gunnerSpin?.elapsed ?? elapsed) - SPIN_START;
+      const progress = Math.max(0, Math.min(1, turnTime / (SPIN_END - SPIN_START)));
+      frame = (turnIndex(direction) + Math.round(progress * anim.frames)) % anim.frames;
+    } else {
+      frame = shooting && !p.moving ? Math.min(anim.frames - 1, Math.floor(phase)) : Math.floor(phase) % anim.frames;
+    }
     const width = (CHERRIFT_CONFIG.player.displayWidth || 116) * .95;
     const height = (CHERRIFT_CONFIG.player.displayHeight || 116) * .95;
     ctx.save(); ctx.globalAlpha *= .2; ctx.fillStyle="#000";

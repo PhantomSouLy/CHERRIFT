@@ -1,24 +1,21 @@
-# Gunner Cherry – Base Cherry sprite rework
+# Gunner Cherry gameplay art
 
-The optimized Gunner Cherry splash art defines the costume and the two pistols.
-Base Cherry defines the chibi proportions, gameplay camera, cell dimensions and
-sole registration. The legacy Gunner strips provide reference for both shots
-and Bullet Ballet.
+All gameplay sprite art was regenerated from the Gunner Cherry splash
+illustrations. Base Cherry supplied the frame proportions, elevated game camera
+and foot-contact reference. The pink bomber, chest bow, black harness, white
+socks and pink-laced boots follow the Gunner splash. The game pistols use plain
+grips without the splash charms.
 
-- 192 × 192 RGBA cells, horizontal strips, pivot x=96 and sole y=184.
-- Idle, Walk, Attack and Walk Attack have six frames for all eight directions.
-- Left, down-left and up-left mirror their right-facing counterparts, including
-  the hair clip and other asymmetric details.
-- Bullet Ballet has eight action poses with a crossing pivot step, bent elbows
-  and alternating shooting poses. Runtime advances through the eight headings
-  from the cast heading over the original 0.8-second cast.
-- Walking and moving fire share the same step phases. The whole frames are
-  registered to the upper body for each heading, and both feet take turns
-  leading the cycle. The weapon clock stays independent of the sprite phase.
-- The pink and black pistols have plain grips, including in the side idle.
-- The engine renders the existing gunfire effects. The new sprites contain
-  only the character and her two pistols.
+- 33 horizontal RGBA strips with 192 × 192 cells and a shared (96, 184) pivot.
+- Idle, Walk, Attack and Walk Attack have six frames for all eight headings.
+- Walk and Walk Attack use the same phase order and continuous distance-based
+  clock. Opposite boots lead the first and fourth poses. Several angles use
+  separately generated half-cycles to draw the leg exchange clearly.
+- Left, down-left and up-left mirror the respective right-facing strips,
+  including the hair clip and thigh holster.
+- Bullet Ballet uses eight asymmetric shooting poses to complete a turn. The
+  pose angle follows the volley clock and returns to the starting direction
+  before the cast finishes. The original 48 projectiles and cooldown are used.
 
-The original Gunner art and strips live in
-`assets/player/skins/gunner_cherry/`. Run `npm run test:gunner` to validate
-sprite dimensions, direction selection and combat behavior.
+Run `npm run test:gunner` to validate the sprite dimensions, walking phase,
+full-circle turn, damage, cooldown and dispatch.
