@@ -15305,7 +15305,7 @@ updateVersion();
 
 window.CHERRIFT_V082={
   version:VERSION,displayVersion:DISPLAY_VERSION,normalize,skillBonuses,renderSkillTree,
-  compactArsenal,renderProfile,renderWeekly,renderStatSummary,refresh:refreshAll,
+  compactArsenal,renderProfile,renderWeekly,renderStatSummary,profileStatSnapshot:()=>UI.save?estimateStats(JSON.parse(JSON.stringify(UI.save))):null,refresh:refreshAll,
   bindMenuTools,openMenuTool,setActiveRoute:updateActiveRoute,selectVisibleGearRarities
 };
 console.info("[CHERRIFT] v0.8.2 Systems, navigation, Arsenal, Gear and Skill Tree rework loaded.");

@@ -16,7 +16,7 @@
  html body.crystal-desktop #crystalDesktopMenu::after{content:'';position:absolute;inset:0;z-index:-4;pointer-events:none;background:radial-gradient(ellipse at 80% 35%,#2a153c,#120a20 75%)}
  body.crystal-world-selector .wg-scene{background:#170e25!important}
  html body.crystal-desktop:not(.is-playing):not(.crystal-world-selector) #app>:is(#gear,#skins,#playerUpgrade,#socialV082,#loginRewards).panel,
- html body.crystal-desktop :is(.cp-scenery,.cm-scenery,.cs-scenery){background-image:url('ui/backgrounds/crystal-foreground-pc.webp'),linear-gradient(90deg,transparent 30%,#170c25 67%),var(--cherrift-landscape,url('ui/backgrounds/crystal-landscape-pc.webp'))!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important}
+ html body.crystal-desktop :is(.cm-scenery,.cs-scenery){background-image:url('ui/backgrounds/crystal-foreground-pc.webp'),linear-gradient(90deg,transparent 30%,#170c25 67%),var(--cherrift-landscape,url('ui/backgrounds/crystal-landscape-pc.webp'))!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important}
  body.crystal-world-selector .wg-scene::before{content:'';position:absolute;inset:0;background:url('ui/backgrounds/crystal-foreground-pc.webp') center/cover no-repeat;opacity:.45;z-index:1}
  body.crystal-world-selector .wg-landscape{width:73%;opacity:.36;mask-image:linear-gradient(90deg,#000 30%,#000b 65%,transparent)}
  body.crystal-world-selector .wg-story{width:29%;top:30%}
@@ -29,27 +29,8 @@
  html body.crystal-desktop .prebeta-avatar>.prebeta-avatar-frame,
  html body.crystal-desktop #app .profile-avatar-bf .prebeta-avatar>.prebeta-avatar-frame{inset:auto!important;left:var(--frame-left,0%)!important;top:var(--frame-top,0%)!important;width:var(--frame-width,100%)!important;height:var(--frame-width,100%)!important;max-width:none!important;object-fit:contain!important;z-index:1;pointer-events:none!important}
  html body.crystal-desktop .crystal-profile-art{border:0;background:transparent}
- html body.crystal-profile #profileBugfixV0941 .profile-avatar-bf{top:33%!important;width:min(14vw,22vh)!important;height:min(14vw,22vh)!important;background:transparent!important;box-shadow:none!important}
- html body.crystal-profile #profileBugfixV0941 .profile-name-row-bf{top:57%;left:8%;width:31%;display:flex!important;align-items:center;justify-content:center;gap:10px}
- html body.crystal-profile #profileBugfixV0941 .profile-name-row-bf h3{overflow:hidden;max-height:none;font-size:clamp(22px,2.4vw,48px)!important;line-height:1.2!important;text-overflow:ellipsis;white-space:nowrap;max-width:85%}
- html body.crystal-profile #profileBugfixV0941 .cp-edit-name{display:grid!important;place-items:center;flex:0 0 30px;width:30px;height:30px;min-height:30px;padding:0!important;border:1px solid #eeb6d980!important;border-radius:50%!important;color:#ffe5f5!important;background:#30162ed9!important;font:22px Georgia!important}
- html body.crystal-desktop.crystal-profile #app .cp-title-ribbon{top:48%!important}
- html body.crystal-profile #profileBugfixV0941 .profile-lines-bf{top:65%;left:8%;width:31%;max-height:none;overflow:visible;gap:1vh;font-size:clamp(12px,1vw,19px)!important;text-shadow:0 2px 6px #14091e}
- html body.crystal-profile #profileBugfixV0941 .profile-discord-bf{top:75%;left:8%;width:31%;max-height:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:clamp(10px,.85vw,16px)!important}
- html body.crystal-profile .cp-xp{left:9%;top:81%;width:29%;padding:12px 16px;box-sizing:border-box;border:1px solid #e7a8ce66;border-radius:8px;background:#1e102cdd}
- html body.crystal-profile .cp-xp>div{font:clamp(10px,.8vw,16px)/1.4 Georgia!important;color:#fff1fa;flex-wrap:wrap}
- html body.crystal-profile #profileBugfixV0941 .cp-xp progress{height:12px}
- html body.crystal-profile #profileBugfixV0941 .profile-stats-bf{left:53%!important;right:6%!important;top:35%!important;bottom:30%!important;padding:1.5vh 1vw!important;background:#1a0c29e8!important;border-radius:10px;gap:1vh!important;box-sizing:border-box!important}
- html body.crystal-profile #profileBugfixV0941 .profile-stat-bf{padding:1vh 1vw 1vh 4.6vw!important}
- html body.crystal-profile #profileBugfixV0941 .profile-stat-bf small{font-size:clamp(9px,.72vw,15px)!important;color:#ecd0e1!important}
- html body.crystal-profile #profileBugfixV0941 .profile-stat-bf b{font-size:clamp(18px,2.3vh,32px)!important}
- html body.crystal-profile #profileBugfixV0941 .profile-actions-bf{display:none!important}
- html body.crystal-profile .cp-account{left:53%;right:6%;top:82%}
- html body.crystal-desktop.crystal-profile #app .cp-navigation button,
  html body.crystal-desktop.crystal-mail #app .cm-filters button{transform:none!important;clip-path:none!important;border:0!important;background:transparent url('ui/settings/crystal-tab-pc.webp') center/100% 170% no-repeat!important;color:#fff0fa!important;text-shadow:0 2px 5px #18091e!important;padding:0 1vw!important;font-weight:600!important}
- html body.crystal-desktop.crystal-profile #app .cp-navigation button[aria-current],
  html body.crystal-desktop.crystal-mail #app .cm-filters button[aria-pressed=true]{background-image:url('ui/settings/crystal-tab-pc.webp')!important;box-shadow:none!important;filter:brightness(1.35) drop-shadow(0 0 8px #f29bc655)}
- html body.crystal-desktop.crystal-profile #app .cp-navigation button:not(:disabled):hover{transform:translateY(-2px)!important}
 
 
  html body.crystal-mail .cm-filters{left:8.5%;width:21%;top:24%;height:5%}
