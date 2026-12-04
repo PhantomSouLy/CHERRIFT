@@ -28,7 +28,7 @@
     {id:"clears",labelHu:"Teljesíts 1 pályát",labelEn:"Clear 1 stage",goal:1,reward:{chests:{common:1},energy:10}}
   ];
   const SHOP=[
-    {id:"small_drink",nameHu:"Kis energiaital",nameEn:"Small Energy Drink",icon:"assets/items/sakura_potion.png",price:{coins:500},limit:2,reward:{drinks:{small:1}}},
+    {id:"small_drink",nameHu:"Kis energiaital",nameEn:"Small Energy Drink",icon:"assets/ui/currency/medium/energy-drink-small.webp",price:{coins:500},limit:2,reward:{drinks:{small:1}}},
     {id:"common_chest",nameHu:"Common láda",nameEn:"Common Chest",icon:"assets/items/chests/common_chest.png",price:{coins:650},limit:2,reward:{chests:{common:1}}},
     {id:"rare_chest",nameHu:"Rare láda",nameEn:"Rare Chest",icon:"assets/items/chests/rare_chest.png",price:{bloomGems:70},limit:1,reward:{chests:{rare:1}}},
     {id:"epic_chest",nameHu:"Epic láda",nameEn:"Epic Chest",icon:"assets/items/chests/epic_chest.png",price:{bloomGems:220},limit:1,reward:{chests:{epic:1}}}

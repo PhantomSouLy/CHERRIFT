@@ -10,7 +10,8 @@
     const quality = window.UI?.save?.settings?.effectQuality;
     return quality === 'low' || quality === 'medium' ? quality : 'high';
   };
-  const artUrl = (name, quality) => `assets/ui/main-menu-quality/${quality}/${name}.webp`;
+  const currencyArt = new Set(['ccoin','bloom-shard','rift-essence','scrap','energy']);
+  const artUrl = (name, quality) => `assets/ui/${currencyArt.has(name)?'currency':'main-menu-quality'}/${quality}/${name}.webp`;
   const copy = (hu,en) => window.UI?.save?.settings?.language === 'en' ? en : hu;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const main = [
@@ -49,7 +50,7 @@
       <div class="crystal-world-poem" aria-hidden="true">Different<br>Worlds<br><em>Same Wishes.</em><span>✧</span></div>
       <header class="crystal-topbar" aria-label="Player and currencies">
         <button class="crystal-profile" data-crystal-route="profileV082"><span class="crystal-profile-art" aria-hidden="true"></span><span><b data-crystal-value="profile"></b><small data-crystal-value="level"></small></span></button>
-        <div class="crystal-wallet"><span title="Coin"><img data-menu-art="coin" alt="Coin"><b data-crystal-value="coins"></b></span><span title="Bloom Gem"><img data-menu-art="blossom_gem" alt="Bloom Gem"><b data-crystal-value="gems"></b></span><span title="Sakura Essence"><img data-menu-art="sakura_potion" alt="Sakura Essence"><b data-crystal-value="essence"></b></span><span title="Gear Scrap"><img data-menu-art="scraps" alt="Gear Scrap"><b data-crystal-value="scrap"></b></span><button title="Energy" class="crystal-energy" data-crystal-energy><span aria-hidden="true">⚡</span><b data-crystal-value="energy"></b></button></div>
+        <div class="crystal-wallet"><span title="Coin"><img data-menu-art="ccoin" alt="Coin"><b data-crystal-value="coins"></b></span><span title="Bloom Gem"><img data-menu-art="bloom-shard" alt="Bloom Gem"><b data-crystal-value="gems"></b></span><span title="Sakura Essence"><img data-menu-art="rift-essence" alt="Sakura Essence"><b data-crystal-value="essence"></b></span><span title="Gear Scrap"><img data-menu-art="scrap" alt="Gear Scrap"><b data-crystal-value="scrap"></b></span><button title="Energy" class="crystal-energy" data-crystal-energy><img data-menu-art="energy" alt=""><b data-crystal-value="energy"></b></button></div>
         <button class="crystal-tool" data-crystal-tool="mail" aria-label="Mail">✉<em class="mail-badge-v063" data-v063-mail-count></em></button>
         <button class="crystal-tool" data-crystal-route="settings" aria-label="Settings">⚙</button>
       </header>

@@ -38,8 +38,8 @@
   function rewardList(reward = {}) {
     const list = [];
     const item = (value, asset, label) => { if (number(value)) list.push([number(value), asset, label]); };
-    item(reward.coins, 'assets/items/coin.png', 'Coin');
-    item(reward.bloomGems, 'assets/items/blossom_gem.png', 'Bloom Gem');
+    item(reward.coins, 'assets/ui/currency/medium/ccoin.webp', 'Coin');
+    item(reward.bloomGems, 'assets/ui/currency/medium/bloom-shard.webp', 'Bloom Gem');
     item(reward.energy, '', copy('Energia', 'Energy'));
     for (const tier of ['common', 'rare', 'epic']) item(reward.chests?.[tier], `assets/items/chests/${tier}_chest.png`, `${tier[0].toUpperCase() + tier.slice(1)} Chest`);
     if (reward.drink || reward.drinks?.standard) list.push([number(reward.drinks?.standard) || 1, '', copy('Normál energiaital', 'Standard Energy Drink')]);
@@ -70,7 +70,7 @@
     text(q('[data-bx-route=weeklyV082]', root), copy('❀  HETI', '❀  WEEKLY'));
     for (const b of qa('[data-bx-route]', root)) attr(b, 'aria-selected', String(b.dataset.bxRoute === active));
     const s = window.UI?.save || {};
-    rewards(q('.bx-wallet', bar), [[number(s.coins),'assets/items/coin.png','Coin'],[number(s.bloomGems ?? s.blossomGems),'assets/items/blossom_gem.png','Bloom Gem'],[number(s.energy),'',copy('Energia','Energy')]]);
+    rewards(q('.bx-wallet', bar), [[number(s.coins),'assets/ui/currency/medium/ccoin.webp','Coin'],[number(s.bloomGems ?? s.blossomGems),'assets/ui/currency/medium/bloom-shard.webp','Bloom Gem'],[number(s.energy),'assets/ui/currency/medium/energy.webp',copy('Energia','Energy')]]);
     let foot = q('.bx-footer-note', root); if (!foot) foot = own('p', 'bx-footer-note', root);
     text(foot, weekly ? copy('Három heti cél · Egy közös jutalom', 'Three weekly goals · One shared reward') : copy('Öt napi cél · Külön átvétel és teljesítési bónusz', 'Five daily goals · Individual rewards and completion bonus'));
   }

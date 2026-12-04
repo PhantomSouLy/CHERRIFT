@@ -77,7 +77,7 @@
     root.dataset.quality = quality;
     for (const image of root.querySelectorAll('[data-android-art], [data-android-pc-art]')) {
       const pcArt = image.dataset.androidPcArt;
-      const directory = pcArt ? 'main-menu-quality' : 'android-lobby';
+      const directory = pcArt ? (['ccoin','bloom-shard','rift-essence','scrap','energy'].includes(pcArt) ? 'currency' : 'main-menu-quality') : 'android-lobby';
       image.src = `assets/ui/${directory}/${quality}/${pcArt || image.dataset.androidArt}.webp`;
     }
     resetDrag();

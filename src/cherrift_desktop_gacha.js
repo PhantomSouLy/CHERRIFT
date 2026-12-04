@@ -46,7 +46,7 @@
   }
   function ornaments(root,tier){
     let preview=q('.bs-reward-types',root);
-    if(!preview){preview=make('div','bs-reward-types',root);preview.setAttribute('aria-hidden','true');for(const path of ['assets/items/equipments/weapons/royal_sword.png','assets/items/equipments/accessories/royal_ring.png','assets/items/sakura_potion.png']){const frame=document.createElement('span'),img=document.createElement('img');img.src=path;img.alt='';img.draggable=false;frame.append(img);preview.append(frame);}make('small','bs-reward-caption',preview);}
+    if(!preview){preview=make('div','bs-reward-types',root);preview.setAttribute('aria-hidden','true');for(const path of ['assets/items/equipments/weapons/royal_sword.png','assets/items/equipments/accessories/royal_ring.png','assets/ui/currency/medium/rift-essence.webp']){const frame=document.createElement('span'),img=document.createElement('img');img.src=path;img.alt='';img.draggable=false;frame.append(img);preview.append(frame);}make('small','bs-reward-caption',preview);}
     const images=qa('img',preview);const weapon=tier==='common'?'steel_sword':tier==='rare'?'iron_sword':'royal_sword';const gear=`assets/items/equipments/weapons/${weapon}.png`;if(images[0].getAttribute('src')!==gear)images[0].src=gear;
     const skin=window.CHERRIFT_DATA?.skins?.find(s=>String(s.rarity||'Common').toLowerCase()===tier);const skinArt=skin&&(window.CHERRIFT_SKIN_UI?.assetsForSkin?.(skin)?.splash||skin.splash||skin.icon);if(skinArt&&images[1].getAttribute('src')!==skinArt)images[1].src=skinArt;
     text(q('.bs-reward-caption',preview),copy('JUTALOMTÍPUSOK · ILLUSZTRÁCIÓ','REWARD TYPES · ILLUSTRATION'));

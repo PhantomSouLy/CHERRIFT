@@ -113,7 +113,7 @@
     if (!skin) {
       const amount = window.CHERRIFT_BALANCE?.gacha?.duplicateEssence?.[rarity] || 5;
       save.sakuraEssence += amount;
-      return { kind: "essence", rarity, amount, label: `${amount} Sakura Essence`, asset: "assets/items/sakura_potion.png" };
+      return { kind: "essence", rarity, amount, label: `${amount} Sakura Essence`, asset: "assets/ui/currency/medium/rift-essence.webp" };
     }
     const duplicate = save.unlockedSkins.includes(skin.id);
     if (!duplicate) save.unlockedSkins.push(skin.id);
@@ -130,14 +130,14 @@
     if (typeof create !== "function") {
       const amount = { Common: 30, Uncommon: 50, Rare: 90, Epic: 240 }[rarity] || 30;
       save.coins += amount;
-      return { kind: "coins", rarity, amount, label: `${amount} Coin`, asset: "assets/items/coin.png" };
+      return { kind: "coins", rarity, amount, label: `${amount} Coin`, asset: "assets/ui/currency/medium/ccoin.webp" };
     }
     const item = window.CHERRIFT_GEAR_REWORK.assign(create(currentWorld(save), rarity, null, "gacha"),currentWorld(save));
     window.CHERRIFT_V070?.syncItemToArsenal?.(item, save);
     if (save.inventory.length >= 80) {
       const amount = window.CHERRIFT_V050?.sellValue?.(item) || { Common: 20, Uncommon: 35, Rare: 60, Epic: 180 }[rarity] || 20;
       save.coins += amount;
-      return { kind: "coins", rarity, amount, label: text("inventoryFull", amount), asset: "assets/items/coin.png" };
+      return { kind: "coins", rarity, amount, label: text("inventoryFull", amount), asset: "assets/ui/currency/medium/ccoin.webp" };
     }
     save.inventory.push(item);
     return { kind: "gear", rarity, item, amount: 1, label: window.CHERRIFT_GEAR_REWORK.gearName(item), asset: item.asset || "" };

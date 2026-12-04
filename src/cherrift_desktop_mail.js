@@ -83,7 +83,7 @@
     for (const label of source.textContent.split(' · ').filter(Boolean)) {
       const card = document.createElement('div'), image = document.createElement('img'), caption = document.createElement('span');
       const lower = label.toLowerCase();
-      image.src = /coin|érme/.test(lower) ? 'assets/items/coin.png' : /gem|gyémánt/.test(lower) ? 'assets/items/blossom_gem.png' : 'assets/ui/mail_icon.png';
+      image.src = /coin|érme/.test(lower) ? 'assets/ui/currency/medium/ccoin.webp' : /gem|gyémánt/.test(lower) ? 'assets/ui/currency/medium/bloom-shard.webp' : 'assets/ui/mail_icon.png';
       image.alt = ''; image.draggable = false; caption.textContent = label; card.append(image, caption); cards.append(card);
     }
   }

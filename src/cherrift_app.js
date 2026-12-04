@@ -5219,7 +5219,7 @@ function ensure(){
  let more=id('mobileMoreV055');if(!more){more=document.createElement('div');more.id='mobileMoreV055';more.className='mobile-more-v055';more.innerHTML=`<button data-v055-open="dailyQuests">📅<b>Daily</b></button><button data-v055-open="shopV082">🛒<b>Shop</b></button><button data-v055-open="loginRewards">🎁<b>Login</b></button>`;document.body.appendChild(more)}
 }
 function renderDaily(){const s=normalize(UI.save);id('dailyListV055').innerHTML=s.daily.quests.map(x=>{const p=Math.min(x.target,progress(x,s)),done=p>=x.target;return `<article class="glass v055-card"><span>${x.icon}</span><div><h3>${x.title}</h3><p>${p}/${x.target}</p><div class="v055-progress"><i style="width:${p/x.target*100}%"></i></div><small>${x.reward.coins||0} coins</small></div><button data-daily-claim="${x.id}" ${!done||x.claimed?'disabled':''}>${x.claimed?'CLAIMED':'CLAIM'}</button></article>`}).join('');const c=s.daily.quests.filter(x=>x.claimed).length;id('dailyBonusV055').innerHTML=`<h3>Daily Completion Chest</h3><p>${c}/5 quests claimed</p><button id="dailyBonusClaimV055" ${c<5||s.daily.claimedBonus?'disabled':''}>${s.daily.claimedBonus?'CLAIMED':'CLAIM 500 COIN + 1 COMMON CHEST + 15 ENERGY'}</button>`;id('dailyRerollV055').textContent=`REROLL (${s.daily.rerolls||0})`}
-function renderLogin(){const R=[{coins:300},{chests:{common:1}},{coins:400,drink:'small'},{bloomGems:10},{coins:600},{chests:{rare:1}},{coins:1000,bloomGems:20,drink:'standard'}],s=normalize(UI.save),d=Math.max(0,dayNumber(dayKey())-dayNumber(s.login.firstDay))%7;id('loginListV055').innerHTML=R.map((r,i)=>`<article class="glass v055-login ${i===d?'today':''}"><span>DAY ${i+1}</span><b>${r.coins?`${r.coins} 🪙`:''}${r.bloomGems?` ${r.bloomGems} 💎`:''}${r.chests?.common?' 1 🟢 Chest':''}${r.chests?.rare?' 1 🔵 Chest':''}${r.drink?` 🧪 ${r.drink}`:''}</b><button data-login-day="${i}" ${i!==d||s.login.claimed[dayKey()]?'disabled':''}>${s.login.claimed[dayKey()]&&i===d?'CLAIMED':i===d?'CLAIM':'LOCKED'}</button></article>`).join('')}
+function renderLogin(){const R=[{coins:300},{chests:{common:1}},{coins:400,drink:'small'},{bloomGems:10},{coins:600},{chests:{rare:1}},{coins:1000,bloomGems:20,drink:'standard'}],s=normalize(UI.save),d=Math.max(0,dayNumber(dayKey())-dayNumber(s.login.firstDay))%7;id('loginListV055').innerHTML=R.map((r,i)=>`<article class="glass v055-login ${i===d?'today':''}"><span>DAY ${i+1}</span><b>${r.coins?`${r.coins} <img class="currency-inline-icon" src="assets/ui/currency/medium/ccoin.webp" alt="" draggable="false">`:''}${r.bloomGems?` ${r.bloomGems} <img class="currency-inline-icon" src="assets/ui/currency/medium/bloom-shard.webp" alt="" draggable="false">`:''}${r.chests?.common?' 1 🟢 Chest':''}${r.chests?.rare?' 1 🔵 Chest':''}${r.drink?` <img class="currency-inline-icon" src="assets/ui/currency/medium/energy-drink-${r.drink==="standard"?"medium":r.drink}.webp" alt=""> ${r.drink}`:''}</b><button data-login-day="${i}" ${i!==d||s.login.claimed[dayKey()]?'disabled':''}>${s.login.claimed[dayKey()]&&i===d?'CLAIMED':i===d?'CLAIM':'LOCKED'}</button></article>`).join('')}
 const custom=['dailyQuests','loginRewards'],prevOpen=UI.open.bind(UI);UI.open=function(p,...a){if(custom.includes(p)){['menu','skins','gear','chests','settings','worlds','playerUpgrade','achievements',...custom].forEach(x=>id(x)?.classList.toggle('hidden',x!==p));document.body.classList.remove('is-playing');if(p==='dailyQuests')renderDaily();if(p==='loginRewards')renderLogin();return}prevOpen(p,...a);custom.forEach(x=>id(x)?.classList.add('hidden'))};
 document.addEventListener('click',e=>{const o=e.target.closest('[data-v055-open]');if(o){UI.open(o.dataset.v055Open);return}const c=e.target.closest('[data-daily-claim]');if(c){const x=UI.save.daily.quests.find(v=>v.id===c.dataset.dailyClaim);if(x&&!x.claimed&&progress(x,UI.save)>=x.target)captureItemReward('daily',()=>{x.claimed=true;reward(x.reward);save();renderDaily();UI.refreshMenu()});return}if(e.target.id==='dailyBonusClaimV055'){const s=UI.save;if(s.daily.quests.every(x=>x.claimed)&&!s.daily.claimedBonus)captureItemReward('daily',()=>{s.daily.claimedBonus=true;reward({coins:500,chests:{common:1},energy:15});save();renderDaily();UI.refreshMenu()});return}if(e.target.id==='dailyClaimAllV055'){captureItemReward('daily',()=>{UI.save.daily.quests.forEach(x=>{if(!x.claimed&&progress(x,UI.save)>=x.target){x.claimed=true;reward(x.reward)}});save();renderDaily();UI.refreshMenu()});return}if(e.target.id==='dailyRerollV055'){const s=UI.save;if(s.daily.rerolls>0){s.daily.rerolls--;s.daily.quests=makeDaily(s.stats);save();renderDaily()}return}const l=e.target.closest('[data-login-day]');if(l){const R=[{coins:300},{chests:{common:1}},{coins:400,drink:'small'},{bloomGems:10},{coins:600},{chests:{rare:1}},{coins:1000,bloomGems:20,drink:'standard'}],i=+l.dataset.loginDay;if(!UI.save.login.claimed[dayKey()])captureItemReward('login_reward',()=>{reward(R[i]);UI.save.login.claimed[dayKey()]=true;UI.save.stats.loginDays=(UI.save.stats.loginDays||0)+1;save();renderLogin();UI.refreshMenu()});return}});
 const gp=CherriftGame.prototype,oldD=gp.damageEnemy;gp.damageEnemy=function(e,d){const a=e&&!e.dead;oldD.call(this,e,d);if(a&&e.dead){normalize(this.save).stats.kills++;if(e.isBoss)this.save.stats.bosses++}};const oldC=gp.stageClear;gp.stageClear=function(...a){normalize(this.save).stats.clears++;return oldC.apply(this,a)};const oldS=gp.start;gp.start=async function(...a){normalize(this.save).stats.runs++;return oldS.apply(this,a)};const oldChest=UI.openChest?.bind(UI);if(oldChest)UI.openChest=function(...a){const n=this.save.inventory.length,r=oldChest(...a);if(this.save.inventory.length>n){normalize(this.save).stats.chests++;this.save.stats.gearFound++}return r};
@@ -12419,7 +12419,7 @@ function renderMail() {
   const selectedState = selected ? mailState(selected.id) : null;
   const attachments = selected?.attachments;
   const attachmentMarkup = attachments
-    ? `<div class="mail-attachments-v063"><span>${c("attachment")}</span><b>${attachments.coins ? `🪙 ${attachments.coins}` : ""}${attachments.keys ? ` · 🗝 ${attachments.keys}` : ""}</b></div>`
+    ? `<div class="mail-attachments-v063"><span>${c("attachment")}</span><b>${attachments.coins ? `<img class="currency-inline-icon" src="assets/ui/currency/medium/ccoin.webp" alt="" draggable="false"> ${attachments.coins}` : ""}${attachments.keys ? ` · 🗝 ${attachments.keys}` : ""}</b></div>`
     : `<div class="mail-attachments-v063 empty"><span>${c("noAttachment")}</span></div>`;
 
   body.innerHTML = `
@@ -13172,7 +13172,7 @@ function ensurePanel() {
     <header class="arsenal-head-v070">
       <button type="button" data-v070-open="gear" class="arsenal-back-v070">←</button>
       <div><h1>${t("arsenal")}</h1><p>${t("subtitle")}</p></div>
-      <div class="arsenal-wallet-v070"><span>🪙 <b id="arsenalCoinsV070">0</b></span><span>⚙ <b id="arsenalScrapV070">0</b></span></div>
+      <div class="arsenal-wallet-v070"><span><img class="currency-inline-icon" src="assets/ui/currency/medium/ccoin.webp" alt="" draggable="false"> <b id="arsenalCoinsV070">0</b></span><span><img class="currency-inline-icon" src="assets/ui/currency/medium/scrap.webp" alt="" draggable="false"> <b id="arsenalScrapV070">0</b></span></div>
     </header>
     <div class="arsenal-note-v070">${t("betaCap")}</div>
     <main class="arsenal-grid-v070" id="arsenalGridV070"></main>
@@ -13212,7 +13212,7 @@ function materialSummary(save) {
   return STONE_ORDER.slice(0, 5).map(key => `<span><i class="stone-${key}-v070"></i>${escapeHtml(key)} <b>${m.stones[key]}</b></span>`).join("");
 }
 function costMarkup(cost) {
-  const lines = [`🪙 ${cost.coins}`, `${escapeHtml(cost.stone)} ×${cost.stones}`];
+  const lines = [`CCoin ${cost.coins}`, `${escapeHtml(cost.stone)} ×${cost.stones}`];
   if (cost.scrap) lines.push(`Gear Scrap ×${cost.scrap}`);
   if (cost.cores) lines.push(`${escapeHtml(cost.slot)} Core ×${cost.cores}`);
   return lines.join(" · ");
@@ -13643,7 +13643,7 @@ function activateFood(foodId){
   saveProgress(existing?t("replaced"):t("activated"));
   return true;
 }
-function priceText(price){ return price.gems ? `💎 ${price.gems}` : `🪙 ${price.coins}`; }
+function priceText(price){ return price.gems ? `BS ${price.gems}` : `CCoin ${price.coins}`; }
 function canAfford(save,price){ return price.gems ? save.blossomGems>=price.gems : save.coins>=price.coins; }
 function pay(save,price){ if(price.gems) save.blossomGems-=price.gems; else save.coins-=price.coins; }
 function buyShopItem(kind,key){
@@ -13792,7 +13792,7 @@ function imageOrFallback(asset,icon,label){return `<span class="v080-art"><img s
 function ensureHub(){
   const panel=id("chests"); if(!panel||panel.dataset.v080Ready)return;
   panel.dataset.v080Ready="true";panel.classList.add("economy-v080");panel.setAttribute("data-i18n-ignore","true");
-  panel.innerHTML=`<header class="economy-head-v080"><button class="back" type="button" data-v080-back>←</button><div><h1>${t("economy")}</h1><p>${t("subtitle")}</p></div><div class="economy-wallet-v080"><span><img src="assets/items/coin.png" alt=""> <b id="v080Coins">0</b></span><span><img src="assets/items/blossom_gem.png" alt=""> <b id="v080Gems">0</b></span><span><img src="assets/items/sakura_potion.png" alt=""> <b id="v080Essence">0</b></span></div></header><nav class="economy-tabs-v080"><button data-v080-tab="gacha">${t("gacha")}</button><button data-v080-tab="bag">${t("bag")}</button><button data-v080-tab="buffs">${t("buffs")}</button><button data-v080-tab="shop">${t("shop")}</button></nav><div id="economyBodyV080" class="economy-body-v080"></div>`;
+  panel.innerHTML=`<header class="economy-head-v080"><button class="back" type="button" data-v080-back>←</button><div><h1>${t("economy")}</h1><p>${t("subtitle")}</p></div><div class="economy-wallet-v080"><span><img src="assets/ui/currency/medium/ccoin.webp" alt=""> <b id="v080Coins">0</b></span><span><img src="assets/ui/currency/medium/bloom-shard.webp" alt=""> <b id="v080Gems">0</b></span><span><img src="assets/ui/currency/medium/rift-essence.webp" alt=""> <b id="v080Essence">0</b></span></div></header><nav class="economy-tabs-v080"><button data-v080-tab="gacha">${t("gacha")}</button><button data-v080-tab="bag">${t("bag")}</button><button data-v080-tab="buffs">${t("buffs")}</button><button data-v080-tab="shop">${t("shop")}</button></nav><div id="economyBodyV080" class="economy-body-v080"></div>`;
 }
 function ensureNavigation(){
   const mainNav=q("#menu .main-nav");
@@ -13845,12 +13845,12 @@ function shopPriceMarkup(price) {
   const coins = Math.max(0, Number(price?.coins) || 0);
   const gem = gems > 0;
   const amount = gem ? gems : coins;
-  const asset = gem ? "assets/items/blossom_gem.png" : "assets/items/coin.png";
+  const asset = gem ? "assets/ui/currency/medium/bloom-shard.webp" : "assets/ui/currency/medium/ccoin.webp";
   const label = gem ? "Blossom Gem" : "Coin";
   return `<span class="shop-price-v098"><img src="${asset}" alt="${label}"><b>${amount}</b></span>`;
 }
 function essencePriceMarkup(amount) {
-  return `<span class="shop-price-v098"><img src="assets/items/sakura_potion.png" alt="Sakura Essence"><b>${Math.max(0,Number(amount)||0)}</b></span>`;
+  return `<span class="shop-price-v098"><img src="assets/ui/currency/medium/rift-essence.webp" alt="Sakura Essence"><b>${Math.max(0,Number(amount)||0)}</b></span>`;
 }
 function shopRarity(value) {
   return String(value || "Common").toLowerCase().replaceAll("+","-plus").replace(/[^a-z0-9-]+/g,"-");
@@ -13964,7 +13964,7 @@ function ensureCurrencyDisplays(){
   const save=UI.save&&normalize(UI.save);if(!save)return;
   let gem=id("menuGemsV080");
   if(!gem){const target=id("menuKeys")?.parentElement;if(target){gem=document.createElement("p");gem.id="menuGemsV080";gem.className="menu-gems-v080";target.parentElement?.appendChild(gem);}}
-  if(gem)gem.innerHTML=`💎 <b>${save.blossomGems}</b> Blossom Gem`;
+  if(gem)gem.innerHTML=`<img class="currency-inline-icon" src="assets/ui/currency/medium/bloom-shard.webp" alt="" draggable="false"> <b>${save.blossomGems}</b> Blossom Gem`;
   const top=q(".mobile-topbar");
   if(top&&!id("mobileGemsV080")){const pill=document.createElement("div");pill.className="mobile-pill";pill.innerHTML=`<span>Gems</span><b id="mobileGemsV080">0</b>`;top.appendChild(pill);}
   if(id("mobileGemsV080"))id("mobileGemsV080").textContent=save.blossomGems;
@@ -14438,7 +14438,7 @@ function resetSkillTree(){
   const save=normalize(UI.save),spent=spentSkillPoints(save);
   if(!spent)return;
   const count=save.account.skillTreeV082.resetCount,cost=count===0?0:500+count*500;
-  if(save.coins<cost){UI.toast?.(`${t("notEnoughPoints")} 🪙 ${cost}`);return;}
+  if(save.coins<cost){UI.toast?.(`${t("notEnoughPoints")} CCoin ${cost}`);return;}
   showConfirm(`${t("resetConfirm")}${cost?` · 🪙 ${cost}`:` · ${t("freeReset")}`}`,()=>{
     save.coins-=cost;save.account.skillPoints+=spent;
     save.account.skillTreeV082.ranks=emptySkillRanks();
@@ -14495,10 +14495,10 @@ function updateResourceBar(){
   ensureResourceBar();if(!UI.save)return;
   const save=normalize(UI.save),material=save.bag?.materials||{},bar=id("resourceBarV082");
   const values=[
-    ["Coin","assets/items/coin.png",Math.floor(save.coins||0)],
-    ["Bloom Gem","assets/items/blossom_gem.png",save.blossomGems||0],
-    ["Sakura Essence","assets/items/sakura_potion.png",save.sakuraEssence||0],
-    ["Gear Scrap","assets/items/scraps.png",material.gearScrap||0]
+    ["Coin","assets/ui/currency/medium/ccoin.webp",Math.floor(save.coins||0)],
+    ["Bloom Gem","assets/ui/currency/medium/bloom-shard.webp",save.blossomGems||0],
+    ["Sakura Essence","assets/ui/currency/medium/rift-essence.webp",save.sakuraEssence||0],
+    ["Gear Scrap","assets/ui/currency/medium/scrap.webp",material.gearScrap||0]
   ];
   if(!bar.querySelector(':scope > span[title="Coin"] b')) {
     bar.innerHTML=values.map(([title,src])=>'<span title="'+title+'"><img src="'+src+'" alt=""> <b></b></span>').join("");
@@ -14563,10 +14563,10 @@ function rebuildRail(){
     </nav>
     <div class="rail-bottom-v060">
       <div id="desktopCurrencyV0943" aria-label="Currencies" data-wallet-live="true">
-        <span title="Coin"><img src="assets/items/coin.png" alt=""><b>${Math.floor(Number(railSave.coins)||0)}</b></span>
-        <span title="Bloom Gem"><img src="assets/items/blossom_gem.png" alt=""><b>${Math.floor(Number(railSave.blossomGems??railSave.bloomGems)||0)}</b></span>
-        <span title="Sakura Essence"><img src="assets/items/sakura_potion.png" alt=""><b>${Math.floor(Number(railSave.sakuraEssence)||0)}</b></span>
-        <span title="Scrap"><img src="assets/items/scraps.png" alt=""><b>${Math.floor(Number(railMaterial.gearScrap??railSave.gearScrap??railSave.scrap)||0)}</b></span>
+        <span title="Coin"><img src="assets/ui/currency/medium/ccoin.webp" alt=""><b>${Math.floor(Number(railSave.coins)||0)}</b></span>
+        <span title="Bloom Gem"><img src="assets/ui/currency/medium/bloom-shard.webp" alt=""><b>${Math.floor(Number(railSave.blossomGems??railSave.bloomGems)||0)}</b></span>
+        <span title="Sakura Essence"><img src="assets/ui/currency/medium/rift-essence.webp" alt=""><b>${Math.floor(Number(railSave.sakuraEssence)||0)}</b></span>
+        <span title="Scrap"><img src="assets/ui/currency/medium/scrap.webp" alt=""><b>${Math.floor(Number(railMaterial.gearScrap??railSave.gearScrap??railSave.scrap)||0)}</b></span>
       </div>
       <button type="button" class="rail-settings-v060" data-v082-open="settings" data-v082-route="settings"><i>⚙</i><b>${escapeHtml(t("settings"))}</b></button>
       <button type="button" class="rail-profile-v060" data-v082-open="profileV082" data-v082-route="profileV082">
@@ -14758,7 +14758,7 @@ function compactArsenal(){
     const action=atLevelCap?{kind:"max",label:state.level>=30?t("max"):"Locked · Lv."+cap,cost:null}:{kind:"level",label:t("levelUp"),cost:levelCost};
     const cost=action.cost;
     const costHtml=!cost?"—":[
-      `<span>🪙 ${cost.coins}</span>`,
+      `<span><img class="currency-inline-icon" src="assets/ui/currency/medium/ccoin.webp" alt="" draggable="false"> ${cost.coins}</span>`,
       cost.stone?`<button type="button" data-v082-material="${cost.stone}">${escapeHtml(cost.stone)} ×${cost.stones}</button>`:"",
       cost.copper?`<button type="button" data-v082-material="copper">Copper ×${cost.copper}</button>`:"",
       cost.silver?`<button type="button" data-v082-material="silver">Silver ×${cost.silver}</button>`:"",
@@ -14860,7 +14860,7 @@ function bulkSell(){
     save.inventory=save.inventory.filter(item=>!ids.has(item.id));save.coins+=coins;
     window.CHERRIFT_MENU_AUDIO?.play("sell");
     runtime.selectedGear.clear();runtime.selectionMode=false;
-    saveProgress(`${t("bulkSold")}: ${items.length} · 🪙 ${coins}`);UI.renderGear?.();
+    saveProgress(`${t("bulkSold")}: ${items.length} · CCoin ${coins}`);UI.renderGear?.();
   };
   if(items.some(item=>["Epic","Legendary"].includes(item.rarity)))showConfirm(t("bulkConfirm"),execute);else execute();
 }
@@ -14900,7 +14900,7 @@ function renderWeekly(){
   body.innerHTML=`${panelHeader(t("weekly"),t("weeklyIntro"))}
     <main class="weekly-main-v082">
       <div class="weekly-goals-v082">${goals.map(goal=>`<article><span>${goal.icon}</span><div><small>${escapeHtml(goal.label)}</small><b>${Math.min(goal.target,goal.value)} / ${goal.target}</b><i><em style="width:${Math.min(100,goal.value/goal.target*100)}%"></em></i></div></article>`).join("")}</div>
-      <section class="weekly-reward-v082"><small>${escapeHtml(t("weeklyReward"))}</small><h2>🪙 3500 · 💎 20 · 🔵 Rare Chest ×1 · 🧪 Standard Energy</h2><button type="button" data-v082-claim-weekly ${!ready||weekly.claimed?"disabled":""}>${weekly.claimed?t("claimed"):t("claim")}</button></section>
+      <section class="weekly-reward-v082"><small>${escapeHtml(t("weeklyReward"))}</small><h2><img class="currency-inline-icon" src="assets/ui/currency/medium/ccoin.webp" alt="" draggable="false"> 3500 · <img class="currency-inline-icon" src="assets/ui/currency/medium/bloom-shard.webp" alt="" draggable="false"> 20 · 🔵 Rare Chest ×1 · <img class="currency-inline-icon" src="assets/ui/currency/medium/energy-drink-medium.webp" alt="" draggable="false"> Standard Energy</h2><button type="button" data-v082-claim-weekly ${!ready||weekly.claimed?"disabled":""}>${weekly.claimed?t("claimed"):t("claim")}</button></section>
     </main>`;
 }
 function claimWeekly(){
@@ -15304,10 +15304,11 @@ const REWARD_SOUND_VOLUME = .55;
 
 const ITEM_ASSETS = Object.freeze({
   currency: Object.freeze({
-    coins: "assets/items/coin.png",
-    blossomGems: "assets/items/blossom_gem.png",
-    sakuraEssence: "assets/items/sakura_potion.png",
-    gearScrap: "assets/items/scraps.png"
+    coins: "assets/ui/currency/medium/ccoin.webp",
+    blossomGems: "assets/ui/currency/medium/bloom-shard.webp",
+    sakuraEssence: "assets/ui/currency/medium/rift-essence.webp",
+    gearScrap: "assets/ui/currency/medium/scrap.webp",
+    energy: "assets/ui/currency/medium/energy.webp"
   }),
   actions: Object.freeze({
     dismantle: "assets/items/dismantle.png",
@@ -15840,7 +15841,7 @@ function collectNewItems(before, after) {
   const essenceDelta = after.sakuraEssence - before.sakuraEssence;
   if (essenceDelta > 0) items.push(currencyReward("sakuraEssence", "Sakura Essence", essenceDelta, ITEM_ASSETS.currency.sakuraEssence, "🌸", "Epic"));
   const energyDelta = after.energy - before.energy;
-  if (energyDelta > 0) items.push(currencyReward("energy", "Energy", energyDelta, "", "⚡", "Uncommon"));
+  if (energyDelta > 0) items.push(currencyReward("energy", "Energy", energyDelta, ITEM_ASSETS.currency.energy, "⚡", "Uncommon"));
   const heartTokenDelta = after.heartTokens - before.heartTokens;
   if (heartTokenDelta > 0) items.push(currencyReward("heartTokens", "Heart Token", heartTokenDelta, "", "♥", "Epic"));
 
@@ -15877,7 +15878,7 @@ function collectNewItems(before, after) {
       key:`energy-drink:${drink}`,
       name:`${drink[0].toUpperCase()}${drink.slice(1)} Energy Drink`,
       amount:delta,
-      asset:"assets/items/buffs/support_drink.png",
+      asset:`assets/ui/currency/medium/energy-drink-${drink==="standard"?"medium":drink}.webp`,
       rarity:drinkRarity[drink],
       kind:"item",
       subtitle:language() === "hu" ? "Energiaital" : "Energy Drink",
@@ -16489,7 +16490,7 @@ function bagItems() {
   const catalog = window.CHERRIFT_V080?.foodCatalog || {};
   for (const [itemId, food] of Object.entries(catalog)) push({id:`buff:${itemId}`,itemId,category:"buffs",name:food.name,count:safeCount(save.bag?.items?.[itemId]),asset:food.asset,rarity:food.rarity||"Common",description:`+${Math.round(Number(food.value||0)*100)}% ${prettyKey(food.effect)} · ${food.runs||0} ${language()==="hu"?"kör":"runs"}`,source:"Shop · Rewards",action:"use"});
   const drinkRarity={small:"Common",standard:"Uncommon",large:"Rare"};
-  for(const drink of ["small","standard","large"]) push({id:`energyDrink:${drink}`,category:"buffs",name:`${drink[0].toUpperCase()}${drink.slice(1)} Energy Drink`,count:safeCount(save.energyState?.drinks?.[drink]),asset:"assets/items/buffs/support_drink.png",rarity:drinkRarity[drink],description:language()==="hu"?"Energia-visszatöltéshez használható fogyóeszköz.":"A consumable used to restore energy.",source:"Login Reward · Weekly Reward"});
+  for(const drink of ["small","standard","large"]) push({id:`energyDrink:${drink}`,category:"buffs",name:`${drink[0].toUpperCase()}${drink.slice(1)} Energy Drink`,count:safeCount(save.energyState?.drinks?.[drink]),asset:`assets/ui/currency/medium/energy-drink-${drink==="standard"?"medium":drink}.webp`,rarity:drinkRarity[drink],description:language()==="hu"?"Energia-visszatöltéshez használható fogyóeszköz.":"A consumable used to restore energy.",source:"Login Reward · Weekly Reward"});
   for (const type of ["common","rare","epic","legendary"]) push({id:`chest:${type}`,chestType:type,category:"chests",name:`${type[0].toUpperCase()}${type.slice(1)} Chest`,count:safeCount(save.chests?.[type]),asset:assets.chests?.[type],rarity:type==="common"?"Common":type==="rare"?"Rare":type==="epic"?"Epic":"Legendary",description:language()==="hu"?"Nyisd ki a Gacha oldalon jutalmakért.":"Open it on the Gacha page for rewards.",source:"Stage Clear · Weekly Reward · Shop",action:"gacha"});
   return items.filter(item => item.count > 0);
 }
@@ -21030,7 +21031,7 @@ function arsenalCost(state) {
 }
 
 function arsenalCostText(cost) {
-  return `🪙 ${cost.coins} · Scrap ×${cost.scrap}${cost.copper ? ` · Copper ×${cost.copper}` : ""}${cost.silver ? ` · Silver ×${cost.silver}` : ""}`;
+  return `CCoin ${cost.coins} · Scrap ×${cost.scrap}${cost.copper ? ` · Copper ×${cost.copper}` : ""}${cost.silver ? ` · Silver ×${cost.silver}` : ""}`;
 }
 
 function decorateArsenalCosts() {
@@ -22094,7 +22095,7 @@ function bagItem(itemId) {
   }
   if (itemId.startsWith("energyDrink:")) {
     const type=itemId.slice(12),rarity={small:"Common",standard:"Uncommon",large:"Rare"}[type]||"Common";
-    return {id:itemId,name:`${type[0]?.toUpperCase()||""}${type.slice(1)} Energy Drink`,rarity,count:count(save.energyState?.drinks?.[type]),asset:"assets/items/buffs/support_drink.png",desc:copy("Energia-visszatöltéshez használható.","Used to restore energy.")};
+    return {id:itemId,name:`${type[0]?.toUpperCase()||""}${type.slice(1)} Energy Drink`,rarity,count:count(save.energyState?.drinks?.[type]),asset:`assets/ui/currency/medium/energy-drink-${type==="standard"?"medium":type}.webp`,desc:copy("Energia-visszatöltéshez használható.","Used to restore energy.")};
   }
   if (itemId.startsWith("chest:")) {
     const type=itemId.slice(6); return {id:itemId,chestType:type,name:`${type[0].toUpperCase()}${type.slice(1)} Chest`,rarity:type==="common"?"Common":type==="rare"?"Rare":type==="epic"?"Epic":"Legendary",count:count(save.chests?.[type]),asset:assets.chests?.[type],desc:copy("Nyisd ki a Gachában.","Open it in Gacha."),action:"gacha"};
@@ -22175,7 +22176,7 @@ function ensureMobileHomePolish() {
     <span title="Gear Scrap">${resourceIcon(assets.currency?.gearScrap,"⚙","Scrap")}<b>${count(save.bag?.materials?.gearScrap)}</b></span>
   </div><div class="mobile-profile-row-v0932">
     <button type="button" data-v082-open="profileV082" class="mobile-profile-v0932">${imageMarkup(skin?.icon,skin?.name||"Cherry")}<span><small>${copy("TESZTVERZIÓ","TEST BUILD")}</small><b>${copy("Szint","Level")} ${count(save.account?.level)||1}</b></span></button>
-    <span class="mobile-energy-v0932">⚡ <b>${save.energy == null ? 5 : count(save.energy)}</b></span>
+    <span class="mobile-energy-v0932"><img class="currency-inline-icon" src="assets/ui/currency/medium/energy.webp" alt="" draggable="false"> <b>${save.energy == null ? 5 : count(save.energy)}</b></span>
     <nav><button type="button" data-v082-open="mailV063" aria-label="Mail">✉</button><button type="button" data-v0932-support="feedback" aria-label="Feedback">!</button><button type="button" data-v082-open="settings" aria-label="Settings">⚙</button></nav>
   </div>`;
   if (hud.innerHTML !== hudMarkup) hud.innerHTML = hudMarkup;

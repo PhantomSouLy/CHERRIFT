@@ -8473,3 +8473,7 @@ body:not(.is-playing) .training-damage-v094{display:none!important}
   .mobile-more-logo-v099{width:112px;height:42px}
   .skill-card-v093>.skin-skill-icon-v099{width:34px;height:34px}
 }
+
+/* Currency Rework: shared compact icons; no layout shift. */
+.currency-inline-icon{display:inline-block;width:1.35em;height:1.35em;object-fit:contain;vertical-align:middle;flex:none;pointer-events:none}
+.prebeta-energy-refill .currency-inline-icon{width:2em;height:2em}
