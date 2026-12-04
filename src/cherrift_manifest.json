@@ -1,7 +1,7 @@
 {
   "runtimeVersion": "0.9.8.3-structured-runtime",
   "gameVersion": "0.9.5-prebeta.1",
-  "buildId": "1204-sakura-gear-rework-120",
+  "buildId": "1204-sakura-gacha-reskin-121",
   "entrypoints": {
     "layout": "src/cherrift_layout.js",
     "warriorCherry": "src/cherrift_warrior_cherry.js",

@@ -431,10 +431,10 @@
   html:root[data-crystal-quality]:not(.android-lobby-device) body :is(#app,#crystalDesktopMenu,#bootV060,#v082Modal,#collectionModalV084,#bagPopoverV0932,#gearModalV0560,#mailDetailModalV096,#shopInfoModalV098,#redeemBugfixModalV0941,#profileNameModalV0941,#profileTitleModalV0941,#profileTitleStatsModalV0945,#gcoModal,#pauseModal,#gameOver,#stageClearModal,.bf-modal,.prebeta-frame-modal,.crystal-update-dialog,.cr-skin-popover-mini,.event-hub) :is(.gco-back,[data-event-back],.panel-head>button.back,.gear-mobile-back-v0560) {
     background:var(--cc-nav-back) center/100% 100% no-repeat!important; border:0!important; border-radius:0!important; box-shadow:none!important; color:#fff1fa!important; text-shadow:0 1px 3px #210e20!important; background-size:contain!important; color:transparent!important; text-shadow:none!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #app #gcoDots [data-gco-tier] {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body:not(.blossom-gacha) #app #gcoDots [data-gco-tier] {
     background:var(--cc-nav-dot-inactive) center/100% 100% no-repeat!important; border:0!important; border-radius:0!important; box-shadow:none!important; color:#fff1fa!important; text-shadow:0 1px 3px #210e20!important; background-size:contain!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #app #gcoDots [data-gco-tier]:is(.active,[aria-current="true"],[aria-selected="true"],[aria-pressed="true"]) {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body:not(.blossom-gacha) #app #gcoDots [data-gco-tier]:is(.active,[aria-current="true"],[aria-selected="true"],[aria-pressed="true"]) {
     background:var(--cc-nav-dot-active) center/100% 100% no-repeat!important; border:0!important; border-radius:0!important; box-shadow:none!important; color:#fff1fa!important; text-shadow:0 1px 3px #210e20!important; background-size:contain!important;
   }
   html:root[data-crystal-quality]:not(.android-lobby-device) body:not(.celestial-gear) #app #gear :is(#gearInventoryZoneV0560,.cg-overview) {
@@ -476,7 +476,7 @@
   html:root[data-crystal-quality]:not(.android-lobby-device) body #app #socialV082 .cs-preview {
     border:1px solid transparent!important; border-image:var(--cc-frame-square) 22% / 12px / 0 stretch!important; border-radius:0!important; background-color:#24102f!important; background-clip:padding-box!important; box-shadow:none!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #app #gachaChestOnlyV12 .gco-card {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body:not(.blossom-gacha) #app #gachaChestOnlyV12 .gco-card {
     border:1px solid transparent!important; border-image:var(--cc-frame-square) 22% / 12px / 0 stretch!important; border-radius:0!important; background-color:#24102f!important; background-clip:padding-box!important; box-shadow:none!important;
   }
   html:root[data-crystal-quality]:not(.android-lobby-device) body:not(.sakura-skins) #app #skins .skin-details-v093 {
@@ -515,7 +515,7 @@
   html:root[data-crystal-quality]:not(.android-lobby-device) body #shopInfoCardV098 {
     border:1px solid transparent!important; border-image:var(--cc-frame-square) 22% / 12px / 0 stretch!important; border-radius:0!important; background-color:#24102f!important; background-clip:padding-box!important; box-shadow:none!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body .gco-modal-card:not(.gco-opening) {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body:not(.blossom-gacha) .gco-modal-card:not(.gco-opening) {
     border:1px solid transparent!important; border-image:var(--cc-frame-square) 22% / 12px / 0 stretch!important; border-radius:0!important; background-color:#24102f!important; background-clip:padding-box!important; box-shadow:none!important;
   }
   html:root[data-crystal-quality]:not(.android-lobby-device) body .modal:not(#levelModal)>.modal-card {

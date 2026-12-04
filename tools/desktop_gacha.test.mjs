@@ -21,3 +21,9 @@ test('Escape cannot leave an in-flight opening and focus is contained in its dia
 test('closing the original result dialog restores focus to the original action',()=>{const f=fixture();try{const modal=f.root.querySelector('#gcoModal');modal.classList.remove('hidden');modal.innerHTML='<div class="gco-modal-card"><button class="gco-close">Close</button></div>';f.w.CHERRIFT_DESKTOP_GACHA.sync();assert.equal(f.w.document.activeElement,modal.querySelector('button'));modal.classList.add('hidden');f.w.CHERRIFT_DESKTOP_GACHA.sync();assert.equal(f.w.document.activeElement,f.root.querySelector('[data-gco-open="1"]'));}finally{f.close();}});
 
 test('successive native skin reveal cards keep keyboard focus inside the new card',()=>{const f=fixture();try{const modal=f.root.querySelector('#gcoModal');modal.classList.remove('hidden');for(const name of ['First skin','Next skin']){modal.innerHTML=`<div class="gco-skin-reveal"><h3>${name}</h3><button class="gco-next">Continue</button></div>`;f.w.CHERRIFT_DESKTOP_GACHA.sync();assert.equal(f.w.document.activeElement,modal.querySelector('button'));}}finally{f.close();}});
+
+ test('Sakura Gacha reskin uses existing quality artwork while leaving the opening stage transparent',()=>{
+ const css=readFileSync(new URL('../assets/cherrift_desktop_gacha.css',import.meta.url),'utf8');
+ for(const tier of ['low','medium','high']){assert(css.includes('sakura-elegance/'+tier+'/panels/panel-plain.webp'));assert(css.includes('sakura-elegance/'+tier+'/controls/progress-fill.webp'));assert(css.includes('sakura-elegance/'+tier+'/popups/popup-large.webp'));}
+ assert(css.includes("ui/gacha/blossom-vault-pc.webp"));assert.match(css,/\.gco-opening\{[^}]*background:none!important/);assert(css.includes('@keyframes bs-open'));assert(!css.includes('ui/skins/panorama-action-pc.webp'));
+ });
