@@ -29,7 +29,7 @@
   }
   function cards(catalogue){return qa('[data-v098-shop-info]',catalogue);}
   function identity(n){return n&&[n.dataset.v098ShopInfo,n.dataset.v098ShopKey].join(':');}
-  function purchaseNode(root){const info=cards(root).find(n=>identity(n)===selectedItem);return q('button.shop-buy-v098,button[data-v080-buy-chest],button[data-v080-buy-skin],button[data-v080-buy-food]',info?.closest('.shop-item-v098'));}
+  function purchaseNode(root){const info=cards(root).find(n=>identity(n)===selectedItem);const card=info?.closest('.shop-item-v098');return card?q('button.shop-buy-v098,button[data-v080-buy-chest],button[data-v080-buy-skin],button[data-v080-buy-food]',card):null;}
   function renderPromo(catalogue,category){
     const items=cards(catalogue);if(promoCategory!==category){promoIndex=0;promoCategory=category;}
     promoIndex=items.length?((promoIndex%items.length)+items.length)%items.length:0;
