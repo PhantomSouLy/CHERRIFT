@@ -5,6 +5,7 @@ import vm from "node:vm";
 
 function setup() {
   class Game {
+    movePlayer(v, dt) { this.player.x += v.x * this.player.speed * dt; this.player.y += v.y * this.player.speed * dt; }
     autoFire() { this.delegated = "autoFire"; }
     skill() { this.delegated = "skill"; }
     update(dt) {
@@ -28,7 +29,7 @@ function setup() {
   Object.assign(game,{mode:"playing",t:0,bullets:[],effects:[],standardUpdates:0,
     enemies:[{x:300,y:0,r:12,hp:1000}],
     player:{skin:"gunner_cherry",x:0,y:0,hp:100,moving:true,lastDir:"left",
-      damage:20,bulletSpeed:560,fireInterval:.42,fireTimer:0,skillTimer:0,
+      damage:20,speed:235,bulletSpeed:560,fireInterval:.42,fireTimer:0,skillTimer:0,
       skillCooldown:8,skillCastTimer:0,attackCastTimer:0,crit:0}
   });
   return {game,config,data};
@@ -95,10 +96,11 @@ test("swept bullets hit the first live target, once, even when crossing it in on
   assert.equal(near.hp,80);
 });
 
-test("all five animations resolve four canonical strips and renderer chooses moving attack",()=>{
+test("the animations resolve all eight directions and both spin strips",()=>{
   const {game,config,data}=setup();
   const skin=config.player.skins.gunner_cherry;
-  for(const anim of Object.values(skin.states)) {
+  for(const [name,anim] of Object.entries(skin.states)) {
+    assert.equal(Object.keys(anim.dirs).length, name.startsWith("skill") ? 1 : 8);
     for(const path of Object.values(anim.dirs)) {
       assert.ok(existsSync(path),path);
       const png=readFileSync(path);
@@ -121,7 +123,102 @@ test("all five animations resolve four canonical strips and renderer chooses mov
   assert.equal(images.pop(),"player_gunner_cherry_attack_right");
   game.skill();
   game.drawPlayer(ctx,game.player);
-  assert.equal(images.pop(),"player_gunner_cherry_skill_left");
+  assert.equal(images.pop(),"player_gunner_cherry_skill_down");
+});
+
+test("diagonal movement and aim use eight directions and moving fire keeps the step phase",()=>{
+  const {game}=setup();
+  game.movePlayer({x:Math.SQRT1_2,y:-Math.SQRT1_2},.3);
+  assert.equal(game.player.gunnerFacing,"up_right");
+  game.enemies=[{x:500,y:-500,r:12,hp:100}];
+  const frames=[];
+  const image={};
+  game.assets={get:()=>image};
+  const ctx={save(){},restore(){},beginPath(){},ellipse(){},fill(){},drawImage(_,x){frames.push(x);}};
+  game.drawPlayer(ctx,game.player);
+  game.autoFire();
+  assert.equal(game.player.attackDir,"up_right");
+  game.drawPlayer(ctx,game.player);
+  assert.deepEqual(frames,[384,384]);
+  game.skill();
+  game.drawPlayer(ctx,game.player);
+  assert.equal(frames.at(-1),5*192);
+});
+
+test("the skill pose follows the rotating volley and returns to the cast heading",()=>{
+  const {game}=setup();
+  game.player.lastDir="right";
+  game.assets={get:()=>({})};
+  const frames=[];
+  const ctx={save(){},restore(){},beginPath(){},ellipse(){},fill(){},drawImage(_,x){frames.push(x/192);}};
+  game.skill();
+  game.drawPlayer(ctx,game.player);
+  game.update(.1);
+  game.drawPlayer(ctx,game.player);
+  game.update(.275);
+  game.drawPlayer(ctx,game.player);
+  game.update(.276);
+  game.drawPlayer(ctx,game.player);
+  assert.deepEqual(frames,[6,6,2,6]);
+  assert.equal(game.bullets.length,48);
+});
+
+test("Bullet Ballet plays the moving spin while travel and both guns keep working",()=>{
+  const {game}=setup();
+  const frames=[];
+  game.assets={get:key=>key};
+  const ctx={save(){},restore(){},beginPath(){},ellipse(){},fill(){},drawImage(key,x){frames.push([key,x/192]);}};
+  game.player.lastDir="right";
+  game.skill();
+  game.drawPlayer(ctx,game.player);
+  game.movePlayer({x:1,y:0},.375);
+  game.update(.375);
+  game.drawPlayer(ctx,game.player);
+  assert.deepEqual(frames,[["player_gunner_cherry_skillMove_down",6],["player_gunner_cherry_skillMove_down",2]]);
+  assert.ok(game.player.x>0);
+  assert.ok(game.bullets.length>0);
+  game.player.moving=false;
+  game.update(.28);
+  game.drawPlayer(ctx,game.player);
+  assert.deepEqual(frames.at(-1),["player_gunner_cherry_skillMove_down",6]);
+  assert.equal(game.bullets.length,48);
+});
+
+test("the optional idle flourish waits for a quiet moment and stops for movement or combat",()=>{
+  const {game}=setup();
+  let current;
+  game.assets={get:key=>key};
+  const ctx={save(){},restore(){},beginPath(){},ellipse(){},fill(){},drawImage(key,x){current=[key,x/192];}};
+  const pose=()=>{
+    game.drawPlayer(ctx,game.player);
+    return current;
+  };
+  game.player.moving=false;
+  game.update(7.5);
+  assert.deepEqual(pose(),["player_gunner_cherry_idle_left",0]);
+  game.mode="paused";
+  game.update(1);
+  assert.deepEqual(pose(),["player_gunner_cherry_idle_left",0]);
+  game.mode="playing";
+  game.update(.75);
+  assert.deepEqual(pose(),["player_gunner_cherry_idle2_left",1]);
+  game.update(1);
+  assert.deepEqual(pose(),["player_gunner_cherry_idle_left",0]);
+  game.update(8);
+  game.player.moving=true;
+  game.update(.1);
+  assert.equal(pose()[0],"player_gunner_cherry_walk_left");
+  game.player.moving=false;
+  game.update(1);
+  assert.equal(pose()[0],"player_gunner_cherry_idle_left");
+  game.update(8);
+  game.autoFire();
+  assert.equal(pose()[0],"player_gunner_cherry_attack_right");
+  game.update(.4);
+  assert.equal(pose()[0],"player_gunner_cherry_idle_right");
+  game.update(8);
+  game.skill();
+  assert.equal(pose()[0],"player_gunner_cherry_skill_down");
 });
 
 test("other skins delegate and a replacement player never inherits the spin",()=>{
