@@ -16517,7 +16517,7 @@ function bagItems() {
 
 function bagSignature() {
   const save = UI.save || {};
-  return JSON.stringify({category:state.bagCategory,selected:state.bagSelected,lang:language(),items:save.bag,essence:save.sakuraEssence,chests:save.chests});
+  return JSON.stringify({category:state.bagCategory,selected:state.bagSelected,lang:language(),items:save.bag,essence:save.sakuraEssence,chests:save.chests,drinks:save.energyState?.drinks,rift:save.gacha?.riftStones});
 }
 
 function renderBagInventory() {
@@ -22114,6 +22114,7 @@ function openBagPopover(itemId) {
   const overlay = ensureBagPopover();
   const card = id("bagPopoverCardV0932");
   runtime.bagPopoverItem = itemId;
+  overlay.dataset.bagItemId = itemId;
   const action = item.action === "use"
     ? `<button type="button" data-v0932-bag-use="${escapeHtml(item.itemId)}">${copy("HASZNÁLAT","USE")}</button>`
     : item.action === "gacha"
@@ -22124,7 +22125,8 @@ function openBagPopover(itemId) {
   qa(".bag-item-v084.active").forEach(cardNode => cardNode.classList.remove("active"));
 }
 function closeBagPopover() {
-  id("bagPopoverV0932")?.classList.add("hidden");
+  const overlay=id("bagPopoverV0932");
+  if(overlay){overlay.classList.add("hidden");delete overlay.dataset.bagItemId;}
   runtime.bagPopoverItem = null;
 }
 function cleanBagLayout() {

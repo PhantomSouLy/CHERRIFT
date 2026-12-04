@@ -497,7 +497,7 @@
   html:root[data-crystal-quality]:not(.android-lobby-device) body #collectionModalV084>article {
     border:1px solid transparent!important; border-image:var(--cc-frame-square) 22% / 12px / 0 stretch!important; border-radius:0!important; background-color:#24102f!important; background-clip:padding-box!important; box-shadow:none!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #bagPopoverCardV0932 {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body:not(.sakura-bag) #bagPopoverCardV0932 {
     border:1px solid transparent!important; border-image:var(--cc-frame-square) 22% / 12px / 0 stretch!important; border-radius:0!important; background-color:#24102f!important; background-clip:padding-box!important; box-shadow:none!important;
   }
   html:root[data-crystal-quality]:not(.android-lobby-device) body #skinSkillDialogV093>.glass {

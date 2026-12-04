@@ -1,0 +1,2 @@
+# Sakura Elegance Bag
+First approved concept: left scrollable native categories, five-column item grid, search and rarity filters, right native detail and action panel. Empty decorative cells are not capacity or purchase slots. Actual categories and native one-item Use/Gacha actions retained; no fake gear, HP potions, quest items, capacity, or multi-use controls. Existing static room and landscape WebP layers, low/medium/high quality. No save schema or Supabase migration. PC presentation.
