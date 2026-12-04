@@ -10,7 +10,9 @@ grips without the splash charms.
 - Idle, Walk, Attack and Walk Attack have six frames for all eight headings.
 - Walk and Walk Attack use the same phase order and continuous distance-based
   clock. Opposite boots lead the first and fourth poses. Several angles use
-  separately generated half-cycles to draw the leg exchange clearly.
+  separately generated half-cycles to draw the leg exchange clearly. Side
+  and diagonal strides keep the short lower-body proportions of the chibi
+  idle reference, including at the most extended foot contacts.
 - Left, down-left and up-left mirror the respective right-facing strips,
   including the hair clip and thigh holster.
 - Bullet Ballet uses eight asymmetric shooting poses to complete a turn. The
