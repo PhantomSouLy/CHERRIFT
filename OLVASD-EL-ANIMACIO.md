@@ -31,8 +31,8 @@ A további felújított skinekhez is ezt a közös rajzolót kell használni: t�
 ## Előnézet és ellenőrzés
 
 - `animation-preview.html`: választható skin, nyolc irány, elérhető idle-változatok, álló/járó támadás és skill. A meglévő Sakura/Succubus preview link is ide vezet. Helyi HTTP-kiszolgálóról vagy a projekt webes címén nyisd meg.
-- `Animation-preview-five-skins.mp4`: rövid, GPU-s renderelőből készült áttekintés az öt skin négy alapállapotáról.
-- `Sakura-mirror-check.png`: a balra és bal-felfelé nézet több köztes póza.
+- `unused/Animation-preview-five-skins.mp4`: rövid, GPU-s renderelőből készült áttekintés az öt skin négy alapállapotáról.
+- `unused/Sakura-mirror-check.png`: a balra és bal-felfelé nézet több köztes póza.
 
 63 célzott Node-teszt sikeres, beleértve a korábbi öt skin harci regresszióit és a tükrözési hibát. A GPU-s ellenőrzés mind a 175 mozgásadatsor 1 060 képkockapárjának köztes pózát renderelte: nincs üres póz és nincs a munkakeret szélébe ütköző rajz. A Sakura felsőtestén minden vizsgált irányban mérhető animáció van, tehát nem egy álló képet rajzol a járás fölé.
 

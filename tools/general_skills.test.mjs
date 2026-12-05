@@ -84,3 +84,10 @@ test("Native skill projectiles and strictly melee skins do not receive projectil
  g.player.skin="warrior_cherry";g.player.attackType="melee";assert.equal(api.available(g,{id:"piercing_shot"}),false);
  assert.equal(api.available(g,{id:"second_chance"}),true);
 });
+
+test("Swept contact order is stable for tied impacts and excludes dead targets",()=>{
+ const {game:g,api}=fixture();api.setLevel(g.player,"piercing_shot",1);
+ const a=mob(40),b=mob(40),dead={...mob(10),dead:true};g.enemies=[a,dead,b];
+ const bullet=shot();bullet.x=40;const result=api.candidates(g,bullet);
+ assert.equal(result.length,2);assert.equal(result[0],a);assert.equal(result[1],b);
+});

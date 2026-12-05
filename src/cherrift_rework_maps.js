@@ -29,8 +29,11 @@
     }
     function load(tier) {
       if(!Object.hasOwn(PROFILES,tier))tier='medium';
-      if(!cache.has(tier))cache.set(tier,Promise.all(['ground',...Object.keys(def.objects)].map(async key=>[key,await image(def.root+tier+'/'+key+'.webp')]))
-        .then(entries=>({world,tier,images:new Map(entries),patterns:new WeakMap()})).catch(error=>{cache.delete(tier);throw error;}));
+      if(!cache.has(tier)){
+        const work=Promise.all(['ground',...Object.keys(def.objects)].map(async key=>[key,await image(def.root+tier+'/'+key+'.webp')]))
+          .then(entries=>({world,tier,images:new Map(entries),patterns:new WeakMap()})).catch(error=>{if(cache.get(tier)===work)cache.delete(tier);throw error;});
+        cache.set(tier,work);
+      }
       return cache.get(tier);
     }
     async function selectArt(g) {
@@ -142,11 +145,15 @@ window.CHERRIFT_ENVIRONMENT?.ground(g,c);
       setTimeout(()=>{const g=window.UI?.game;if(isWorld(g))selectArt(g).catch(e=>{console.error(e);window.UI?.toast?.('A pálya grafikája nem tölthető be. Próbáld újra.');});},0);
     });
     async function prepare(g) {
-      ++revision;
-      g.__reworkArt=await load(profile(g));
+      const token=++revision,tier=profile(g);
+      const art=await load(tier);
+      if(token!==revision)return;
+      g.__reworkArt=art;
+      for(const key of cache.keys())if(key!==tier)cache.delete(key);
       g.__reworkMap=null; // One new placement seed per run; tier switches retain geometry.
     }
-    return Object.freeze({spec,splash:def.root+'medium/splash.webp',profiles:PROFILES,profile,isWorld,boundary,load,selectArt,prepare,build,collides,drawGround,drawObject,drawWorld,applyResolution,visibleFlowers});
+    function releaseCache(){++revision;cache.clear();}
+    return Object.freeze({spec,splash:def.root+'medium/splash.webp',profiles:PROFILES,profile,isWorld,boundary,load,selectArt,prepare,releaseCache,build,collides,drawGround,drawObject,drawWorld,applyResolution,visibleFlowers});
   }
   window.CHERRIFT_REWORK_MAPS=Object.freeze(Object.fromEntries(Object.entries(DEFINITIONS).map(([w,def])=>[w,makeMap(Number(w),def)])));
 })();

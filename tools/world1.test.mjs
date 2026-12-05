@@ -100,3 +100,11 @@ test('foliage attaches after the canonical runtime and transforms the final rend
   assert(f.calls.some(x=>x[0]==='rotate'));assert(f.calls.some(x=>x[0]==='final'));assert(!f.calls.some(x=>x[0]==='old'));
  }finally{f.dom.window.close();}
 });
+
+ test('World1 releases cached textures without changing tier selection',async()=>{
+ const f=fixture();try{
+ const first=await f.api.load('high');assert.equal(await f.api.load('high'),first);
+ f.api.releaseCache();const fresh=await f.api.load('high');assert.notEqual(first,fresh);
+ await f.api.prepare(f.game);assert.equal(f.game.__meadowArt.tier,'high');
+ }finally{f.dom.window.close();}
+});

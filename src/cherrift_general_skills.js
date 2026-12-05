@@ -59,8 +59,14 @@
     return m;
   }
   function living(game,x,y,range,exclude=new Set(),limit=Infinity) {
-    return (game.enemies||[]).filter(e=>e&&!e.dead&&!exclude.has(e)&&Math.hypot(e.x-x,e.y-y)<=range+(number(e.r)||0))
-      .sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).slice(0,limit);
+    const nearby=[];
+    for(const e of game.enemies||[]){
+      if(!e||e.dead||exclude.has(e))continue;
+      const distance=Math.hypot(e.x-x,e.y-y);
+      if(distance<=range+(number(e.r)||0))nearby.push({e,distance});
+    }
+    nearby.sort((a,b)=>a.distance-b.distance);
+    return nearby.slice(0,limit).map(entry=>entry.e);
   }
   function cloneBullet(b) {
     const c={...b,dead:false,hitIds:new Set(),t:0,spin:0};
@@ -114,7 +120,14 @@
   function candidates(game,b) {
     const all=game.enemies||[];
     if(!swept(game,b))return all;
-    return all.filter(e=>canHit(game,b,e)&&hitTime(game,b,e)!==Infinity).sort((a,c)=>hitTime(game,b,a)-hitTime(game,b,c));
+    const hits=[];
+    for(const e of all){
+      if(!canHit(game,b,e))continue;
+      const t=hitTime(game,b,e);
+      if(t!==Infinity)hits.push({e,t});
+    }
+    hits.sort((a,c)=>a.t-c.t);
+    return hits.map(hit=>hit.e);
   }
   function overlaps(game,b,e) {
     if(!canHit(game,b,e))return false;
@@ -123,7 +136,8 @@
   function effect(game,type,data) {
     const effects=game.effects ||= [];
     // Cosmetic effects must not cause unbounded allocations in a dense wave.
-    if(effects.filter(e=>e.type?.startsWith("generalFx_")).length>=48)return;
+    let count=0;
+    for(const e of effects)if(e.type?.startsWith("generalFx_")&&++count>=48)return;
     effects.push({type:"generalFx_"+type,t:0,life:.32,...data});
   }
   function secondaryDamage(game,e,damage) {

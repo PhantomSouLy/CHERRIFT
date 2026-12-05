@@ -56,7 +56,7 @@
     if (!cache.has(tier)) {
       const work=Promise.all(['ground',...Object.keys(objects)].map(async key=>[key,await image(`${ROOT}${tier}/${key}.webp`)]))
         .then(entries=>({tier,images:new Map(entries),patterns:new WeakMap()}))
-        .catch(error=>{cache.delete(tier);throw error;});
+        .catch(error=>{if(cache.get(tier)===work)cache.delete(tier);throw error;});
       cache.set(tier,work);
     }
     return cache.get(tier);
@@ -75,9 +75,13 @@
   }
   async function prepare(game) {
     game.__meadowSeed=freshSeed();
-    ++request;
-    game.__meadowArt=await load(profile(game));
+    const token=++request,tier=profile(game);
+    const art=await load(tier);
+    if(token!==request)return;
+    game.__meadowArt=art;
+    for(const key of cache.keys())if(key!==tier)cache.delete(key);
   }
+  function releaseCache(){++request;cache.clear();}
   function lane(x,y) {
     return Math.abs(y-145*Math.sin(x/540))<86 || Math.abs(x-125*Math.sin(y/610))<86;
   }
@@ -378,7 +382,7 @@
   }
   document.addEventListener('change',settingsChanged);
   return Object.freeze({version:night?'1.0-moonlit-meadow':'1.0-sunlit-meadow',spec,splash:SPLASH,profiles:PROFILES,profile,isWorld,boundary,
-    load,prepare,selectArt,build,collides,drawGround,drawObject,drawWorld,applyResolution,shouldDraw,lane,fireflyPosition,drawFireflies,environmentEnabled,windAt,drawEnvironment,leafPosition,chapterFor,densityFor});
+    load,prepare,releaseCache,selectArt,build,collides,drawGround,drawObject,drawWorld,applyResolution,shouldDraw,lane,fireflyPosition,drawFireflies,environmentEnabled,windAt,drawEnvironment,leafPosition,chapterFor,densityFor});
   }
   window.CHERRIFT_CREATE_MEADOW=createMeadow;
   window.CHERRIFT_WORLD1=createMeadow(1,'assets/map/world1/meadow/');

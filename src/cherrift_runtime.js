@@ -521,6 +521,16 @@
       ]);
       if (WORLD_MAPS[before]) preloadWorld(before);
       const result=await previousStart.apply(this,args), world=stageWorld(this);
+      if (result!==false && this.mode==="playing" && world===before) {
+        this.assets?.releaseInactiveSkinSprites?.(this.player?.skin);
+        const active=meadowFor(world);
+        for (const map of [window.CHERRIFT_WORLD1,window.CHERRIFT_WORLD2,...Object.values(window.CHERRIFT_REWORK_MAPS||{})]) {
+          if(map && map!==active)map.releaseCache?.();
+        }
+        if(world!==1&&world!==2)this.__meadowArt=null;
+        if(world===1||world===2||!active)this.__reworkArt=null;
+        for(const key of state.worldImages.keys())if(key!==`ground:${world}`&&!key.startsWith(`${world}:`))state.worldImages.delete(key);
+      }
       if (WORLD_MAPS[world]) buildWorld(this,world);
       meadowFor(world)?.applyResolution(this);
       if (this.player&&!this.player.__cleanBaseCombat) {

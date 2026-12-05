@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import vm from "node:vm";
 const code=readFileSync(new URL("../src/cherrift_performance.js",import.meta.url),"utf8");
 const app=readFileSync(new URL("../src/cherrift_app.js",import.meta.url),"utf8");
@@ -51,3 +52,46 @@ test("lifecycle cancellation also wins during the same frame flush",()=>{const w
 test("economy selection is direct, validated and occurs before the canonical render",()=>{const from=app.indexOf("function selectHubTab("),to=app.indexOf("function renderHub()",from);assert.ok(from>=0&&to>from);const panel={dataset:{}},view={tab:"gacha",reward:"old"};let renders=0;const api=vm.runInNewContext(app.slice(from,to)+"\nselectHubTab",{view,id:()=>panel,renderHub:()=>renders++});assert.equal(api("bag",false),true);assert.equal(view.tab,"bag");assert.equal(view.reward,null);assert.equal(panel.dataset.themeEconomyRoute,"bag");assert.equal(renders,0);assert.equal(api("shop"),true);assert.equal(renders,1);assert.equal(api("invalid"),false);assert.equal(view.tab,"shop");assert.match(app,/setEconomyRoute\(economyRoute\);\s*result=previousOpen\("chests"/);assert.ok(!app.includes('q(`[data-v080-tab="${tab}"]`)?.click()'));});
 
 test("identical markup keeps native node identity; replacement and force invalidate",()=>{const window={};const start=app.indexOf("/* SWIFT_BLOOM_UI_LIFECYCLE_BEGIN */"),end=app.indexOf("/* SWIFT_BLOOM_UI_LIFECYCLE_END */");vm.runInNewContext(app.slice(start,end),{window,document:{getElementById:()=>null},console});const l=window.CHERRIFT_UI_LIFECYCLE;let marker=null,writes=0;const host={querySelector:()=>marker,set innerHTML(value){writes++;marker={value};}};assert.equal(l.replaceMarkup(host,"one",".native"),true);const original=marker;assert.equal(l.replaceMarkup(host,"one",".native"),false);assert.equal(marker,original);assert.equal(writes,1);marker={external:true};assert.equal(l.replaceMarkup(host,"one",".native"),true);assert.equal(l.replaceMarkup(host,"one",".native",true),true);assert.equal(l.replaceMarkup(host,"two",".native"),true);assert.equal(writes,4);});
+
+test("Inactive declared skin sprites release image and source references without dropping aliases",async()=>{
+ const from=app.indexOf("class ImageAssets {"),to=app.indexOf("const MAGE_SPRITE_DIRECTIONS",from);
+ assert.ok(from>=0&&to>from);
+ let loads=0;class Image{naturalWidth=192;naturalHeight=192;set src(value){this.url=value;loads++;queueMicrotask(()=>this.onload?.());}}
+ const Assets=vm.runInNewContext(app.slice(from,to)+"\nImageAssets",{Image,hasTieredMeadowArt:()=>false,setTimeout,clearTimeout,console});
+ const assets=new Assets();
+ for(const [key,owner,src] of [["player_old_idle_down","old","old.png"],["player_old_walk_down","old","shared.png"],["player_new_idle_down","new","shared.png"],["player_cherry_default_idle_down","cherry_default","base.png"]]){
+  assets.runImages.set(key,{owner,src});await assets.loadImage(key,src);
+ }
+ assert.equal(loads,3);
+ assets.releaseInactiveSkinSprites("new");
+ assert.equal(assets.get("player_old_idle_down"),null);assert.equal(assets.get("player_old_walk_down"),null);
+ assert.ok(assets.get("player_new_idle_down"));assert.ok(assets.get("player_cherry_default_idle_down"));
+ assert.equal(assets.sources.has("old.png"),false);assert.equal(assets.sources.has("shared.png"),true);
+ assert.equal(assets.cacheStats().uniqueImages,2);
+ await assets.prepareSkin({id:"old",rarity:"Rare"});assert.equal(loads,4);
+ assert.ok(assets.get("player_old_idle_down"));
+});
+test("Original skin PNG masters remain byte-identical in unused and optimized outputs stay available",()=>{
+ const root=new URL("../",import.meta.url),dir="assets/ui/skins/cherry_ui_skins/";
+ const manifest=JSON.parse(readFileSync(new URL(dir+"optimized/manifest.json",root),"utf8"));
+ const seen=new Set();
+ for(const entry of manifest.assets){
+  assert.ok(existsSync(new URL(dir+"optimized/"+entry.file,root)));
+  assert.equal(existsSync(new URL(dir+entry.source,root)),false);
+  if(seen.has(entry.source))continue;seen.add(entry.source);
+  const bytes=readFileSync(new URL("unused/"+dir+entry.source,root));
+  assert.equal(bytes.length,entry.sourceBytes);
+  assert.equal(createHash("sha256").update(bytes).digest("hex"),entry.sourceSha256);
+ }
+ assert.equal(seen.size,40);
+});
+test("Reward catalog refreshes coalesce by account generation, but a completed call can refresh again",async()=>{
+ const code=readFileSync(new URL("../src/cherrift_live_services.js",import.meta.url),"utf8");
+ const from=code.indexOf("  let catalogFlight = null;"),to=code.indexOf("  async function refreshCatalogNow()",from);
+ assert.ok(from>=0&&to>from);
+ const ctx={state:{session:{user:{id:"a"}}},window:{CHERRIFT_AUTH:{captureAccount:()=>({userId:"a",generation:1})}},calls:0,finish:null};
+ ctx.refreshCatalogNow=()=>{ctx.calls++;return new Promise(resolve=>{ctx.finish=resolve;});};
+ const refresh=vm.runInNewContext(code.slice(from,to)+"\nrefreshCatalog",ctx);
+ const first=refresh(),second=refresh();assert.equal(first,second);assert.equal(ctx.calls,1);ctx.finish([]);await first;
+ const third=refresh();assert.notEqual(third,first);assert.equal(ctx.calls,2);ctx.finish([]);await third;
+});

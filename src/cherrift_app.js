@@ -598,6 +598,7 @@ class ImageAssets {
     this.images = {};
     this.ready = false;
     this.sources = new Map();
+    this.sourceByKey = new Map();
     this.runImages = new Map();
   }
 
@@ -657,7 +658,7 @@ class ImageAssets {
         image.src = src;
       });
       this.sources.set(src, request);
-      request.then(image => { if (!image) this.sources.delete(src); });
+      request.then(image => { if (!image && this.sources.get(src) === request) this.sources.delete(src); });
     }
     return this.sources.get(src).then(image => {
       if (!image) {
@@ -665,8 +666,39 @@ class ImageAssets {
         return false;
       }
       this.images[key] = image;
+      this.sourceByKey.set(key, src);
       return true;
     });
+  }
+
+  releaseImageKeys(keys) {
+    const candidates = new Set();
+    for (const key of keys) {
+      if (this.sourceByKey.has(key)) candidates.add(this.sourceByKey.get(key));
+      delete this.images[key];
+      this.sourceByKey.delete(key);
+    }
+    const retained = new Set();
+    for (const [key, src] of this.sourceByKey) if (this.images[key]) retained.add(src);
+    for (const src of candidates) if (!retained.has(src)) this.sources.delete(src);
+  }
+
+  releaseInactiveSkinSprites(activeId) {
+    if (!activeId) return;
+    const keys = [];
+    for (const [key, {owner}] of this.runImages) {
+      // Restrict eviction to declared player sprites. Keep Base as a fallback,
+      // plus all shared, unclassified and callback-owned combat effects.
+      if (key.startsWith("player_") && owner !== activeId && owner !== "cherry_default" && this.images[key]) keys.push(key);
+    }
+    this.releaseImageKeys(keys);
+  }
+
+  cacheStats() {
+    const images = new Set(Object.values(this.images).filter(Boolean));
+    let decodedRgbaEstimateBytes = 0;
+    for (const im of images) decodedRgbaEstimateBytes += (im.naturalWidth || im.width || 0) * (im.naturalHeight || im.height || 0) * 4;
+    return {imageKeys:Object.values(this.images).filter(Boolean).length, uniqueImages:images.size, sourceEntries:this.sources.size, decodedRgbaEstimateBytes};
   }
 
   async prepareSkin(skin) {
@@ -8180,12 +8212,18 @@ function bindStaticEvents() {
 
 function loadImage(source) {
   if (!source) return null;
-  if (imageCache.has(source)) return imageCache.get(source);
+  if (imageCache.has(source)) {
+    const cached = imageCache.get(source);
+    imageCache.delete(source);
+    imageCache.set(source, cached);
+    return cached;
+  }
 
   const image = new Image();
   image.decoding = "async";
   image.src = source;
   imageCache.set(source, image);
+  while (imageCache.size > 12) imageCache.delete(imageCache.keys().next().value);
   return image;
 }
 
@@ -10537,7 +10575,14 @@ function renderGachaReward(gear, unlockedSkin) {
 function stableSpriteEntry(source, frames) {
   if (!source) return null;
   const key = `${source}|${frames}`;
-  if (runtime.spriteCache.has(key)) return runtime.spriteCache.get(key);
+  if (runtime.spriteCache.has(key)) {
+    const cached = runtime.spriteCache.get(key);
+    runtime.spriteCache.delete(key);
+    if (!cached.retryAt || Date.now() < cached.retryAt) {
+      runtime.spriteCache.set(key, cached);
+      return cached;
+    }
+  }
 
   const entry = { image: new Image(), frames, ready: false, metrics: [] };
   entry.image.decoding = "async";
@@ -10549,9 +10594,13 @@ function stableSpriteEntry(source, frames) {
     }));
     entry.ready = true;
   };
-  entry.image.onerror = () => { entry.ready = false; };
-  entry.image.src = source;
+  entry.image.onerror = () => {
+    entry.ready = false;
+    entry.retryAt = Date.now() + 5000;
+  };
   runtime.spriteCache.set(key, entry);
+  entry.image.src = source;
+  while (runtime.spriteCache.size > 12) runtime.spriteCache.delete(runtime.spriteCache.keys().next().value);
   return entry;
 }
 
@@ -20166,12 +20215,24 @@ function renderSkinSelector() {
 
 function previewEntry(source) {
   if (!source) return null;
-  if (state.previewCache.has(source)) return state.previewCache.get(source);
+  if (state.previewCache.has(source)) {
+    const cached = state.previewCache.get(source);
+    state.previewCache.delete(source);
+    if (!cached.retryAt || Date.now() < cached.retryAt) {
+      state.previewCache.set(source, cached);
+      return cached;
+    }
+  }
   const entry = {image:new Image(), ready:false};
   entry.image.decoding = "async";
   entry.image.onload = () => { entry.ready = true; };
-  entry.image.src = source;
+  entry.image.onerror = () => {
+    entry.ready = false;
+    entry.retryAt = Date.now() + 5000;
+  };
   state.previewCache.set(source, entry);
+  entry.image.src = source;
+  while (state.previewCache.size > 12) state.previewCache.delete(state.previewCache.keys().next().value);
   return entry;
 }
 
@@ -20192,8 +20253,9 @@ function drawSkinPreview(timestamp) {
   const cssWidth = Math.max(1, canvas.clientWidth || 460);
   const cssHeight = Math.max(1, canvas.clientHeight || 460);
   const dpr = Math.min(2, devicePixelRatio || 1);
-  canvas.width = Math.round(cssWidth * dpr);
-  canvas.height = Math.round(cssHeight * dpr);
+  const pixelWidth = Math.round(cssWidth * dpr), pixelHeight = Math.round(cssHeight * dpr);
+  if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+  if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
   const context = canvas.getContext("2d");
   context.setTransform(dpr, 0, 0, dpr, 0, 0);
   context.clearRect(0, 0, cssWidth, cssHeight);
@@ -24002,7 +24064,8 @@ async function prepareObjectCache(game) {
   // Once a high-resolution display cache exists, release only that object's
   // oversized decoded source PNG. Ground, enemies and player sprites are untouched.
   for (const assetKey of cachedAssetKeys) {
-    if (game.assets?.images) game.assets.images[assetKey] = null;
+    if (game.assets?.releaseImageKeys) game.assets.releaseImageKeys([assetKey]);
+    else if (game.assets?.images) game.assets.images[assetKey] = null;
   }
 }
 
@@ -24042,7 +24105,10 @@ function removeAccidentalSplashAssets(game) {
   for (const [key, image] of Object.entries(images)) {
     if (!/^w[0-4]_/.test(key)) continue;
     const source = sourceOf(image);
-    if (/splashart/i.test(source)) images[key] = null;
+    if (/splashart/i.test(source)) {
+      if (game.assets?.releaseImageKeys) game.assets.releaseImageKeys([key]);
+      else images[key] = null;
+    }
   }
 }
 

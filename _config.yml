@@ -19,6 +19,7 @@ exclude:
   - verification
   - local-preview
   - preview
+  - unused
   - '*.patch'
   - '*.mp4'
   - '*-Check.png'
