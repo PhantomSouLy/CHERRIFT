@@ -599,7 +599,13 @@ class ImageAssets {
     this.ready = false;
     this.sources = new Map();
     this.sourceByKey = new Map();
+    this.keyRequests = new Map();
     this.runImages = new Map();
+    this.loadQueue = [];
+    this.activeLoads = 0;
+    this.peakLoads = 0;
+    const nav = typeof navigator === "undefined" ? {} : navigator;
+    this.maxConcurrentLoads = /Android|iPhone|iPad/i.test(nav.userAgent || "") || (Number(nav.deviceMemory)>0 && Number(nav.deviceMemory)<=4) ? 4 : 8;
   }
 
   // Existing preload wrappers declare their combat assets during loadAll.
@@ -629,7 +635,52 @@ class ImageAssets {
     return undefined;
   }
 
+  scheduleImage(src) {
+    return new Promise(resolve => {
+      this.loadQueue.push({src,resolve});
+      this.pumpImageQueue();
+    });
+  }
+
+  pumpImageQueue() {
+    while (this.activeLoads < this.maxConcurrentLoads && this.loadQueue.length) {
+      const {src,resolve} = this.loadQueue.shift();
+      this.activeLoads++;
+      this.peakLoads = Math.max(this.peakLoads,this.activeLoads);
+      let image,timeout,done=false;
+      const finish = result => {
+        if (done) return;
+        done = true;
+        clearTimeout(timeout);
+        if (image) { image.onload = null; image.onerror = null; }
+        this.activeLoads--;
+        resolve(result);
+        // Defer pumping to avoid recursion with synchronous image test doubles.
+        Promise.resolve().then(() => this.pumpImageQueue());
+      };
+      try {
+        image = new Image();
+        timeout = setTimeout(() => finish(null),8000);
+        image.decoding = "async";
+        image.onload = () => {
+          if (image.decode) Promise.resolve().then(() => image.decode()).then(() => finish(image),() => finish(image));
+          else finish(image);
+        };
+        image.onerror = () => finish(null);
+        image.src = src;
+      } catch (_) { finish(null); }
+    }
+  }
+
+  pruneSource(src) {
+    if (!src) return;
+    for (const [key,source] of this.sourceByKey) if (source===src && this.images[key]) return;
+    for (const source of this.keyRequests.values()) if (source===src) return;
+    this.sources.delete(src);
+  }
+
   loadImage(key, src) {
+    if (!src) return Promise.resolve(false);
     if ((hasTieredMeadowArt(1) && src?.startsWith("assets/map/world1/meadow/high/")) ||
         (hasTieredMeadowArt(2) && /^w2_/.test(key))) return Promise.resolve(false);
 
@@ -639,34 +690,29 @@ class ImageAssets {
       return Promise.resolve(true);
     }
 
+    if (this.get(key) && this.sourceByKey.get(key)===src && !this.keyRequests.has(key)) return Promise.resolve(true);
+    const previousPending = this.keyRequests.get(key);
+    this.keyRequests.set(key,src);
+    if (previousPending !== src) this.pruneSource(previousPending);
     if (!this.sources.has(src)) {
-      const request = new Promise(resolve => {
-        const image = new Image();
-        const finish = result => {
-          clearTimeout(timeout);
-          image.onload = null;
-          image.onerror = null;
-          resolve(result);
-        };
-        const timeout = setTimeout(() => finish(null), 8000);
-        image.decoding = "async";
-        image.onload = () => {
-          if (image.decode) image.decode().then(() => finish(image), () => finish(image));
-          else finish(image);
-        };
-        image.onerror = () => finish(null);
-        image.src = src;
-      });
-      this.sources.set(src, request);
-      request.then(image => { if (!image && this.sources.get(src) === request) this.sources.delete(src); });
+      const request = this.scheduleImage(src);
+      this.sources.set(src,request);
+      request.then(image => { if (!image && this.sources.get(src)===request) this.sources.delete(src); });
     }
-    return this.sources.get(src).then(image => {
+    const request = this.sources.get(src);
+    return request.then(image => {
+      // A newer source or a release must not be overwritten by late decoding.
+      if (this.keyRequests.get(key)!==src && !(this.sourceByKey.get(key)===src && this.images[key]===image && !this.keyRequests.has(key))) return false;
+      if (this.keyRequests.get(key)===src) this.keyRequests.delete(key);
       if (!image) {
-        console.warn("Missing image:", key, src);
+        this.pruneSource(src);
+        console.warn("Missing image:",key,src);
         return false;
       }
+      const previous = this.sourceByKey.get(key);
       this.images[key] = image;
-      this.sourceByKey.set(key, src);
+      this.sourceByKey.set(key,src);
+      if (previous!==src) this.pruneSource(previous);
       return true;
     });
   }
@@ -674,13 +720,13 @@ class ImageAssets {
   releaseImageKeys(keys) {
     const candidates = new Set();
     for (const key of keys) {
-      if (this.sourceByKey.has(key)) candidates.add(this.sourceByKey.get(key));
+      candidates.add(this.sourceByKey.get(key));
+      candidates.add(this.keyRequests.get(key));
       delete this.images[key];
       this.sourceByKey.delete(key);
+      this.keyRequests.delete(key);
     }
-    const retained = new Set();
-    for (const [key, src] of this.sourceByKey) if (this.images[key]) retained.add(src);
-    for (const src of candidates) if (!retained.has(src)) this.sources.delete(src);
+    for (const src of candidates) this.pruneSource(src);
   }
 
   releaseInactiveSkinSprites(activeId) {
@@ -698,7 +744,7 @@ class ImageAssets {
     const images = new Set(Object.values(this.images).filter(Boolean));
     let decodedRgbaEstimateBytes = 0;
     for (const im of images) decodedRgbaEstimateBytes += (im.naturalWidth || im.width || 0) * (im.naturalHeight || im.height || 0) * 4;
-    return {imageKeys:Object.values(this.images).filter(Boolean).length, uniqueImages:images.size, sourceEntries:this.sources.size, decodedRgbaEstimateBytes};
+    return {imageKeys:Object.values(this.images).filter(Boolean).length, uniqueImages:images.size, sourceEntries:this.sources.size, decodedRgbaEstimateBytes, activeLoads:this.activeLoads, queuedLoads:this.loadQueue.length, maxConcurrentLoads:this.maxConcurrentLoads, peakConcurrentLoads:this.peakLoads};
   }
 
   async prepareSkin(skin) {
@@ -1752,10 +1798,8 @@ window.UI = {
     world1FlowersRocks:WORLD1_GROUND.flowersRocks,
     world1DirtClearing:WORLD1_GROUND.dirtClearing,
     world1GrassDirtMix:WORLD1_GROUND.grassDirtMix,
-    world1CloverFlowers:WORLD1_GROUND.cloverFlowers,
-    skinSplashBase:SKIN_META.cherry_default.splash,
-    skinSplashFairy:SKIN_META.fairy_cherry.splash,
-    skinSplashBeast:SKIN_META.beastclaw_cherry.splash
+    world1CloverFlowers:WORLD1_GROUND.cloverFlowers
+    // Skin splash artwork belongs to the UI; no gameplay image consumers.
   };
 
   if (window.ImageAssets && !ImageAssets.prototype.__v040Patched) {

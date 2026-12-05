@@ -376,7 +376,7 @@
     if(event.target?.id!=='effectQualityV085')return;
     // The canonical setting handler owns persistence; wait for it to finish.
     queueMicrotask(()=>{
-      const game=window.UI?.game;if(!isWorld(game)||game.__meadow?.worldId!==worldId)return;
+      const game=window.UI?.game;if(game?.mode==='menu'||!isWorld(game)||game.__meadow?.worldId!==worldId)return;
       selectArt(game).catch(error=>{console.error(`[World${worldId}]`,error);window.UI?.toast?.(`World${worldId}: a grafika betöltése sikertelen.`);});
     });
   }

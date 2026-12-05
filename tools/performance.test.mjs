@@ -95,3 +95,46 @@ test("Reward catalog refreshes coalesce by account generation, but a completed c
  const first=refresh(),second=refresh();assert.equal(first,second);assert.equal(ctx.calls,1);ctx.finish([]);await first;
  const third=refresh();assert.notEqual(third,first);assert.equal(ctx.calls,2);ctx.finish([]);await third;
 });
+
+test("Image loading is bounded on Android, aliases share requests and queue time is not a request timeout",async()=>{
+ const from=app.indexOf("class ImageAssets {"),to=app.indexOf("const MAGE_SPRITE_DIRECTIONS",from);
+ const waiting=[];let loads=0;class Image{naturalWidth=192;naturalHeight=192;set src(value){this.url=value;loads++;waiting.push(this);}}
+ const Assets=vm.runInNewContext(app.slice(from,to)+"\nImageAssets",{Image,navigator:{userAgent:"Android"},hasTieredMeadowArt:()=>false,setTimeout,clearTimeout,console});
+ const assets=new Assets(),jobs=Array.from({length:10},(_,i)=>assets.loadImage("key"+i,"img"+i));
+ jobs.push(assets.loadImage("alias","img0"));
+ assert.equal(loads,4);assert.equal(assets.cacheStats().queuedLoads,6);
+ while(waiting.length){waiting.shift().onload();await Promise.resolve();await Promise.resolve();}
+ assert.equal((await Promise.all(jobs)).every(Boolean),true);
+ assert.equal(loads,10);assert.equal(assets.peakLoads,4);assert.equal(assets.activeLoads,0);
+ assert.equal(assets.get("key0"),assets.get("alias"));
+});
+test("A superseded or released image cannot overwrite the current key",async()=>{
+ const from=app.indexOf("class ImageAssets {"),to=app.indexOf("const MAGE_SPRITE_DIRECTIONS",from);
+ const waiting=[];class Image{set src(value){this.url=value;waiting.push(this);}}
+ const Assets=vm.runInNewContext(app.slice(from,to)+"\nImageAssets",{Image,hasTieredMeadowArt:()=>false,setTimeout,clearTimeout,console});
+ const a=new Assets(),old=a.loadImage("k","old"),fresh=a.loadImage("k","fresh");
+ waiting[1].onload();assert.equal(await fresh,true);
+ waiting[0].onload();assert.equal(await old,false);assert.equal(a.get("k").url,"fresh");assert.equal(a.sources.has("old"),false);
+ const late=a.loadImage("gone","late");a.releaseImageKeys(["gone"]);waiting[2].onload();
+ assert.equal(await late,false);assert.equal(a.get("gone"),null);
+});
+test("Canonical enemy assets are prepared by chapter, not eagerly by the full catalogue",async()=>{
+ const code=readFileSync(new URL("../src/cherrift_runtime.js",import.meta.url),"utf8");
+ const from=code.indexOf("  const enemyAssetKey="),to=code.indexOf("  function drawEnemy(",from);
+ assert.ok(from>=0&&to>from);
+ const images=new Map(),calls=[],released=[];
+ const game={assets:{get:k=>images.get(k),loadImage:async(k,src)=>{calls.push(k);images.set(k,src);return true;},releaseImageKeys:keys=>{for(const k of keys){released.push(k);images.delete(k);}}}};
+ const api=vm.runInNewContext(code.slice(from,to)+"\n({prepareStageEnemyArt,releaseInactiveEnemyArt,requestEnemyArt})",{state:{enemyRequests:new WeakMap()},ENEMY_SHEETS:{pink:{src:"p"},blue:{src:"b"},boss:{src:"z"}},Date});
+ assert.equal(calls.length,0);await api.prepareStageEnemyArt(game,{enemyPool:["pink","pink"],boss:"boss"});
+ assert.deepEqual(calls,["runtime_enemy_pink","runtime_enemy_boss"]);
+ await api.prepareStageEnemyArt(game,{enemyPool:["blue"]});api.releaseInactiveEnemyArt(game,{enemyPool:["blue"]});
+ assert.equal(images.size,1);assert.equal(images.get("runtime_enemy_blue"),"b");assert.ok(released.includes("runtime_enemy_pink"));
+ assert.ok(!code.includes("preload(sheet.src,state.enemyImages,key)"));
+});
+test("Legacy unused Base skill icon is archived and the active icon still exists",()=>{
+ const root=new URL("../",import.meta.url),file="assets/ui/skill_icons/01_default_cherry_skill_icon.png";
+ assert.equal(existsSync(new URL(file,root)),false);
+ assert.ok(existsSync(new URL("unused/"+file,root)));
+ assert.ok(existsSync(new URL("assets/ui/skill_icons/cherry_default_skill_icon.png",root)));
+ assert.ok(!app.includes(file));
+});
