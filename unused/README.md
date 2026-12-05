@@ -10,3 +10,7 @@ Historical animation previews and check images. These are not published as part 
 - `Sakura-Whole-Pose-Check.png` (373269 bytes) — originally at repository root.
 - `Sakura-mirror-check.png` (339214 bytes) — originally at repository root.
 - `Succubus-Whole-Pose-Check.png` (564089 bytes) — originally at repository root.
+
+## Original UI artwork
+
+`assets/ui/skins/cherry_ui_skins/` under this archive holds 40 full-size PNG masters (92165292 bytes) replaced at runtime by the existing 60 budgeted WebP outputs. Preserve these masters for regeneration with `tools/prepare_cherry_ui_art.py`. No active sprite sheets moved.

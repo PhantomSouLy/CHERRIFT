@@ -59,8 +59,14 @@
     return m;
   }
   function living(game,x,y,range,exclude=new Set(),limit=Infinity) {
-    return (game.enemies||[]).filter(e=>e&&!e.dead&&!exclude.has(e)&&Math.hypot(e.x-x,e.y-y)<=range+(number(e.r)||0))
-      .sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).slice(0,limit);
+    const nearby=[];
+    for(const e of game.enemies||[]){
+      if(!e||e.dead||exclude.has(e))continue;
+      const distance=Math.hypot(e.x-x,e.y-y);
+      if(distance<=range+(number(e.r)||0))nearby.push({e,distance});
+    }
+    nearby.sort((a,b)=>a.distance-b.distance);
+    return nearby.slice(0,limit).map(entry=>entry.e);
   }
   function cloneBullet(b) {
     const c={...b,dead:false,hitIds:new Set(),t:0,spin:0};

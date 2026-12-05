@@ -29,8 +29,11 @@
     }
     function load(tier) {
       if(!Object.hasOwn(PROFILES,tier))tier='medium';
-      if(!cache.has(tier))cache.set(tier,Promise.all(['ground',...Object.keys(def.objects)].map(async key=>[key,await image(def.root+tier+'/'+key+'.webp')]))
-        .then(entries=>({world,tier,images:new Map(entries),patterns:new WeakMap()})).catch(error=>{cache.delete(tier);throw error;}));
+      if(!cache.has(tier)){
+        const work=Promise.all(['ground',...Object.keys(def.objects)].map(async key=>[key,await image(def.root+tier+'/'+key+'.webp')]))
+          .then(entries=>({world,tier,images:new Map(entries),patterns:new WeakMap()})).catch(error=>{if(cache.get(tier)===work)cache.delete(tier);throw error;});
+        cache.set(tier,work);
+      }
       return cache.get(tier);
     }
     async function selectArt(g) {

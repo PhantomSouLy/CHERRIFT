@@ -18,8 +18,8 @@ FACES = {
 }
 
 def build(root):
-    source = root / 'assets/ui/skins/cherry_ui_skins'
-    output = source / 'optimized'
+    source = root / 'unused/assets/ui/skins/cherry_ui_skins'
+    output = root / 'assets/ui/skins/cherry_ui_skins/optimized'
     output.mkdir(parents=True, exist_ok=True)
     records = []
 

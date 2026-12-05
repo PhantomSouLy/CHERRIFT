@@ -598,6 +598,7 @@ class ImageAssets {
     this.images = {};
     this.ready = false;
     this.sources = new Map();
+    this.sourceByKey = new Map();
     this.runImages = new Map();
   }
 
@@ -657,7 +658,7 @@ class ImageAssets {
         image.src = src;
       });
       this.sources.set(src, request);
-      request.then(image => { if (!image) this.sources.delete(src); });
+      request.then(image => { if (!image && this.sources.get(src) === request) this.sources.delete(src); });
     }
     return this.sources.get(src).then(image => {
       if (!image) {
@@ -665,8 +666,39 @@ class ImageAssets {
         return false;
       }
       this.images[key] = image;
+      this.sourceByKey.set(key, src);
       return true;
     });
+  }
+
+  releaseImageKeys(keys) {
+    const candidates = new Set();
+    for (const key of keys) {
+      if (this.sourceByKey.has(key)) candidates.add(this.sourceByKey.get(key));
+      delete this.images[key];
+      this.sourceByKey.delete(key);
+    }
+    const retained = new Set();
+    for (const [key, src] of this.sourceByKey) if (this.images[key]) retained.add(src);
+    for (const src of candidates) if (!retained.has(src)) this.sources.delete(src);
+  }
+
+  releaseInactiveSkinSprites(activeId) {
+    if (!activeId) return;
+    const keys = [];
+    for (const [key, {owner}] of this.runImages) {
+      // Restrict eviction to declared player sprites. Keep Base as a fallback,
+      // plus all shared, unclassified and callback-owned combat effects.
+      if (key.startsWith("player_") && owner !== activeId && owner !== "cherry_default" && this.images[key]) keys.push(key);
+    }
+    this.releaseImageKeys(keys);
+  }
+
+  cacheStats() {
+    const images = new Set(Object.values(this.images).filter(Boolean));
+    let decodedRgbaEstimateBytes = 0;
+    for (const im of images) decodedRgbaEstimateBytes += (im.naturalWidth || im.width || 0) * (im.naturalHeight || im.height || 0) * 4;
+    return {imageKeys:Object.values(this.images).filter(Boolean).length, uniqueImages:images.size, sourceEntries:this.sources.size, decodedRgbaEstimateBytes};
   }
 
   async prepareSkin(skin) {
@@ -10546,8 +10578,10 @@ function stableSpriteEntry(source, frames) {
   if (runtime.spriteCache.has(key)) {
     const cached = runtime.spriteCache.get(key);
     runtime.spriteCache.delete(key);
-    runtime.spriteCache.set(key, cached);
-    return cached;
+    if (!cached.retryAt || Date.now() < cached.retryAt) {
+      runtime.spriteCache.set(key, cached);
+      return cached;
+    }
   }
 
   const entry = { image: new Image(), frames, ready: false, metrics: [] };
@@ -10562,7 +10596,7 @@ function stableSpriteEntry(source, frames) {
   };
   entry.image.onerror = () => {
     entry.ready = false;
-    if (runtime.spriteCache.get(key) === entry) runtime.spriteCache.delete(key);
+    entry.retryAt = Date.now() + 5000;
   };
   runtime.spriteCache.set(key, entry);
   entry.image.src = source;
@@ -20184,14 +20218,17 @@ function previewEntry(source) {
   if (state.previewCache.has(source)) {
     const cached = state.previewCache.get(source);
     state.previewCache.delete(source);
-    state.previewCache.set(source, cached);
-    return cached;
+    if (!cached.retryAt || Date.now() < cached.retryAt) {
+      state.previewCache.set(source, cached);
+      return cached;
+    }
   }
   const entry = {image:new Image(), ready:false};
   entry.image.decoding = "async";
   entry.image.onload = () => { entry.ready = true; };
   entry.image.onerror = () => {
-    if (state.previewCache.get(source) === entry) state.previewCache.delete(source);
+    entry.ready = false;
+    entry.retryAt = Date.now() + 5000;
   };
   state.previewCache.set(source, entry);
   entry.image.src = source;
@@ -24027,7 +24064,8 @@ async function prepareObjectCache(game) {
   // Once a high-resolution display cache exists, release only that object's
   // oversized decoded source PNG. Ground, enemies and player sprites are untouched.
   for (const assetKey of cachedAssetKeys) {
-    if (game.assets?.images) game.assets.images[assetKey] = null;
+    if (game.assets?.releaseImageKeys) game.assets.releaseImageKeys([assetKey]);
+    else if (game.assets?.images) game.assets.images[assetKey] = null;
   }
 }
 
@@ -24067,7 +24105,10 @@ function removeAccidentalSplashAssets(game) {
   for (const [key, image] of Object.entries(images)) {
     if (!/^w[0-4]_/.test(key)) continue;
     const source = sourceOf(image);
-    if (/splashart/i.test(source)) images[key] = null;
+    if (/splashart/i.test(source)) {
+      if (game.assets?.releaseImageKeys) game.assets.releaseImageKeys([key]);
+      else images[key] = null;
+    }
   }
 }
 

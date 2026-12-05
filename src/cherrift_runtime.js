@@ -522,6 +522,7 @@
       if (WORLD_MAPS[before]) preloadWorld(before);
       const result=await previousStart.apply(this,args), world=stageWorld(this);
       if (result!==false && this.mode==="playing" && world===before) {
+        this.assets?.releaseInactiveSkinSprites?.(this.player?.skin);
         const active=meadowFor(world);
         for (const map of [window.CHERRIFT_WORLD1,window.CHERRIFT_WORLD2,...Object.values(window.CHERRIFT_REWORK_MAPS||{})]) {
           if(map && map!==active)map.releaseCache?.();

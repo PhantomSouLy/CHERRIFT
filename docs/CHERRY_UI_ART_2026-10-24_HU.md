@@ -71,6 +71,8 @@ A többi skin ugyanezt a névsémát követi. A Sakura Dance képek előtagja `s
 
 A mappa `manifest.json` fájlja tartalmazza minden kép pontos méretét, felbontását, tömörítési minőségét, forrását és a forrás SHA-256 ellenőrzőösszegét. Az ikonok kivágási koordinátái is szerepelnek benne.
 
+2026. december 5-i kiegészítés: a 40 eredeti PNG a `unused/assets/ui/skins/cherry_ui_skins/` alatt található; a generátor innen olvassa őket. A játékban használt WebP-fájlok helye változatlan.
+
 Az újraépítő eszköz: `tools/prepare_cherry_ui_art.py`. Pillow szükséges hozzá. A projekt gyökeréből:
 
 ```text

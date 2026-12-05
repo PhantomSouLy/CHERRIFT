@@ -56,7 +56,7 @@
     if (!cache.has(tier)) {
       const work=Promise.all(['ground',...Object.keys(objects)].map(async key=>[key,await image(`${ROOT}${tier}/${key}.webp`)]))
         .then(entries=>({tier,images:new Map(entries),patterns:new WeakMap()}))
-        .catch(error=>{cache.delete(tier);throw error;});
+        .catch(error=>{if(cache.get(tier)===work)cache.delete(tier);throw error;});
       cache.set(tier,work);
     }
     return cache.get(tier);
