@@ -1,7 +1,7 @@
 {
   "runtimeVersion": "0.9.8.3-structured-runtime",
   "gameVersion": "0.9.5-prebeta.1",
-  "buildId": "1205-arsenal-showcase-132",
+  "buildId": "1205-crystal-edge-133",
   "entrypoints": {
     "layout": "src/cherrift_layout.js",
     "warriorCherry": "src/cherrift_warrior_cherry.js",
