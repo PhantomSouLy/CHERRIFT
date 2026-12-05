@@ -13405,16 +13405,16 @@ const CHEST_DEFS = {
   epic:{ name:"Epic Chest", color:"purple", pity:25, asset:"assets/items/chests/epic_chest.png" }
 };
 const FOOD_CATALOG = {
-  coin_cookie:{ name:"Coin Cookie", rarity:"Common", effect:"coin", value:0.05, runs:2, icon:"🍪", asset:"assets/items/buffs/coin_cookie.png", price:{ coins:220 } },
-  lucky_sakura_tea:{ name:"Lucky Sakura Tea", rarity:"Common", effect:"chestDrop", value:0.05, runs:2, icon:"🍵", asset:"assets/items/buffs/lucky_sakura_tea.png", price:{ coins:260 } },
-  treasure_bento:{ name:"Treasure Bento", rarity:"Rare", effect:"itemDrop", value:0.10, runs:3, icon:"🍱", asset:"assets/items/buffs/fancy_bento.png", price:{ gems:35 } },
-  warrior_steak:{ name:"Warrior Steak", rarity:"Rare", effect:"damage", value:0.08, runs:3, icon:"🥩", asset:"assets/items/buffs/support_drink.png", price:{ coins:520 } },
-  spicy_noodles:{ name:"Spicy Noodles", rarity:"Rare", effect:"attackSpeed", value:0.08, runs:3, icon:"🍜", asset:"assets/items/buffs/spicy_noodle.png", price:{ coins:540 } },
-  cherry_cake:{ name:"Cherry Cake", rarity:"Epic", effect:"crit", value:0.06, runs:4, icon:"🍰", asset:"assets/items/buffs/cherry_cake.png", price:{ gems:70 } },
-  carrot_soup:{ name:"Bunny Carrot Soup", rarity:"Common", effect:"moveSpeed", value:0.05, runs:2, icon:"🥕", asset:"assets/items/buffs/bunny_carrot_soup.png", price:{ coins:260 } },
-  healing_mochi:{ name:"Healing Mochi", rarity:"Rare", effect:"maxHp", value:0.10, runs:3, icon:"🍡", asset:"assets/items/buffs/healing_mochi.png", price:{ coins:500 } },
-  magic_macaron:{ name:"Magic Macaron", rarity:"Epic", effect:"cooldown", value:0.10, runs:4, icon:"🧁", asset:"assets/items/buffs/magic_macaron.png", price:{ gems:80 } },
-  golden_dumpling:{ name:"Golden Dumpling", rarity:"Legendary", effect:"bundle", value:0.12, runs:5, icon:"🥟", asset:"assets/items/buffs/golden_dumplin.png", price:{ gems:150 } }
+  coin_cookie:{ name:"Coin Cookie", rarity:"Common", effect:"coin", value:0.05, runs:2, icon:"🍪", asset:"assets/ui/shop-food/medium/coin-cookie.webp", price:{ coins:220 } },
+  lucky_sakura_tea:{ name:"Lucky Sakura Tea", rarity:"Common", effect:"chestDrop", value:0.05, runs:2, icon:"🍵", asset:"assets/ui/shop-food/medium/lucky-sakura-tea.webp", price:{ coins:260 } },
+  treasure_bento:{ name:"Treasure Bento", rarity:"Rare", effect:"itemDrop", value:0.10, runs:3, icon:"🍱", asset:"assets/ui/shop-food/medium/treasure-bento.webp", price:{ gems:35 } },
+  warrior_steak:{ name:"Warrior Steak", rarity:"Rare", effect:"damage", value:0.08, runs:3, icon:"🥩", asset:"assets/ui/shop-food/medium/warrior-steak.webp", price:{ coins:520 } },
+  spicy_noodles:{ name:"Spicy Noodles", rarity:"Rare", effect:"attackSpeed", value:0.08, runs:3, icon:"🍜", asset:"assets/ui/shop-food/medium/spicy-noodles.webp", price:{ coins:540 } },
+  cherry_cake:{ name:"Cherry Cake", rarity:"Epic", effect:"crit", value:0.06, runs:4, icon:"🍰", asset:"assets/ui/shop-food/medium/cherry-cake.webp", price:{ gems:70 } },
+  carrot_soup:{ name:"Bunny Carrot Soup", rarity:"Common", effect:"moveSpeed", value:0.05, runs:2, icon:"🥕", asset:"assets/ui/shop-food/medium/bunny-carrot-soup.webp", price:{ coins:260 } },
+  healing_mochi:{ name:"Healing Mochi", rarity:"Rare", effect:"maxHp", value:0.10, runs:3, icon:"🍡", asset:"assets/ui/shop-food/medium/healing-mochi.webp", price:{ coins:500 } },
+  magic_macaron:{ name:"Magic Macaron", rarity:"Epic", effect:"cooldown", value:0.10, runs:4, icon:"🧁", asset:"assets/ui/shop-food/medium/magic-macaron.webp", price:{ gems:80 } },
+  golden_dumpling:{ name:"Golden Dumpling", rarity:"Legendary", effect:"bundle", value:0.12, runs:5, icon:"🥟", asset:"assets/ui/shop-food/medium/golden-dumpling.webp", price:{ gems:150 } }
 };
 const EFFECT_LABELS = {
   coin:"Coin earned", chestDrop:"Chest drop chance", itemDrop:"Item drop chance", damage:"Damage",
@@ -15356,17 +15356,18 @@ const ITEM_ASSETS = Object.freeze({
     bagBuff: "assets/items/buffs/bag_buff.png",
     bagBuff2: "assets/items/buffs/bag_buff_2.png",
     bagBuff3: "assets/items/buffs/bag_buff_3.png",
-    carrotSoup: "assets/items/buffs/bunny_carrot_soup.png",
-    cherryCake: "assets/items/buffs/cherry_cake.png",
-    coinCookie: "assets/items/buffs/coin_cookie.png",
-    dumpling: "assets/items/buffs/dumplin.png",
-    fancyBento: "assets/items/buffs/fancy_bento.png",
-    goldenDumpling: "assets/items/buffs/golden_dumplin.png",
-    healingMochi: "assets/items/buffs/healing_mochi.png",
-    luckySakuraTea: "assets/items/buffs/lucky_sakura_tea.png",
-    magicMacaron: "assets/items/buffs/magic_macaron.png",
-    magicMacaronPurple: "assets/items/buffs/magic_macaron_purple.png",
-    spicyNoodles: "assets/items/buffs/spicy_noodle.png",
+    carrotSoup: "assets/ui/shop-food/medium/bunny-carrot-soup.webp",
+    cherryCake: "assets/ui/shop-food/medium/cherry-cake.webp",
+    coinCookie: "assets/ui/shop-food/medium/coin-cookie.webp",
+    dumpling: "assets/ui/shop-food/medium/golden-dumpling.webp",
+    fancyBento: "assets/ui/shop-food/medium/treasure-bento.webp",
+    goldenDumpling: "assets/ui/shop-food/medium/golden-dumpling.webp",
+    healingMochi: "assets/ui/shop-food/medium/healing-mochi.webp",
+    luckySakuraTea: "assets/ui/shop-food/medium/lucky-sakura-tea.webp",
+    magicMacaron: "assets/ui/shop-food/medium/magic-macaron.webp",
+    magicMacaronPurple: "assets/ui/shop-food/medium/magic-macaron.webp",
+    spicyNoodles: "assets/ui/shop-food/medium/spicy-noodles.webp",
+    warriorSteak: "assets/ui/shop-food/medium/warrior-steak.webp",
     supportDrink: "assets/items/buffs/support_drink.png"
   })
 });
@@ -15485,7 +15486,7 @@ function wireCatalogAssets() {
     coin_cookie: ITEM_ASSETS.buffs.coinCookie,
     lucky_sakura_tea: ITEM_ASSETS.buffs.luckySakuraTea,
     treasure_bento: ITEM_ASSETS.buffs.fancyBento,
-    warrior_steak: ITEM_ASSETS.buffs.supportDrink,
+    warrior_steak: ITEM_ASSETS.buffs.warriorSteak,
     spicy_noodles: ITEM_ASSETS.buffs.spicyNoodles,
     cherry_cake: ITEM_ASSETS.buffs.cherryCake,
     carrot_soup: ITEM_ASSETS.buffs.carrotSoup,
@@ -15495,11 +15496,6 @@ function wireCatalogAssets() {
   };
   for (const [itemId, asset] of Object.entries(mapping)) {
     if (catalog[itemId]) catalog[itemId].asset = asset;
-  }
-  if (catalog.treasure_bento) catalog.treasure_bento.name = "Fancy Bento";
-  if (catalog.warrior_steak) {
-    catalog.warrior_steak.name = "Support Drink";
-    catalog.warrior_steak.icon = "✚";
   }
   const chests = window.CHERRIFT_V080?.chestDefs;
   if (chests) {

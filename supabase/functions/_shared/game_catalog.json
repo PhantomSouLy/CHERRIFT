@@ -1504,7 +1504,7 @@
       "value": 0.05,
       "runs": 2,
       "icon": "🍪",
-      "asset": "assets/items/buffs/coin_cookie.png",
+      "asset": "assets/ui/shop-food/medium/coin-cookie.webp",
       "price": {
         "coins": 220
       }
@@ -1516,7 +1516,7 @@
       "value": 0.05,
       "runs": 2,
       "icon": "🍵",
-      "asset": "assets/items/buffs/lucky_sakura_tea.png",
+      "asset": "assets/ui/shop-food/medium/lucky-sakura-tea.webp",
       "price": {
         "coins": 260
       }
@@ -1528,7 +1528,7 @@
       "value": 0.1,
       "runs": 3,
       "icon": "🍱",
-      "asset": "assets/items/buffs/fancy_bento.png",
+      "asset": "assets/ui/shop-food/medium/treasure-bento.webp",
       "price": {
         "gems": 35
       }
@@ -1540,7 +1540,7 @@
       "value": 0.08,
       "runs": 3,
       "icon": "🥩",
-      "asset": "assets/items/buffs/support_drink.png",
+      "asset": "assets/ui/shop-food/medium/warrior-steak.webp",
       "price": {
         "coins": 520
       }
@@ -1552,7 +1552,7 @@
       "value": 0.08,
       "runs": 3,
       "icon": "🍜",
-      "asset": "assets/items/buffs/spicy_noodle.png",
+      "asset": "assets/ui/shop-food/medium/spicy-noodles.webp",
       "price": {
         "coins": 540
       }
@@ -1564,7 +1564,7 @@
       "value": 0.06,
       "runs": 4,
       "icon": "🍰",
-      "asset": "assets/items/buffs/cherry_cake.png",
+      "asset": "assets/ui/shop-food/medium/cherry-cake.webp",
       "price": {
         "gems": 70
       }
@@ -1576,7 +1576,7 @@
       "value": 0.05,
       "runs": 2,
       "icon": "🥕",
-      "asset": "assets/items/buffs/bunny_carrot_soup.png",
+      "asset": "assets/ui/shop-food/medium/bunny-carrot-soup.webp",
       "price": {
         "coins": 260
       }
@@ -1588,7 +1588,7 @@
       "value": 0.1,
       "runs": 3,
       "icon": "🍡",
-      "asset": "assets/items/buffs/healing_mochi.png",
+      "asset": "assets/ui/shop-food/medium/healing-mochi.webp",
       "price": {
         "coins": 500
       }
@@ -1600,7 +1600,7 @@
       "value": 0.1,
       "runs": 4,
       "icon": "🧁",
-      "asset": "assets/items/buffs/magic_macaron.png",
+      "asset": "assets/ui/shop-food/medium/magic-macaron.webp",
       "price": {
         "gems": 80
       }
@@ -1612,7 +1612,7 @@
       "value": 0.12,
       "runs": 5,
       "icon": "🥟",
-      "asset": "assets/items/buffs/golden_dumplin.png",
+      "asset": "assets/ui/shop-food/medium/golden-dumpling.webp",
       "price": {
         "gems": 150
       }
