@@ -8,3 +8,8 @@ Baseline d31e5a6129f6ed62ca72fadcc04b84837444e008; Phase 2 CI success verified.
 - Avoid identical economy wallet and tab class writes. Updated desktop route and direct-tab regression tests. Static scripts compile and direct setter harness passes.
 ## Limitations
 Intentional wait removed is not measured total latency: JS, browser paint, network and assets still cost time. Remaining route interception owners are preserved; no full replacement of UI architecture or asset pipeline in this commit. No device performance claims. Verify actual warm/cold route traces on A22 and PC with ?perf=1; compare Phase 1. 
+
+## Follow-up
+- Native PC/Android skin markup, Weekly and Stat Summary reuse existing DOM only when complete generated markup is identical and the original native marker is still present. Force Android dialog reset when open or selected skin changed. This does not cache save data or bypass ownership checks.
+- Desktop lobby refresh skips hidden menu; refresh on return. Economy heading is updated in the same route instead of next frame, with unchanged-text guard.
+- Added markup identity/invalidation test.

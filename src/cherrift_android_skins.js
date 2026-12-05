@@ -194,7 +194,7 @@
     const iconPath = icon => `assets/ui/cherry-gallery/${quality}/${icon}.webp`;
     const gallerySkillIcon = isBase ? iconPath("dash") : skillIcon;
     const galleryWeaponIcon = isBase ? iconPath("orb") : skin.weaponIcon || `assets/ui/android-lobby/${quality}/gear.webp`;
-    panel.innerHTML = `
+    const markup = `
       <div class="android-skin-layout">
         <header class="android-skin-header">
           <button type="button" data-v093-back aria-label="${esc(copy("Vissza", "Back"))}"></button>
@@ -229,8 +229,18 @@
         ${unlocked(skin.id) ? "" : `<p class="android-skin-lock-hint">${esc(t("skin.lockedHint"))}</p>`}
       </div>
       ${list}${weaponDetail}${skillDetail}${artDetail}${elementDetail}`;
+    const lifecycle=window.CHERRIFT_UI_LIFECYCLE;
+    const force=changedSkin || !!panel.querySelector("dialog[open]");
+    const changed=lifecycle?.replaceMarkup ? lifecycle.replaceMarkup(panel,markup,".android-skin-layout",force) : (panel.innerHTML=markup,true);
 
     const hero = panel.querySelector(".android-skin-hero");
+    if (!changed) {
+      if (focusOnRender) {
+        focusOnRender=false;
+        panel.querySelector(".android-skin-book .active")?.focus({preventScroll:true});
+      }
+      return;
+    }
     if (changedSkin) animatePortrait(hero.querySelector(".android-skin-art"), previousArt, quality);
     bindParallax(hero, quality);
     panel.scrollTop = scrollTop;

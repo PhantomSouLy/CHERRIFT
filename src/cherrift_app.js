@@ -49,7 +49,18 @@
     const panel = document.getElementById(id);
     return !!panel && !panel.hidden && !panel.classList.contains("hidden");
   }
-  window.CHERRIFT_UI_LIFECYCLE = Object.freeze({after, schedule, cancel, shown});
+  // Preserve native controls, focus and presentation decorators on identical
+  // renders. A replaced marker invalidates the cache, even on the same host.
+  const renderedMarkup = new WeakMap();
+  function replaceMarkup(host, markup, selector, force=false) {
+    if (!host) return false;
+    const previous=renderedMarkup.get(host), marker=host.querySelector(selector);
+    if(!force && marker && previous?.marker===marker && previous.markup===markup && previous.selector===selector) return false;
+    host.innerHTML=markup;
+    renderedMarkup.set(host,{markup,selector,marker:host.querySelector(selector)});
+    return true;
+  }
+  window.CHERRIFT_UI_LIFECYCLE = Object.freeze({after, schedule, cancel, shown, replaceMarkup});
 })();
 /* SWIFT_BLOOM_UI_LIFECYCLE_END */
 
@@ -14915,11 +14926,12 @@ function renderWeekly(){
     {key:"kills",label:t("kills"),value:Math.max(0,(stats.kills||0)-weekly.start.kills),target:300,icon:"⚔"}
   ];
   const ready=goals.every(goal=>goal.value>=goal.target);
-  body.innerHTML=`${panelHeader(t("weekly"),t("weeklyIntro"))}
+  const markup = `${panelHeader(t("weekly"),t("weeklyIntro"))}
     <main class="weekly-main-v082">
       <div class="weekly-goals-v082">${goals.map(goal=>`<article><span>${goal.icon}</span><div><small>${escapeHtml(goal.label)}</small><b>${Math.min(goal.target,goal.value)} / ${goal.target}</b><i><em style="width:${Math.min(100,goal.value/goal.target*100)}%"></em></i></div></article>`).join("")}</div>
       <section class="weekly-reward-v082"><small>${escapeHtml(t("weeklyReward"))}</small><h2><img class="currency-inline-icon" src="assets/ui/currency/medium/ccoin.webp" alt="" draggable="false"> 3500 · <img class="currency-inline-icon" src="assets/ui/currency/medium/bloom-shard.webp" alt="" draggable="false"> 20 · 🔵 Rare Chest ×1 · <img class="currency-inline-icon" src="assets/ui/currency/medium/energy-drink-medium.webp" alt="" draggable="false"> Standard Energy</h2><button type="button" data-v082-claim-weekly ${!ready||weekly.claimed?"disabled":""}>${weekly.claimed?t("claimed"):t("claim")}</button></section>
     </main>`;
+  window.CHERRIFT_UI_LIFECYCLE.replaceMarkup(body,markup,".weekly-main-v082",false);
 }
 function claimWeekly(){
   const save=normalize(UI.save),weekly=normalizeWeekly(save),stats=save.stats||{};
@@ -14999,7 +15011,7 @@ function renderStatSummary(){
   ensureCustomPanels();
   const panel=id("statSummaryV082"),body=q(".v082-panel-body",panel);if(!body||!UI.save)return;
   const save=normalize(UI.save),stats=estimateStats(save),tree=skillBonuses(save),buff=window.CHERRIFT_V080.aggregateBuffs(save),gear=UI.totalGearStats?.(save)||{};
-  body.innerHTML=`${panelHeader(t("statSummary"),t("estimated"),runtime.route==="profileV082"?"profileV082":"playerUpgrade")}
+  const markup = `${panelHeader(t("statSummary"),t("estimated"),runtime.route==="profileV082"?"profileV082":"playerUpgrade")}
     <main class="stat-summary-v082">
       <section class="stat-final-grid-v082">
         <article><small>${escapeHtml(t("power"))}</small><b>${stats.power}</b></article>
@@ -15017,6 +15029,7 @@ function renderStatSummary(){
         <article><h3>GEAR</h3>${Object.entries(gear).filter(([,value])=>Number(value)!==0).map(([key,value])=>`<p><span>${escapeHtml(key)}</span><b>+${Math.round(Number(value)*10)/10}</b></p>`).join("")||"—"}</article>
       </section>
     </main>`;
+  window.CHERRIFT_UI_LIFECYCLE.replaceMarkup(body,markup,".stat-summary-v082",false);
 }
 
 function prepareCollection(){
@@ -15034,15 +15047,14 @@ function setEconomyRoute(route){
   window.CHERRIFT_V080.selectTab(route,false);
 }
 function refreshEconomyHeading(route){
-  window.CHERRIFT_UI_LIFECYCLE.schedule("economy-heading", ()=>{
-    if(runtime.economyRoute!==route || !window.CHERRIFT_UI_LIFECYCLE.shown("chests"))return;
-    const head=id("chests")&&q(".economy-head-v080",id("chests"));
-    if(head){
-      const title=q("h1",head),desc=q("p",head);
-      if(title)title.textContent=route==="gacha"?t("gacha"):route==="bag"?t("bag"):route==="shop"?t("shop"):t("buffs");
-      if(desc)desc.textContent=route==="gacha"?"Common, Rare és Epic Chest pity rendszer.":route==="bag"?"Food, materialok, ládák és consumable itemek.":route==="shop"?"Coin és Blossom Gem ajánlatok.":"Ideiglenes, permanent és Supporter account buffok.";
-    }
-  });
+  if(runtime.economyRoute!==route || !window.CHERRIFT_UI_LIFECYCLE.shown("chests"))return;
+  const panel=id("chests");if(panel?.dataset.themeEconomyRoute!==route)return;
+  const head=q(".economy-head-v080",panel);if(!head)return;
+  const title=q("h1",head),desc=q("p",head);
+  const titleText=route==="gacha"?t("gacha"):route==="bag"?t("bag"):route==="shop"?t("shop"):t("buffs");
+  const descText=route==="gacha"?"Common, Rare és Epic Chest pity rendszer.":route==="bag"?"Food, materialok, ládák és consumable itemek.":route==="shop"?"Coin és Blossom Gem ajánlatok.":"Ideiglenes, permanent és Supporter account buffok.";
+  if(title&&title.textContent!==titleText)title.textContent=titleText;
+  if(desc&&desc.textContent!==descText)desc.textContent=descText;
 }
 function showCustom(panelId){
   ensureCustomPanels();
@@ -20086,7 +20098,7 @@ function renderSkinSelector() {
     : `background:${skin.gradient ? `linear-gradient(135deg,${skin.gradient[0]},${skin.gradient[1]})` : "#251126"}`;
 
   panel.dataset.i18nIgnore = "true";
-  panel.innerHTML = `
+  const markup = `
     <header class="panel-head skin-head-v093">
       <button type="button" class="back" data-v093-back>←</button>
       <div><h2>${escapeHtml(t("skin.title"))}</h2><p>${escapeHtml(t("skin.subtitle"))}</p></div>
@@ -20148,6 +20160,7 @@ function renderSkinSelector() {
         </dl>
       </div>
     </div>`;
+  window.CHERRIFT_UI_LIFECYCLE.replaceMarkup(panel,markup,".skin-selector-v093",false);
   startPreviewLoop();
 }
 

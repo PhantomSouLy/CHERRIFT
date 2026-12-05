@@ -179,7 +179,7 @@
       delete root.dataset.leaving;root.querySelectorAll('.is-selected').forEach(b=>b.classList.remove('is-selected'));
       if(lastRoute && lastFocus?.isConnected)lastFocus.focus({preventScroll:true});
     }
-    lastRoute=menuVisible?'menu':'panel';refresh();
+    lastRoute=menuVisible?'menu':'panel';if(menuVisible)refresh();
     if (!sourceObserver && $('desktopCurrencyV0943')) {
       sourceObserver=new MutationObserver(queue);
       sourceObserver.observe($('desktopCurrencyV0943'),{childList:true,characterData:true,subtree:true});
