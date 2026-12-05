@@ -1,0 +1,91 @@
+{
+  "rarityOrder": [
+    "uncommon",
+    "common",
+    "rare",
+    "epic",
+    "legendary"
+  ],
+  "shapes": [
+    "square",
+    "portrait",
+    "banner",
+    "avatar",
+    "mini"
+  ],
+  "quality": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "format": "WebP RGBA",
+  "atlasColumns": 5,
+  "sizes": {
+    "low": {
+      "square": [
+        96,
+        96
+      ],
+      "portrait": [
+        96,
+        128
+      ],
+      "banner": [
+        192,
+        64
+      ],
+      "avatar": [
+        96,
+        96
+      ],
+      "mini": [
+        64,
+        64
+      ]
+    },
+    "medium": {
+      "square": [
+        160,
+        160
+      ],
+      "portrait": [
+        144,
+        192
+      ],
+      "banner": [
+        288,
+        96
+      ],
+      "avatar": [
+        160,
+        160
+      ],
+      "mini": [
+        96,
+        96
+      ]
+    },
+    "high": {
+      "square": [
+        256,
+        256
+      ],
+      "portrait": [
+        240,
+        320
+      ],
+      "banner": [
+        480,
+        160
+      ],
+      "avatar": [
+        256,
+        256
+      ],
+      "mini": [
+        128,
+        128
+      ]
+    }
+  }
+}
