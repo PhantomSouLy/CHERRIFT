@@ -1,6 +1,0 @@
-# Crystal Edge rarity frames
-Approved Crystal Edge source art, extracted as alpha WebP; five horizontal cells per atlas, ordered Uncommon (silver), Common (green), Rare (blue), Epic (purple), Legendary (gold). Each shape and quality has its own file. The 15 atlases contain 75 frames; only the selected quality loads as needed. No canvas, no observer or timer added. Source artwork is raster, so high quality upscales some original crops.
-
-CSS uses the existing html[data-crystal-quality] and actual rarity classes/data. Additional rarities (Mythical, Unique, Extreme, Epic+, Legendary+) are intentionally not remapped. Empty gear slots stay unchanged. Current hooks: Bag, Gear items/slots/detail, Shop, Skin Selector desktop/Android, Collection, Obtained and Gacha summary icons, skin rarity labels. Avatar is available via explicit opt-in rather than replacing collectible profile frames. No save schema, rates or item stats changed.
-
-Opt-in: <div data-ce-frame="portrait" data-rarity="rare" data-ce-panel>…</div>. Shapes: square, portrait, banner (3:1), avatar, mini. Omit data-ce-panel for transparent frame-only presentation. Keep contents inset away from crystal ornaments. Parent sets width; CSS controls aspect ratio for opt-in elements. Verify at 40–64 CSS px and all graphics settings on actual devices.

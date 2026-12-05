@@ -1,0 +1,143 @@
+{
+  "style": "Sakura Elegance 2.0 rarity concept 3",
+  "rarityOrder": [
+    "uncommon",
+    "common",
+    "rare",
+    "epic",
+    "legendary"
+  ],
+  "shapes": [
+    "square",
+    "portrait",
+    "banner",
+    "avatar",
+    "mini"
+  ],
+  "quality": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "format": "WebP RGBA",
+  "atlasColumns": 5,
+  "atlasRows": [
+    "frame",
+    "panel"
+  ],
+  "sizes": {
+    "low": {
+      "square": [
+        96,
+        96
+      ],
+      "portrait": [
+        96,
+        128
+      ],
+      "banner": [
+        192,
+        48
+      ],
+      "avatar": [
+        96,
+        96
+      ],
+      "mini": [
+        64,
+        64
+      ]
+    },
+    "medium": {
+      "square": [
+        160,
+        160
+      ],
+      "portrait": [
+        144,
+        192
+      ],
+      "banner": [
+        288,
+        72
+      ],
+      "avatar": [
+        160,
+        160
+      ],
+      "mini": [
+        96,
+        96
+      ]
+    },
+    "high": {
+      "square": [
+        256,
+        256
+      ],
+      "portrait": [
+        240,
+        320
+      ],
+      "banner": [
+        480,
+        120
+      ],
+      "avatar": [
+        256,
+        256
+      ],
+      "mini": [
+        128,
+        128
+      ]
+    }
+  },
+  "files": {
+    "assets/ui/sakura-rarity/low/square.webp": {
+      "gitSha": "e4491b3df7a117203def960c00793a52e7858bac"
+    },
+    "assets/ui/sakura-rarity/low/portrait.webp": {
+      "gitSha": "bd01700b329559892eaf0e6f468a23c86456c890"
+    },
+    "assets/ui/sakura-rarity/low/banner.webp": {
+      "gitSha": "705dc8026d6baf3b21d789a91ccd45d7e7b28c41"
+    },
+    "assets/ui/sakura-rarity/low/avatar.webp": {
+      "gitSha": "1502c596b5d97d7deed3e0cd15988d7d7186e481"
+    },
+    "assets/ui/sakura-rarity/low/mini.webp": {
+      "gitSha": "1f6d084f0c8c552eb45d4bfd3897bc5d6c831915"
+    },
+    "assets/ui/sakura-rarity/medium/square.webp": {
+      "gitSha": "f0c4dee015a9e3c948d1db352e9caefcb0870d2e"
+    },
+    "assets/ui/sakura-rarity/medium/portrait.webp": {
+      "gitSha": "ba7c19a6f206bd00f04f1ae95f0063737c8411a7"
+    },
+    "assets/ui/sakura-rarity/medium/banner.webp": {
+      "gitSha": "171777ce8de7a9d729f5ff37d5d7cbeb7fc2691b"
+    },
+    "assets/ui/sakura-rarity/medium/avatar.webp": {
+      "gitSha": "598d4f63c1d7a310e0595f43f4aca892dc68421b"
+    },
+    "assets/ui/sakura-rarity/medium/mini.webp": {
+      "gitSha": "476eff2a9373253129fe91efc68c6115e0b2af0e"
+    },
+    "assets/ui/sakura-rarity/high/square.webp": {
+      "gitSha": "90e96e613782ed29d9ef75d7fc264f93c45c2b43"
+    },
+    "assets/ui/sakura-rarity/high/portrait.webp": {
+      "gitSha": "cdb851a11c3167b666511ca0c78fad2dd2fe02c7"
+    },
+    "assets/ui/sakura-rarity/high/banner.webp": {
+      "gitSha": "53e47f63ac60298355332cc543d82428fc8a9240"
+    },
+    "assets/ui/sakura-rarity/high/avatar.webp": {
+      "gitSha": "b1df3057a162c87f6f74af53eedfd9926c451f2c"
+    },
+    "assets/ui/sakura-rarity/high/mini.webp": {
+      "gitSha": "7b5d52c2f95e6dec9944a99b597e1e3216dea11e"
+    }
+  }
+}
