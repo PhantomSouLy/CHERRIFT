@@ -132,7 +132,7 @@ test("Canonical enemy assets are prepared by chapter, not eagerly by the full ca
  assert.ok(!code.includes("preload(sheet.src,state.enemyImages,key)"));
 });
 test("Legacy unused Base skill icon is archived and the active icon still exists",()=>{
- const root=new URL("../",import.meta.url),file="assets/ui/skill_icons/01_default_cherry_skill_icon.png";
+ const root=new URL("../",import.meta.url),file=["assets","ui","skill_icons","01_default_cherry_skill_icon.png"].join("/");
  assert.equal(existsSync(new URL(file,root)),false);
  assert.ok(existsSync(new URL("unused/"+file,root)));
  assert.ok(existsSync(new URL("assets/ui/skill_icons/cherry_default_skill_icon.png",root)));
