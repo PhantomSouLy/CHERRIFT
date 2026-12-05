@@ -242,35 +242,13 @@ window.CHERRIFT_GEAR_REWORK = createGearProgression();
     const NativeMutationObserver = window.MutationObserver;
     const observedRoots = new WeakMap();
     const isAndroid = () => window.CHERRIFT_LAYOUT?.isAndroid || document.documentElement.classList.contains("android-lobby-device");
-    const diagnostic = new URLSearchParams(location.search).get("perf") === "1";
-    const stats = diagnostic ? {callbacks:0, observerMs:0, skippedTabs:0} : null;
-    if (stats) {
-      // The HUD lives in a shadow root so diagnostic writes do not wake menu observers.
-      let label;
-      document.addEventListener("DOMContentLoaded", () => {
-        const host = document.createElement("aside");
-        host.style.cssText="position:fixed;top:2px;left:2px;z-index:2147483647;pointer-events:none";
-        const shadow=host.attachShadow({mode:"open"});
-        label=document.createElement("div");
-        label.style.cssText="white-space:pre-line;background:#171020;color:#fff;padding:6px 9px;border-radius:6px;font:11px monospace;max-width:90vw";
-        label.textContent="PERF 108 | Tap a button";
-        shadow.append(label);document.body.append(host);
-      },{once:true});
-      window.addEventListener("click", event => {
-        if (!event.isTrusted || !event.target.closest?.("button,a,select,[role=button]")) return;
-        const start=performance.now(),stamp=event.timeStamp;
-        const input=stamp>0&&stamp<=start?start-stamp:0;
-        const before={...stats};
-        const name=(event.target.closest("button,a,select,[role=button]").textContent||"").trim().replace(/\s+/g," ").slice(0,30);
-        requestAnimationFrame(()=>requestAnimationFrame(()=>{
-          if(label)label.textContent="PERF 108 | "+name+"\nInput queue "+Math.round(input)+" ms | 2 frames "+Math.round(performance.now()-start)+" ms\nObservers "+(stats.callbacks-before.callbacks)+" / "+Math.round(stats.observerMs-before.observerMs)+" ms | skipped "+(stats.skippedTabs-before.skippedTabs);
-        }));
-      },true);
-    }
+    const perf = window.CHERRIFT_PERF;
+    const cancellations = new WeakMap();
     window.MutationObserver = class CherriftMenuMutationObserver extends NativeMutationObserver {
       constructor(callback) {
         let queued = false;
         let pending = [];
+        let frame = 0;
         super((records, observer) => {
           if (document.body?.classList.contains("is-playing")) {
             pending.length = 0;
@@ -287,7 +265,7 @@ window.CHERRIFT_GEAR_REWORK = createGearProgression();
                 if(isAndroid() && record.target.matches?.('[data-v060-settings],[data-v060-settings-page]') &&
                    record.oldValue!==null && [...(observedRoots.get(observer)||[])].every(root=>root===document.body||root===document.documentElement||root===document.getElementById("app"))) {
                   const rest=value=>String(value||"").split(/\s+/).filter(x=>x&&x!=="active").sort().join(" ");
-                  if(rest(record.oldValue)===rest(current)){if(stats)stats.skippedTabs++;return false;}
+                  if(rest(record.oldValue)===rest(current)){perf?.skippedTab();return false;}
                 }
               }
               if (record.type !== 'childList' || record.addedNodes.length !== 1 || record.removedNodes.length !== 1) return true;
@@ -299,7 +277,8 @@ window.CHERRIFT_GEAR_REWORK = createGearProgression();
           for (const record of records) pending.push(record);
           if (queued) return;
           queued = true;
-          requestAnimationFrame(() => {
+          frame = requestAnimationFrame(() => {
+            frame = 0;
             queued = false;
             if (document.body?.classList.contains("is-playing")) {
               pending.length = 0;
@@ -308,11 +287,12 @@ window.CHERRIFT_GEAR_REWORK = createGearProgression();
             const batch = pending;
             pending = [];
             if (batch.length) {
-              if(!stats)callback(batch,observer);
-              else{const start=performance.now();try{callback(batch,observer);}finally{stats.callbacks++;stats.observerMs+=performance.now()-start;}}
+              if(!perf)callback(batch,observer);
+              else{const start=performance.now();const roots=[...(observedRoots.get(observer)||[])];const name=(callback.name||'anonymous')+'_'+(roots[0]?.id||roots[0]?.nodeName||'unknown');try{callback(batch,observer);}finally{perf.observer(name,batch.length,performance.now()-start);}}
             }
           });
         });
+        cancellations.set(this,()=>{if(frame)cancelAnimationFrame(frame);frame=0;queued=false;pending=[];});
       }
       observe(target, options) {
         if (options?.attributes && options.attributeFilter?.includes("class") && options.attributeOldValue !== true) {
@@ -323,6 +303,7 @@ window.CHERRIFT_GEAR_REWORK = createGearProgression();
         return super.observe(target, options);
       }
       disconnect(){
+        cancellations.get(this)?.();
         observedRoots.delete(this);
         return super.disconnect();
       }
@@ -13355,7 +13336,7 @@ function updateVersion() {
   const labels = [id("menuBuildVersion"), id("buildVersionV060")].filter(Boolean);
   for (const label of labels) label.textContent = window.CHERRIFT_BUILD?.label || "TESZTVERZIÓ · v0.9.0";
   const boot = q(".boot-sub-v060");
-  if (boot) boot.textContent = window.CHERRIFT_BUILD?.label || "TESZTVERZIÓ · v0.9.0";
+  { const nextText = window.CHERRIFT_BUILD?.label || "TESZTVERZIÓ · v0.9.0"; if (boot && boot.textContent !== nextText) boot.textContent = nextText; }
   qa(".version-badge-v063, [data-v063-version]").forEach(label => { label.textContent = window.CHERRIFT_BUILD?.label || "TESZTVERZIÓ · v0.9.0"; });
 }
 
@@ -14115,11 +14096,11 @@ function patchVersion() {
   document.title = window.CHERRIFT_BUILD?.title || "CHERRIFT v0.9.0 – TEST BUILD";
   const label = window.CHERRIFT_BUILD?.label || "TESZTVERZIÓ · v0.9.0";
   const boot = document.querySelector(".boot-sub-v060");
-  if (boot) boot.textContent = label;
+  { const nextText = label; if (boot && boot.textContent !== nextText) boot.textContent = nextText; }
   const menu = id("menuBuildVersion");
-  if (menu) menu.textContent = label;
+  { const nextText = label; if (menu && menu.textContent !== nextText) menu.textContent = nextText; }
   document.querySelectorAll(".version-badge-v063,[data-v063-version]").forEach(label => {
-    label.textContent = window.CHERRIFT_BUILD?.label || "TESZTVERZIÓ · v0.9.0";
+    { const nextText = window.CHERRIFT_BUILD?.label || "TESZTVERZIÓ · v0.9.0"; if (label.textContent !== nextText) label.textContent = nextText; }
   });
 }
 
@@ -16223,9 +16204,9 @@ function patchVersion() {
   document.title = window.CHERRIFT_BUILD?.title || "CHERRIFT v0.9.0 – TEST BUILD";
   const label = window.CHERRIFT_BUILD?.label || "TESZTVERZIÓ · v0.9.0";
   const boot = q(".boot-sub-v060");
-  if (boot) boot.textContent = label;
+  { const nextText = label; if (boot && boot.textContent !== nextText) boot.textContent = nextText; }
   const menu = id("menuBuildVersion");
-  if (menu) menu.textContent = label;
+  { const nextText = label; if (menu && menu.textContent !== nextText) menu.textContent = nextText; }
   qa(".version-badge-v063,[data-v063-version]").forEach(element => { element.textContent = label; });
 }
 
@@ -16399,9 +16380,9 @@ function patchVersion() {
   document.title = window.CHERRIFT_BUILD?.title || "CHERRIFT v0.9.0 – TEST BUILD";
   const label = window.CHERRIFT_BUILD?.label || "TESZTVERZIÓ · v0.9.0";
   const boot = q(".boot-sub-v060");
-  if (boot) boot.textContent = label;
+  { const nextText = label; if (boot && boot.textContent !== nextText) boot.textContent = nextText; }
   const menu = id("menuBuildVersion");
-  if (menu) menu.textContent = label;
+  { const nextText = label; if (menu && menu.textContent !== nextText) menu.textContent = nextText; }
   qa(".version-badge-v063,[data-v063-version]").forEach(element => { element.textContent = label; });
 }
 
@@ -16507,7 +16488,7 @@ function bagSignature() {
 function renderBagInventory() {
   const body = id("economyBodyV080");
   if (!body || !q('[data-v080-tab="bag"].active')) return;
-  if (document.documentElement.classList.contains('android-lobby-device') && !visible(id('chests'))) return;
+  if (!visible(id('chests'))) return;
   const signature = bagSignature();
   if (body.dataset.v084BagSignature === signature && q(".bag-inventory-v084", body)) return;
   body.dataset.v084BagSignature = signature;
@@ -18280,13 +18261,13 @@ function patchVersion(){
   const currentDisplayVersion=window.CHERRIFT_BUILD?.displayVersion||"v0.9.5-prebeta.1";
   document.title=window.CHERRIFT_BUILD?.title||`CHERRIFT ${currentDisplayVersion} – PRE-BETA`;
   const boot=q(".boot-sub-v060");
-  if(boot)boot.textContent=`${language()==="hu"?"TESZTVERZIÓ":"TEST BUILD"} · ${currentDisplayVersion}`;
+  { const nextText = `${language()==="hu"?"TESZTVERZIÓ":"TEST BUILD"} · ${currentDisplayVersion}`; if (boot && boot.textContent !== nextText) boot.textContent = nextText; }
   const menuVersion=id("menuBuildVersion");
   if(menuVersion)menuVersion.hidden=true;
   const banner=id("testBuildBannerV063");
   if(banner){
     const label=q("strong",banner);
-    if(label)label.textContent=`${language()==="hu"?"TESZTVERZIÓ":"TEST BUILD"} · ${DISPLAY_VERSION}`;
+    { const nextText = `${language()==="hu"?"TESZTVERZIÓ":"TEST BUILD"} · ${DISPLAY_VERSION}`; if (label && label.textContent !== nextText) label.textContent = nextText; }
   }
   qa(".dashboard-kicker-v060,.version-badge-v063,[data-v063-version],.arsenal-head-v070 > div > small,.economy-head-v080 > div > small,.v082-panel-head > div > small,#mailV063 .panel-head-v063 small,#supportV063 .panel-head-v063 small").forEach(element=>element.remove());
   const patch=q("#menu .patch-card");
@@ -19460,19 +19441,19 @@ function patchVersion() {
   document.title = build.title;
   const label = `${language() === "hu" ? "TESZTVERZIÓ" : "TEST BUILD"} · ${build.displayVersion}`;
   const boot = q(".boot-sub-v060");
-  if (boot) boot.textContent = label;
+  { const nextText = label; if (boot && boot.textContent !== nextText) boot.textContent = nextText; }
   const banner = id("testBuildBannerV063");
   if (banner) {
     const strong = q("strong", banner);
-    if (strong) strong.textContent = label;
+    { const nextText = label; if (strong && strong.textContent !== nextText) strong.textContent = nextText; }
   }
   qa(".version-badge-v063,[data-v063-version]").forEach(element => {
-    element.textContent = label;
+    { const nextText = label; if (element.textContent !== nextText) element.textContent = nextText; }
   });
   const patch = q("#menu .patch-card");
   if (patch) {
     const badge = q("header span", patch);
-    if (badge) badge.textContent = build.displayVersion;
+    { const nextText = build.displayVersion; if (badge && badge.textContent !== nextText) badge.textContent = nextText; }
   }
 }
 
@@ -19821,13 +19802,13 @@ function patchVersion() {
     ? `TESZTVERZIÓ · ${build.displayVersion}`
     : `TEST BUILD · ${build.displayVersion}`;
   const boot = q(".boot-sub-v060");
-  if (boot) boot.textContent = label;
+  { const nextText = label; if (boot && boot.textContent !== nextText) boot.textContent = nextText; }
   const menu = id("menuBuildVersion");
-  if (menu) menu.textContent = label;
+  { const nextText = label; if (menu && menu.textContent !== nextText) menu.textContent = nextText; }
   const patch = q("#menu .patch-card");
   if (patch) {
     const badge = q("header span", patch);
-    if (badge) badge.textContent = build.displayVersion;
+    { const nextText = build.displayVersion; if (badge && badge.textContent !== nextText) badge.textContent = nextText; }
   }
 }
 

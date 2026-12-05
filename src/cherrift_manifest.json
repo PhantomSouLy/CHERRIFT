@@ -1,7 +1,7 @@
 {
   "runtimeVersion": "0.9.8.3-structured-runtime",
   "gameVersion": "0.9.5-prebeta.1",
-  "buildId": "1205-sakura-rarity-134",
+  "buildId": "1205-swift-bloom-p1-135",
   "entrypoints": {
     "layout": "src/cherrift_layout.js",
     "warriorCherry": "src/cherrift_warrior_cherry.js",
@@ -70,7 +70,8 @@
     "cakeData": "src/cherrift_cake_data.js",
     "cakeCherry": "src/cherrift_cake_cherry.js",
     "cherryCrystal": "src/cherrift_cherry_crystal.js",
-    "desktopArsenal": "src/cherrift_desktop_arsenal.js"
+    "desktopArsenal": "src/cherrift_desktop_arsenal.js",
+    "performance": "src/cherrift_performance.js"
   },
   "stylesheets": {
     "shell": "assets/cherrift_shell.css",
