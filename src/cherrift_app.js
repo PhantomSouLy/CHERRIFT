@@ -1,3 +1,55 @@
+/* SWIFT_BLOOM_UI_LIFECYCLE_BEGIN */
+(() => {
+  "use strict";
+  if (window.CHERRIFT_UI_LIFECYCLE) return;
+  // Immutable groups preserve captured route functions, receiver, hook order
+  // and interception boundaries. Only post-hooks are eligible for grouping.
+  const groups = new WeakMap();
+  const jobs = new Map();
+  let frame = 0;
+  function after(owner, method, key, hook) {
+    const current = owner?.[method];
+    if (typeof current !== "function" || typeof hook !== "function") return false;
+    const prior = groups.get(current);
+    const compatible = prior?.owner === owner && prior.method === method;
+    const hooks = compatible ? prior.hooks.slice() : [];
+    if (hooks.some(entry => entry.key === key)) return false;
+    const base = compatible ? prior.base : current.bind(owner);
+    hooks.push({key, hook});
+    function dispatch(...args) {
+      const result = base(...args);
+      for (const entry of hooks) entry.hook(...args);
+      return result;
+    }
+    groups.set(dispatch, {owner, method, base, hooks});
+    owner[method] = dispatch;
+    return true;
+  }
+  function flush() {
+    frame = 0;
+    const batch = [...jobs.values()];
+    jobs.clear();
+    for (const job of batch) {
+      try { job(); } catch (error) { console.error("[CHERRIFT UI lifecycle]", error); }
+    }
+  }
+  function schedule(key, job) {
+    if (typeof job !== "function") return;
+    jobs.set(key, job);
+    if (!frame) frame = requestAnimationFrame(flush);
+  }
+  function cancel(key) {
+    jobs.delete(key);
+    if (frame && !jobs.size) { cancelAnimationFrame(frame); frame = 0; }
+  }
+  function shown(id) {
+    const panel = document.getElementById(id);
+    return !!panel && !panel.hidden && !panel.classList.contains("hidden");
+  }
+  window.CHERRIFT_UI_LIFECYCLE = Object.freeze({after, schedule, cancel, shown});
+})();
+/* SWIFT_BLOOM_UI_LIFECYCLE_END */
+
 /* GEAR_REWORK_SHARED_BEGIN */
 function createGearProgression() {
   const slots = Object.freeze(["Weapon","Helmet","Armor","Gloves","Boots","Ring","Necklace"]);
@@ -5009,12 +5061,7 @@ console.info(`[CHERRIFT] ${VERSION} loaded. Mode: ${enabled ? "ON" : "OFF"}`);
     return result;
   };
 
-  const oldOpen = UI.open.bind(UI);
-  UI.open = function openMobileV051(panel, ...args) {
-    const result = oldOpen(panel, ...args);
-    if (panel === "menu") refreshPhoneMenu(this.save);
-    return result;
-  };
+  // The base menu route already calls UI.refreshMenu, which owns refreshPhoneMenu.
 
   window.addEventListener("resize", () => {
     if (isPhoneMode()) refreshPhoneMenu(UI.save);
@@ -8748,28 +8795,19 @@ UI.renderGear = function renderGearV0560() {
   window.CHERRIFT_DESKTOP_GEAR?.sync?.();
 };
 
-const previousOpen = UI.open.bind(UI);
-UI.open = function openV0560(panel, ...args) {
-  const result = previousOpen(panel, ...args);
-  if (panel === "gear") {
-    setTimeout(renderGear, 0);
-  } else {
+const lifecycle = window.CHERRIFT_UI_LIFECYCLE;
+lifecycle.after(UI, "open", "gear-close", panel => {
+  if (panel !== "gear") {
+    lifecycle.cancel("gear-refresh");
     hideTooltip();
     closeModal();
   }
-  return result;
-};
-
-const previousRefreshMenu = UI.refreshMenu?.bind(UI);
-if (previousRefreshMenu) {
-  UI.refreshMenu = function refreshMenuV0560(...args) {
-    const result = previousRefreshMenu(...args);
-    if (!id("gear")?.classList.contains("hidden")) {
-      setTimeout(renderGear, 0);
-    }
-    return result;
-  };
-}
+});
+lifecycle.after(UI, "refreshMenu", "gear-refresh", () => {
+  if (lifecycle.shown("gear")) lifecycle.schedule("gear-refresh", () => {
+    if (lifecycle.shown("gear") && !document.body.classList.contains("is-playing")) renderGear();
+  });
+});
 
 window.addEventListener("resize", () => {
   hideTooltip();
@@ -10684,14 +10722,7 @@ function updateActiveNavigation(panel) {
 }
 
 function patchUiLifecycle() {
-  const previousOpen = UI.open?.bind(UI);
-  if (previousOpen) {
-    UI.open = function openV060(panel, ...args) {
-      const result = previousOpen(panel, ...args);
-      updateActiveNavigation(panel);
-      return result;
-    };
-  }
+  window.CHERRIFT_UI_LIFECYCLE.after(UI, "open", "v060-navigation-state", updateActiveNavigation);
 
   const previousShowGame = UI.showGame?.bind(UI);
   if (previousShowGame) {
@@ -10705,15 +10736,10 @@ function patchUiLifecycle() {
     };
   }
 
-  const previousRefresh = UI.refreshMenu?.bind(UI);
-  if (previousRefresh) {
-    UI.refreshMenu = function refreshMenuV060(...args) {
-      const result = previousRefresh(...args);
-      updateResourceDisplays();
-      decorateProfiles();
-      return result;
-    };
-  }
+  window.CHERRIFT_UI_LIFECYCLE.after(UI, "refreshMenu", "v060-resources", () => {
+    updateResourceDisplays();
+    decorateProfiles();
+  });
 
   const previousCarousel = UI.renderSkinCarousel?.bind(UI);
   if (previousCarousel) {
@@ -11675,15 +11701,10 @@ function clearCombatChrome() {
 }
 
 function patchPanelLifecycle() {
-  const previousOpen = UI.open?.bind(UI);
-  if (previousOpen) {
-    UI.open = function openV062(panel, ...args) {
-      const result = previousOpen(panel, ...args);
-      if (panel !== "game") clearCombatChrome();
-      document.body.classList.toggle("v062-menu-state", !document.body.classList.contains("is-playing"));
-      return result;
-    };
-  }
+  window.CHERRIFT_UI_LIFECYCLE.after(UI, "open", "v062-combat-chrome", panel => {
+    if (panel !== "game") clearCombatChrome();
+    document.body.classList.toggle("v062-menu-state", !document.body.classList.contains("is-playing"));
+  });
 
   const previousQuit = UI.quit?.bind(UI);
   if (previousQuit) {
@@ -12589,7 +12610,9 @@ function patchNavigation() {
 
     if (panel === "libraryV0551") {
       runtime.libraryChild = null;
-      window.setTimeout(() => CHERRIFT_V0551?.renderLibrary?.(runtime.libraryTab || "profile"), 0);
+      window.CHERRIFT_UI_LIFECYCLE.schedule("library-render", () => {
+        if (runtime.currentPanel === "libraryV0551" && window.CHERRIFT_UI_LIFECYCLE.shown("libraryV0551")) CHERRIFT_V0551?.renderLibrary?.(runtime.libraryTab || "profile");
+      });
     }
     if (panel === "mailV063") renderMail();
     if (panel === "supportV063") renderSupport();
@@ -13932,12 +13955,9 @@ function renderShop(save){
 }
 function patchNavigation(){
   if(UI.__v080Navigation)return;
-  const previousOpen=UI.open.bind(UI);
-  UI.open=function openV080(panel,...args){
-    const result=previousOpen(panel,...args);
+  window.CHERRIFT_UI_LIFECYCLE.after(UI, "open", "v080-economy", panel => {
     if(panel==="chests"){ensureHub();renderHub();}
-    return result;
-  };
+  });
   UI.__v080Navigation=true;
   document.addEventListener("click",event=>{
     const back=event.target.closest?.("[data-v080-back]");if(back){event.preventDefault();UI.open("menu");return;}
@@ -14049,19 +14069,19 @@ function syncShell() {
 
 function patchNavigation() {
   if (UI.__v081ArsenalLayout) return;
-  const previousOpen = UI.open.bind(UI);
-  UI.open = function openV081(panel, ...args) {
-    const result = previousOpen(panel, ...args);
+  const lifecycle = window.CHERRIFT_UI_LIFECYCLE;
+  lifecycle.after(UI, "open", "v081-arsenal-shell", panel => {
     if (panel === PANEL_ID) {
-      requestAnimationFrame(() => {
+      lifecycle.schedule("arsenal-shell", () => {
+        if (!isOpen() || document.body.classList.contains("is-playing")) return;
         openShell();
         window.CHERRIFT_V070?.render?.();
       });
     } else {
+      lifecycle.cancel("arsenal-shell");
       closeShell();
     }
-    return result;
-  };
+  });
   UI.__v081ArsenalLayout = true;
 }
 
@@ -14077,14 +14097,7 @@ function patchLifecycle() {
       return result;
     };
   }
-  const previousRefresh = UI.refreshMenu?.bind(UI);
-  if (previousRefresh) {
-    UI.refreshMenu = function refreshMenuV081(...args) {
-      const result = previousRefresh(...args);
-      patchVersion();
-      return result;
-    };
-  }
+  window.CHERRIFT_UI_LIFECYCLE.after(UI, "refreshMenu", "v081-version", () => patchVersion());
   const previousShowGame = UI.showGame?.bind(UI);
   if (previousShowGame) {
     UI.showGame = function showGameV081(...args) {
@@ -15008,7 +15021,8 @@ function setEconomyRoute(route){
   if(economyPanel)economyPanel.dataset.themeEconomyRoute=route;
   const tab=route==="gacha"?"gacha":route==="bag"?"bag":route==="shop"?"shop":"buffs";
   q(`[data-v080-tab="${tab}"]`)?.click();
-  requestAnimationFrame(()=>{
+  window.CHERRIFT_UI_LIFECYCLE.schedule("economy-heading", ()=>{
+    if(runtime.economyRoute!==route || !window.CHERRIFT_UI_LIFECYCLE.shown("chests"))return;
     const head=id("chests")&&q(".economy-head-v080",id("chests"));
     if(head){
       const title=q("h1",head),desc=q("p",head);
@@ -16184,23 +16198,12 @@ function patchUiLifecycle() {
       return result;
     };
   }
-  const previousRefresh = UI.refreshMenu?.bind(UI);
-  if (previousRefresh) {
-    UI.refreshMenu = function refreshMenuV083(...args) {
-      const result = previousRefresh(...args);
-      scheduleDecorate();
-      patchVersion();
-      return result;
-    };
-  }
-  const previousOpen = UI.open?.bind(UI);
-  if (previousOpen) {
-    UI.open = function openV083(...args) {
-      const result = previousOpen(...args);
-      scheduleDecorate();
-      return result;
-    };
-  }
+  const lifecycle = window.CHERRIFT_UI_LIFECYCLE;
+  lifecycle.after(UI, "refreshMenu", "v083-item-art-refresh", () => {
+    scheduleDecorate();
+    patchVersion();
+  });
+  lifecycle.after(UI, "open", "v083-item-art-open", () => scheduleDecorate());
   UI.__v083ItemArt = true;
 }
 
@@ -18346,9 +18349,10 @@ function finalRefresh(){
   if (!android || !id('skins')?.classList.contains('hidden')) stabilizeSkinSplash();
   if (!android || !id('gear')?.classList.contains('hidden')) window.CHERRIFT_V060?.ensureGearLayout?.();
 }
-let mobileFinalRefreshFrame=0;
 function refreshAfterNavigation(){
-  if (!mobileFinalRefreshFrame) mobileFinalRefreshFrame=requestAnimationFrame(()=>{mobileFinalRefreshFrame=0;finalRefresh();});
+  window.CHERRIFT_UI_LIFECYCLE.schedule("v090-final-refresh", () => {
+    if (!document.body.classList.contains("is-playing")) finalRefresh();
+  });
 }
 
 const previousInit=UI.init?.bind(UI);
@@ -18360,14 +18364,12 @@ if(previousInit&&!UI.__v090Init){
   };
   UI.__v090Init=true;
 }
-const previousRefresh=UI.refreshMenu?.bind(UI);
-if(previousRefresh&&!UI.__v090Refresh){
-  UI.refreshMenu=function refreshMenuV090(...args){const result=previousRefresh(...args);refreshAfterNavigation();return result;};
+if(!UI.__v090Refresh){
+  window.CHERRIFT_UI_LIFECYCLE.after(UI, "refreshMenu", "v090-final-refresh", refreshAfterNavigation);
   UI.__v090Refresh=true;
 }
-const previousOpen=UI.open?.bind(UI);
-if(previousOpen&&!UI.__v090Open){
-  UI.open=function openV090(...args){const result=previousOpen(...args);refreshAfterNavigation();return result;};
+if(!UI.__v090Open){
+  window.CHERRIFT_UI_LIFECYCLE.after(UI, "open", "v090-final-open", refreshAfterNavigation);
   UI.__v090Open=true;
 }
 const previousCarousel=UI.renderSkinCarousel?.bind(UI);
@@ -18409,11 +18411,7 @@ if(window.CherriftGame){
   };
 }
 
-let refreshQueued=false;
-const observer=new MutationObserver(()=>{
-  if(refreshQueued)return;refreshQueued=true;
-  requestAnimationFrame(()=>{refreshQueued=false;finalRefresh();});
-});
+const observer=new MutationObserver(refreshAfterNavigation);
 observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
 window.addEventListener("resize",finalRefresh);
 window.visualViewport?.addEventListener("resize",finalRefresh);
@@ -19484,14 +19482,11 @@ function patchUi() {
     UI.__v091Init = true;
   }
 
-  const previousOpen = UI.open?.bind(UI);
-  if (previousOpen && !UI.__v091Open) {
-    UI.open = function openV091(...args) {
-      const result = previousOpen(...args);
+  if (!UI.__v091Open) {
+    window.CHERRIFT_UI_LIFECYCLE.after(UI, "open", "v091-common-skin", panel => {
       patchVersion();
-      if (args[0] === "skins") decorateCommonSkin();
-      return result;
-    };
+      if (panel === "skins") decorateCommonSkin();
+    });
     UI.__v091Open = true;
   }
 
@@ -20455,15 +20450,13 @@ function patchUi() {
     return result;
   };
 
-  const previousOpen = UI.open?.bind(UI);
-  UI.open = function openV093(panel, ...args) {
-    const result = previousOpen(panel, ...args);
+  window.CHERRIFT_UI_LIFECYCLE.after(UI, "open", "v093-panel-render", panel => {
     if (panel === "menu") ensureEventPanel();
     if (panel === "skins") renderSkinSelector();
-    if (panel === "worlds") renderWorldSelect();
+    // The installed carousel route owns World/Chapter rendering.
+    if (panel === "worlds" && !UI.__cherriftCarouselWorldRoute) renderWorldSelect();
     if (panel === "eventV093") renderEvent();
-    return result;
-  };
+  });
 }
 
 function bindEvents() {
@@ -21558,23 +21551,22 @@ function patchHud() {
   }
 }
 
+function scheduleProgressionDecorations() {
+  const lifecycle = window.CHERRIFT_UI_LIFECYCLE;
+  lifecycle.schedule("progression-decoration", () => {
+    if (document.body.classList.contains("is-playing")) return;
+    if (lifecycle.shown("arsenalV070")) decorateArsenalCosts();
+    if (lifecycle.shown("worlds") || lifecycle.shown("worldSelectorV0942") || lifecycle.shown("chapterSelectorV0942")) decorateWorldStars();
+  });
+}
 function patchUiRefresh() {
-  const previousRefresh = UI.refreshMenu?.bind(UI);
-  if (previousRefresh && !UI.__v0931Refresh) {
-    UI.refreshMenu = function refreshV0931(...args) {
-      const result = previousRefresh(...args);
-      requestAnimationFrame(() => { decorateArsenalCosts(); decorateWorldStars(); });
-      return result;
-    };
+  const lifecycle = window.CHERRIFT_UI_LIFECYCLE;
+  if (!UI.__v0931Refresh) {
+    lifecycle.after(UI, "refreshMenu", "v0931-progression-refresh", scheduleProgressionDecorations);
     UI.__v0931Refresh = true;
   }
-  const previousOpen = UI.open?.bind(UI);
-  if (previousOpen && !UI.__v0931Open) {
-    UI.open = function openV0931(...args) {
-      const result = previousOpen(...args);
-      requestAnimationFrame(() => { decorateArsenalCosts(); decorateWorldStars(); });
-      return result;
-    };
+  if (!UI.__v0931Open) {
+    lifecycle.after(UI, "open", "v0931-progression-open", scheduleProgressionDecorations);
     UI.__v0931Open = true;
   }
 }
@@ -21618,15 +21610,9 @@ function bindCaptureActions() {
 
 function installObserver() {
   if (runtime.observer || !document.body) return;
-  let queued = false;
   runtime.observer = new MutationObserver(() => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      if (!id("arsenalV070")?.classList.contains("hidden")) decorateArsenalCosts();
-      if (!id("worlds")?.classList.contains("hidden") || !id("chapterSelectorV0942")?.classList.contains("hidden")) decorateWorldStars();
-    });
+    const lifecycle = window.CHERRIFT_UI_LIFECYCLE;
+    if (["arsenalV070","worlds","worldSelectorV0942","chapterSelectorV0942"].some(lifecycle.shown)) scheduleProgressionDecorations();
   });
   runtime.observer.observe(document.body, {childList:true, subtree:true});
 }

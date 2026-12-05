@@ -19,3 +19,29 @@ const observer=new window.MutationObserver(()=>called++);observer.observe(doc.bo
 test("bag rendering avoids hidden route and build is unified",()=>{assert.match(app,/if \(!visible\(id\('chests'\)\)\) return;\s*const signature = bagSignature/);const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");const m=JSON.parse(readFileSync(new URL("../src/cherrift_manifest.json",import.meta.url),"utf8"));assert.ok(html.indexOf("cherrift_performance.js")<html.indexOf("cherrift_app.js"));assert.deepEqual([...new Set([...html.matchAll(/(?:src|href)=["'](?:src|assets)\/[^"']+\?v=([^"']+)/gi)].map(x=>x[1]))],[m.buildId]);});
 
 test("profiler spans are wired into navigation, settings and synchronous saves",()=>{const runtime=readFileSync(new URL("../src/cherrift_runtime.js",import.meta.url),"utf8");const auth=readFileSync(new URL("../src/cherrift_auth.js",import.meta.url),"utf8");assert.ok(runtime.includes('perf.measure("navigation_"'));assert.ok(runtime.includes('perf.measure("refreshMenu"'));assert.ok(app.includes('perf.measure("settings_tab_"'));assert.ok(auth.includes('perf.measure("save_sync"'));});
+
+test("lifecycle groups preserve return values, receiver, capture and interception order",()=>{
+ const start=app.indexOf("/* SWIFT_BLOOM_UI_LIFECYCLE_BEGIN */"),end=app.indexOf("/* SWIFT_BLOOM_UI_LIFECYCLE_END */");
+ const window={},frames=new Map();let seq=0;const document={getElementById:()=>null};
+ vm.runInNewContext(app.slice(start,end),{window,document,console,requestAnimationFrame:cb=>{frames.set(++seq,cb);return seq;},cancelAnimationFrame:id=>frames.delete(id)});
+ const l=window.CHERRIFT_UI_LIFECYCLE,log=[],owner={value:7,open(route){log.push("base:"+route);return this.value;}};
+ l.after(owner,"open","a",route=>log.push("a:"+route));
+ const captured=owner.open;
+ l.after(owner,"open","b",route=>log.push("b:"+route));
+ assert.equal(owner.open("gear"),7);assert.deepEqual(log,["base:gear","a:gear","b:gear"]);
+ log.length=0;captured("old");assert.deepEqual(log,["base:old","a:old"]);
+ const before=owner.open.bind(owner);owner.open=route=>route==="alias"?before("mapped"):before(route);
+ l.after(owner,"open","c",route=>log.push("c:"+route));
+ log.length=0;owner.open("alias");assert.deepEqual(log,["base:mapped","a:mapped","b:mapped","c:alias"]);
+ assert.equal(l.after(owner,"open","c",()=>{}),false);
+ l.schedule("same",()=>log.push("old"));l.schedule("same",()=>log.push("new"));l.schedule("cancelled",()=>log.push("bad"));l.cancel("cancelled");
+ assert.equal(frames.size,1);log.length=0;for(const cb of frames.values())cb();assert.deepEqual(log,["new"]);
+});
+test("canonical world route skips retired renderer and stale jobs are guarded",()=>{
+ assert.ok(app.includes('panel === "worlds" && !UI.__cherriftCarouselWorldRoute'));
+ assert.ok(app.includes('lifecycle.cancel("gear-refresh")'));
+ assert.ok(app.includes('lifecycle.cancel("arsenal-shell")'));
+ assert.ok(app.includes('runtime.economyRoute!==route'));
+ assert.ok(!app.includes("function openMobileV051("));
+ assert.ok(!app.includes("setTimeout(renderGear, 0)"));
+});
