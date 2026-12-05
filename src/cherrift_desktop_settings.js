@@ -30,7 +30,7 @@
     if (a) { animations.add(a); a.finished?.catch(() => {}).finally(() => animations.delete(a)); }
   }
   function restore() {
-    clearTimeout(state.exit); state.exit = 0;
+    state.exit = 0;
     animations.forEach(a => a.cancel()); animations.clear();
     state.changing = true;
     if (state.move) { const { node, marker } = state.move; if (marker.isConnected && node.isConnected) marker.replaceWith(node); else marker.remove(); state.move = null; }
@@ -131,8 +131,8 @@
     if (state.exit || !state.active) return;
     const root = q('#settings'), paused = document.body.classList.contains('settings-from-pause') && window.UI?.game?.mode === 'paused';
     if (resume) { if (paused) q('#settingsResumeAction', root)?.click(); sync(); return; }
-    animate(q('.settings-content-v060', root), [{ opacity: 1 }, { opacity: 0, transform: 'translate3d(18px,0,0)' }], 150);
-    state.exit = setTimeout(() => { state.exit = 0; if (!desktop() || !visible(root)) return; q('#settingsBackAction', root)?.click(); sync(); window.CHERRIFT_DESKTOP_MENU?.sync?.(); }, reduced() ? 0 : 150);
+    if (!desktop() || !visible(root)) return;
+    state.exit=1;try { q('#settingsBackAction', root)?.click(); sync(); window.CHERRIFT_DESKTOP_MENU?.sync?.(); } finally { state.exit=0; }
   }
   function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;
     // Android has its own presentation; no PC-only DOM observer on phones.

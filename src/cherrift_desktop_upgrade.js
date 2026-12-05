@@ -14,7 +14,7 @@
   const text=(node,value)=>{if(node&&node.textContent!==String(value))node.textContent=value;};
   function make(tag,cls,parent){const n=document.createElement(tag);n.className=cls;n.dataset.ccOwned='';n.dataset.i18nIgnore='true';parent.append(n);return n;}
   function animate(n,frames,duration=280){if(!n||reduced())return;const a=n.animate?.(frames,{duration,easing:'cubic-bezier(.2,.75,.25,1)'});if(a){animations.add(a);a.finished?.catch(()=>{}).finally(()=>animations.delete(a));}}
-  function restore(){treeObserver?.disconnect();treeObserver=null;clearTimeout(state.exit);state.exit=0;animations.forEach(a=>a.cancel());animations.clear();qa('[data-cc-owned]').forEach(n=>n.remove());document.body.classList.remove('celestial-upgrade');state.active=false;state.signature='';state.graph='';state.detail='';}
+  function restore(){treeObserver?.disconnect();treeObserver=null;state.exit=0;animations.forEach(a=>a.cancel());animations.clear();qa('[data-cc-owned]').forEach(n=>n.remove());document.body.classList.remove('celestial-upgrade');state.active=false;state.signature='';state.graph='';state.detail='';}
   function snapshot(root){
     const tabs=qa('#skillBranchTabsV096 [data-v096-skill-branch]',root);if(!tabs.length)return false;
     const selected=q('#skillBranchTabsV096 .active',root)?.dataset.v096SkillBranch||tabs[0].dataset.v096SkillBranch;
@@ -149,7 +149,7 @@
     catch{window.UI?.toast?.(copy('A fejlesztés nem sikerült. Próbáld újra.','Upgrade failed. Please retry.'));}
     finally{state.pending=false;state.signature='';schedule();}
   }
-  function back(){if(state.exit||state.pending)return;const root=q('#playerUpgrade');animate(root,[{opacity:1},{opacity:0,transform:'translate3d(-20px,0,0)'}],160);state.exit=setTimeout(()=>{state.exit=0;if(desktop()&&visible(root))window.UI?.open?.('menu');sync();window.CHERRIFT_DESKTOP_MENU?.sync?.();},reduced()?0:160);}
+  function back(){if(state.exit||state.pending||!desktop()||!visible(q('#playerUpgrade')))return;state.exit=1;try{window.UI?.open?.('menu');sync();window.CHERRIFT_DESKTOP_MENU?.sync?.();}finally{state.exit=0;}}
   function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;
     // Android has its own presentation; no PC-only DOM observer on phones.
     if (document.documentElement.classList.contains('android-lobby-device')) return;

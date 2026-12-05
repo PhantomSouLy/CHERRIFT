@@ -27,7 +27,7 @@
     const n = document.createElement(tag); n.className = cls; n.dataset.wgOwned = ''; n.dataset.i18nIgnore = 'true'; parent.append(n); return n;
   }
   function restore() {
-    clearTimeout(state.exit); clearTimeout(state.launch);
+    clearTimeout(state.launch);
     if (state.parallax) cancelAnimationFrame(state.parallax); state.parallax = 0; state.exit = 0; state.launch = 0;
     animations.forEach(a => a.cancel()); animations.clear();
     qa('[data-wg-owned]').forEach(n => n.remove());
@@ -160,13 +160,12 @@
   function back() {
     if (!state.root || state.exit || state.launch) return;
     const root = state.root, mode = state.mode, parent = state.parent;
-    animate(q('.wg-gallery', root), [{ opacity: 1, transform: 'translate3d(0,0,0)' }, { opacity: 0, transform: 'translate3d(22px,0,0)' }], 150);
-    state.exit = setTimeout(() => {
-      state.exit = 0; if (!desktop() || !visible(root)) return;
+    if (!desktop() || !visible(root)) return;
+    state.exit=1;try {
       q(source[mode].back, root)?.click();
       if (mode === 'chapter') nativeDots(q(source.world.root), 'world').find(n => Number(n.dataset.worldIndex) === parent)?.click();
-      sync(); window.CHERRIFT_DESKTOP_MENU?.sync?.();
-    }, reduced() ? 0 : 150);
+    } finally { state.exit=0; }
+    sync(); window.CHERRIFT_DESKTOP_MENU?.sync?.();
   }
   function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;
     // Android has its own presentation; no PC-only DOM observer on phones.

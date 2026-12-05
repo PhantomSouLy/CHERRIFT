@@ -1859,7 +1859,7 @@ window.UI = {
       if(panel==="menu") this.refreshMenu();
       if(panel==="skins") this.renderSkinCarousel();
       if(panel==="gear") this.renderGear();
-      if(panel==="worlds") this.renderWorldPanel();
+      if(panel==="worlds" && !this.__cherriftCarouselWorldRoute) this.renderWorldPanel();
     };
 
     UI.showGame = function(){
@@ -13821,10 +13821,19 @@ function ensureNavigation(){
     const btn=document.createElement("button");btn.type="button";btn.className="menu-btn";btn.dataset.v080OpenBag="true";btn.innerHTML=`<span>🎒</span><i>${t("bag")}</i><em>FOOD & MATERIALS</em><b>›</b>`;chestButton?.insertAdjacentElement("afterend",btn);
   }
 }
+function selectHubTab(tab, render=true){
+  if(!["gacha","bag","buffs","shop"].includes(tab))return false;
+  view.tab=tab;view.reward=null;
+  const panel=id("chests");if(panel&&panel.dataset.themeEconomyRoute!==tab)panel.dataset.themeEconomyRoute=tab;
+  if(render)renderHub();
+  return true;
+}
 function renderHub(){
   ensureHub();ensureNavigation();if(!UI.save)return;const save=normalize(UI.save);
-  if(id("v080Coins"))id("v080Coins").textContent=Math.floor(save.coins||0);if(id("v080Gems"))id("v080Gems").textContent=save.blossomGems;if(id("v080Essence"))id("v080Essence").textContent=save.sakuraEssence;
-  qa("[data-v080-tab]").forEach(btn=>btn.classList.toggle("active",btn.dataset.v080Tab===view.tab));
+  for(const [key,value] of [["v080Coins",Math.floor(save.coins||0)],["v080Gems",save.blossomGems],["v080Essence",save.sakuraEssence]]){
+    const node=id(key),text=String(value??"");if(node&&node.textContent!==text)node.textContent=text;
+  }
+  qa("[data-v080-tab]").forEach(btn=>{const active=btn.dataset.v080Tab===view.tab;if(btn.classList.contains("active")!==active)btn.classList.toggle("active",active);});
   const body=id("economyBodyV080");if(!body)return;
   // Once the canonical Inventory renderer is available, use it synchronously.
   // This prevents the retired BAG markup from being painted for one frame
@@ -13964,7 +13973,7 @@ function patchNavigation(){
   UI.__v080Navigation=true;
   document.addEventListener("click",event=>{
     const back=event.target.closest?.("[data-v080-back]");if(back){event.preventDefault();UI.open("menu");return;}
-    const tab=event.target.closest?.("[data-v080-tab]");if(tab){event.preventDefault();view.tab=tab.dataset.v080Tab;view.reward=null;renderHub();return;}
+    const tab=event.target.closest?.("[data-v080-tab]");if(tab){event.preventDefault();selectHubTab(tab.dataset.v080Tab);return;}
     const shopCategory=event.target.closest?.("[data-v080-shop-category]");if(shopCategory){event.preventDefault();view.shopCategory=shopCategory.dataset.v080ShopCategory;renderHub();return;}
     const shopInfo=event.target.closest?.("[data-v098-shop-info]");if(shopInfo){event.preventDefault();openShopInfo(shopInfo.dataset.v098ShopInfo,shopInfo.dataset.v098ShopKey);return;}
     const open=event.target.closest?.("[data-v080-open-chest]");if(open){event.preventDefault();openChest(open.dataset.v080OpenChest);return;}
@@ -14008,7 +14017,7 @@ function setServerEntitlements(entitlements={}){
 
 ensureCss();patchStorage();patchNavigation();patchGameplayBuffs();patchCoinSelling();patchUi();updateVersion();
 window.addEventListener("cherrift:languagechange",()=>{const panel=id("chests");if(panel){panel.dataset.v080Ready="";ensureHub();}ensureNavigation();renderHub();ensureCurrencyDisplays();updateVersion();});
-window.CHERRIFT_V080={version:VERSION,displayVersion:DISPLAY_VERSION,normalize,aggregateBuffs,openChest,activateFood,buyShopItem,grantStageChests,render:renderHub,setServerEntitlements,foodCatalog:FOOD_CATALOG,chestDefs:CHEST_DEFS};
+window.CHERRIFT_V080={version:VERSION,displayVersion:DISPLAY_VERSION,normalize,aggregateBuffs,openChest,activateFood,buyShopItem,grantStageChests,render:renderHub,selectTab:selectHubTab,setServerEntitlements,foodCatalog:FOOD_CATALOG,chestDefs:CHEST_DEFS};
 console.info("[CHERRIFT] v0.8.0 Gacha, Economy, Inventory & Account Buffs loaded.");
 })();
 /* ===== END src/cherrift_v080.js ===== */
@@ -15021,9 +15030,10 @@ function prepareCollection(){
 function setEconomyRoute(route){
   runtime.economyRoute=route;
   const economyPanel=id("chests");
-  if(economyPanel)economyPanel.dataset.themeEconomyRoute=route;
-  const tab=route==="gacha"?"gacha":route==="bag"?"bag":route==="shop"?"shop":"buffs";
-  q(`[data-v080-tab="${tab}"]`)?.click();
+  if(economyPanel&&economyPanel.dataset.themeEconomyRoute!==route)economyPanel.dataset.themeEconomyRoute=route;
+  window.CHERRIFT_V080.selectTab(route,false);
+}
+function refreshEconomyHeading(route){
   window.CHERRIFT_UI_LIFECYCLE.schedule("economy-heading", ()=>{
     if(runtime.economyRoute!==route || !window.CHERRIFT_UI_LIFECYCLE.shown("chests"))return;
     const head=id("chests")&&q(".economy-head-v080",id("chests"));
@@ -15074,8 +15084,10 @@ function patchNavigation(){
     closeMobileDrawer();
     let result;
     if(panel==="chests"||panel==="gachaV082"||panel==="bagV082"||panel==="shopV082"||panel==="buffsV082"){
+      const economyRoute=panel==="bagV082"?"bag":panel==="shopV082"?"shop":panel==="buffsV082"?"buffs":"gacha";
+      setEconomyRoute(economyRoute);
       result=previousOpen("chests",...args);
-      setEconomyRoute(panel==="bagV082"?"bag":panel==="shopV082"?"shop":panel==="buffsV082"?"buffs":"gacha");
+      refreshEconomyHeading(economyRoute);
     }else if(panel==="collectionV082"){
       result=previousOpen("libraryV0551",...args);
       prepareCollection();
@@ -15083,8 +15095,9 @@ function patchNavigation(){
       previousOpen("menu");showCustom(panel);result=undefined;
     }else{
       result=previousOpen(panel,...args);
-      if(panel==="playerUpgrade")requestAnimationFrame(renderSkillTree);
-      if(panel==="arsenalV070")requestAnimationFrame(()=>{compactArsenal();observeArsenal();});
+      const lifecycle=window.CHERRIFT_UI_LIFECYCLE;
+      if(panel==="playerUpgrade")lifecycle.schedule("route-player-upgrade",()=>{if(lifecycle.shown("playerUpgrade")&&!document.body.classList.contains("is-playing"))renderSkillTree();});
+      if(panel==="arsenalV070")lifecycle.schedule("route-arsenal",()=>{if(lifecycle.shown("arsenalV070")&&!document.body.classList.contains("is-playing")){compactArsenal();observeArsenal();}});
       if(panel==="gear")scheduleGearDecoration();
     }
     markSeen(panel);updateActiveRoute(panel);return result;
@@ -20428,7 +20441,6 @@ function patchUi() {
     state.world = selectedStage?.world || state.world || 1;
     state.chapterId = selectedStage?.id || null;
     this.open("worlds");
-    renderWorldSelect();
   };
   UI.moveWorldCarousel = function moveWorldV093(step) {
     state.world = clamp(state.world + Number(step || 0), 1, 7);
@@ -20456,9 +20468,8 @@ function patchUi() {
 
   window.CHERRIFT_UI_LIFECYCLE.after(UI, "open", "v093-panel-render", panel => {
     if (panel === "menu") ensureEventPanel();
-    if (panel === "skins") renderSkinSelector();
-    // The installed carousel route owns World/Chapter rendering.
-    if (panel === "worlds" && !UI.__cherriftCarouselWorldRoute) renderWorldSelect();
+    // The base route already invokes the current Skin/World renderer.
+    // The installed carousel route owns canonical World/Chapter rendering.
     if (panel === "eventV093") renderEvent();
   });
 }

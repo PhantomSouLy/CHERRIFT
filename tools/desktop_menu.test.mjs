@@ -35,7 +35,7 @@ test('desktop navigation uses original routes and reads actual data without muta
     assert.equal(f.root().querySelector('[data-crystal-value=version]').textContent,'real-version');
     assert.equal(f.root().querySelector('[data-crystal-value=updateCopy]').textContent,'Real patch copy');
     for(const route of ['worlds','skins','gear','gachaV082','settings','shopV082','dailyQuests','achievements','profileV082']){
-      f.root().querySelector(`[data-crystal-route="${route}"]`).click();await pause();assert.equal(f.calls.at(-1),route);
+      f.root().querySelector(`[data-crystal-route="${route}"]`).click();assert.equal(f.calls.at(-1),route);
     }
     f.root().querySelector('[data-crystal-route=eventHubPrebeta]').click();await pause();assert.equal(f.calls.at(-1),'event');
     f.root().querySelector('[data-crystal-tool=mail]').click();assert.equal(f.calls.at(-1),'mail');
@@ -43,11 +43,11 @@ test('desktop navigation uses original routes and reads actual data without muta
     assert.equal(JSON.stringify(f.w.UI.save),before);
   }finally{f.close();}
 });
-test('resize cancels an in-flight desktop click and removes all desktop presentation',async()=>{
+test('desktop click routes synchronously; resize removes presentation without replay',async()=>{
   const f=fixture();try{
     f.root().querySelector('.crystal-play').click();
     f.w.innerWidth=390;f.w.dispatchEvent(new f.w.Event('resize'));await pause();
-    assert.equal(f.root(),null);assert.equal(f.w.document.body.className,'');assert.equal(f.calls.length,0);
+    assert.equal(f.root(),null);assert.equal(f.w.document.body.className,'');assert.deepEqual(f.calls,['worlds']);
     f.w.innerWidth=1920;f.w.dispatchEvent(new f.w.Event('resize'));
     assert.equal(f.w.document.querySelectorAll('#crystalDesktopMenu').length,1);
   }finally{f.close();}

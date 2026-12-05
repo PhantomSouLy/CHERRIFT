@@ -32,7 +32,7 @@
     if (a) { animations.add(a); a.finished?.catch(() => {}).finally(() => animations.delete(a)); }
   }
   function restore() {
-    clearTimeout(state.exit); state.exit = 0; animations.forEach(a => a.cancel()); animations.clear();
+    state.exit = 0; animations.forEach(a => a.cancel()); animations.clear();
     qa('[data-cm-owned]').forEach(n => n.remove());
     for (const [n, values] of state.attrs) for (const [key, value] of values) { if (value === null) n.removeAttribute(key); else n.setAttribute(key, value); }
     state.attrs.clear(); state.active = false; state.filter = 'all'; state.selected = ''; state.list = null; state.detail = null; state.scroll = 0;
@@ -111,8 +111,8 @@
   function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (!state.queued) { state.queued = true; queueMicrotask(() => { state.queued = false; sync(); }); } }
   function back() {
     if (state.exit) return;
-    animate(q('#mailBugfixBody'), true);
-    state.exit = setTimeout(() => { state.exit = 0; if (!desktop() || !state.active) return; q('#mailDetailModalV096 [data-mail-detail-close]')?.click(); window.UI?.open?.('menu'); sync(); window.CHERRIFT_DESKTOP_MENU?.sync?.(); }, reduced() ? 0 : 140);
+    if (!desktop() || !state.active) return;
+    state.exit=1;try { q('#mailDetailModalV096 [data-mail-detail-close]')?.click(); window.UI?.open?.('menu'); sync(); window.CHERRIFT_DESKTOP_MENU?.sync?.(); } finally { state.exit=0; }
   }
   document.addEventListener('click', event => {
     if (!state.active || !desktop()) return;

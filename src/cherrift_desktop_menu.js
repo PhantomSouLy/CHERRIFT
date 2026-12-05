@@ -88,16 +88,15 @@
       dialog.showModal(); return;
     }
     if (button.dataset.crystalTool) { window.CHERRIFT_V082?.openMenuTool?.(button.dataset.crystalTool); return; }
-    const route=button.dataset.crystalRoute; if (!route || pending) return;
-    lastFocus=button; root.dataset.leaving='true';button.classList.add('is-selected');
-    pending=setTimeout(()=>{
-      pending=0;
-      if (!desktop()) return;
+    const route=button.dataset.crystalRoute; if (!route || pending || !desktop() || root.hidden || root.inert) return;
+    lastFocus=button; pending=1;
+    // Route immediately; destination entrance effects own animation, not navigation.
+    try {
       if (route==='worlds' && UI.openWorldSelect) UI.openWorldSelect();
       else if (route==='eventHubPrebeta') window.CHERRIFT_PREBETA_EVENT?.open?.();
       else UI.open(route);
       sync();
-    },reduced()?0:130);
+    } finally { pending=0; }
   }
   function refreshArt() {
     const quality = root.dataset.quality;
@@ -166,7 +165,7 @@
     const active=desktop();if(document.body.classList.contains('crystal-desktop')!==active)document.body.classList.toggle('crystal-desktop',active);
     if (!active) {
       document.body.classList.remove('crystal-lobby');
-      clearTimeout(pending);pending=0;lastFocus=null;
+      pending=0;lastFocus=null;
       if(parallaxFrame)cancelAnimationFrame(parallaxFrame);parallaxFrame=0;
       root?.remove();root=null;lastRoute='';sourceObserver?.disconnect();sourceObserver=null;
       return;

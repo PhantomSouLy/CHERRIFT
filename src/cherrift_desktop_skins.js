@@ -51,7 +51,7 @@
   function animate(node,frames,options){if(!node || reduced())return;const animation=node.animate?.(frames,options);if(animation){state.animations.add(animation);animation.finished?.catch(()=>{}).finally(()=>state.animations.delete(animation));}return animation;}
   function visible(node){if(!node || node.hidden || node.classList.contains('hidden'))return false;const style=getComputedStyle(node);return style.display!=='none' && style.visibility!=='hidden';}
   function restore(){
-    clearTimeout(state.exit);state.exit=0;
+    state.exit=0;
     state.animations.forEach(a=>a.cancel());state.animations.clear();
     document.body.classList.remove('sakura-skins');
     const root=$('skins');
@@ -197,8 +197,8 @@
     state.selected=skin.id;state.view=currentView;state.visible=true;
   }
   function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;if(state.queued)return;state.queued=true;queueMicrotask(()=>{state.queued=false;sync();});}
-  function back(){if(state.exit)return;const root=$('skins');if(!root)return;root.dataset.spExiting='';const a=animate(root,[{opacity:1,transform:'translate3d(0,0,0)'},{opacity:0,transform:'translate3d(-24px,0,0)'}],{duration:160,easing:'ease-in'});
-    state.exit=setTimeout(()=>{state.exit=0;a?.cancel();if(!desktop())return;window.UI?.open?.('menu');sync();},reduced()?0:160);
+  function back(){if(state.exit||!desktop()||!visible($('skins')))return;state.exit=1;
+    try{window.UI?.open?.('menu');sync();}finally{state.exit=0;}
   }
   function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;
     // Android has its own presentation; no PC-only DOM observer on phones.

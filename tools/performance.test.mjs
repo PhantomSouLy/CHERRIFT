@@ -38,7 +38,7 @@ test("lifecycle groups preserve return values, receiver, capture and interceptio
  assert.equal(frames.size,1);log.length=0;for(const cb of frames.values())cb();assert.deepEqual(log,["new"]);
 });
 test("canonical world route skips retired renderer and stale jobs are guarded",()=>{
- assert.ok(app.includes('panel === "worlds" && !UI.__cherriftCarouselWorldRoute'));
+ assert.ok(app.includes('panel==="worlds" && !this.__cherriftCarouselWorldRoute'));
  assert.ok(app.includes('lifecycle.cancel("gear-refresh")'));
  assert.ok(app.includes('lifecycle.cancel("arsenal-shell")'));
  assert.ok(app.includes('runtime.economyRoute!==route'));
@@ -47,3 +47,5 @@ test("canonical world route skips retired renderer and stale jobs are guarded",(
 });
 
 test("lifecycle cancellation also wins during the same frame flush",()=>{const window={},frames=new Map();let seq=0;const start=app.indexOf("/* SWIFT_BLOOM_UI_LIFECYCLE_BEGIN */"),end=app.indexOf("/* SWIFT_BLOOM_UI_LIFECYCLE_END */");vm.runInNewContext(app.slice(start,end),{window,document:{getElementById:()=>null},console,requestAnimationFrame:cb=>{frames.set(++seq,cb);return seq;},cancelAnimationFrame:id=>frames.delete(id)});const l=window.CHERRIFT_UI_LIFECYCLE,log=[];l.schedule("first",()=>{log.push("first");l.cancel("second");l.schedule("third",()=>log.push("new"));});l.schedule("second",()=>log.push("bad"));l.schedule("third",()=>log.push("old"));const run=()=>{const [id,cb]=frames.entries().next().value;frames.delete(id);cb();};run();assert.deepEqual(log,["first"]);assert.equal(frames.size,1);run();assert.deepEqual(log,["first","new"]);assert.equal(frames.size,0);});
+
+test("economy selection is direct, validated and occurs before the canonical render",()=>{const from=app.indexOf("function selectHubTab("),to=app.indexOf("function renderHub()",from);assert.ok(from>=0&&to>from);const panel={dataset:{}},view={tab:"gacha",reward:"old"};let renders=0;const api=vm.runInNewContext(app.slice(from,to)+"\nselectHubTab",{view,id:()=>panel,renderHub:()=>renders++});assert.equal(api("bag",false),true);assert.equal(view.tab,"bag");assert.equal(view.reward,null);assert.equal(panel.dataset.themeEconomyRoute,"bag");assert.equal(renders,0);assert.equal(api("shop"),true);assert.equal(renders,1);assert.equal(api("invalid"),false);assert.equal(view.tab,"shop");assert.match(app,/setEconomyRoute\(economyRoute\);\s*result=previousOpen\("chests"/);assert.ok(!app.includes('q(`[data-v080-tab="${tab}"]`)?.click()'));});

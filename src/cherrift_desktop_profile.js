@@ -26,7 +26,7 @@
     if (a) { animations.add(a); a.finished?.catch(() => {}).finally(() => animations.delete(a)); }
   }
   function restore() {
-    clearTimeout(state.exit); state.exit = 0; animations.forEach(a => a.cancel()); animations.clear();
+    state.exit = 0; animations.forEach(a => a.cancel()); animations.clear();
     qa('[data-cp-owned]').forEach(n => n.remove());
     for (const [n, values] of state.attrs) for (const [key, value] of values) { if (value === null) n.removeAttribute(key); else n.setAttribute(key, value); }
     state.attrs.clear(); state.active = false; state.modal = null; state.painted = null; state.banner = null;
@@ -135,8 +135,8 @@
   function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (state.queued) return; state.queued = true; queueMicrotask(() => { state.queued = false; if(!window.document?.body)return; sync(); }); }
   function back() {
     if (state.exit || !state.active || modalNodes().length) return;
-    const root = q('#profileBugfixV0941'); animate(q('.profile-stats-bf', root), [{ opacity: 1 }, { opacity: 0, transform: 'translate3d(16px,0,0)' }], 150);
-    state.exit = setTimeout(() => { state.exit = 0; if (!desktop() || !visible(root)) return; window.UI?.open?.('menu'); sync(); window.CHERRIFT_DESKTOP_MENU?.sync?.(); }, reduced() ? 0 : 150);
+    const root = q('#profileBugfixV0941'); if (!desktop() || !visible(root)) return;
+    state.exit=1;try { window.UI?.open?.('menu'); sync(); window.CHERRIFT_DESKTOP_MENU?.sync?.(); } finally { state.exit=0; }
   }
   function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;
     // Android has its own presentation; no PC-only DOM observer on phones.

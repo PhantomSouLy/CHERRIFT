@@ -13,7 +13,7 @@
   function make(tag,cls,parent){const n=document.createElement(tag);n.className=cls;n.dataset.bsOwned='';n.dataset.i18nIgnore='true';parent.append(n);return n;}
   function remember(n,attribute,value){if(!modified.has(n))modified.set(n,new Map());const values=modified.get(n);if(!values.has(attribute))values.set(attribute,n.getAttribute(attribute));if(n.getAttribute(attribute)!==String(value))n.setAttribute(attribute,value);}
   function animate(n,frames,duration=320){if(!n||reduced())return;const a=n.animate?.(frames,{duration,easing:'cubic-bezier(.2,.75,.25,1)'});if(a){animations.add(a);a.finished?.catch(()=>{}).finally(()=>animations.delete(a));}}
-  function restore(){clearTimeout(exit);exit=0;animations.forEach(a=>a.cancel());animations.clear();qa('[data-bs-owned]').forEach(n=>n.remove());for(const[n,attrs]of modified){if(n.isConnected)for(const[k,v]of attrs){if(v===null)n.removeAttribute(k);else n.setAttribute(k,v);}}modified.clear();document.body.classList.remove('blossom-gacha');active=false;current='';modalState='';modalNode=null;focusTier='';}
+  function restore(){exit=0;animations.forEach(a=>a.cancel());animations.clear();qa('[data-bs-owned]').forEach(n=>n.remove());for(const[n,attrs]of modified){if(n.isConnected)for(const[k,v]of attrs){if(v===null)n.removeAttribute(k);else n.setAttribute(k,v);}}modified.clear();document.body.classList.remove('blossom-gacha');active=false;current='';modalState='';modalNode=null;focusTier='';}
   function chrome(root){
     let bar=q('.bs-chrome',root);
     if(!bar){bar=make('header','bs-chrome',root);const logo=make('img','bs-logo',bar);logo.src='assets/ui/cherrift_logo.png';logo.alt='CHERRIFT';const title=make('div','bs-heading',bar);title.innerHTML='<small>BLOSSOM SUMMONING</small><h1>GACHA</h1>';const back=make('button','bs-back',bar);back.type='button';back.dataset.bsBack='';}
@@ -73,7 +73,7 @@
   }
   function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;if(queued)return;queued=true;queueMicrotask(()=>{queued=false;sync();});}
   function back(){if(exit)return;const root=q('#gachaChestOnlyV12');if(visible(q('#gcoModal',root))){q('[data-gco-back]',root)?.click();return;}
-    animate(root,[{opacity:1},{opacity:0,transform:'translate3d(-20px,0,0)'}],160);exit=setTimeout(()=>{exit=0;if(desktop()&&visible(root))q('[data-gco-back]',root)?.click();sync();window.CHERRIFT_DESKTOP_MENU?.sync?.();},reduced()?0:160);
+    if(!desktop()||!visible(root))return;exit=1;try{q('[data-gco-back]',root)?.click();}finally{exit=0;}sync();window.CHERRIFT_DESKTOP_MENU?.sync?.();
   }
   function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;
     // Android has its own presentation; no PC-only DOM observer on phones.
