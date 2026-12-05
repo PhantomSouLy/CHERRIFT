@@ -45,3 +45,5 @@ test("canonical world route skips retired renderer and stale jobs are guarded",(
  assert.ok(!app.includes("function openMobileV051("));
  assert.ok(!app.includes("setTimeout(renderGear, 0)"));
 });
+
+test("lifecycle cancellation also wins during the same frame flush",()=>{const window={},frames=new Map();let seq=0;const start=app.indexOf("/* SWIFT_BLOOM_UI_LIFECYCLE_BEGIN */"),end=app.indexOf("/* SWIFT_BLOOM_UI_LIFECYCLE_END */");vm.runInNewContext(app.slice(start,end),{window,document:{getElementById:()=>null},console,requestAnimationFrame:cb=>{frames.set(++seq,cb);return seq;},cancelAnimationFrame:id=>frames.delete(id)});const l=window.CHERRIFT_UI_LIFECYCLE,log=[];l.schedule("first",()=>{log.push("first");l.cancel("second");l.schedule("third",()=>log.push("new"));});l.schedule("second",()=>log.push("bad"));l.schedule("third",()=>log.push("old"));const run=()=>{const [id,cb]=frames.entries().next().value;frames.delete(id);cb();};run();assert.deepEqual(log,["first"]);assert.equal(frames.size,1);run();assert.deepEqual(log,["first","new"]);assert.equal(frames.size,0);});

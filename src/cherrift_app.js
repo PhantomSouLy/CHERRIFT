@@ -27,11 +27,14 @@
   }
   function flush() {
     frame = 0;
-    const batch = [...jobs.values()];
-    jobs.clear();
-    for (const job of batch) {
+    const batch = [...jobs.entries()];
+    for (const [key, job] of batch) {
+      if (jobs.get(key) !== job) continue;
+      jobs.delete(key);
       try { job(); } catch (error) { console.error("[CHERRIFT UI lifecycle]", error); }
     }
+    if (!jobs.size && frame) { cancelAnimationFrame(frame); frame = 0; }
+    else if (jobs.size && !frame) frame = requestAnimationFrame(flush);
   }
   function schedule(key, job) {
     if (typeof job !== "function") return;
@@ -15058,6 +15061,12 @@ function updateActiveRoute(route){
   document.body.classList.toggle("v082-home",route==="menu");
   updateResourceBar();updateNotices();
 }
+function scheduleGearDecoration(){
+  const lifecycle=window.CHERRIFT_UI_LIFECYCLE;
+  lifecycle.schedule("v082-gear-decoration",()=>{
+    if(lifecycle.shown("gear")&&!document.body.classList.contains("is-playing")){installGearTools();decorateGearSelection();}
+  });
+}
 function patchNavigation(){
   if(UI.__v082Navigation)return;
   const previousOpen=UI.open.bind(UI);
@@ -15076,7 +15085,7 @@ function patchNavigation(){
       result=previousOpen(panel,...args);
       if(panel==="playerUpgrade")requestAnimationFrame(renderSkillTree);
       if(panel==="arsenalV070")requestAnimationFrame(()=>{compactArsenal();observeArsenal();});
-      if(panel==="gear")requestAnimationFrame(()=>{installGearTools();decorateGearSelection();});
+      if(panel==="gear")scheduleGearDecoration();
     }
     markSeen(panel);updateActiveRoute(panel);return result;
   };
@@ -15264,12 +15273,7 @@ function patchUi(){
     queueShellRefresh();
     return result;
   };
-  const renderGear=UI.renderGear?.bind(UI);
-  if(renderGear)UI.renderGear=function renderGearV082(...args){
-    const result=renderGear(...args);
-    requestAnimationFrame(()=>{installGearTools();decorateGearSelection();});
-    return result;
-  };
+  window.CHERRIFT_UI_LIFECYCLE.after(UI,"renderGear","v082-gear-decoration",scheduleGearDecoration);
   const showGame=UI.showGame?.bind(UI);
   if(showGame)UI.showGame=function showGameV082(...args){
     closeMobileDrawer();id("resourceBarV082")?.classList.add("hidden");
@@ -22224,7 +22228,12 @@ function patchUiLifecycle() {
   }
   const previousRenderGear=UI.renderGear?.bind(UI);
   if(previousRenderGear&&!UI.__v0932RenderGear){
-    UI.renderGear=function renderGearV0932(...args){const result=previousRenderGear(...args);requestAnimationFrame(decorateGearUi);return result;};
+    window.CHERRIFT_UI_LIFECYCLE.after(UI,"renderGear","v0932-gear-decoration",()=>{
+      const lifecycle=window.CHERRIFT_UI_LIFECYCLE;
+      lifecycle.schedule("v0932-gear-decoration",()=>{
+        if(!document.body.classList.contains("is-playing")&&(lifecycle.shown("gear")||lifecycle.shown("gearModalV0560")))decorateGearUi();
+      });
+    });
     UI.__v0932RenderGear=true;
   }
   const previousOpen=UI.open?.bind(UI);

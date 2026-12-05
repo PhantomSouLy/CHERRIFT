@@ -138,8 +138,26 @@
     // Android has its own presentation; no PC-only DOM observer on phones.
     if (document.documentElement.classList.contains('android-lobby-device')) return;
     
-    if (state.started || !q('#app')) return; state.started = true;
-    new MutationObserver(records => { if (!state.changing && records.some(r => !r.target.closest?.('[data-cs-owned]'))) schedule(); }).observe(q('#app'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'disabled'] }); sync();
+    const app = q('#app');
+    if (state.started || !app) return; state.started = true;
+    let root = q('#settings');
+    const observer = new MutationObserver(records => {
+      const current = q('#settings');
+      if (current !== root) { root = current; bindObserver(); schedule(); return; }
+      if (!state.changing && records.some(r =>
+        (r.target === app && r.type === 'attributes') ||
+        (root?.contains(r.target) && !r.target.closest?.('[data-cs-owned]'))
+      )) {
+        if (state.active || (root && !root.hidden && !root.classList.contains('hidden'))) schedule();
+      }
+    });
+    function bindObserver() {
+      observer.disconnect();
+      // App direct children only: detect replacement, not changes in other menus.
+      observer.observe(app, {childList:true, attributes:true, attributeFilter:['class']});
+      if(root) observer.observe(root, {subtree:true, childList:true, attributes:true, attributeFilter:['class','disabled','hidden']});
+    }
+    bindObserver(); sync();
   }
   document.addEventListener('click', event => {
     if (!state.active || !desktop() || state.changing) return;
