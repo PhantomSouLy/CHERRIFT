@@ -16,7 +16,7 @@ html:root body.crystal-desktop.blossom-shop #app>#chests .economy-head-v080>butt
 html:root body.crystal-desktop.blossom-shop #app>#chests .economy-wallet-v080,html:root body.crystal-desktop.blossom-shop #app>#chests .economy-wallet-v080.economy-wallet-hidden-v084{display:flex!important;visibility:visible!important;align-items:center;gap:.45vw!important;pointer-events:auto}
 html:root body.crystal-desktop.blossom-shop #app>#chests .economy-wallet-v080>span{display:flex;align-items:center;gap:.3vw;padding:.5vh .7vw;background:var(--be-pill) center/100% 100% no-repeat;border:0;border-radius:999px;box-shadow:none;font-size:clamp(9px,.8vw,16px)}
 html:root body.crystal-desktop.blossom-shop #app>#chests .economy-wallet-v080 img{width:clamp(12px,1.3vw,25px);height:clamp(12px,1.3vw,25px);object-fit:contain}
-html:root body.crystal-desktop.blossom-shop #app>#chests .be-chrome{position:absolute;inset:0;pointer-events:none;z-index:6}
+html:root body.crystal-desktop.blossom-shop #app>#chests .be-chrome{position:absolute;inset:0;pointer-events:none!important;z-index:6}
 html:root body.crystal-desktop.blossom-shop #app>#chests .be-logo{position:absolute;left:2.6%;top:1.3%;width:13%;height:8%;object-fit:contain}
 html:root body.crystal-desktop.blossom-shop #app>#chests .be-chrome>div{position:absolute;left:19%;top:1%;width:29%;height:8%;text-align:center;background:var(--be-divider) center bottom/100% auto no-repeat}
 html:root body.crystal-desktop.blossom-shop #app>#chests .be-chrome h1{font:500 clamp(23px,4.4vh,58px)/1.1 Georgia,serif!important;letter-spacing:.07em;margin:0!important;color:#ffe7f5!important}
@@ -79,4 +79,11 @@ html:root body.crystal-desktop.blossom-shop #app>#chests :is(.shop-scroll-v0991,
 html:root body.crystal-desktop.blossom-shop #app>#chests button:focus-visible,html:root body.crystal-desktop.blossom-shop #shopInfoModalV098 button:focus-visible{outline:2px solid #ffe4f7!important;outline-offset:-2px}
 @media(max-height:620px){html:root body.crystal-desktop.blossom-shop #app>#chests .shop-item-v098{aspect-ratio:.95}html:root body.crystal-desktop.blossom-shop #app>#chests .be-promo-copy h2{font-size:clamp(14px,1.8vw,30px)}html:root body.crystal-desktop.blossom-shop #shopInfoModalV098 #shopInfoCardV098{gap:.65vh!important}}
 @media(prefers-reduced-motion:reduce){html:root body.crystal-desktop.blossom-shop #app>#chests *,html:root body.crystal-desktop.blossom-shop #shopInfoModalV098 *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Legacy shell forces .panel * pointer-events:auto!important.
+   Keep the full-screen decorative layers transparent to real pointer input.
+   The back button is the only interactive part of the chrome. */
+html:root body.crystal-desktop.blossom-shop #app>#chests :is(.be-chrome,.be-scenery,.be-room,.be-detail-empty,.be-section-title),
+html:root body.crystal-desktop.blossom-shop #app>#chests :is(.be-chrome,.be-scenery,.be-room,.be-detail-empty,.be-section-title) *{pointer-events:none!important}
+html:root body.crystal-desktop.blossom-shop #app>#chests .be-chrome [data-be-back],
+html:root body.crystal-desktop.blossom-shop #app>#chests .be-chrome [data-be-back] *{pointer-events:auto!important}
 }

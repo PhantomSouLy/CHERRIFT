@@ -29,3 +29,21 @@ test('detail purchase respects native disabled offer',()=>{const f=fixture();try
 test('extra categories render in the existing scrollable navigation without fixed count',()=>{const f=fixture();try{const nav=f.q('.shop-categories-v096');const btn=f.w.document.createElement('button');btn.dataset.v080ShopCategory='event';btn.textContent='Event';nav.append(btn);f.sync();assert.equal(nav.querySelectorAll('button').length,4);assert(nav.contains(btn));assert.equal(JSON.stringify(f.w.UI.save),f.save);}finally{f.close()}});
 
 test('detail purchase is unavailable if the selected offer disappears from the catalogue',()=>{const f=fixture();try{f.q('[data-v098-shop-info]').click();f.sync();f.q('[data-v098-shop-info]').remove();f.sync();assert(f.q('[data-be-purchase]').disabled);f.q('[data-be-purchase]').click();assert.deepEqual(f.calls,[]);assert.equal(JSON.stringify(f.w.UI.save),f.save);}finally{f.close()}});
+
+test('decorative shop layers cannot intercept real pointer input from legacy panel rules',()=>{
+ const css=readFileSync(new URL('../assets/cherrift_desktop_shop.css',import.meta.url),'utf8');
+ const shell=readFileSync(new URL('../assets/cherrift_shell.css',import.meta.url),'utf8');
+ assert.match(shell,/\.panel \*,[\s\S]*?pointer-events\s*:\s*auto\s*!important/);
+ assert.match(css,/\.be-chrome\{[^}]*pointer-events:none!important/);
+ assert.match(css,/:is\(\.be-chrome,\.be-scenery,\.be-room,\.be-detail-empty,\.be-section-title\) \*\{pointer-events:none!important\}/);
+ assert.match(css,/\.be-chrome \[data-be-back\] \*\{pointer-events:auto!important\}/);
+ const f=fixture();try{
+  assert(f.q('.be-chrome').contains(f.q('[data-be-back]')));
+  assert(!f.q('.be-chrome').contains(f.q('[data-v080-shop-category]')));
+  f.q('[data-v080-shop-category=food]').click();f.sync();
+  f.q('[data-v098-shop-info]').click();f.sync();
+  assert(f.q('[data-be-purchase]')&&!f.q('[data-be-purchase]').disabled);
+  f.q('[data-be-purchase]').click();assert.deepEqual(f.calls,['common']);
+  f.q('[data-be-back]').click();assert.deepEqual(f.calls,['common','menu']);
+ }finally{f.close()}
+});
