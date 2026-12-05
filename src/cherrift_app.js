@@ -8180,12 +8180,18 @@ function bindStaticEvents() {
 
 function loadImage(source) {
   if (!source) return null;
-  if (imageCache.has(source)) return imageCache.get(source);
+  if (imageCache.has(source)) {
+    const cached = imageCache.get(source);
+    imageCache.delete(source);
+    imageCache.set(source, cached);
+    return cached;
+  }
 
   const image = new Image();
   image.decoding = "async";
   image.src = source;
   imageCache.set(source, image);
+  while (imageCache.size > 12) imageCache.delete(imageCache.keys().next().value);
   return image;
 }
 
@@ -10537,7 +10543,12 @@ function renderGachaReward(gear, unlockedSkin) {
 function stableSpriteEntry(source, frames) {
   if (!source) return null;
   const key = `${source}|${frames}`;
-  if (runtime.spriteCache.has(key)) return runtime.spriteCache.get(key);
+  if (runtime.spriteCache.has(key)) {
+    const cached = runtime.spriteCache.get(key);
+    runtime.spriteCache.delete(key);
+    runtime.spriteCache.set(key, cached);
+    return cached;
+  }
 
   const entry = { image: new Image(), frames, ready: false, metrics: [] };
   entry.image.decoding = "async";
@@ -10549,9 +10560,13 @@ function stableSpriteEntry(source, frames) {
     }));
     entry.ready = true;
   };
-  entry.image.onerror = () => { entry.ready = false; };
-  entry.image.src = source;
+  entry.image.onerror = () => {
+    entry.ready = false;
+    if (runtime.spriteCache.get(key) === entry) runtime.spriteCache.delete(key);
+  };
   runtime.spriteCache.set(key, entry);
+  entry.image.src = source;
+  while (runtime.spriteCache.size > 12) runtime.spriteCache.delete(runtime.spriteCache.keys().next().value);
   return entry;
 }
 
@@ -20166,12 +20181,21 @@ function renderSkinSelector() {
 
 function previewEntry(source) {
   if (!source) return null;
-  if (state.previewCache.has(source)) return state.previewCache.get(source);
+  if (state.previewCache.has(source)) {
+    const cached = state.previewCache.get(source);
+    state.previewCache.delete(source);
+    state.previewCache.set(source, cached);
+    return cached;
+  }
   const entry = {image:new Image(), ready:false};
   entry.image.decoding = "async";
   entry.image.onload = () => { entry.ready = true; };
-  entry.image.src = source;
+  entry.image.onerror = () => {
+    if (state.previewCache.get(source) === entry) state.previewCache.delete(source);
+  };
   state.previewCache.set(source, entry);
+  entry.image.src = source;
+  while (state.previewCache.size > 12) state.previewCache.delete(state.previewCache.keys().next().value);
   return entry;
 }
 
@@ -20192,8 +20216,9 @@ function drawSkinPreview(timestamp) {
   const cssWidth = Math.max(1, canvas.clientWidth || 460);
   const cssHeight = Math.max(1, canvas.clientHeight || 460);
   const dpr = Math.min(2, devicePixelRatio || 1);
-  canvas.width = Math.round(cssWidth * dpr);
-  canvas.height = Math.round(cssHeight * dpr);
+  const pixelWidth = Math.round(cssWidth * dpr), pixelHeight = Math.round(cssHeight * dpr);
+  if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+  if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
   const context = canvas.getContext("2d");
   context.setTransform(dpr, 0, 0, dpr, 0, 0);
   context.clearRect(0, 0, cssWidth, cssHeight);

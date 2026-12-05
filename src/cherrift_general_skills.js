@@ -114,7 +114,14 @@
   function candidates(game,b) {
     const all=game.enemies||[];
     if(!swept(game,b))return all;
-    return all.filter(e=>canHit(game,b,e)&&hitTime(game,b,e)!==Infinity).sort((a,c)=>hitTime(game,b,a)-hitTime(game,b,c));
+    const hits=[];
+    for(const e of all){
+      if(!canHit(game,b,e))continue;
+      const t=hitTime(game,b,e);
+      if(t!==Infinity)hits.push({e,t});
+    }
+    hits.sort((a,c)=>a.t-c.t);
+    return hits.map(hit=>hit.e);
   }
   function overlaps(game,b,e) {
     if(!canHit(game,b,e))return false;
@@ -123,7 +130,8 @@
   function effect(game,type,data) {
     const effects=game.effects ||= [];
     // Cosmetic effects must not cause unbounded allocations in a dense wave.
-    if(effects.filter(e=>e.type?.startsWith("generalFx_")).length>=48)return;
+    let count=0;
+    for(const e of effects)if(e.type?.startsWith("generalFx_")&&++count>=48)return;
     effects.push({type:"generalFx_"+type,t:0,life:.32,...data});
   }
   function secondaryDamage(game,e,damage) {

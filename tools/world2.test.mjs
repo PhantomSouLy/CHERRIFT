@@ -138,3 +138,11 @@ test('World2 loads before consumers and all chapter art resolves to the night sp
  assert(runtime.includes('2:window.CHERRIFT_WORLD2.spec'));
  assert(runtime.includes('world === 2 ? window.CHERRIFT_WORLD2.splash'));
 });
+
+ test('World2 releases cached textures without changing tier selection',async()=>{
+ const f=fixture();try{
+ const first=await f.api.load('high');assert.equal(await f.api.load('high'),first);
+ f.api.releaseCache();const fresh=await f.api.load('high');assert.notEqual(first,fresh);
+ await f.api.prepare(f.game);assert.equal(f.game.__meadowArt.tier,'high');
+ }finally{f.dom.window.close();}
+});

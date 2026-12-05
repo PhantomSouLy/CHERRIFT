@@ -14,7 +14,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 DEV_ROOTS = {'docs', 'tools', 'supabase', 'verification', 'local-preview',
-             'preview', 'node_modules', 'gemfiles', '.sass-cache', '.jekyll-cache'}
+             'preview', 'unused', 'node_modules', 'gemfiles', '.sass-cache', '.jekyll-cache'}
 
 
 def excluded(path, patterns):

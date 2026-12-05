@@ -11,7 +11,7 @@ A teljes eredeti képet deformáljuk folyamatosan, a saját csípő- és talppon
 Az idle és álló támadás nem kap járó deformációt. A közös simításuk megmarad. A csomag új buildje: 1029-grounded-step1.
 
 ELŐNÉZET
-CHERRIFT-Grounded-Step-Preview.mp4: a bal oldali Succubus és a harmadik, Sakura oszlop ugyanazt az eredeti rajzot tartja, és csak az új lépés/deformáció mozog rajta. A második és negyedik oszlop a teljes járóanimációt mutatja. Így külön ellenőrizhető, hogy a lábmozgás valóban létrejön egy rögzített rajzon is. A videó a shader natív renderelőjéből készült, nem élő játékfelvétel.
+unused/CHERRIFT-Grounded-Step-Preview.mp4: a bal oldali Succubus és a harmadik, Sakura oszlop ugyanazt az eredeti rajzot tartja, és csak az új lépés/deformáció mozog rajta. A második és negyedik oszlop a teljes járóanimációt mutatja. Így külön ellenőrizhető, hogy a lábmozgás valóban létrejön egy rögzített rajzon is. A videó a shader natív renderelőjéből készült, nem élő játékfelvétel.
 
 ELLENŐRZÉS
 84 célzott Node-teszt sikeres. Új képpontos regresszió ellenőrzi a két csizma tényleges, ellentétes irányú mozgását és az emelkedő lábat, miközben az eredeti képkocka rögzített. Külön ellenőrzött a csípő folyamatos kapcsolata, a tükrözés, a ciklus záródása, a támadástól független lépésóra és az új modul betöltése.

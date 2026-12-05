@@ -115,7 +115,23 @@
     );
   }
 
-  async function refreshCatalog() {
+  let catalogFlight = null;
+  function refreshCatalog() {
+    const context=window.CHERRIFT_AUTH?.captureAccount?.();
+    const userId=String(state.session?.user?.id||"");
+    const key=context&&userId===context.userId?JSON.stringify([userId,context.generation]):null;
+    if(key&&catalogFlight?.key===key)return catalogFlight.promise;
+    const promise=refreshCatalogNow();
+    if(key){
+      const flight={key,promise};
+      catalogFlight=flight;
+      const clear=()=>{if(catalogFlight===flight)catalogFlight=null;};
+      promise.then(clear,clear);
+    }
+    return promise;
+  }
+
+  async function refreshCatalogNow() {
     if (!state.session?.user) {
       state.catalog = [];
       emit("catalog");
@@ -365,6 +381,7 @@
 
       state.client.auth.onAuthStateChange(
         (_event, session) => {
+          if(String(state.session?.user?.id||"")!==String(session?.user?.id||""))catalogFlight=null;
           state.session = session;
           emit("session");
 
