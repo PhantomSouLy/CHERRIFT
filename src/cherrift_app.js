@@ -10312,7 +10312,11 @@ function bindSettings() {
     settingsRoot.dataset.settingsTabBound="1";
     settingsRoot.addEventListener("click",event=>{
       const button=event.target.closest?.("[data-v060-settings]");
-      if(button&&!button.disabled)selectSettingsTab(button.dataset.v060Settings);
+      if(button&&!button.disabled){
+        const perf=window.CHERRIFT_PERF;
+        if(perf)perf.measure("settings_tab_"+button.dataset.v060Settings,()=>selectSettingsTab(button.dataset.v060Settings));
+        else selectSettingsTab(button.dataset.v060Settings);
+      }
     });
   }
 

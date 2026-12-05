@@ -818,19 +818,31 @@
     state.wrapped=true;
     window.UI.renderAchievements=renderAchievements;
     const open=window.UI.open?.bind(window.UI);
-    if(open)window.UI.open=function(...args){
-      if(args[0]==="settings"&&window.UI?.game?.mode==="paused")return openInGameSettings();
-      const result=open(...args);
-      if(args[0]==="achievements")renderAchievements();
-      scheduleShell();
-      return result;
-    };
+    if(open){
+      function openRoute(...args){
+        if(args[0]==="settings"&&window.UI?.game?.mode==="paused")return openInGameSettings();
+        const result=open(...args);
+        if(args[0]==="achievements")renderAchievements();
+        scheduleShell();
+        return result;
+      }
+      window.UI.open=function(...args){
+        const perf=window.CHERRIFT_PERF;
+        return perf?perf.measure("navigation_"+args[0],()=>openRoute(...args)):openRoute(...args);
+      };
+    }
     const refresh=window.UI.refreshMenu?.bind(window.UI);
-    if(refresh)window.UI.refreshMenu=function(...args){
-      const result=refresh(...args);
-      scheduleShell();
-      return result;
-    };
+    if(refresh){
+      function refreshRoute(...args){
+        const result=refresh(...args);
+        scheduleShell();
+        return result;
+      }
+      window.UI.refreshMenu=function(...args){
+        const perf=window.CHERRIFT_PERF;
+        return perf?perf.measure("refreshMenu",()=>refreshRoute(...args)):refreshRoute(...args);
+      };
+    }
   }
 
   let shellFrame=0;

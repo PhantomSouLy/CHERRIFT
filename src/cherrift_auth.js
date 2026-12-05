@@ -592,11 +592,15 @@
     if (runtime.storageInstalled || typeof window.CherriftStorage?.save !== "function") return;
     runtime.storageInstalled = true;
     runtime.baseStorageSave = window.CherriftStorage.save.bind(window.CherriftStorage);
-    window.CherriftStorage.save = function saveByAuthMode(data) {
+    function saveByMode(data) {
       if (runtime.mode === "discord" && runtime.session?.user) {
         return queueCloudSave(data);
       }
       return runtime.baseStorageSave(data);
+    }
+    window.CherriftStorage.save = function saveByAuthMode(data) {
+      const perf=window.CHERRIFT_PERF;
+      return perf?perf.measure("save_sync",()=>saveByMode(data)):saveByMode(data);
     };
   }
 
