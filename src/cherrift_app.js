@@ -206,6 +206,14 @@ function createGearProgression() {
     arsenalGate,canUpgradeArsenal,activeSets,setStats,bonusStats,power,stageXp,uniquePassives});
 }
 /* GEAR_REWORK_SHARED_END */
+/* Stone art: preserve serialized material IDs until the economy migration. */
+window.CHERRIFT_STONE_ART = (() => {
+  const materialNames = Object.freeze({copper:"Ironveil",iron:"Sunvein",steel:"Astralite",silver:"Primaheart",royal:"Dark Obsidian",magical:"Legacy Magical Stone"});
+  const riftNames = Object.freeze(["","Meadowbloom","Moonveil","Sunfang","Crimson","Mirage","Runebound"]);
+  const path = name => "assets/ui/stones/medium/"+name.toLowerCase().replaceAll(" ","-")+".webp";
+  return Object.freeze({label:key=>materialNames[key]||String(key||""),rift:world=>riftNames[world]?{name:riftNames[world]+" Rift Stone",asset:path(riftNames[world]+" Rift Stone")}:null});
+})();
+
 window.CHERRIFT_GEAR_REWORK = createGearProgression();
 /*!
  * CHERRIFT Clean Runtime
@@ -13209,10 +13217,10 @@ function ensureNavigation() {
 }
 function materialSummary(save) {
   const m = save.bag.materials;
-  return STONE_ORDER.slice(0, 5).map(key => `<span><i class="stone-${key}-v070"></i>${escapeHtml(key)} <b>${m.stones[key]}</b></span>`).join("");
+  return STONE_ORDER.slice(0, 5).map(key => `<span><i class="stone-${key}-v070"></i>${escapeHtml(window.CHERRIFT_STONE_ART.label(key))} <b>${m.stones[key]}</b></span>`).join("");
 }
 function costMarkup(cost) {
-  const lines = [`CCoin ${cost.coins}`, `${escapeHtml(cost.stone)} ×${cost.stones}`];
+  const lines = [`CCoin ${cost.coins}`, `${escapeHtml(window.CHERRIFT_STONE_ART.label(cost.stone))} ×${cost.stones}`];
   if (cost.scrap) lines.push(`Gear Scrap ×${cost.scrap}`);
   if (cost.cores) lines.push(`${escapeHtml(cost.slot)} Core ×${cost.cores}`);
   return lines.join(" · ");
@@ -13828,7 +13836,7 @@ function renderReward(reward){
 }
 function renderBag(save){
   const material=save.bag.materials;
-  const materials=[["Gear Scrap",material.gearScrap,"⚙"],[t("essence"),save.sakuraEssence,"🌸"],...["copper","iron","steel","silver","royal"].map(key=>[`${key} Stone`,material.stones[key],"◆"]),...Object.entries(material.slotCores).map(([slot,count])=>[`${slot} Core`,count,"✥"])];
+  const materials=[["Gear Scrap",material.gearScrap,"⚙"],[t("essence"),save.sakuraEssence,"🌸"],...["copper","iron","steel","silver","royal"].map(key=>[window.CHERRIFT_STONE_ART.label(key),material.stones[key],"◆"]),...Object.entries(material.slotCores).map(([slot,count])=>[`${slot} Core`,count,"✥"])];
   const foods=Object.entries(FOOD_CATALOG).filter(([key])=>(save.bag.items[key]||0)>0);
   return `<section class="bag-section-v080"><header><h2>${escapeHtml(t("materials"))}</h2></header><div class="material-grid-v080">${materials.map(([name,count,icon])=>`<article><span>${icon}</span><div><small>${escapeHtml(name)}</small><b>${count}</b></div></article>`).join("")}</div></section><section class="bag-section-v080"><header><h2>${escapeHtml(t("food"))}</h2><p>${escapeHtml(t("activeLimit"))}</p></header><div class="food-grid-v080">${foods.length?foods.map(([key,food])=>foodCard(key,food,save,true)).join(""):`<p class="empty-v080">${escapeHtml(t("noItems"))}</p>`}</div></section><section class="bag-section-v080"><header><h2>${escapeHtml(t("chests"))}</h2></header><div class="mini-chests-v080">${Object.keys(CHEST_DEFS).map(type=>`<button type="button" data-v080-goto-gacha="${type}"><span><img src="${CHEST_DEFS[type].asset}" alt=""></span><b>${type} Chest</b><small>${chestCount(save,type)}</small></button>`).join("")}</div></section>`;
 }
@@ -14747,7 +14755,7 @@ function compactArsenal(){
   grid.dataset.renderSignature=signature;
   if(note){
     const m=save.bag.materials;
-    note.innerHTML=`${["copper","iron","steel","silver","royal"].map(key=>`<button type="button" data-v082-material="${key}"><i class="stone-${key}-v070"></i>${key} <b>${m.stones[key]||0}</b></button>`).join("")}
+    note.innerHTML=`${["copper","iron","steel","silver","royal"].map(key=>`<button type="button" data-v082-material="${key}"><i class="stone-${key}-v070"></i>${escapeHtml(window.CHERRIFT_STONE_ART.label(key))} <b>${m.stones[key]||0}</b></button>`).join("")}
       <button type="button" data-v082-material="gearScrap">⚙ Gear Scrap <b>${m.gearScrap||0}</b></button><span class="arsenal-gate-rework">Gate Lv.${gate.cap} · ${7-gate.lagging.length}/7 · ${escapeHtml(gate.lagging.join(", "))}</span>`;
   }
   grid.innerHTML=SLOT_ORDER.map(slot=>{
@@ -14759,9 +14767,9 @@ function compactArsenal(){
     const cost=action.cost;
     const costHtml=!cost?"—":[
       `<span><img class="currency-inline-icon" src="assets/ui/currency/medium/ccoin.webp" alt="" draggable="false"> ${cost.coins}</span>`,
-      cost.stone?`<button type="button" data-v082-material="${cost.stone}">${escapeHtml(cost.stone)} ×${cost.stones}</button>`:"",
-      cost.copper?`<button type="button" data-v082-material="copper">Copper ×${cost.copper}</button>`:"",
-      cost.silver?`<button type="button" data-v082-material="silver">Silver ×${cost.silver}</button>`:"",
+      cost.stone?`<button type="button" data-v082-material="${cost.stone}">${escapeHtml(window.CHERRIFT_STONE_ART.label(cost.stone))} ×${cost.stones}</button>`:"",
+      cost.copper?`<button type="button" data-v082-material="copper">Ironveil ×${cost.copper}</button>`:"",
+      cost.silver?`<button type="button" data-v082-material="silver">Primaheart ×${cost.silver}</button>`:"",
       cost.scrap?`<button type="button" data-v082-material="gearScrap">Gear Scrap ×${cost.scrap}</button>`:"",
       cost.cores?`<button type="button" data-v082-material="slotCore">${escapeHtml(slot)} Core ×${cost.cores}</button>`:""
     ].filter(Boolean).join("");
@@ -14878,13 +14886,13 @@ function bulkDismantle(){
     material.gearScrap+=scrap;material.stones.copper=(material.stones.copper||0)+copper;material.stones.silver=(material.stones.silver||0)+silver;
     save.inventory=save.inventory.filter(item=>!ids.has(item.id));
     runtime.selectedGear.clear();runtime.selectionMode=false;
-    saveProgress(`${t("bulkDismantled")}: ${items.length} · ⚙ ${scrap}${copper?` · Copper ${copper}`:""}${silver?` · Silver ${silver}`:""}`);UI.renderGear?.();
+    saveProgress(`${t("bulkDismantled")}: ${items.length} · ⚙ ${scrap}${copper?` · Ironveil ${copper}`:""}${silver?` · Primaheart ${silver}`:""}`);UI.renderGear?.();
   };
   if(items.some(item=>["Epic","Legendary"].includes(item.rarity)))showConfirm(t("bulkConfirm"),execute);else execute();
 }
 function materialInfo(key){
   const sources=MATERIAL_SOURCES[key]||MATERIAL_SOURCES.slotCore;
-  showModal(`<div class="material-info-v082"><span>◆</span><h2>${escapeHtml(key)}</h2><p>${escapeHtml(t("materialSources"))}</p><ul>${sources.map(source=>`<li>${escapeHtml(source)}</li>`).join("")}</ul><button type="button" data-v082-modal-close>${escapeHtml(t("close"))}</button></div>`);
+  showModal(`<div class="material-info-v082"><span>${window.CHERRIFT_ITEM_ASSETS?.stones?.[key]?`<img class="material-icon-v083" src="${window.CHERRIFT_ITEM_ASSETS.stones[key]}" alt="">`:"◆"}</span><h2>${escapeHtml(window.CHERRIFT_STONE_ART.label(key))}</h2><p>${escapeHtml(t("materialSources"))}</p><ul>${sources.map(source=>`<li>${escapeHtml(source)}</li>`).join("")}</ul><button type="button" data-v082-modal-close>${escapeHtml(t("close"))}</button></div>`);
 }
 
 function renderWeekly(){
@@ -15322,11 +15330,11 @@ const ITEM_ASSETS = Object.freeze({
     legendary: "assets/items/chests/legendary_chest.png"
   }),
   stones: Object.freeze({
-    copper: "assets/items/stones/copper_enhancement_stone.png",
-    iron: "assets/items/stones/iron_enhancement_stone.png",
-    steel: "assets/items/stones/steel_enchancement_stone.png",
-    silver: "assets/items/stones/silver_enhancement_stone.png",
-    royal: "assets/items/stones/royal_enhancement_stone.png",
+    copper: "assets/ui/stones/medium/ironveil.webp",
+    iron: "assets/ui/stones/medium/sunvein.webp",
+    steel: "assets/ui/stones/medium/astralite.webp",
+    silver: "assets/ui/stones/medium/primaheart.webp",
+    royal: "assets/ui/stones/medium/dark-obsidian.webp",
     magical: "assets/items/stones/magical_enhancement_stone.png"
   }),
   cores: Object.freeze({
@@ -15510,7 +15518,7 @@ function materialAssetFromLabel(label) {
   if (/gear scrap/i.test(text)) return ITEM_ASSETS.currency.gearScrap;
   if (/sakura essence/i.test(text)) return ITEM_ASSETS.currency.sakuraEssence;
   for (const [stone, asset] of Object.entries(ITEM_ASSETS.stones)) {
-    if (new RegExp(`\\b${stone}\\b`, "i").test(text)) return asset;
+    if (new RegExp(`\\b${stone}\\b`, "i").test(text) || text === window.CHERRIFT_STONE_ART.label(stone)) return asset;
   }
   for (const [slot, asset] of Object.entries(ITEM_ASSETS.cores)) {
     if (new RegExp(`\\b${slot}\\b`, "i").test(text) && /core/i.test(text)) return asset;
@@ -15901,7 +15909,7 @@ function collectNewItems(before, after) {
     const delta = count(after.stones[stone]) - count(before.stones[stone]);
     if (delta > 0) items.push(rewardItem({
       key:`stone:${stone}`,
-      name:`${stone[0].toUpperCase()}${stone.slice(1)} Enhancement Stone`,
+      name:`${window.CHERRIFT_STONE_ART.label(stone)}`,
       amount:delta,
       asset:ITEM_ASSETS.stones[stone],
       rarity:stoneRarity[stone],
@@ -16480,9 +16488,9 @@ function bagItems() {
   push({id:"gearScrap",category:"enhancement",name:"Gear Scrap",count:safeCount(material.gearScrap),asset:assets.currency?.gearScrap,rarity:"Common",description:t("noAction"),source:"Gear dismantle · Weekly Reward"});
   push({id:"sakuraEssence",category:"enhancement",name:"Sakura Essence",count:safeCount(save.sakuraEssence),asset:assets.currency?.sakuraEssence,rarity:"Epic",description:language()==="hu"?"Skinek és különleges fejlesztések alapanyaga.":"A material for skins and special upgrades.",source:"Duplicate skins · Achievements · Shop"});
   const stoneRarity = {copper:"Common",iron:"Uncommon",steel:"Rare",silver:"Epic",royal:"Legendary",magical:"Legendary"};
-  for (const key of ["copper","iron","steel","silver","royal","magical"]) push({id:`stone:${key}`,category:"stones",name:`${key[0].toUpperCase()}${key.slice(1)} Enhancement Stone`,count:safeCount(material.stones?.[key]),asset:assets.stones?.[key],rarity:stoneRarity[key],description:language()==="hu"?"Arsenal szintek fejlesztéséhez használható.":"Used to upgrade Arsenal levels.",source:"Worlds · Chests · Shop · Dismantle"});
+  for (const key of ["copper","iron","steel","silver","royal","magical"]) push({id:`stone:${key}`,category:"stones",name:`${window.CHERRIFT_STONE_ART.label(key)}`,count:safeCount(material.stones?.[key]),asset:assets.stones?.[key],rarity:stoneRarity[key],description:language()==="hu"?"Arsenal szintek fejlesztéséhez használható.":"Used to upgrade Arsenal levels.",source:"Worlds · Chests · Shop · Dismantle"});
   for (const slot of ["Weapon","Helmet","Armor","Gloves","Boots","Ring","Necklace"]) push({id:`core:${slot}`,category:"cores",name:`${slot} Core`,count:safeCount(material.slotCores?.[slot]),asset:assets.cores?.[slot],rarity:"Rare",description:language()==="hu"?"Az adott Arsenal slot csillagozásához kell.":"Used to star up the matching Arsenal slot.",source:"Dismantle · Merge · Weekly Reward"});
-  for(let w=1;w<=6;w++)push({id:"rift:"+w,category:"stones",name:"World "+w+" Gacha Rift Stone",count:safeCount(save.gacha?.riftStones?.[w]),asset:"assets/items/stones/magical_enhancement_stone.png",rarity:"Epic",description:language()==="hu"?"Egyszeri, nem eladható jutalom. A Gacha menüben használható.":"Unique, non-sellable reward. Use in the Gacha menu.",source:"World "+w+" · Chapter 5 · ★★★"});
+  for(let w=1;w<=6;w++)push({id:"rift:"+w,category:"stones",name:window.CHERRIFT_STONE_ART.rift(w).name,count:safeCount(save.gacha?.riftStones?.[w]),asset:window.CHERRIFT_STONE_ART.rift(w).asset,rarity:"Epic",description:language()==="hu"?"Egyszeri, nem eladható jutalom. A Gacha menüben használható.":"Unique, non-sellable reward. Use in the Gacha menu.",source:"World "+w+" · Chapter 5 · ★★★"});
   const catalog = window.CHERRIFT_V080?.foodCatalog || {};
   for (const [itemId, food] of Object.entries(catalog)) push({id:`buff:${itemId}`,itemId,category:"buffs",name:food.name,count:safeCount(save.bag?.items?.[itemId]),asset:food.asset,rarity:food.rarity||"Common",description:`+${Math.round(Number(food.value||0)*100)}% ${prettyKey(food.effect)} · ${food.runs||0} ${language()==="hu"?"kör":"runs"}`,source:"Shop · Rewards",action:"use"});
   const drinkRarity={small:"Common",standard:"Uncommon",large:"Rare"};
@@ -21027,7 +21035,7 @@ function arsenalCost(state) {
 }
 
 function arsenalCostText(cost) {
-  return `CCoin ${cost.coins} · Scrap ×${cost.scrap}${cost.copper ? ` · Copper ×${cost.copper}` : ""}${cost.silver ? ` · Silver ×${cost.silver}` : ""}`;
+  return `CCoin ${cost.coins} · Scrap ×${cost.scrap}${cost.copper ? ` · Ironveil ×${cost.copper}` : ""}${cost.silver ? ` · Primaheart ×${cost.silver}` : ""}`;
 }
 
 function decorateArsenalCosts() {
@@ -21058,7 +21066,7 @@ function upgradeArsenalHotfix(slot) {
   }
   const materials = save.bag.materials;
   if (count(save.coins) < cost.coins || count(materials.stones?.copper) < cost.copper || count(materials.stones?.silver) < cost.silver || count(materials.gearScrap) < cost.scrap) {
-    UI.toast?.(copy("Nincs elég Coin, Scrap, Copper vagy Silver.", "Not enough Coins, Scrap, Copper or Silver."));
+    UI.toast?.(copy("Nincs elég CCoin, Scrap, Ironveil vagy Primaheart.", "Not enough CCoin, Scrap, Ironveil or Primaheart."));
     return false;
   }
   save.coins -= cost.coins;
@@ -22074,12 +22082,12 @@ function bagItem(itemId) {
   const save = UI.save || {};
   const assets = window.CHERRIFT_ITEM_ASSETS || {};
   const material = save.bag?.materials || {};
-  if (/^rift:[1-6]$/.test(itemId)) {const w=Number(itemId.slice(5));return {id:itemId,name:"World "+w+" Gacha Rift Stone",rarity:"Epic",count:count(save.gacha?.riftStones?.[w]),asset:"assets/items/stones/magical_enhancement_stone.png",desc:copy("Nem eladható. A Gacha menüben használható.","Not sellable. Use in the Gacha menu.")};}
+  if (/^rift:[1-6]$/.test(itemId)) {const w=Number(itemId.slice(5));return {id:itemId,name:window.CHERRIFT_STONE_ART.rift(w).name,rarity:"Epic",count:count(save.gacha?.riftStones?.[w]),asset:window.CHERRIFT_STONE_ART.rift(w).asset,desc:copy("Nem eladható. A Gacha menüben használható.","Not sellable. Use in the Gacha menu.")};}
   if (itemId === "gearScrap") return {id:itemId,name:"Gear Scrap",rarity:"Common",count:count(material.gearScrap),asset:assets.currency?.gearScrap,desc:copy("Arsenal fejlesztéshez.","For Arsenal upgrades.")};
   if (itemId === "sakuraEssence") return {id:itemId,name:"Sakura Essence",rarity:"Epic",count:count(save.sakuraEssence),asset:assets.currency?.sakuraEssence,desc:copy("Skinekhez és különleges fejlesztésekhez.","For skins and special upgrades.")};
   if (itemId.startsWith("stone:")) {
     const key=itemId.slice(6); const rarity={copper:"Common",iron:"Uncommon",steel:"Rare",silver:"Epic",royal:"Legendary",magical:"Legendary"}[key]||"Common";
-    return {id:itemId,name:`${key[0].toUpperCase()}${key.slice(1)} Stone`,rarity,count:count(material.stones?.[key]),asset:assets.stones?.[key],desc:copy("Arsenal szintlépéshez.","For Arsenal level-ups.")};
+    return {id:itemId,name:`${window.CHERRIFT_STONE_ART.label(key)}`,rarity,count:count(material.stones?.[key]),asset:assets.stones?.[key],desc:copy("Arsenal szintlépéshez.","For Arsenal level-ups.")};
   }
   if (itemId.startsWith("core:")) {
     const slot=itemId.slice(5); return {id:itemId,name:`${slot} Core`,rarity:"Rare",count:count(material.slotCores?.[slot]),asset:assets.cores?.[slot],desc:copy("Az Arsenal slot csillagozásához.","Stars up this Arsenal slot.")};

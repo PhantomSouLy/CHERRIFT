@@ -353,7 +353,7 @@
       id("gcoChestWallet").after(status);
     }
     status.innerHTML = progress.current===7 ? "<b>Gacha Lv. 7 · MAX</b>" :
-      "<b>Gacha Lv. "+progress.current+" → "+progress.target+"</b><span>Rift Stone "+(progress.stone?"1/1":"0/1")+
+      "<b>Gacha Lv. "+progress.current+" → "+progress.target+"</b><span><img class=\"currency-inline-icon\" src=\""+window.CHERRIFT_STONE_ART.rift(progress.current).asset+"\" alt=\"\"> "+window.CHERRIFT_STONE_ART.rift(progress.current).name+" "+(progress.stone?"1/1":"0/1")+
       " · ★ "+progress.total+"/"+progress.required+" · Lv. "+progress.level+"/"+progress.requiredLevel+
       (progress.poolReady?"":language()==="hu"?" · Következő gearpool később":" · Next gear pool coming later")+"</span><button type='button' data-gco-upgrade "+(!progress.ready||state.busy?"disabled":"")+">"+
       (language()==="hu"?"Szintléptetés":"Upgrade")+"</button>";

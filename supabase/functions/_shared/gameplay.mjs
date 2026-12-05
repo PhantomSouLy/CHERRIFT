@@ -846,7 +846,7 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
       run.kills = kills;
       run.star = star;
       if (star === 3) {
-        if (stage.index===5 && CHERRIFT_GEAR_REWORK.claimRiftStone(s,stage.world)) rewards.push({kind:"riftStone",world:stage.world,amount:1,label:"Gacha Rift Stone",rarity:"Epic",asset:"assets/items/stones/magical_enhancement_stone.png"});
+        if (stage.index===5 && CHERRIFT_GEAR_REWORK.claimRiftStone(s,stage.world)) rewards.push({kind:"riftStone",world:stage.world,amount:1,label:["","Meadowbloom","Moonveil","Sunfang","Crimson","Mirage","Runebound"][stage.world]+" Rift Stone",rarity:"Epic",asset:"assets/ui/stones/medium/"+["","meadowbloom","moonveil","sunfang","crimson","mirage","runebound"][stage.world]+"-rift-stone.webp"});
         const first = !s.firstClearClaimed[stage.id];
         grant(s, stage.repeatReward || {});
         if (first) {
