@@ -1,0 +1,43 @@
+name: CHERRIFT browser stress
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/browser_stress.mjs'
+      - '.github/workflows/stress.yml'
+  pull_request:
+    paths:
+      - 'tools/browser_stress.mjs'
+      - '.github/workflows/stress.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    name: Browser stress · ${{ matrix.case }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [pc, portrait, landscape]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install pinned browser test runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cherrift-browser" --no-save --package-lock=false playwright@1.58.2
+          "$RUNNER_TEMP/cherrift-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run isolated Chromium stress scenario
+        env:
+          CHERRIFT_PLAYWRIGHT_MODULE: ${{ runner.temp }}/cherrift-browser/node_modules/playwright/index.mjs
+        run: timeout --kill-after=10s 420s node tools/browser_stress.mjs --case=${{ matrix.case }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stress-${{ matrix.case }}
+          path: stress-results/${{ matrix.case }}.json
+          if-no-files-found: warn
