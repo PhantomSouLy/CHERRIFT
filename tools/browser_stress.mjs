@@ -33,7 +33,7 @@ const summary=xs=>({count:xs.length,median:percent(xs,.5),p95:percent(xs,.95),ma
 const out=path.join(root,"stress-results",name+".json");
 try{
  browser=await chromium.launch({headless:true,args:["--disable-dev-shm-usage"]});
- context=await browser.newContext({viewport:{width:profile.width,height:profile.height},deviceScaleFactor:profile.dpr,isMobile:profile.mobile,hasTouch:profile.mobile,serviceWorkers:"block"});
+ context=await browser.newContext({viewport:{width:profile.width,height:profile.height},deviceScaleFactor:profile.dpr,isMobile:profile.mobile,hasTouch:profile.mobile,screen:{width:profile.width,height:profile.height},...(profile.mobile?{userAgent:"Mozilla/5.0 (Linux; Android 13; SM-A225F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Mobile Safari/537.36"}:{}),serviceWorkers:"block"});
  const page=await context.newPage();page.setDefaultTimeout(45000);
  page.on("pageerror",error=>report.errors.push(String(error.message).slice(0,300)));
  // Never permit a nonlocal network request (even if a future script adds one).
@@ -73,7 +73,9 @@ try{
   const factory=()=>client;window.__CHERRIFT_SUPABASE_FACTORY__=factory;
   let namespace={createClient:factory};Object.defineProperty(window,"supabase",{configurable:true,get:()=>namespace,set:value=>{namespace={...value,createClient:factory};}});
  },{mobile:profile.mobile});
- if(profile.cpu>1){const cdp=await context.newCDPSession(page);await cdp.send("Emulation.setCPUThrottlingRate",{rate:profile.cpu});}
+ const cdp=await context.newCDPSession(page);
+ const orient=async(w,h)=>{await cdp.send("Emulation.setDeviceMetricsOverride",{width:w,height:h,screenWidth:w,screenHeight:h,deviceScaleFactor:profile.dpr,mobile:true,screenOrientation:{type:w>h?"landscapePrimary":"portraitPrimary",angle:w>h?90:0}});};
+ if(profile.mobile){await orient(profile.width,profile.height);await cdp.send("Emulation.setCPUThrottlingRate",{rate:profile.cpu});}
  log("cold boot");const start=Date.now();await page.goto(origin+"/?perf=1",{waitUntil:"domcontentloaded",timeout:60000});
  await page.waitForFunction(()=>window.CHERRIFT_BOOT?.getState?.().phase==="start"&&window.CHERRIFT_BOOT.getState().stable&&window.CHERRIFT_AUTH?.getState?.().mode==="discord"&&window.CHERRIFT_AUTH.getState().cloudReady,{},{timeout:90000});
  report.bootReadyMs=Date.now()-start;
@@ -83,24 +85,32 @@ try{
  await page.evaluate(()=>window.UI.game.assetReady);
  const snapshot=()=>page.evaluate(()=>window.CHERRIFT_PERF.snapshot());
  report.initial=await snapshot();
+ report.layout=await page.evaluate(()=>({phone:CHERRIFT_LAYOUT.isPhone,android:CHERRIFT_LAYOUT.isAndroid,desktop:CHERRIFT_LAYOUT.phoneDesktop,viewport:{width:innerWidth,height:innerHeight}}));
+ assert.equal(report.layout.phone,profile.mobile,"physical device classification");
+ if(profile.mobile){assert(report.layout.android,"Android-specific runtime active");assert.equal(report.layout.desktop,profile.width>profile.height,"initial orientation");}
  const routes=[["settings","settings"],["gear","gear"],["skins","skins"],["gachaV082","gachaChestOnlyV12"],["playerUpgrade","playerUpgrade"],["worlds","worldSelectorV0942"],["menu","menu"]];
  log("repeated navigation");
  for(let cycle=0;cycle<4;cycle++){
   for(const [route,id] of routes){
    const value=await page.evaluate(async({route,id})=>{
-    const start=performance.now();window.UI.open(route);
+    const before=CHERRIFT_PERF.snapshot().observerTotals,start=performance.now();window.UI.open(route);
     const sync=performance.now()-start;
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     const el=document.getElementById(id);
-    return {syncMs:sync,twoFrameMs:performance.now()-start,visible:!!el&&!el.hidden&&!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none"};
+    const after=CHERRIFT_PERF.snapshot().observerTotals;
+    return {syncMs:sync,twoFrameMs:performance.now()-start,observerCallbacks:after.callbacks-before.callbacks,observerMs:after.observerMs-before.observerMs,visible:!!el&&!el.hidden&&!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none"};
    },{route,id});
    assert(value.visible,"route not shown: "+route);report.nav.push({route,cycle,...value});
   }
  }
- report.navigation={warm:summary(report.nav.filter(x=>x.cycle>0).map(x=>x.twoFrameMs)),sync:summary(report.nav.map(x=>x.syncMs))};
+ report.navigation={warm:summary(report.nav.filter(x=>x.cycle>0).map(x=>x.twoFrameMs)),sync:summary(report.nav.map(x=>x.syncMs)),byRoute:routes.map(([route])=>({route,...summary(report.nav.filter(x=>x.route===route&&x.cycle>0).map(x=>x.twoFrameMs)),observerMs:report.nav.filter(x=>x.route===route).reduce((s,x)=>s+x.observerMs,0)}))};
  log("Settings tabs");
  report.settingsTabs=await page.evaluate(async()=>{
-  UI.open("settings");const times=[];
+  UI.open("settings");
+  // Allow the native desktop presentation to restore its default tab before
+  // simulating a user selecting a different, now-interactive tab.
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  const times=[];
   for(let i=0;i<3;i++)for(const tab of ["general","audio","display","controls","theme","account"]){
    const button=document.querySelector('#settings [data-v060-settings="'+tab+'"]');if(!button)throw Error("missing Settings tab "+tab);
    const start=performance.now();button.click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
@@ -108,6 +118,18 @@ try{
    times.push(performance.now()-start);
   }UI.open("menu");return times;
  });
+ report.settingsSummary=summary(report.settingsTabs);
+ if(profile.mobile){
+  log("rotation round-trip");
+  const baseline=await page.evaluate(()=>({generation:CHERRIFT_AUTH.captureAccount().generation,boot:performance.timeOrigin}));
+  report.rotation=[];
+  for(const [w,h] of [[profile.height,profile.width],[profile.width,profile.height]]){
+   const start=Date.now();await orient(w,h);
+   await page.waitForFunction(desktop=>CHERRIFT_LAYOUT.phoneDesktop===desktop,w>h,{timeout:15000});
+   const next=await page.evaluate(()=>({generation:CHERRIFT_AUTH.captureAccount().generation,boot:performance.timeOrigin,desktop:CHERRIFT_LAYOUT.phoneDesktop}));
+   assert.equal(next.generation,baseline.generation);assert.equal(next.boot,baseline.boot,"rotation must not reload the page");report.rotation.push({width:w,height:h,ms:Date.now()-start,desktop:next.desktop});
+  }
+ }
  // Use normal authorized run lifecycle with a fake server, real assets and canvas.
  for(const stage of ["world_1_1","world_6_5","world_1_1"]){
   log("start "+stage);const t=Date.now();
@@ -117,7 +139,15 @@ try{
    const ok=await UI.game.start();if(ok===false)throw Error("fixture run rejected "+stage);
   },stage);
   await page.waitForFunction(()=>UI.game.mode==="playing"&&!UI.game.__cherriftRunStart&&document.body.classList.contains("is-playing"),{},{timeout:45000});
+  assert.equal(await page.evaluate(()=>UI.game.stage.id),stage,"selected world must match running stage");
   const run={stage,loadMs:Date.now()-t,before:await snapshot()};
+  // Normal gameplay cadence before adding the synthetic stress wave.
+  const normal=await page.evaluate(async()=>{
+   const g=UI.game,original=g.render,intervals=[];let last=null;
+   g.render=function(...args){const result=original.apply(this,args);const end=performance.now();if(last!==null)intervals.push(end-last);last=end;return result;};
+   try{await new Promise(r=>setTimeout(r,3000));}finally{g.render=original;}return {intervals,mode:g.mode};
+  });
+  assert.equal(normal.mode,"playing");run.normalRenderIntervals=summary(normal.intervals);run.normalRenderFps=normal.intervals.length?1000/(normal.intervals.reduce((s,x)=>s+x,0)/normal.intervals.length):null;
   const metrics=await page.evaluate(async()=>{
    const g=UI.game,original=g.render;
    const frames=[],raf=[],counts=[];let last=null,lastRaf=null;
@@ -144,6 +174,10 @@ try{
   run.maxEntities={enemies:Math.max(...metrics.counts.map(x=>x.enemies)),bullets:Math.max(...metrics.counts.map(x=>x.bullets)),effects:Math.max(...metrics.counts.map(x=>x.effects))};
   run.collision=metrics.collision;run.active=await snapshot();
   assert(run.maxEntities.enemies>=16,"dense wave retained");assert(run.collision?.indexedQueries>0,"grid exercised");
+  await page.evaluate(()=>UI.pause());
+  await page.waitForFunction(()=>UI.game.mode==="paused");
+  await page.evaluate(()=>UI.resume());
+  await page.waitForFunction(()=>UI.game.mode==="playing");
   await page.evaluate(()=>UI.quit());
   await page.waitForFunction(()=>UI.game.mode==="menu"&&!document.body.classList.contains("cr-run-active")&&UI.save.security?.online?.run?.ended,{},{timeout:45000});
   await page.evaluate(()=>CHERRIFT_AUTH.flushCloudSave());
@@ -156,10 +190,11 @@ try{
  await page.evaluate(()=>Promise.all(Array.from({length:10},()=>CHERRIFT_LIVE_SERVICES.refreshMail({silent:true}))));
  report.mailRequests=(counts.list_mail||0)-before;assert(report.mailRequests<=1,"mail single flight");
  report.final=await snapshot();assert.equal(report.errors.length,0,"uncaught browser errors: "+report.errors.join("; "));
+ assert.equal([...missing].filter(x=>x!=="/favicon.ico").length,0,"missing local runtime asset");
  report.status="pass";
 }catch(error){report.status="fail";report.failure=String(error.stack||error).slice(0,4000);console.error(report.failure);process.exitCode=1;}
 finally{
  report.network=counts;report.missing=[...missing];await mkdir(path.dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2));
- console.log("[stress-report] "+JSON.stringify({profile:name,status:report.status,bootReadyMs:report.bootReadyMs,navigation:report.navigation,runs:report.runs.map(x=>({stage:x.stage,loadMs:x.loadMs,renderFps:x.renderFps,renderP95:x.renderIntervals.p95,maxEntities:x.maxEntities,cacheAfter:x.after.imageCache})),network:counts,mailRequests:report.mailRequests,errors:report.errors,warnings:report.warnings,missing:report.missing}));
+ console.log("[stress-report] "+JSON.stringify({profile:name,status:report.status,bootReadyMs:report.bootReadyMs,navigation:report.navigation,layout:report.layout,settings:report.settingsSummary,rotation:report.rotation,runs:report.runs.map(x=>({stage:x.stage,loadMs:x.loadMs,normalFps:x.normalRenderFps,renderFps:x.renderFps,renderP95:x.renderIntervals.p95,maxEntities:x.maxEntities,cacheAfter:x.after.imageCache})),network:counts,mailRequests:report.mailRequests,errors:report.errors,warnings:report.warnings,missing:report.missing}));
  await context?.close();await browser?.close();server.closeAllConnections();await new Promise(r=>server.close(r));
 }
