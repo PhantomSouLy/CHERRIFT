@@ -9,25 +9,38 @@
   const VERSION = "1206-sakura-dance-combo";
   const ROOT = "assets/player/cherry_skins/sakura_dance_cherry/sheets192";
   const DIRECTIONS = ["right", "down_right", "down", "down_left", "left", "up_left", "up", "up_right"];
+  const TURN_DIRECTIONS = ["down", "down_left", "left", "up_left", "up", "up_right", "right", "down_right"];
+  const TURN_FRAMES = TURN_DIRECTIONS.length;
+  const TURN_OFFSETS = Object.fromEntries(TURN_DIRECTIONS.map((direction, index) => [direction, index]));
   const STRIKE_SUFFIXES = ["", "_left", "_dual"];
   const CELL = 192;
   const PIVOT = {x:96, y:184};
   const attackDuration = skin.states.attack.duration;
   const skillDuration = skin.states.skill.duration;
 
-  function state(name, frames, fps, duration = frames / fps, version = VERSION) {
+  function state(name, frames, fps, duration = frames / fps) {
     return {
       frames, fps, duration, pivot:PIVOT, loop:name === "idle" || name === "walk",
       dirs:Object.fromEntries(DIRECTIONS.map(direction => [
-        direction, `${ROOT}/sakura_dance_cherry_${name}_${direction}.png?v=${version}`
+        direction, `${ROOT}/sakura_dance_cherry_${name}_${direction}.png?v=${VERSION}`
       ]))
+    };
+  }
+
+  function spinState(name) {
+    const source = `${ROOT}/sakura_dance_cherry_${name}_spin.png`;
+    return {
+      frames:TURN_FRAMES, fps:TURN_FRAMES / skillDuration, duration:skillDuration, pivot:PIVOT,
+      frameOffsets:TURN_OFFSETS,
+      dirs:Object.fromEntries(DIRECTIONS.map(direction => [direction, source]))
     };
   }
 
   skin.states = {
     idle:state("idle", 4, 3),
     walk:state("walk", 6, 8),
-    skill:state("skill", 6, 6 / skillDuration, skillDuration, "1028-sakura-dance1")
+    skill:spinState("skill"),
+    skill_move:spinState("skill_move")
   };
   for (const suffix of STRIKE_SUFFIXES) {
     for (const prefix of ["attack", "walk_attack"]) {
@@ -94,7 +107,7 @@
     let direction = player.sakuraFacing || player.lastDir;
     let name = player.moving ? "walk" : "idle";
     if (casting) {
-      name = "skill";
+      name = player.moving ? "skill_move" : "skill";
       direction = player.sakuraSkillFacing || player.skillDir || direction;
     } else if (attack) {
       name = (player.moving ? "walk_attack" : "attack") + STRIKE_SUFFIXES[attack.strike];
@@ -102,6 +115,10 @@
     }
     if (!DIRECTIONS.includes(direction)) direction = "down";
     let image = this.assets.get(`player_${ID}_${name}_${direction}`);
+    if (!image && casting && name === "skill_move") {
+      name = "skill";
+      image = this.assets.get(`player_${ID}_skill_${direction}`);
+    }
     if (!image) {
       name = "idle";
       image = this.assets.get(`player_${ID}_idle_${direction}`) || this.assets.get(`player_${ID}_idle_down`);
@@ -111,11 +128,19 @@
     const config = skin.states[name];
     const count = Math.min(config.frames, Math.floor((image.naturalWidth || image.width) / CELL));
     if (count < 1) return;
-    let phase = (this.t || 0) * config.fps;
-    if (name === "skill") phase = (player.skillCastDuration - player.skillCastTimer) * config.fps;
-    else if (name.includes("attack")) phase = attack.elapsed * config.fps;
-    else if (name === "walk") phase = (player.sakuraStride || 0) * config.fps;
-    const frame = config.loop ? Math.floor(phase) % count : Math.floor(Math.max(0, Math.min(count - 1, phase)));
+    let frame;
+    if (name === "skill" || name === "skill_move") {
+      const duration = player.skillCastDuration || skillDuration;
+      const progress = Math.max(0, Math.min(1, 1 - player.skillCastTimer / duration));
+      // Revisit the opening heading for the final beat, before returning to idle/walk.
+      const turn = Math.min(count, Math.floor(progress * (count + 1)));
+      frame = (config.frameOffsets[direction] + turn) % count;
+    } else if (name.includes("attack")) {
+      frame = Math.min(count - 1, Math.floor(attack.elapsed * config.fps));
+    } else {
+      const elapsed = name === "walk" ? player.sakuraStride || 0 : this.t || 0;
+      frame = Math.floor(elapsed * config.fps) % count;
+    }
 
     const width = (CHERRIFT_CONFIG.player.displayWidth || 116) * .95 * 4 / 3;
     const height = (CHERRIFT_CONFIG.player.displayHeight || 116) * .95 * 4 / 3;
@@ -130,16 +155,8 @@
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    // The existing skill keeps its original art and flow maps. New strips use
-    // complete authored poses so retired body offsets cannot distort the gait.
-    const drawn = name === "skill" && window.CHERRIFT_ANIMATION_SMOOTHING?.draw(
-      ctx, image, ID, name, direction, phase, player, width, height,
-      {makeFrame:(c, f) => c.drawImage(image, f * CELL, 0, CELL, CELL, 0, 0, CELL, CELL)}
-    );
-    if (!drawn) {
-      ctx.drawImage(image, frame * CELL, 0, CELL, CELL, player.x - width / 2,
-        player.y + 30 - PIVOT.y * height / CELL, width, height);
-    }
+    ctx.drawImage(image, frame * CELL, 0, CELL, CELL, player.x - width / 2,
+      player.y + 30 - PIVOT.y * height / CELL, width, height);
     ctx.restore();
   };
 

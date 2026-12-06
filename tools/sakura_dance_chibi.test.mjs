@@ -24,7 +24,7 @@ function fixture(patched=true){
  if(patched)vm.runInContext(patch,context);
  const game=new Game();Object.assign(game,{mode:'playing',t:0,bullets:[],effects:[],enemies:[{x:80,y:60,r:16,hp:1000}],input:{getMoveVector:()=>({x:0,y:0})},
  player:{skin:'sakura_dance_cherry',x:0,y:0,speed:235,damage:20,hp:100,maxHp:100,fireTimer:0,fireInterval:.8,skillTimer:0,skillCooldown:8,skillCastTimer:0,attackCastTimer:0,lastDir:'down',moving:false,sakuraIdleSeed:123}});
- const calls=[];game.assets={get:key=>({key,width:1152,height:192})};
+ const calls=[];game.assets={get:key=>({key,width:key.includes("_skill_")?1536:1152,height:192})};
  const ctx={globalAlpha:1,save(){},restore(){},beginPath(){},rect(){},clip(){},ellipse(){},fill(){},drawImage(...args){calls.push(args)}};
  return {game,config,before,context,ctx,calls};
 }
@@ -34,7 +34,7 @@ test('new art uses the canonical ID, preserves Legendary stats and exact cast du
  for(const [k,v] of Object.entries(before))if(k!=='states')assert.deepEqual(s[k],v,k);
  assert.equal(s.states.attack.duration,before.states.attack.duration);assert.equal(s.states.skill.duration,before.states.skill.duration);
  for(const [name,state] of Object.entries(s.states)){
-  assert.equal(state.frames,name==="idle"?4:name.includes("attack")?3:6);assert.equal(Object.keys(state.dirs).length,8);
+  assert.equal(state.frames,name==="idle"?4:name.includes("attack")?3:name.startsWith("skill")?8:6);assert.equal(Object.keys(state.dirs).length,8);
   for(const file of Object.values(state.dirs)){const p=file.split('?')[0];assert.ok(existsSync(p),p);const b=readFileSync(p);assert.equal(b.readUInt32BE(16),state.frames*192);assert.equal(b.readUInt32BE(20),192);assert.equal(b[25],6);}
  }
 });
@@ -102,18 +102,40 @@ test('eight directions share the same scale and pivot, missing art uses only new
  }
  p.moving=true;game.assets.get=key=>key.includes('_idle_')?{key,width:1152,height:192}:null;game.drawPlayer(ctx,p);assert.match(calls.at(-1)[0].key,/_idle_/);
 });
-test("the original skill still uses its authored flow and the new attack uses whole poses",()=>{
- const {game,context,ctx,calls}=fixture(),p=game.player,seen=[];
- context.window.CHERRIFT_ANIMATION_SMOOTHING={draw(...args){seen.push({state:args[3],phase:args[5]});return true;}};
- game.autoFire();
- game.update(.12);
- game.drawPlayer(ctx,p);
- assert.equal(seen.length,0);
- assert.equal(calls.at(-1)[1],192);
+test("Blossom Spin turns through all eight headings and returns to the opening direction",()=>{
+ const {game,config,ctx,calls}=fixture(),p=game.player;
+ game.movePlayer({x:1,y:0},0);
+ p.moving=false;
  game.skill();
- p.skillCastTimer=p.skillCastDuration-.025;
+ const {skill,skill_move}=config.player.skins.sakura_dance_cherry.states;
+ assert.equal(new Set(Object.values(skill.dirs)).size,1);
+ assert.equal(new Set(Object.values(skill_move.dirs)).size,1);
+ assert.notEqual(skill.dirs.right,skill_move.dirs.right);
+ for(const [index, frame] of [6,7,0,1,2,3,4,5,6].entries()){
+  p.skillCastTimer=p.skillCastDuration*(1-(index+.2)/9);
+  p.moving=index%2===1;
+  game.drawPlayer(ctx,p);
+  assert.match(calls.at(-1)[0].key,p.moving?/_skill_move_right$/:/_skill_right$/);
+  assert.equal(calls.at(-1)[1],frame*192);
+ }
+ p.skillCastTimer=0;
  game.drawPlayer(ctx,p);
- assert.equal(seen.at(-1).state,"skill");
- assert.ok(seen.at(-1).phase>0&&seen.at(-1).phase<1);
+ assert.match(calls.at(-1)[0].key,/_idle_right$/);
  assert.equal(p.sakuraAttack,null);
+});
+test("walking through Blossom Spin preserves travel and resumes the same walk clock",()=>{
+ const {game,ctx,calls}=fixture(),p=game.player;
+ game.input.getMoveVector=()=>({x:0,y:1});
+ game.update(.05);
+ const position=p.y, stride=p.sakuraStride;
+ game.skill();
+ game.update(.1);
+ game.drawPlayer(ctx,p);
+ assert.match(calls.at(-1)[0].key,/_skill_move_down$/);
+ assert.ok(p.y>position);
+ assert.ok(p.sakuraStride>stride);
+ game.update(p.skillCastDuration);
+ game.drawPlayer(ctx,p);
+ assert.match(calls.at(-1)[0].key,/_walk_down$/);
+ assert.equal(calls.at(-1)[1],Math.floor(p.sakuraStride*8)%6*192);
 });

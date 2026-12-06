@@ -106,3 +106,7 @@ Row 4 BLOSSOM SPIN SKILL: elegant grounded sword-dance full turn in six phases, 
 ## 2026-12-06 – Twin Sakura Jian basic attacks
 
 The Sakura Dance splash art is the costume and character reference. Base Cherry supplies the head-to-body proportions and Gunner Cherry the forward walking reference. Each direction has one neutral idle, a six-pose forward walk, and right, left and dual sword cuts, each with a standing and a moving strip. Every three-pose cut reads as preparation, contact, and follow-through. The two blades remain in their corresponding hands, poses share a grounded pivot, and the rear angles keep the face hidden. The original Blossom Spin sheet is retained.
+
+## Blossom Spin
+
+Use the current chibi turnaround as the identity and camera reference, the splash art for dress and blades, and the walk cycle for footwork. Paint eight orientations of one 360° twin-jian sweep. The standing variant pivots on the grounded foot. The moving variant transfers weight between the two short boots while the game handles travel. Preserve both ears, costume, scale and camera in every frame. Export two eight-frame transparent strips with the same pivot.

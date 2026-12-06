@@ -55,8 +55,16 @@
       "fps": 9
     },
     "skill": {
-      "frames": 6,
-      "fps": 16
+      "frames": 8,
+      "duration": 0.375,
+      "fps": 21.333333333333332,
+      "sheet": "sakura_dance_cherry_skill_spin.png"
+    },
+    "skill_move": {
+      "frames": 8,
+      "duration": 0.375,
+      "fps": 21.333333333333332,
+      "sheet": "sakura_dance_cherry_skill_move_spin.png"
     }
   },
   "strikeOrder": [
@@ -64,5 +72,15 @@
     "left",
     "dual"
   ],
-  "alignment": "Fixed foot baseline and consistent chibi scale in 192 px cells. Six authored walk poses."
+  "alignment": "Fixed foot baseline and consistent chibi scale in 192 px cells. Six authored walk poses.",
+  "spinFrameDirections": [
+    "down",
+    "down_left",
+    "left",
+    "up_left",
+    "up",
+    "up_right",
+    "right",
+    "down_right"
+  ]
 }

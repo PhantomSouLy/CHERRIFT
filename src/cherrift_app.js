@@ -20332,7 +20332,8 @@ function drawSkinPreview(timestamp) {
   const frames = Math.max(1, Number(spriteState.frames) || Math.floor(entry.image.naturalWidth / 192) || 1);
   const frameWidth = entry.image.naturalWidth / frames;
   const frameHeight = entry.image.naturalHeight || 192;
-  const frame = Math.floor(timestamp / 1000 * Math.max(1, Number(spriteState.fps) || 3)) % frames;
+  const frameOffset = spriteState.frameOffsets?.[direction] || 0;
+  const frame = (frameOffset + Math.floor(timestamp / 1000 * Math.max(1, Number(spriteState.fps) || 3))) % frames;
   const pivot = spriteState.pivot || {x:96,y:184};
   const scale = Math.min(cssWidth * .84 / frameWidth, cssHeight * .86 / frameHeight);
   const ground = cssHeight * .91;
