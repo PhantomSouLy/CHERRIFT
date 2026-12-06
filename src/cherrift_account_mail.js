@@ -510,31 +510,37 @@
     modal.classList.remove("hidden");
   }
 
-  async function claimOne(mail) {
-    if (!mail || mail.claimed || !rewardParts(mail.attachments).length) return;
+  async function claimOne(mail,{refresh=true,context=null}={}) {
+    if(context&&!window.CHERRIFT_AUTH?.isCurrentAccount?.(context))throw new Error('stale_account_response');
+    if (!mail || mail.claimed || !rewardParts(mail.attachments).length) return false;
     if (window.CHERRIFT_ONLINE && (!window.CHERRIFT_ONLINE.online() || mail.type !== "live")) {
       throw new Error(UI.save?.settings?.language === "en" ? "Only online server mail can grant rewards." : "Jutalmat csak online, szerverről érkező levélből vehetsz át.");
     }
     if (mail.type === "live") {
-      await window.CHERRIFT_LIVE_SERVICES?.claimMail?.(mail.id);
-      return;
+      await window.CHERRIFT_LIVE_SERVICES?.claimMail?.(mail.id,{refresh});
+      return true;
     }
     window.CHERRIFT_ECONOMY_V11?.applyReward?.(UI.save, mail.attachments);
     const status = mailboxState(mail.id);
     status.read = true;
     status.claimed = true;
     saveLocal();
+    return true;
   }
 
   async function claimSelectedMail(button) {
     const mail = allMails().find(item => item.id === state.selectedMailId);
     if (!mail || button.disabled) return;
     button.disabled = true;
+    const context=mail.type==="live"?window.CHERRIFT_AUTH?.captureAccount?.():null;
+    const current=()=>!context||window.CHERRIFT_AUTH?.isCurrentAccount?.(context);
     try {
-      await captureAcquisition("mail", () => claimOne(mail));
+      await captureAcquisition("mail", () => claimOne(mail,{context}));
+      if(!current())return;
       toast(t("claimed"));
       await showMailDetail(mail.id);
     } catch (error) {
+      if(!current())return;
       toast(String(error.message || error));
       button.disabled = false;
     }
@@ -544,15 +550,24 @@
     if (button.disabled) return;
     button.disabled = true;
     const mails = allMails().filter(mail => !mail.claimed && rewardParts(mail.attachments).length);
-    let claimed = 0;
-    await captureAcquisition("mail", async () => {
-      for (const mail of mails) {
-        try { await claimOne(mail); claimed += 1; }
-        catch (error) { console.warn("[CHERRIFT Mail] claim-all item failed", error); }
+    const context=mails.some(mail=>mail.type==="live")?window.CHERRIFT_AUTH?.captureAccount?.():null;
+    const current=()=>!context||window.CHERRIFT_AUTH?.isCurrentAccount?.(context);
+    let claimed=0,liveAttempted=false;
+    await captureAcquisition("mail",async()=>{
+      for(const mail of mails){
+        if(!current())break;
+        try{
+          if(mail.type==="live")liveAttempted=true;
+          if(await claimOne(mail,{refresh:false,context}))claimed++;
+        }catch(error){if(current())console.warn("[CHERRIFT Mail] claim-all item failed",error);}
       }
+      // Individual claims remain sequential server transactions. Only the
+      // redundant list fetches are replaced by one final reconciliation.
+      if(current()&&liveAttempted)await window.CHERRIFT_LIVE_SERVICES?.refreshMail?.({silent:true});
     });
+    if(!current())return;
     toast(`${claimed} ${t("claimed")}`);
-    showMailList({ preserveSelection: true });
+    showMailList({preserveSelection:true});
   }
 
   function confirmAction(message) {

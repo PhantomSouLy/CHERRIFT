@@ -7,3 +7,5 @@ Baseline a8e28b43f5e053316e5aca38b82c4cfd5e222024, build 1206-swift-bloom-p6-144
 - Event feed single flight, <=10s navigation reuse with next transition respected, no background polling in hidden/offline tab, explicit refresh remains available; failed fetch still clears active event access. Focus-triggered refresh_state limited to one successful request per account generation per 10s; no other game action throttled.
 - ?perf=1 exports aggregate network counters (no account IDs, tokens, mail text, URLs or save payloads).
 - Migration name mirrors remote history exactly. No asset files changed or archived. Physical mobile/network load test and production browser deployment verification remain necessary.
+
+Batch mail claim optimization: keep every claim as a separate server transaction, but perform only one final list reconciliation; abort the remaining batch if the initiating account generation changes. Tests cover 10 concurrent inbox refreshes, cached/hidden polling, stale read/claim responses, account switching, batch refresh count, serialized save revert and event-feed fail-closed behavior.

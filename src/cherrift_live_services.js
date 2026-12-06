@@ -246,7 +246,7 @@
     }
   }
 
-  async function claimMail(mailId) {
+  async function claimMail(mailId,{refresh=true}={}) {
     const context=sessionContext(),busy=state.busy,key="claim:"+mailId;
     if(!context)throw new Error("stale_account_response");
     if(!mailId||busy.has(key))throw new Error("mail_busy");
@@ -260,7 +260,7 @@
       const message=state.messages.find(item=>item.id===mailId);
       if(message){message.read=true;message.claimed=true;}
       emit("mail",{claimedId:mailId});
-      await refreshMail({silent:true});
+      if(refresh)await refreshMail({silent:true});
       if(!sessionIsCurrent(context))throw new Error("stale_account_response");
       return data.result||data;
     }finally{

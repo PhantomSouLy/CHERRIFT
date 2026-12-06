@@ -203,3 +203,25 @@ test("A stale mail list cannot undo an acknowledged mark-read or claim",async()=
  f.reply(f.calls[3],{messages:[{id:"m",read:false,claimed:false}]});await stale;
  assert.equal(f.api.messages[0].claimed,true);assert.equal(f.api.messages[0].read,true);
 });
+
+test("Batch claim keeps each transaction separate but does not reload the inbox after every item",async()=>{
+ const f=liveNetworkFixture(),initial=f.api.refreshMail();await Promise.resolve();
+ f.reply(f.calls[0],{messages:[{id:"first"},{id:"second"}]});await initial;
+ const one=f.api.claimMail("first",{refresh:false});
+ f.reply(f.calls[1],{ok:true,result:{}});await one;
+ const two=f.api.claimMail("second",{refresh:false});
+ f.reply(f.calls[2],{ok:true,result:{}});await two;
+ assert.deepEqual(f.calls.map(c=>c.body.action),["list_mail","claim_mail","claim_mail"]);
+ const final=f.api.refreshMail();await Promise.resolve();
+ f.reply(f.calls[3],{messages:[{id:"first",claimed:true},{id:"second",claimed:true}]});await final;
+ assert.equal(f.api.messages.filter(x=>x.claimed).length,2);
+});
+test("Claim-all stops when account context changes during a server transaction",async()=>{
+ const code=readFileSync(new URL("../src/cherrift_account_mail.js",import.meta.url),"utf8");
+ const from=code.indexOf("  async function claimAllMail("),to=code.indexOf("  function confirmAction(",from);
+ assert.ok(from>=0&&to>from);
+ let generation=1,claims=[],refreshes=0,toasts=0;
+ const ctx={window:{CHERRIFT_AUTH:{captureAccount:()=>({userId:"a",generation}),isCurrentAccount:c=>c.generation===generation},CHERRIFT_LIVE_SERVICES:{refreshMail:()=>refreshes++}},allMails:()=>[{id:"first",type:"live",attachments:{coin:1}},{id:"second",type:"live",attachments:{coin:1}}],rewardParts:()=>["coin"],captureAcquisition:(_s,fn)=>fn(),claimOne:async m=>{claims.push(m.id);generation++;return true;},toast:()=>toasts++,t:x=>x,showMailList:()=>{},console};
+ const claim=vm.runInNewContext(code.slice(from,to)+"\nclaimAllMail",ctx);
+ await claim({disabled:false});assert.deepEqual(claims,["first"]);assert.equal(refreshes,0);assert.equal(toasts,0);
+});
