@@ -1,7 +1,7 @@
 (() => {
  'use strict';
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const state={events:[],category:'limited',selected:null,open:false,ready:false,error:false,server:0,received:0,timer:0,generation:0};
+ const state={events:[],category:'limited',selected:null,open:false,ready:false,error:false,server:0,received:0,timer:0,generation:0,flight:null,lastSuccess:0,nextPoll:0};
  const panel=()=>document.getElementById('eventHubPrebeta');
  const now=()=>state.server+(performance.now()-state.received);
  const active=id=>state.ready&&state.events.some(e=>e.id===id&&(!e.starts_at||Date.parse(e.starts_at)<=now())&&(!e.ends_at||Date.parse(e.ends_at)>now()));
@@ -19,19 +19,38 @@
   rail.addEventListener('pointermove',e=>{if(!(e.buttons&1)||e.pointerType!=='mouse')return;if(Math.abs(e.clientY-y)>5){drag=true;rail.scrollTop=top-(e.clientY-y);}});
   rail.addEventListener('click',e=>{if(drag){e.preventDefault();e.stopImmediatePropagation();drag=false;}},true);
  }
- async function refresh(){
-  const generation=++state.generation;clearTimeout(state.timer);
-  try{
-   const conf=window.CHERRIFT_SUPABASE_CONFIG;
-   const res=await fetch(conf.url+'/functions/v1/event-feed',{cache:'no-store',signal:AbortSignal.timeout(10000)});
-   if(!res.ok)throw Error('events_unavailable');const data=await res.json();
-   if(generation!==state.generation)return;
-   if(!Array.isArray(data.events)||!Number.isFinite(Date.parse(data.server_time)))throw Error('invalid_feed');
-   state.events=data.events;state.server=Date.parse(data.server_time);state.received=performance.now();state.ready=true;state.error=false;
-   const boundary=data.next_transition?Date.parse(data.next_transition)-state.server:60000;
-   state.timer=setTimeout(refresh,Math.max(50,Math.min(60000,boundary+30)));
-  }catch(error){if(generation!==state.generation)return;state.events=[];state.ready=false;state.error=true;state.timer=setTimeout(refresh,30000);}
-  render();
+ const networkStats={requests:0,coalesced:0,cacheHits:0};
+ function schedulePoll(){
+  clearTimeout(state.timer);state.timer=0;
+  if(document.hidden||window.navigator?.onLine===false)return;
+  state.timer=setTimeout(()=>refresh({automatic:true}),Math.max(50,state.nextPoll-performance.now()));
+ }
+ function refresh({automatic=false,maxAge=0}={}){
+  if(automatic&&(document.hidden||window.navigator?.onLine===false))return Promise.resolve();
+  if(state.flight){networkStats.coalesced++;return state.flight;}
+  if(state.ready&&maxAge>0&&performance.now()-state.lastSuccess<maxAge&&performance.now()<state.nextPoll){
+   networkStats.cacheHits++;schedulePoll();return Promise.resolve();
+  }
+  clearTimeout(state.timer);state.timer=0;
+  const generation=++state.generation;
+  const flight=Promise.resolve().then(async()=>{
+   try{
+    networkStats.requests++;
+    const conf=window.CHERRIFT_SUPABASE_CONFIG;
+    const res=await fetch(conf.url+'/functions/v1/event-feed',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+    if(!res.ok)throw Error('events_unavailable');const data=await res.json();
+    if(generation!==state.generation)return;
+    if(!Array.isArray(data.events)||!Number.isFinite(Date.parse(data.server_time)))throw Error('invalid_feed');
+    state.events=data.events;state.server=Date.parse(data.server_time);state.received=performance.now();state.lastSuccess=state.received;state.ready=true;state.error=false;
+    const boundary=data.next_transition?Date.parse(data.next_transition)-state.server:60000;
+    state.nextPoll=performance.now()+Math.max(50,Math.min(60000,Number.isFinite(boundary)?boundary+30:60000));
+   }catch(error){
+    if(generation!==state.generation)return;
+    state.events=[];state.ready=false;state.error=true;state.nextPoll=performance.now()+30000;
+   }
+   render();
+  }).finally(()=>{if(state.flight===flight){state.flight=null;schedulePoll();}});
+  state.flight=flight;return flight;
  }
  function open(id,tab){
   const p=panel();if(!p)return;
@@ -39,7 +58,7 @@
   p.classList.remove('hidden');p.style.removeProperty('display');p.setAttribute('aria-hidden','false');document.body.classList.add('prebeta-event-open');
   document.body.classList.remove('is-playing','is-levelup','is-loading-stage');state.open=true;
   if(id&&active(id)){state.selected=id;state.category=state.events.find(e=>e.id===id).category;if(tab)window.CHERRIFT_PREBETA_EVENT?.setTab(tab);}
-  render();refresh();
+  render();refresh({maxAge:10000});
  }
  document.addEventListener('click',e=>{
   const button=e.target.closest?.('[data-hub-category],[data-hub-event],[data-hub-refresh]');if(!button)return;
@@ -48,8 +67,9 @@
   else refresh();
  });
  window.addEventListener('cherrift:prebeta-event-close',()=>{state.open=false;});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
- window.addEventListener('online',refresh);
- window.CHERRIFT_EVENT_HUB=Object.freeze({open,render,isActive:active,refresh,hide:()=>{state.open=false;}});
- refresh();
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(state.timer);state.timer=0;}else refresh({automatic:true,maxAge:10000});});
+ window.addEventListener('online',()=>refresh({automatic:true}));
+ window.addEventListener('offline',()=>{clearTimeout(state.timer);state.timer=0;});
+ window.CHERRIFT_EVENT_HUB=Object.freeze({open,render,isActive:active,refresh,networkStats:()=>({...networkStats}),hide:()=>{state.open=false;}});
+ refresh({automatic:true});
 })();

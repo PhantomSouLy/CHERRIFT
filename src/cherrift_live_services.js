@@ -3,9 +3,25 @@
   if (window.__CHERRIFT_LIVE_SERVICES_V12__) return;
   window.__CHERRIFT_LIVE_SERVICES_V12__ = true;
 
-  const VERSION = "1.2.1-startup-safe";
+  const VERSION = "1.3.0-swift-bloom-network";
   const CONFIG = window.CHERRIFT_SUPABASE_CONFIG || {};
   const listeners = new Set();
+  const networkStats={mailRequests:0,mailCoalesced:0,mailCacheHits:0,mailStaleDiscarded:0,catalogRequests:0,authRefreshSkipped:0};
+  const MAIL_POLL_MS=60000;
+  let mailEpoch=0,mailFlight=null,lastMailSuccess=0,optionalTimer=0;
+  function sessionContext(){
+    const context=window.CHERRIFT_AUTH?.captureAccount?.();
+    return context?.userId&&String(state.session?.user?.id||'')===context.userId&&window.CHERRIFT_AUTH.isCurrentAccount(context)?context:null;
+  }
+  const sessionIsCurrent=context=>!!context&&String(state.session?.user?.id||'')===context.userId&&window.CHERRIFT_AUTH?.isCurrentAccount?.(context);
+  const sameContext=(a,b)=>a?.userId===b?.userId&&a?.generation===b?.generation;
+  function invalidateMail(){mailEpoch++;lastMailSuccess=0;mailFlight=null;}
+  function clearMailTimer(){window.clearTimeout(state.refreshTimer);state.refreshTimer=0;}
+  function scheduleMail(){
+    clearMailTimer();
+    if(!sessionContext()||document.hidden||window.navigator?.onLine===false)return;
+    state.refreshTimer=window.setTimeout(()=>refreshMail({silent:true,automatic:true}),MAIL_POLL_MS);
+  }
 
   const state = {
     client: null,
@@ -65,7 +81,7 @@
         body: { action, ...payload }
       }
     );
-    if (context && !window.CHERRIFT_AUTH.isCurrentAccount(context)) throw new Error("stale_account_response");
+    if (context && !sessionIsCurrent(context)) throw new Error("stale_account_response");
 
     if (error) {
       let detail = data?.error || error.message || "edge_function_error";
@@ -138,8 +154,12 @@
       return [];
     }
 
+    const context=sessionContext();
+    if(!context)return [];
     try {
+      networkStats.catalogRequests++;
       const data = await invoke("reward_catalog");
+      if(!sessionIsCurrent(context))return [];
       state.catalog = Array.isArray(data.resources)
         ? data.resources.filter(
             row =>
@@ -150,6 +170,7 @@
         : [];
       emit("catalog");
     } catch (error) {
+      if(!sessionIsCurrent(context))return [];
       console.warn(
         "[CHERRIFT Live Services] catalog refresh failed",
         error
@@ -159,95 +180,92 @@
     return state.catalog;
   }
 
-  async function refreshMail({ silent = false } = {}) {
-    window.clearTimeout(state.refreshTimer);
-
-    if (!state.session?.user) {
-      state.messages = [];
-      emit("mail");
-      return [];
+  function refreshMail({silent=false,automatic=false,maxAge=0}={}) {
+    clearMailTimer();
+    const context=sessionContext();
+    if(!context){
+      if(!state.session?.user&&state.messages.length){state.messages=[];emit("mail");}
+      return Promise.resolve([]);
     }
-
-    try {
-      const data = await invoke("list_mail");
-      state.messages = Array.isArray(data.messages)
-        ? data.messages
-        : [];
-      emit("mail");
-    } catch (error) {
-      if (!silent) {
-        console.warn(
-          "[CHERRIFT Live Services] mail refresh failed",
-          error
-        );
+    if(automatic&&(document.hidden||window.navigator?.onLine===false))return Promise.resolve(state.messages);
+    if(mailFlight&&sameContext(mailFlight.context,context)&&mailFlight.epoch===mailEpoch){
+      networkStats.mailCoalesced++;
+      return mailFlight.promise;
+    }
+    if(lastMailSuccess&&maxAge>0&&Date.now()-lastMailSuccess<maxAge){
+      networkStats.mailCacheHits++;scheduleMail();return Promise.resolve(state.messages);
+    }
+    const flight={context,epoch:mailEpoch,promise:null};
+    mailFlight=flight;
+    flight.promise=Promise.resolve().then(async()=>{
+      if(!sessionIsCurrent(context)||flight.epoch!==mailEpoch)return [];
+      try{
+        networkStats.mailRequests++;
+        const data=await invoke("list_mail");
+        if(!sessionIsCurrent(context)||flight.epoch!==mailEpoch){networkStats.mailStaleDiscarded++;return [];}
+        const next=Array.isArray(data.messages)?data.messages:[];
+        // Preserve optimistic reads while mark_mail_read is pending.
+        for(const message of next)if(state.busy.has("read:"+message.id))message.read=true;
+        const changed=JSON.stringify(next)!==JSON.stringify(state.messages);
+        state.messages=next;lastMailSuccess=Date.now();
+        if(changed)emit("mail");
+        return state.messages;
+      }catch(error){
+        if(!sessionIsCurrent(context)||flight.epoch!==mailEpoch){networkStats.mailStaleDiscarded++;return [];}
+        if(!silent)console.warn("[CHERRIFT Live Services] mail refresh failed",error);
+        emit("error",{error,action:"list_mail"});
+        return state.messages;
+      }finally{
+        if(mailFlight===flight){mailFlight=null;if(sessionIsCurrent(context))scheduleMail();}
       }
-      emit("error", { error, action: "list_mail" });
-    } finally {
-      state.refreshTimer = window.setTimeout(
-        () => refreshMail({ silent: true }),
-        60000
-      );
-    }
-
-    return state.messages;
+    });
+    return flight.promise;
   }
 
   async function markRead(mailId) {
-    const message = state.messages.find(item => item.id === mailId);
-
-    if (
-      !message ||
-      message.read ||
-      state.busy.has(`read:${mailId}`)
-    ) {
-      return message || null;
-    }
-
-    message.read = true;
-    emit("mail");
-    state.busy.add(`read:${mailId}`);
-
-    try {
-      await invoke("mark_mail_read", { mail_id: mailId });
-    } catch (error) {
-      message.read = false;
-      emit("mail");
+    const context=sessionContext(),busy=state.busy,key="read:"+mailId;
+    const message=state.messages.find(item=>item.id===mailId);
+    if(!context||!message||message.read||busy.has(key))return message||null;
+    busy.add(key);invalidateMail();message.read=true;emit("mail");
+    try{
+      await invoke("mark_mail_read",{mail_id:mailId});
+      if(!sessionIsCurrent(context))return null;
+      const current=state.messages.find(item=>item.id===mailId);
+      if(current)current.read=true;
+      return current||message;
+    }catch(error){
+      if(sessionIsCurrent(context)){
+        const current=state.messages.find(item=>item.id===mailId);
+        if(current&&!current.claimed)current.read=false;
+        emit("mail");
+      }
       throw error;
-    } finally {
-      state.busy.delete(`read:${mailId}`);
+    }finally{
+      busy.delete(key);
+      if(sessionIsCurrent(context)){invalidateMail();scheduleMail();}
     }
-
-    return message;
   }
 
   async function claimMail(mailId) {
-    if (!mailId || state.busy.has(`claim:${mailId}`)) {
-      throw new Error("mail_busy");
-    }
-
-    state.busy.add(`claim:${mailId}`);
-
-    try {
-      const data = await invoke("claim_mail", {
-        mail_id: mailId
-      });
-
-      applyServerSave(data.result?.save_data);
-
-      const message = state.messages.find(
-        item => item.id === mailId
-      );
-
-      if (message) {
-        message.read = true;
-        message.claimed = true;
-      }
-
-      emit("mail", { claimedId: mailId });
-      await refreshMail({ silent: true });
-      return data.result || data;
-    } finally {
-      state.busy.delete(`claim:${mailId}`);
+    const context=sessionContext(),busy=state.busy,key="claim:"+mailId;
+    if(!context)throw new Error("stale_account_response");
+    if(!mailId||busy.has(key))throw new Error("mail_busy");
+    busy.add(key);invalidateMail();
+    try{
+      const data=await invoke("claim_mail",{mail_id:mailId});
+      if(!sessionIsCurrent(context))throw new Error("stale_account_response");
+      // invoke already accepts a revision-bearing authoritative save.
+      if(!data.result?.updated_at)applyServerSave(data.result?.save_data);
+      invalidateMail();
+      const message=state.messages.find(item=>item.id===mailId);
+      if(message){message.read=true;message.claimed=true;}
+      emit("mail",{claimedId:mailId});
+      await refreshMail({silent:true});
+      if(!sessionIsCurrent(context))throw new Error("stale_account_response");
+      return data.result||data;
+    }finally{
+      busy.delete(key);
+      if(sessionIsCurrent(context)&&!mailFlight)scheduleMail();
     }
   }
 
@@ -261,7 +279,7 @@
       code: cleanCode
     });
 
-    applyServerSave(data.result?.save_data);
+    if(!data.result?.updated_at)applyServerSave(data.result?.save_data);
     emit("redeem", { result: data.result || data });
     return data.result || data;
   }
@@ -308,14 +326,32 @@
 
   async function refreshOptionalServices() {
     try {
-      if (state.session) await refreshCatalog();
-      await refreshMail({ silent: true });
+      const context=sessionContext();
+      if(!context)return;
+      await Promise.all([refreshCatalog(),refreshMail({silent:true,automatic:true,maxAge:10000})]);
     } catch (error) {
       console.warn(
         "[CHERRIFT Live Services] optional refresh failed",
         error
       );
     }
+  }
+
+  function scheduleOptionalServices(){
+    window.clearTimeout(optionalTimer);
+    optionalTimer=window.setTimeout(()=>{optionalTimer=0;refreshOptionalServices();},0);
+  }
+
+  function updateSession(session){
+    const changed=String(state.session?.user?.id||'')!==String(session?.user?.id||'');
+    state.session=session;
+    if(changed){
+      catalogFlight=null;invalidateMail();clearMailTimer();
+      state.messages=[];state.catalog=[];state.busy=new Set();
+      emit('mail');emit('catalog');
+    }
+    emit('session');
+    return changed;
   }
 
   async function start() {
@@ -381,25 +417,29 @@
 
       state.client.auth.onAuthStateChange(
         (_event, session) => {
-          if(String(state.session?.user?.id||"")!==String(session?.user?.id||""))catalogFlight=null;
-          state.session = session;
-          emit("session");
-
-          // Do not await network work inside the auth callback. Supabase Auth
-          // waits for callbacks; awaiting Functions calls here can create a
-          // lock/deadlock chain during token refresh and page startup.
-          window.setTimeout(() => {
-            refreshOptionalServices();
-          }, 0);
+          // Auth callback must stay synchronous; optional requests run outside
+          // the auth lock, and token rotation for the same account is not a refresh trigger.
+          if(updateSession(session))scheduleOptionalServices();
+          else networkStats.authRefreshSkipped++;
         }
       );
 
       // Mark Live ready BEFORE optional Mail/catalog network calls.
       finishReady();
 
-      window.setTimeout(() => {
-        refreshOptionalServices();
-      }, 0);
+      scheduleOptionalServices();
+      document.addEventListener("visibilitychange",()=>{
+        if(document.hidden)clearMailTimer();
+        else refreshMail({silent:true,automatic:true,maxAge:MAIL_POLL_MS});
+      });
+      window.addEventListener("online",scheduleOptionalServices);
+      window.addEventListener("offline",clearMailTimer);
+      // Auth hydration can finish after the shared client's auth callback.
+      window.addEventListener("cherrift:savechange",event=>{
+        if(event.detail?.source==="auth"||event.detail?.source==="discord"||event.detail?.source==="cloud-bootstrap"){
+          if(sessionContext()&&!lastMailSuccess&&!mailFlight)scheduleOptionalServices();
+        }
+      });
 
       console.info(
         `[CHERRIFT] Live Services ${VERSION} loaded on the shared Supabase client.`
@@ -418,6 +458,7 @@
   window.CHERRIFT_LIVE_SERVICES = Object.freeze({
     version: VERSION,
     snapshot,
+    networkStats:()=>({...networkStats}),
     onChange,
     invoke,
     refreshCatalog,

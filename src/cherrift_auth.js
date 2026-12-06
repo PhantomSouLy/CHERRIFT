@@ -9,6 +9,7 @@
   const CONFIG = window.CHERRIFT_SUPABASE_CONFIG || {};
   const PLAYER_FUNCTION = CONFIG.playerFunctionName || "player-api";
   const SAVE_DEBOUNCE_MS = 700;
+  const saveStats={duplicatePending:0,duplicateAcknowledged:0,progressRequests:0};
   const TIMEOUTS = window.CHERRIFT_TIMEOUTS || {};
 
   function configuredTimeout(name, fallback) {
@@ -608,6 +609,12 @@
     if (runtime.mode !== "discord" || !runtime.session?.user) return false;
     const save = normalizeSave(value);
     applyDiscordProfile(save);
+    // Identical pending data must not rewrite localStorage or push the
+    // debounce deadline indefinitely. Different data still gets a backup immediately.
+    if(runtime.pendingSave&&JSON.stringify(runtime.pendingSave)===JSON.stringify(save)){
+      saveStats.duplicatePending++;
+      return true;
+    }
     writeBackup(save);
     runtime.pendingSave = cloneJson(save);
     window.clearTimeout(runtime.saveTimer);
@@ -620,6 +627,7 @@
   async function sendProgress(snapshot, context = accountContext(), retry = 0) {
     if (!isCurrentAccount(context)) return false;
     const revision = runtime.lastCloudSavedAt;
+    saveStats.progressRequests++;
     const response = await callPlayerApi("save_progress", {
       save_data:cloneJson(snapshot),
       expected_updated_at:revision || null,
@@ -709,10 +717,16 @@
     const context = accountContext();
     runtime.pendingSave = null;
     if (!snapshot) return true;
-    if (JSON.stringify(snapshot) === runtime.lastSavedJson) return true;
 
-    runtime.savePromise = runtime.savePromise.catch(() => {}).then(async () => {
+    const task = runtime.savePromise.catch(() => {}).then(async () => {
       if (!isCurrentAccount(context)) return false;
+      // Compare only after earlier queued saves/actions settle. Otherwise a
+      // revert to the old acknowledged state could be discarded prematurely.
+      if(JSON.stringify(snapshot)===runtime.lastSavedJson){
+        saveStats.duplicateAcknowledged++;
+        if(!runtime.pendingSave&&runtime.savePromise===task)writeBackup(snapshot,context.userId,false);
+        return true;
+      }
       try {
         const saved = await sendProgress(snapshot, context);
         if (!isCurrentAccount(context)) return false;
@@ -735,7 +749,8 @@
         return false;
       }
     });
-    return runtime.savePromise;
+    runtime.savePromise=task;
+    return task;
   }
 
   function ensureGate() {
@@ -1411,6 +1426,7 @@
     signInWithDiscord,
     signOut,
     flushCloudSave,
+    networkStats:()=>({...saveStats}),
     gameAction,
     reconnectCloud,
     applySessionForTesting:completeDiscordSession

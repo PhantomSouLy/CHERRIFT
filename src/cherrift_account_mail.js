@@ -481,12 +481,17 @@
   }
 
   async function showMailDetail(mailId) {
-    const mail = allMails().find(item => item.id === mailId);
-    if (!mail) return showMailList();
+    let mail = allMails().find(item => item.id === mailId);
+    if (!mail) {id('mailDetailModalV096')?.classList.add('hidden');return showMailList();}
+    const context=mail.type==='live'?window.CHERRIFT_AUTH?.captureAccount?.():null;
     state.mailView = "detail";
     state.selectedMailId = mailId;
     if (mail.type === "live" && !mail.read) {
       try { await window.CHERRIFT_LIVE_SERVICES?.markRead?.(mail.id); } catch (_) {}
+      if(context&&!window.CHERRIFT_AUTH?.isCurrentAccount?.(context))return;
+      if(state.selectedMailId!==mailId||id('mailBugfixV0941')?.classList.contains('hidden'))return;
+      mail=allMails().find(item=>item.id===mailId);
+      if(!mail){id('mailDetailModalV096')?.classList.add('hidden');return showMailList();}
     } else if (mail.type === "local" && !mail.read) {
       mailboxState(mail.id).read = true;
       saveLocal();
@@ -595,7 +600,7 @@
     window.CHERRIFT_STABILITY?.syncNav?.("more");
     showMailList();
     panel.scrollTop = 0;
-    window.CHERRIFT_LIVE_SERVICES?.refreshMail?.({ silent: true });
+    window.CHERRIFT_LIVE_SERVICES?.refreshMail?.({ silent:true,maxAge:10000 });
   }
 
   // ---------------------------------------------------------------------
