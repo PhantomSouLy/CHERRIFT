@@ -659,6 +659,8 @@
     if (!response.ok) throw new Error("cloud_save_rejected");
     runtime.lastCloudSavedAt = String(response.updated_at || runtime.lastCloudSavedAt);
     const acknowledged = isObject(response.save_data) ? normalizeSave(response.save_data) : snapshot;
+    // Compare the same account-normalized representation used by queueCloudSave.
+    applyDiscordProfile(acknowledged);
     if (runtime.onlinePolicy && progressDiffers(snapshot, acknowledged) &&
       !await preserveRecovery(snapshot, context.userId, revision)) throw new Error("recovery_storage_unavailable");
     if (!isCurrentAccount(context)) return false;
