@@ -12,3 +12,5 @@ Scenario: cold boot, four rounds of seven native menu routes, 18 settings tab sw
 5. Targets from Phase 1: warm navigation p95 <100 ms, feedback <50 ms, A22 Low gameplay >=30 FPS; these are goals, not measured results. Record achieved values and compare with baseline where available.
 
 GitHub Actions CHERRIFT browser stress has a manual dispatch and runs on changes to this harness/workflow. Artifacts are separate JSON reports. Local: install Playwright 1.58.2 separately, install Chromium, run node tools/browser_stress.mjs --case=pc (portrait/landscape supported). No production account is required.
+
+Runner pinned to Ubuntu 24.04 because Playwright 1.58.2 does not support Ubuntu 26.04. The first run failed during dependency setup, before browser measurements.

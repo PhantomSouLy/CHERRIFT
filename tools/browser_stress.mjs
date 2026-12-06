@@ -129,7 +129,7 @@ try{
    if(g.enemies.length<16)throw Error("dense enemy fixture did not spawn");
    CHERRIFT_GENERAL_SKILLS.setLevel(g.player,"piercing_shot",1);
    const oldUpdate=g.update;g.update=function(dt){
-    if(this.bullets.length<48)for(let i=0;i<48-this.bullets.length;i++)this.bullets.push({x:g.player.x-120,y:g.player.y+(i%8-3.5)*35,vx:260,vy:0,r:5,dmg:1,life:1.2,style:"base_petal_trace"});
+    const missing=Math.max(0,48-this.bullets.length);for(let i=0;i<missing;i++)this.bullets.push({x:g.player.x-120,y:g.player.y+(i%8-3.5)*35,vx:260,vy:0,r:5,dmg:1,life:1.2,style:"base_petal_trace"});
     return oldUpdate.call(this,dt);
    };
    g.render=function(...args){const start=performance.now();const value=original.apply(this,args);const end=performance.now();if(last!==null)frames.push({interval:end-last,renderMs:end-start});last=end;counts.push({enemies:g.enemies.length,bullets:g.bullets.length,effects:g.effects.length});return value;};
