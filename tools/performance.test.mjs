@@ -124,7 +124,7 @@ test("A superseded or released image cannot overwrite the current key",async()=>
 test("Released queued loads do not start a network image",async()=>{
  const from=app.indexOf("class ImageAssets {"),to=app.indexOf("const MAGE_SPRITE_DIRECTIONS",from);
  const waiting=[];class Image{set src(value){this.url=value;waiting.push(this);}}
- const Assets=vm.runInNewContext(app.slice(from,to)+"\\nImageAssets",{Image,hasTieredMeadowArt:()=>false,setTimeout,clearTimeout,console});
+ const Assets=vm.runInNewContext(app.slice(from,to)+"\nImageAssets",{Image,hasTieredMeadowArt:()=>false,setTimeout,clearTimeout,console});
  const a=new Assets();a.maxConcurrentLoads=1;
  const active=a.loadImage("active","active"),queued=a.loadImage("queued","queued");
  assert.equal(waiting.length,1);a.releaseImageKeys(["queued"]);assert.equal(await queued,false);
