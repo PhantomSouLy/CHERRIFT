@@ -6018,6 +6018,7 @@ proto.update = function updateV0553(dt) {
 const oldUpdateBullets = proto.updateBullets;
 proto.updateBullets = function updateBulletsV0553(dt) {
   const general = typeof window !== "undefined" ? window.CHERRIFT_GENERAL_SKILLS : null;
+  if (!this.bullets.some(b => b.customV0553)) return oldUpdateBullets.call(this,dt);
   const custom = this.bullets.filter(b => b.customV0553);
   this.bullets = this.bullets.filter(b => !b.customV0553);
   oldUpdateBullets.call(this,dt);
@@ -6875,6 +6876,7 @@ proto.skill = function skillV0556() {
 const previousUpdateBullets = proto.updateBullets;
 proto.updateBullets = function updateBulletsV0556(dt) {
   const general = typeof window !== "undefined" ? window.CHERRIFT_GENERAL_SKILLS : null;
+  if (!this.bullets.some(b => b.customV0556)) return previousUpdateBullets.call(this,dt);
   const succubusSouls = this.bullets.filter(b => b.customV0556);
   this.bullets = this.bullets.filter(b => !b.customV0556);
 
@@ -17609,6 +17611,7 @@ proto.skill = function skillV087() {
 const previousUpdateBullets = proto.updateBullets;
 proto.updateBullets = function updateBulletsV087(dt) {
   const general = typeof window !== "undefined" ? window.CHERRIFT_GENERAL_SKILLS : null;
+  if (!(this.bullets || []).some(bullet => bullet.customV087)) return previousUpdateBullets.call(this,dt);
   const custom = (this.bullets || []).filter(bullet => bullet.customV087);
   this.bullets = (this.bullets || []).filter(bullet => !bullet.customV087);
   previousUpdateBullets.call(this, dt);
@@ -19126,7 +19129,8 @@ function patchGameplay() {
     const result = previousUpdateBullets.call(this, dt);
     if (!succubus || !before || !this.player) return result;
 
-    let active = (this.effects || []).filter(effect => effect.type === "succubusSiphonV091").length;
+    let active = 0;
+    for (const effect of this.effects || []) if (effect.type === "succubusSiphonV091" && ++active >= 18) break;
     for (const enemy of this.enemies || []) {
       const oldHp = before.get(enemy);
       if (!(oldHp > (Number(enemy.hp) || 0)) || active >= 18) continue;
@@ -26193,6 +26197,7 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
     const previousUpdateBullets = prototype.updateBullets;
     prototype.updateBullets = function updateBulletsSuccubusLegendaryV095(dt) {
   const general = typeof window !== "undefined" ? window.CHERRIFT_GENERAL_SKILLS : null;
+      if (!(this.bullets || []).some(bullet => bullet?.succubusV095)) return previousUpdateBullets.call(this,dt);
       const custom = (this.bullets || []).filter(bullet => bullet?.succubusV095);
       this.bullets = (this.bullets || []).filter(bullet => !bullet?.succubusV095);
       previousUpdateBullets.call(this, dt);

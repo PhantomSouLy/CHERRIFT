@@ -185,8 +185,11 @@
     if(!o?.meadow || !inView(game,o) || !shouldDraw(game,o))return;
     const im=game.__meadowArt?.images.get(o.objectKey);if(!im)return;
     const left=o.x-o.drawW/2,top=o.y-o.drawH*o.anchor;
-    const hides=game.player && [game.player,...(game.enemies||[])].some(actor=>
-      o.objectKey.startsWith('tree') && actor.y<o.y && actor.y>top && Math.abs(actor.x-o.x)<o.drawW*.43);
+    let hides=false;
+    if(game.player&&o.objectKey.startsWith('tree')){
+      const behind=actor=>actor.y<o.y&&actor.y>top&&Math.abs(actor.x-o.x)<o.drawW*.43;
+      hides=behind(game.player)||(game.enemies||[]).some(behind);
+    }
     c.save();c.globalAlpha=hides?.40:1;
     if (environmentEnabled(game) && /^(tree|bush|flower|grass)/.test(o.objectKey)) {
       drawWindObject(game,c,o,im,left,top);
@@ -217,13 +220,15 @@
     drawGround(game,c,zoom);
     window.CHERRIFT_LIGHTING?.ground(game,c);
     window.CHERRIFT_ENVIRONMENT?.ground(game,c);
-    const all=[...(game.obstacles||[]),...(game.pickups||[]),...(game.enemies||[]),...(game.bullets||[]),...(game.effects||[])];
-    if(game.player)all.push(game.player);
-    const visible=all.filter(o=>inView(game,o,240));
-    // Small flowers and stones stay on the floor, under actors.
-    const groundObject=o=>o.meadow && /^(flower|grass|mushroom|rockSmall)/.test(o.objectKey);
-    for(const o of visible)if(groundObject(o))game.drawObstacle(c,o);
-    const sorted=visible.filter(o=>!groundObject(o)).sort((a,b)=>(a.y||0)-(b.y||0));
+    const floor=[],sorted=[];
+    const gather=o=>{
+      if(!inView(game,o,240))return;
+      (o.meadow&&/^(flower|grass|mushroom|rockSmall)/.test(o.objectKey)?floor:sorted).push(o);
+    };
+    for(const list of [game.obstacles,game.pickups,game.enemies,game.bullets,game.effects])for(const o of list||[])gather(o);
+    if(game.player)gather(game.player);
+    for(const o of floor)game.drawObstacle(c,o);
+    sorted.sort((a,b)=>(a.y||0)-(b.y||0));
     for(const o of sorted)game.drawObj(c,o);
     if(worldId===1)drawEnvironment(game,c);
     if(night)drawFireflies(game,c);
