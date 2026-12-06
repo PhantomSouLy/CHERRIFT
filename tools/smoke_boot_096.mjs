@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import {stripTypeScriptTypes} from "node:module";
-import {applyGameAction,prepareSave,serverPower,catalog} from "../supabase/functions/_shared/gameplay.mjs";
+import {applyGameAction,canonicalSkinId,prepareSave,serverPower,catalog} from "../supabase/functions/_shared/gameplay.mjs";
 import { checkPcMenuCleanup } from "./pc_cleanup_checks.mjs";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
@@ -37,7 +37,7 @@ const cloudTimeoutCase = requested === "cloud-timeout";
 const gmReturning = ["gm-returning-session","gm-phone"].includes(requested);
 let sanitizeServerSave;
 if (gmReturning) {
-  const c=vm.createContext({console,Date,crypto,TextEncoder,structuredClone,applyGameAction,prepareSave,serverPower,catalog,
+  const c=vm.createContext({console,Date,crypto,TextEncoder,structuredClone,applyGameAction,canonicalSkinId,prepareSave,serverPower,catalog,
     createClient:()=>({}),Deno:{env:{get:()=>""},serve(){}},Request,Response,Headers});
   const source=stripTypeScriptTypes(await readFile(new URL("../supabase/functions/player-api/index.ts",import.meta.url),"utf8"),{mode:"transform"}).replace(/^import .*;\s*$/gm,"");
   vm.runInContext(source+"\nglobalThis.sanitize=sanitizeProgressSave;",c);sanitizeServerSave=c.sanitize;

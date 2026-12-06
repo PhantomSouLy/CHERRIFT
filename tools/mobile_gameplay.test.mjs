@@ -4,11 +4,11 @@ import {readFileSync,existsSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 import vm from 'node:vm';
 import {JSDOM} from 'jsdom';
-import {applyGameAction,prepareSave,serverPower,catalog} from '../supabase/functions/_shared/gameplay.mjs';
+import {applyGameAction,canonicalSkinId,prepareSave,serverPower,catalog} from '../supabase/functions/_shared/gameplay.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const clone=x=>JSON.parse(JSON.stringify(x));
 function server() {
-  const c=vm.createContext({console,Date,crypto,TextEncoder,structuredClone,applyGameAction,prepareSave,serverPower,catalog,
+  const c=vm.createContext({console,Date,crypto,TextEncoder,structuredClone,applyGameAction,canonicalSkinId,prepareSave,serverPower,catalog,
     createClient:()=>({}),Deno:{env:{get:()=>''},serve(){}},Request,Response,Headers});
   const source=stripTypeScriptTypes(read('supabase/functions/player-api/index.ts'),{mode:'transform'}).replace(/^import .*;\s*$/gm,'');
   vm.runInContext(source+'\nglobalThis.testApi={sanitizeProgressSave,starterSave};',c);
