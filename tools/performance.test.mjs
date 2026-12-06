@@ -151,3 +151,55 @@ test("Legacy unused Base skill icon is archived and the active icon still exists
  assert.ok(existsSync(new URL("assets/ui/skill_icons/cherry_default_skill_icon.png",root)));
  assert.ok(!app.includes(file));
 });
+
+function liveNetworkFixture(){
+ const code=readFileSync(new URL("../src/cherrift_live_services.js",import.meta.url),"utf8");
+ let account={userId:"a",generation:1},timer=0;
+ const timers=new Map(),calls=[],events=[];
+ const doc={readyState:"loading",hidden:false,addEventListener(){}};
+ const win={navigator:{onLine:true},CHERRIFT_AUTH:{captureAccount:()=>({...account}),isCurrentAccount:c=>c?.userId===account.userId&&c?.generation===account.generation},setTimeout:f=>{timers.set(++timer,f);return timer;},clearTimeout:id=>timers.delete(id),dispatchEvent:e=>events.push(e.type)};
+ const ctx={window:win,document:doc,console,CustomEvent:class{constructor(type,options){this.type=type;this.detail=options?.detail;}},Response:class{},structuredClone};
+ const marker='  if (document.readyState === "loading") {';
+ assert.ok(code.includes(marker));
+ vm.runInNewContext(code.replace(marker,"  window.__test={state,updateSession};\n"+marker),ctx);
+ win.__test.state.client={functions:{invoke:(_name,{body})=>new Promise(resolve=>calls.push({body,resolve}))}};
+ function switchAccount(id,generation){account={userId:id,generation};win.__test.updateSession(id?{user:{id}}:null);}
+ switchAccount("a",1);
+ const reply=(call,data)=>call.resolve({data,error:null});
+ return {api:win.CHERRIFT_LIVE_SERVICES,win,doc,calls,events,timers,switchAccount,reply,state:win.__test.state};
+}
+test("Mail requests coalesce per account, reuse fresh inbox data, and stop hidden polling",async()=>{
+ const f=liveNetworkFixture(),requests=Array.from({length:10},()=>f.api.refreshMail({silent:true}));
+ assert.ok(requests.every(x=>x===requests[0]));await Promise.resolve();assert.equal(f.calls.length,1);
+ f.reply(f.calls[0],{messages:[{id:"mail-a",read:false,claimed:false}]});await Promise.all(requests);
+ assert.equal(f.api.messages.length,1);
+ await f.api.refreshMail({maxAge:10000});assert.equal(f.calls.length,1);
+ assert.equal(f.api.networkStats().mailCoalesced,9);assert.equal(f.api.networkStats().mailCacheHits,1);
+ f.doc.hidden=true;await f.api.refreshMail({automatic:true});
+ assert.equal(f.calls.length,1);assert.equal(f.timers.size,0);
+});
+test("Mail responses and cached data cannot cross account generations",async()=>{
+ const f=liveNetworkFixture(),old=f.api.refreshMail();await Promise.resolve();
+ f.switchAccount("b",2);assert.equal(f.api.messages.length,0);
+ const fresh=f.api.refreshMail();await Promise.resolve();assert.equal(f.calls.length,2);
+ f.reply(f.calls[1],{messages:[{id:"mail-b"}]});await fresh;
+ f.reply(f.calls[0],{messages:[{id:"private-a"}]});await old;
+ assert.equal(f.api.messages.length,1);assert.equal(f.api.messages[0].id,"mail-b");
+ assert.equal(f.api.networkStats().mailStaleDiscarded,1);
+});
+test("A stale mail list cannot undo an acknowledged mark-read or claim",async()=>{
+ const f=liveNetworkFixture(),initial=f.api.refreshMail();await Promise.resolve();
+ f.reply(f.calls[0],{messages:[{id:"m",read:false,claimed:false}]});await initial;
+ const old=f.api.refreshMail();await Promise.resolve();
+ const mark=f.api.markRead("m");assert.equal(f.calls[2].body.action,"mark_mail_read");
+ f.reply(f.calls[2],{ok:true});await mark;
+ f.reply(f.calls[1],{messages:[{id:"m",read:false,claimed:false}]});await old;
+ assert.equal(f.api.messages[0].read,true);
+ const stale=f.api.refreshMail();await Promise.resolve();
+ const claim=f.api.claimMail("m");assert.equal(f.calls[4].body.action,"claim_mail");f.reply(f.calls[4],{ok:true,result:{}});
+ for(let i=0;i<12&&f.calls.length<6;i++)await Promise.resolve();
+ assert.equal(f.calls[5].body.action,"list_mail");
+ f.reply(f.calls[5],{messages:[{id:"m",read:true,claimed:true}]});await claim;
+ f.reply(f.calls[3],{messages:[{id:"m",read:false,claimed:false}]});await stale;
+ assert.equal(f.api.messages[0].claimed,true);assert.equal(f.api.messages[0].read,true);
+});

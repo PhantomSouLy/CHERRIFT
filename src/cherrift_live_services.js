@@ -8,14 +8,14 @@
   const listeners = new Set();
   const networkStats={mailRequests:0,mailCoalesced:0,mailCacheHits:0,mailStaleDiscarded:0,catalogRequests:0,authRefreshSkipped:0};
   const MAIL_POLL_MS=60000;
-  let mailEpoch=0,mailFlight=null,lastMailSuccess=0,optionalTimer=0;
+  let mailEpoch=0,mailFlight=null,lastMailSuccess=0,lastMailContext=null,optionalTimer=0;
   function sessionContext(){
     const context=window.CHERRIFT_AUTH?.captureAccount?.();
     return context?.userId&&String(state.session?.user?.id||'')===context.userId&&window.CHERRIFT_AUTH.isCurrentAccount(context)?context:null;
   }
   const sessionIsCurrent=context=>!!context&&String(state.session?.user?.id||'')===context.userId&&window.CHERRIFT_AUTH?.isCurrentAccount?.(context);
   const sameContext=(a,b)=>a?.userId===b?.userId&&a?.generation===b?.generation;
-  function invalidateMail(){mailEpoch++;lastMailSuccess=0;mailFlight=null;}
+  function invalidateMail(){mailEpoch++;lastMailSuccess=0;lastMailContext=null;mailFlight=null;}
   function clearMailTimer(){window.clearTimeout(state.refreshTimer);state.refreshTimer=0;}
   function scheduleMail(){
     clearMailTimer();
@@ -65,8 +65,8 @@
     return {
       ready: state.ready,
       session: state.session,
-      messages: state.messages.map(message => ({ ...message })),
-      catalog: state.catalog.map(row => ({ ...row }))
+      messages: sessionContext()?state.messages.map(message => ({ ...message })):[],
+      catalog: sessionContext()?state.catalog.map(row => ({ ...row })):[]
     };
   }
 
@@ -192,7 +192,7 @@
       networkStats.mailCoalesced++;
       return mailFlight.promise;
     }
-    if(lastMailSuccess&&maxAge>0&&Date.now()-lastMailSuccess<maxAge){
+    if(lastMailSuccess&&sameContext(lastMailContext,context)&&maxAge>0&&Date.now()-lastMailSuccess<maxAge){
       networkStats.mailCacheHits++;scheduleMail();return Promise.resolve(state.messages);
     }
     const flight={context,epoch:mailEpoch,promise:null};
@@ -207,7 +207,7 @@
         // Preserve optimistic reads while mark_mail_read is pending.
         for(const message of next)if(state.busy.has("read:"+message.id))message.read=true;
         const changed=JSON.stringify(next)!==JSON.stringify(state.messages);
-        state.messages=next;lastMailSuccess=Date.now();
+        state.messages=next;lastMailSuccess=Date.now();lastMailContext=context;
         if(changed)emit("mail");
         return state.messages;
       }catch(error){
@@ -436,7 +436,7 @@
       window.addEventListener("offline",clearMailTimer);
       // Auth hydration can finish after the shared client's auth callback.
       window.addEventListener("cherrift:savechange",event=>{
-        if(event.detail?.source==="auth"||event.detail?.source==="discord"||event.detail?.source==="cloud-bootstrap"){
+        if(["auth","discord-session","cloud-reconnect"].includes(event.detail?.source)){
           if(sessionContext()&&!lastMailSuccess&&!mailFlight)scheduleOptionalServices();
         }
       });
@@ -468,8 +468,8 @@
     redeem,
     applyServerSave,
     get session() { return state.session; },
-    get messages() { return state.messages; },
-    get catalog() { return state.catalog; }
+    get messages() { return sessionContext()?state.messages:[]; },
+    get catalog() { return sessionContext()?state.catalog:[]; }
   });
 
   if (document.readyState === "loading") {

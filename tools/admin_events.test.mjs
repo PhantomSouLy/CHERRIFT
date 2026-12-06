@@ -79,3 +79,24 @@ test('event hub renders safe text and clears access when feed fails',async()=>{
  fail=true;await w.CHERRIFT_EVENT_HUB.refresh();assert.equal(w.CHERRIFT_EVENT_HUB.isActive('festival'),false);assert.equal(w.document.querySelectorAll('.hub-list button').length,0);
  }finally{w.close();}
 });
+
+test('event feed coalesces in-flight requests and reuses a fresh navigation snapshot',async()=>{
+ const dom=new JSDOM('<div id="app"><section id="menu" class="panel"></section><section id="eventHubPrebeta" class="panel hidden"></section></div>',{runScripts:'outside-only',pretendToBeVisual:true,url:'http://localhost:8000'});
+ const w=dom.window,calls=[];
+ try{
+  w.AbortSignal={timeout:()=>undefined};w.CHERRIFT_SUPABASE_CONFIG={url:'https://project.test'};w.UI={open(){}};
+  w.fetch=()=>new Promise(resolve=>calls.push(resolve));
+  w.eval(await read('../src/cherrift_event_hub.js'));
+  const api=w.CHERRIFT_EVENT_HUB,a=api.refresh(),b=api.refresh();
+  assert.equal(a,b);await Promise.resolve();assert.equal(calls.length,1);
+  calls[0]({ok:true,json:async()=>({server_time:new Date().toISOString(),next_transition:null,events:[manifest()]})});
+  await a;api.open();await Promise.resolve();
+  assert.equal(calls.length,1);assert.equal(api.networkStats().cacheHits,1);
+  Object.defineProperty(w.document,'hidden',{value:true,configurable:true});
+  w.document.dispatchEvent(new w.Event('visibilitychange'));
+  await api.refresh({automatic:true});assert.equal(calls.length,1);
+  Object.defineProperty(w.document,'hidden',{value:false,configurable:true});
+  const fresh=api.refresh();await Promise.resolve();assert.equal(calls.length,2);
+  calls[1]({ok:false});await fresh;assert.equal(api.isActive('festival'),false);
+ }finally{w.close()}
+});
