@@ -12,7 +12,7 @@ const catalog=JSON.parse(read("supabase/functions/_shared/game_catalog.json"));
 const mob=(x,y=0,hp=1000)=>({x,y,hp,maxHp:hp,r:5});
 const shot=()=>({x:0,y:0,vx:1000,vy:0,r:3,dmg:100,life:2,style:"base_petal_trace"});
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,String(a)+" != "+String(b));
-function fixture(){
+function fixture({profile=false,gunner=false}={}){
  class Game{
   constructor(){this.player={hp:100,maxHp:100,attackType:"ranged",skin:"cherry_default",x:0,y:0,crit:0,critDamage:1.5};this.save={account:{level:35,skillTreeV082:{ranks:{}}}};this.mode="playing";this.bullets=[];this.enemies=[];this.effects=[];this.hitFx=0;}
   start(){return true}
@@ -23,8 +23,13 @@ function fixture(){
   applyUpgrade(u){u.apply(this.player)}
  }
  const window={CherriftGame:Game,CHERRIFT_DATA:{upgrades:[{id:"multi_strike"},{id:"thorn_aura"}]},UI:{showLevelUp(){this.options=window.CHERRIFT_DATA.upgrades.map(u=>u.id)}}};
+ if(profile)window.CHERRIFT_PERF={};
  const context=vm.createContext({window});
  Game.prototype.updateBullets=vm.runInContext("({"+collision+"}).updateBullets",context);
+ if(gunner){
+  const gun=read("src/cherrift_gunner.js");const start=gun.indexOf("  const updateBullets = proto.updateBullets;"),end=gun.indexOf("\n  };",start)+5;
+  vm.runInContext("const proto=window.CherriftGame.prototype;\n"+gun.slice(start,end),context);
+ }
  vm.runInContext(source,context);
  return {game:new Game(),api:window.CHERRIFT_GENERAL_SKILLS,window};
 }
@@ -90,4 +95,31 @@ test("Swept contact order is stable for tied impacts and excludes dead targets",
  const a=mob(40),b=mob(40),dead={...mob(10),dead:true};g.enemies=[a,dead,b];
  const bullet=shot();bullet.x=40;const result=api.candidates(g,bullet);
  assert.equal(result.length,2);assert.equal(result[0],a);assert.equal(result[1],b);
+});
+
+test("Spatial broadphase preserves projectile outcomes and original ordering in dense waves",()=>{
+ const make=(count,enabled)=>{const {game:g,api}=fixture({profile:true});if(enabled)api.setLevel(g.player,"piercing_shot",1);g.enemies=Array.from({length:count},(_,i)=>mob((i%16)*95-450,Math.floor(i/16)*100-250,10000));g.enemies.push(mob(25,0,10000),mob(25,0,10000),mob(75,0,10000));return {g,api};};
+ for(const piercing of [false,true]){
+  const a=make(256,piercing),b=make(256,piercing);
+  const shots=Array.from({length:48},(_,i)=>({...shot(),y:i%3===0?0:100,vx:1000}));
+  a.g.bullets=shots.map(x=>({...x}));a.g.updateBullets(.1);
+  // One bullet per call disables the spatial grid and provides the old ordered scan.
+  const survivors=[];for(const x of shots){b.g.bullets=[{...x}];b.g.updateBullets(.1);survivors.push(...b.g.bullets);}
+  assert.deepEqual(a.g.enemies.map(e=>e.hp),b.g.enemies.map(e=>e.hp));
+  assert.deepEqual(a.g.bullets.map(x=>x.dmg),survivors.map(x=>x.dmg));
+  const stats=a.api.collisionStats(a.g);assert.ok(stats.indexedQueries>0);assert.ok(stats.actualCandidates<stats.fullScanCandidates*.35,JSON.stringify(stats));
+ }
+});
+test("Spatial grid handles large radius, negative cells and stable tied contact order",()=>{
+ const {game:g,api}=fixture({profile:true});api.setLevel(g.player,"piercing_shot",1);
+ const first=mob(-20,0),second=mob(-20,0),big={...mob(250,0),r:250};
+ g.enemies=[first,second,big,...Array.from({length:25},(_,i)=>mob(1000+i*50,-500))];
+ g.bullets=Array.from({length:4},()=>({...shot(),x:-150,vx:1600}));g.updateBullets(.1);
+ near(first.hp,600);near(second.hp,720);near(big.hp,804);
+});
+test("Gunner swept collision uses the grid without altering earliest-hit priority",()=>{
+ const {game:g,api}=fixture({gunner:true,profile:true});
+ const far=mob(80,0),nearby=mob(20,0);g.enemies=[far,nearby,...Array.from({length:40},(_,i)=>mob(1000+i*100,200))];
+ g.bullets=Array.from({length:4},()=>({...shot(),gunner:true,style:"gunner_bullet"}));
+ g.updateBullets(.1);near(nearby.hp,600);near(far.hp,1000);assert.equal(g.bullets.length,0);assert.ok(api.collisionStats(g).indexedQueries>0);
 });

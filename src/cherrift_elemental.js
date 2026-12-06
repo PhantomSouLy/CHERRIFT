@@ -638,8 +638,8 @@
   function nearestFrom(game, x, y, range=1000, exclude=null) {
     let selected = null;
     let distance = range;
-    for (const enemy of livingEnemies(game)) {
-      if (enemy === exclude) continue;
+    for (const enemy of game.enemies || []) {
+      if (!enemy || enemy.dead || enemy === exclude) continue;
       const current = Math.hypot(enemy.x - x, enemy.y - y);
       if (current < distance) {
         selected = enemy;
@@ -739,7 +739,8 @@
 
     if (element === "abyssal" && count % 5 === 0) {
       const limit = capstone ? 5 : 4;
-      const targets = livingEnemies(game).sort((a,b) => Math.hypot(a.x-(enemy?.x||player.x),a.y-(enemy?.y||player.y)) - Math.hypot(b.x-(enemy?.x||player.x),b.y-(enemy?.y||player.y))).slice(0,limit);
+      const x=enemy?.x||player.x,y=enemy?.y||player.y;
+      const targets = livingEnemies(game).map(e=>({e,d:Math.hypot(e.x-x,e.y-y)})).sort((a,b)=>a.d-b.d).slice(0,limit).map(entry=>entry.e);
       const base = player.damage * (2 + passive * .05);
       let from = {x:player.x,y:player.y-16};
       for (const target of targets) {

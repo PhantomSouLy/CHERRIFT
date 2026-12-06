@@ -43,10 +43,15 @@
       for(const key of cache.keys())if(key!==tier)cache.delete(key);
       applyResolution(g);return true;
     }
-    const parts=o=>o.collisionParts?.map(p=>({x:o.x+p.x*o.drawW,y:o.y+(p.y||0)*o.drawH,rx:p.rx,ry:p.ry}))||[{x:o.x,y:o.y,rx:o.rx,ry:o.ry}];
     function collides(g,x=g.player?.x,y=g.player?.y) {
       const r=Number(g.player?.r)||18;
-      return (g.__cherriftCleanSolidObjects||[]).some(o=>parts(o).some(p=>((x-p.x)/(p.rx+r))**2+((y-p.y)/(p.ry+r))**2<1));
+      const hit=(cx,cy,rx,ry)=>((x-cx)/(rx+r))**2+((y-cy)/(ry+r))**2<1;
+      for(const o of g.__cherriftCleanSolidObjects||[]){
+        if(o.collisionParts){
+          for(const p of o.collisionParts)if(hit(o.x+p.x*o.drawW,o.y+(p.y||0)*o.drawH,p.rx,p.ry))return true;
+        }else if(hit(o.x,o.y,o.rx,o.ry))return true;
+      }
+      return false;
     }
     function object(key,x,y,random) {
       const v=def.objects[key];return {__cherriftCleanWorld:true,cherriftMapObject:true,reworkMap:true,worldId:world,
@@ -117,8 +122,11 @@
       if(!o?.reworkMap||o.worldId!==world||!visible(g,o))return;
       const im=g.__reworkArt?.world===world?g.__reworkArt.images.get(o.objectKey):null;if(!im)return;
       const top=o.y-o.drawH*o.anchor;
-      const actors=[g.player,...(g.enemies||[]),...(g.trainingDummiesV094||[])].filter(Boolean);
-      const overlap=(o.flower||o.drawH>90)&&actors.some(p=>p.y<o.y&&p.y>top&&Math.abs(p.x-o.x)<o.drawW*.42);
+      let overlap=false;
+      if(o.flower||o.drawH>90){
+        const behind=p=>p&&p.y<o.y&&p.y>top&&Math.abs(p.x-o.x)<o.drawW*.42;
+        overlap=!!(behind(g.player)||(g.enemies||[]).some(behind)||(g.trainingDummiesV094||[]).some(behind));
+      }
       c.save();c.globalAlpha=overlap ? .4 : 1;c.translate(o.x,o.y);if(o.flip)c.scale(-1,1);
       c.drawImage(im,-o.drawW/2,-o.drawH*o.anchor,o.drawW,o.drawH);c.restore();
     }
@@ -126,10 +134,13 @@
       g.zoom=Math.max(1.05,Math.min(1.72,Number(g.__cameraZoomV085)||Number(g.zoom)||1.14));
       c.save();c.translate(g.w/2,g.h/2);c.scale(g.zoom,g.zoom);c.translate(-g.camera.x,-g.camera.y);drawGround(g,c,g.zoom);window.CHERRIFT_LIGHTING?.ground(g,c);
 window.CHERRIFT_ENVIRONMENT?.ground(g,c);
-      const all=[...(g.obstacles||[]),...visibleFlowers(g),...(g.pickups||[]),...(g.enemies||[]),...(g.bullets||[]),...(g.effects||[])];if(g.player)all.push(g.player);
-      const floor=o=>o.reworkMap&&!o.flower&&!o.solid&&/grass|bones|pebbles|rubble|moss/.test(o.objectKey);
-      const view=all.filter(o=>visible(g,o));for(const o of view)if(floor(o))drawObject(g,c,o);
-      for(const o of view.filter(o=>!floor(o)).sort((a,b)=>(a.y||0)-(b.y||0))) {
+      const floor=[],sorted=[];
+      const gather=o=>{if(visible(g,o))(o.reworkMap&&!o.flower&&!o.solid&&/grass|bones|pebbles|rubble|moss/.test(o.objectKey)?floor:sorted).push(o);};
+      for(const list of [g.obstacles,visibleFlowers(g),g.pickups,g.enemies,g.bullets,g.effects])for(const o of list||[])gather(o);
+      if(g.player)gather(g.player);
+      for(const o of floor)drawObject(g,c,o);
+      sorted.sort((a,b)=>(a.y||0)-(b.y||0));
+      for(const o of sorted) {
         if(o.reworkMap)drawObject(g,c,o);else g.drawObj(c,o);
       }
       c.restore();

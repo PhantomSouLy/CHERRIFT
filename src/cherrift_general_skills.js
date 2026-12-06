@@ -15,6 +15,47 @@
   });
   const PROJECTILES = new Set(["orb","petal","common_attack_v091","base_petal_trace","sport_bloom_v1","archer_arrow","mage_orb","succubus_ranged_v095","succubus_claw"]);
   const states = new WeakMap();
+  const collisionPasses = new WeakMap();
+  const CELL=128, MIN_GRID_ENEMIES=16, MIN_GRID_BULLETS=4;
+  const perfCounters=new WeakMap();
+  function recordQuery(game,total,count,indexed){
+    if(!window.CHERRIFT_PERF)return;
+    let p=perfCounters.get(game);
+    if(!p){p={queries:0,indexedQueries:0,fullScanCandidates:0,actualCandidates:0};perfCounters.set(game,p);}
+    p.queries++;p.indexedQueries+=indexed?1:0;p.fullScanCandidates+=total;p.actualCandidates+=count;
+  }
+  function collisionStats(game){const p=perfCounters.get(game);return p?{...p}:null;}
+  // One snapshot per projectile pass, before enemies move. Use source order
+  // as the tie-breaker, and always leave the precise hit test authoritative.
+  function buildGrid(enemies){
+    const cells=new Map();let maxRadius=0;
+    for(let i=0;i<enemies.length;i++){
+      const e=enemies[i];if(!e)continue;
+      if(!Number.isFinite(e.x)||!Number.isFinite(e.y)||!Number.isFinite(Number(e.r??0)))return null;
+      maxRadius=Math.max(maxRadius,Math.abs(Number(e.r)||0));
+      const key=Math.floor(e.x/CELL)+','+Math.floor(e.y/CELL);
+      let bucket=cells.get(key);if(!bucket){bucket=[];cells.set(key,bucket);}bucket.push(i);
+    }
+    return {enemies,length:enemies.length,cells,maxRadius};
+  }
+  function spatialCandidates(game,x0,y0,x1,y1,radius){
+    const all=game.enemies||[],pass=collisionPasses.get(game);
+    if(!pass||all.length<MIN_GRID_ENEMIES||!pass.useGrid||![x0,y0,x1,y1,radius].every(Number.isFinite)||radius<0){recordQuery(game,all.length,all.length,false);return all;}
+    if(pass.array!==all||pass.length!==all.length||pass.dirty){pass.array=all;pass.length=all.length;pass.grid=buildGrid(all);pass.dirty=false;}
+    const grid=pass.grid;if(!grid){recordQuery(game,all.length,all.length,false);return all;}
+    const r=radius+grid.maxRadius;
+    const left=Math.floor((Math.min(x0,x1)-r)/CELL),right=Math.floor((Math.max(x0,x1)+r)/CELL),top=Math.floor((Math.min(y0,y1)-r)/CELL),bottom=Math.floor((Math.max(y0,y1)+r)/CELL);
+    if(![left,right,top,bottom].every(Number.isSafeInteger)||(right-left+1)*(bottom-top+1)>64){recordQuery(game,all.length,all.length,false);return all;}
+    const indices=[];
+    for(let cy=top;cy<=bottom;cy++)for(let cx=left;cx<=right;cx++){
+      const bucket=grid.cells.get(cx+','+cy);if(bucket)for(const i of bucket)indices.push(i);
+    }
+    if(indices.length===all.length){recordQuery(game,all.length,all.length,false);return all;}
+    indices.sort((a,b)=>a-b);
+    recordQuery(game,all.length,indices.length,true);
+    return indices.map(i=>all[i]);
+  }
+  function sweepCandidates(game,x0,y0,x1,y1,radius){return spatialCandidates(game,x0,y0,x1,y1,Number(radius));}
   const number = x => Number.isFinite(Number(x)) ? Number(x) : 0;
   const clamp = (x,min,max) => Math.max(min,Math.min(max,number(x)));
   const ranks = p => p.generalRunSkills ||= {};
@@ -60,7 +101,13 @@
   }
   function living(game,x,y,range,exclude=new Set(),limit=Infinity) {
     const nearby=[];
-    for(const e of game.enemies||[]){
+    const pool=spatialCandidates(game,x,y,x,y,range);
+    if(limit===1){
+      let best=null,nearest=Infinity;
+      for(const e of pool){if(!e||e.dead||exclude.has(e))continue;const d=Math.hypot(e.x-x,e.y-y);if(d<=range+(number(e.r)||0)&&d<nearest){best=e;nearest=d;}}
+      return best?[best]:[];
+    }
+    for(const e of pool){
       if(!e||e.dead||exclude.has(e))continue;
       const distance=Math.hypot(e.x-x,e.y-y);
       if(distance<=range+(number(e.r)||0))nearby.push({e,distance});
@@ -118,8 +165,9 @@
     return t>=0&&t<=1?t:Infinity;
   }
   function candidates(game,b) {
-    const all=game.enemies||[];
-    if(!swept(game,b))return all;
+    const sweep=swept(game,b),from=sweep?(state(game).positions.get(b)||b):b;
+    const all=spatialCandidates(game,from.x,from.y,b.x,b.y,number(b.r));
+    if(!sweep)return all;
     const hits=[];
     for(const e of all){
       if(!canHit(game,b,e))continue;
@@ -131,7 +179,9 @@
   }
   function overlaps(game,b,e) {
     if(!canHit(game,b,e))return false;
-    return swept(game,b)?hitTime(game,b,e)!==Infinity:Math.hypot(b.x-e.x,b.y-e.y)<number(b.r)+number(e.r);
+    if(swept(game,b))return hitTime(game,b,e)!==Infinity;
+    const dx=b.x-e.x,dy=b.y-e.y,r=number(b.r)+number(e.r);
+    return Math.abs(dx)<r&&Math.abs(dy)<r&&Math.hypot(dx,dy)<r;
   }
   function effect(game,type,data) {
     const effects=game.effects ||= [];
@@ -206,7 +256,9 @@
   const previousDamage=proto.damageEnemy;
   proto.damageEnemy=function generalDamage(e,amount,...args){
     const livingBefore=e&&!e.dead,p=this.player;
+    const pass=collisionPasses.get(this),x=e?.x,y=e?.y,r=e?.r;
     const result=previousDamage.call(this,e,amount,...args);
+    if(pass&&(x!==e?.x||y!==e?.y||r!==e?.r))pass.dirty=true;
     if(livingBefore&&p&&e&&!e.dead&&amount>0&&enabled(this,"execution")&&
       !e.isBoss&&!e.isElite&&!e.elite&&!e.eliteV088&&!e.isTrainingDummyV094&&e.hp>0&&e.maxHp>0&&e.hp/e.maxHp<=value(this.save,"execution")){
       const previous=this.__elementalProcDepth;this.__elementalProcDepth=number(previous)+1;
@@ -246,6 +298,9 @@
   };
   const oldBullets=proto.updateBullets;
   proto.updateBullets=function generalBullets(dt){
+    const previous=collisionPasses.get(this);
+    collisionPasses.set(this,{useGrid:(this.bullets?.length||0)>=MIN_GRID_BULLETS,dirty:true});
+    try {
     if(!this.player||!projectileSkills(this))return oldBullets.call(this,dt);
     const s=state(this);register(this);
     for(const b of this.bullets||[]){
@@ -261,6 +316,7 @@
     const result=oldBullets.call(this,dt);
     if(s.pending.length){this.bullets.push(...s.pending);s.pending=[];}
     return result;
+    } finally {if(previous)collisionPasses.set(this,previous);else collisionPasses.delete(this);}
   };
   const draw=proto.drawEffect;
   proto.drawEffect=function generalDraw(c,e){
@@ -322,5 +378,5 @@
     if(up?.id==="double_shot")for(const b of this.bullets||[])state(this).seen.add(b);
     return apply.call(this,up,...args);
   };
-  window.CHERRIFT_GENERAL_SKILLS=Object.freeze({definitions,level,setLevel,value,available,description,isBasic,swept,canHit,candidates,overlaps,damageBullet,auraTick});
+  window.CHERRIFT_GENERAL_SKILLS=Object.freeze({definitions,level,setLevel,value,available,description,isBasic,swept,canHit,candidates,sweepCandidates,overlaps,damageBullet,auraTick,collisionStats});
 })();

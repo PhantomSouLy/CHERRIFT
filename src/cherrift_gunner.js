@@ -153,8 +153,8 @@
   const updateBullets = proto.updateBullets;
   proto.updateBullets = function updateBulletsGunner(dt) {
     const general = typeof window !== 'undefined' ? window.CHERRIFT_GENERAL_SKILLS : null;
+    if (!this.bullets.some(b => b.gunner)) return updateBullets.call(this,dt);
     const custom = this.bullets.filter(b => b.gunner);
-    if (!custom.length) return updateBullets.call(this,dt);
     this.bullets = this.bullets.filter(b => !b.gunner);
     updateBullets.call(this,dt);
     for (const b of custom) {
@@ -172,7 +172,7 @@
         continue;
       }
       let hit=null, first=Infinity;
-      for (const enemy of this.enemies) {
+      for (const enemy of general?.sweepCandidates(this,b.x,b.y,b.x+dx,b.y+dy,b.r)||this.enemies) {
         if (enemy.dead) continue;
         const ex=b.x-enemy.x, ey=b.y-enemy.y, radius=b.r+(enemy.r||0);
         const a=dx*dx+dy*dy, c=ex*ex+ey*ey-radius*radius;
