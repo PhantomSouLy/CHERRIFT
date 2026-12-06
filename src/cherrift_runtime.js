@@ -29,7 +29,7 @@
     clickBound:false,
     achievementFilter:"all",
     worldImages:new Map(),
-    enemyImages:new Map(),
+    enemyRequests:new WeakMap(),
     patterns:new WeakMap(),
     fireflySprites:new WeakMap(),
     inGameSettings:false,
@@ -393,12 +393,46 @@
     if (spec.ranged&&!Number.isFinite(enemy.shootTimer)) enemy.shootTimer=.5+Math.random();
   }
 
+  // Canonical sheets share the bounded gameplay loader, not a second eager image cache.
+  const enemyAssetKey=type=>`runtime_enemy_${type}`;
+  function stageEnemyTypes(stage){
+    const pool=Array.isArray(stage?.enemyPool)?stage.enemyPool:[];
+    return [...new Set([...pool,stage?.boss])].filter(type=>Object.hasOwn(ENEMY_SHEETS,type));
+  }
+  function requestEnemyArt(game,type){
+    const sheet=ENEMY_SHEETS[type],assets=game?.assets,key=enemyAssetKey(type);
+    if(!sheet||!assets?.loadImage)return Promise.resolve(false);
+    if(assets.get(key))return Promise.resolve(true);
+    let requests=state.enemyRequests.get(game);
+    if(!requests){requests=new Map();state.enemyRequests.set(game,requests);}
+    const existing=requests.get(type);
+    if(existing && (existing.pending||Date.now()<existing.retryAt))return existing.promise;
+    const record={pending:true,retryAt:0,promise:null};
+    record.promise=Promise.resolve().then(()=>requests.get(type)===record?assets.loadImage(key,sheet.src):false).catch(()=>false).then(ok=>{
+      if(requests.get(type)===record){record.pending=false;if(ok)requests.delete(type);else record.retryAt=Date.now()+5000;}
+      return ok;
+    });
+    requests.set(type,record);
+    return record.promise;
+  }
+  function prepareStageEnemyArt(game,stage){
+    return Promise.all(stageEnemyTypes(stage).map(type=>requestEnemyArt(game,type)));
+  }
+  function releaseInactiveEnemyArt(game,stage){
+    const keep=new Set(stageEnemyTypes(stage)),requests=state.enemyRequests.get(game);
+    for(const type of Object.keys(ENEMY_SHEETS))if(!keep.has(type))requests?.delete(type);
+    game?.assets?.releaseImageKeys?.(Object.keys(ENEMY_SHEETS).filter(type=>!keep.has(type)).map(enemyAssetKey));
+  }
+
   function drawEnemy(game,context,enemy){
     const type=enemy?.enemyType||enemy?.type, sheet=ENEMY_SHEETS[type];
-    const image=state.enemyImages.get(type)||preload(sheet?.src,state.enemyImages,type);
     if (!sheet) return false;
     if (!objectInView(game,enemy,140)) return true;
-    if (!image?.complete || !(image.naturalWidth||image.width)) return false;
+    const image=game.assets?.get?.(enemyAssetKey(type));
+    if (!image?.complete || !(image.naturalWidth||image.width)) {
+      requestEnemyArt(game,type);
+      return false;
+    }
     const cols=sheet.cols||4, nw=image.naturalWidth||image.width, nh=image.naturalHeight||image.height;
     const inferred=Math.round((nh*cols)/Math.max(1,nw));
     const rows=inferred>=2&&inferred<=6?inferred:(sheet.rows||3);
@@ -453,7 +487,7 @@
     if (!proto || proto.__cherriftCleanRuntime) return !!proto;
     proto.__cherriftCleanRuntime=true;
     configureWorldStages();
-    for (const [key,sheet] of Object.entries(ENEMY_SHEETS)) preload(sheet.src,state.enemyImages,key);
+    // Enemy art is prepared for the selected chapter immediately before a run.
     const previousGenerateMap=proto.generateMap;
     const previousStart=proto.start;
     const previousDrawGround=proto.drawGround;
@@ -517,12 +551,16 @@
       const before = Number(stage?.world ?? stageWorld(this));
       await Promise.all([
         meadowFor(before)?.prepare(this),
-        Promise.resolve(this.assetReady).then(() => this.assets?.prepareSkin?.(this.activeSkinData()))
+        Promise.resolve(this.assetReady).then(() => Promise.all([
+          this.assets?.prepareSkin?.(this.activeSkinData()),
+          prepareStageEnemyArt(this,stage)
+        ]))
       ]);
       if (WORLD_MAPS[before]) preloadWorld(before);
       const result=await previousStart.apply(this,args), world=stageWorld(this);
       if (result!==false && this.mode==="playing" && world===before) {
         this.assets?.releaseInactiveSkinSprites?.(this.player?.skin);
+        releaseInactiveEnemyArt(this,this.stage||stage);
         const active=meadowFor(world);
         for (const map of [window.CHERRIFT_WORLD1,window.CHERRIFT_WORLD2,...Object.values(window.CHERRIFT_REWORK_MAPS||{})]) {
           if(map && map!==active)map.releaseCache?.();
@@ -733,6 +771,15 @@
     if(!game)return;
     for(const key of["enemies","bullets","projectiles","enemyProjectiles","pickups","effects","damageTexts","obstacles","mapObjects","__v050Drops"]){
       if(Array.isArray(game[key]))game[key].length=0;
+    }
+    if(game.mode==="menu") {
+      // Paused/level-up/end screens retain their world; lobby return does not.
+      releaseInactiveEnemyArt(game,null);
+      for(const map of [window.CHERRIFT_WORLD1,window.CHERRIFT_WORLD2,...Object.values(window.CHERRIFT_REWORK_MAPS||{})])map?.releaseCache?.();
+      state.worldImages.clear();
+      for(const key of ["__meadowArt","__meadow","__reworkArt","__reworkMap","__cherriftCleanSolidObjects","__cherriftFoliage"])game[key]=null;
+      for(const entry of game.__v0946ObjectCache?.values?.()||[])entry?.drawable?.close?.();
+      game.__v0946ObjectCache?.clear?.();
     }
     if(game.keys?.clear)game.keys.clear();
     game.touchTarget=null;

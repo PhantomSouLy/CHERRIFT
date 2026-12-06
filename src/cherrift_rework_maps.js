@@ -142,7 +142,7 @@ window.CHERRIFT_ENVIRONMENT?.ground(g,c);
     }
     document.addEventListener('change',event=>{
       if(event.target?.id!=='effectQualityV085')return;
-      setTimeout(()=>{const g=window.UI?.game;if(isWorld(g))selectArt(g).catch(e=>{console.error(e);window.UI?.toast?.('A pálya grafikája nem tölthető be. Próbáld újra.');});},0);
+      setTimeout(()=>{const g=window.UI?.game;if(g?.mode!=='menu'&&isWorld(g))selectArt(g).catch(e=>{console.error(e);window.UI?.toast?.('A pálya grafikája nem tölthető be. Próbáld újra.');});},0);
     });
     async function prepare(g) {
       const token=++revision,tier=profile(g);
