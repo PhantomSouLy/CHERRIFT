@@ -8,6 +8,7 @@ import vm from "node:vm";
 import { stripTypeScriptTypes } from "node:module";
 import {
   applyGameAction,
+  canonicalSkinId,
   prepareSave,
   serverPower,
   catalog,
@@ -163,6 +164,7 @@ const context = vm.createContext({
   TextEncoder,
   structuredClone,
   applyGameAction,
+  canonicalSkinId,
   prepareSave,
   serverPower,
   catalog,

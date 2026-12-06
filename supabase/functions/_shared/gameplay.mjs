@@ -308,6 +308,10 @@ function makeQuests(save, now, random) {
   }));
 }
 
+export function canonicalSkinId(id) {
+  return id === "wuxia_sakura_cherry" ? "sakura_dance_cherry" : id;
+}
+
 export function prepareSave(value, now = Date.now(), random = rng) {
   const s = clone(value);
   s.coins = n(s.coins);
@@ -318,8 +322,9 @@ export function prepareSave(value, now = Date.now(), random = rng) {
   s.equipped ||= {};
   s.chests = { common: 0, rare: 0, epic: 0, ...s.chests };
   s.unlockedSkins = Array.isArray(s.unlockedSkins)
-    ? s.unlockedSkins
+    ? [...new Set(s.unlockedSkins.map(canonicalSkinId))]
     : ["cherry_default"];
+  if (s.selectedSkin) s.selectedSkin = canonicalSkinId(s.selectedSkin);
   s.unlockedStages = Array.isArray(s.unlockedStages)
     ? s.unlockedStages
     : ["world_1_1"];
@@ -988,7 +993,7 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
     pay(s, price);
     s.chests[params.tier] = n(s.chests[params.tier]) + count;
   } else if (operation === "buy_skin") {
-    const skin = catalog.skins.find((x) => x.id === params.skin_id);
+    const skin = catalog.skins.find((x) => x.id === canonicalSkinId(params.skin_id));
     if (!skin || s.unlockedSkins.includes(skin.id)) fail("invalid_skin");
     pay(s, { sakuraEssence: B.gacha.essenceShop[skin.rarity] || 300 });
     s.unlockedSkins.push(skin.id);

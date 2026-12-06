@@ -6,7 +6,7 @@ A jóváhagyott 2-es, Sziromtáncos koncepció alapján készült.
 
 A ZIP tartalmát másold a CHERRIFT projekt gyökerébe, azonos útvonalon felülírva a fájlokat. Ez kiegészítő csomag a meglévő projekthez, nem önálló játék. A jelenlegi, Succubus lábjavítást tartalmazó projektből indult.
 
-A skin belső azonosítója továbbra is `wuxia_sakura_cherry`: a mentések, feloldások és a meglévő Legendary képességek ehhez tartoznak. A megjelenített neve Sakura Dance Cherry.
+A skin új belső azonosítója `sakura_dance_cherry`: a mentések, feloldások és a meglévő Legendary képességek ehhez tartoznak. A megjelenített neve Sakura Dance Cherry.
 
 ## Animációk
 

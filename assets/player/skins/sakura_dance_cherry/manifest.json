@@ -1,5 +1,5 @@
 {
-  "skin": "wuxia_sakura_cherry",
+  "skin": "sakura_dance_cherry",
   "display_name": "Sakura Dance Cherry",
   "format": "RGBA PNG",
   "transparent_background": true,
@@ -41,7 +41,7 @@
   "directions": ["down", "up", "left", "right"],
   "attack_horizontal_mirroring": "left_is_per_cell_mirror_of_right",
   "canonical_file_count": 16,
-  "validation": "wuxia_sakura_cherry_validation.json",
+  "validation": "sakura_dance_cherry_validation.json",
   "preview": "preview.png",
   "generation_prompts": "generation_prompts.md"
 }

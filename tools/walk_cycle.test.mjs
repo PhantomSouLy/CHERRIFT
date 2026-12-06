@@ -5,10 +5,10 @@ import {readFileSync} from 'node:fs';
 const window={};vm.runInNewContext(readFileSync('src/cherrift_walk_cycle.js','utf8'),{window});
 const walk=window.CHERRIFT_WALK_CYCLE;
 test('idle, standing attacks and skills do not receive a walking deformation',()=>{
- for(const id of ['succubus_cherry','wuxia_sakura_cherry'])for(const state of ['idle','idle2','idle3','attack','attack_ranged','skill'])assert.equal(walk.pose(id,state,'right',0,1,.5,1),null);
+ for(const id of ['succubus_cherry','sakura_dance_cherry'])for(const state of ['idle','idle2','idle3','attack','attack_ranged','skill'])assert.equal(walk.pose(id,state,'right',0,1,.5,1),null);
 });
 test('all legendary moving poses have continuous, finite hip and sole anchors in all eight directions',()=>{
- for(const id of ['succubus_cherry','wuxia_sakura_cherry'])for(const state of ['walk',id==='succubus_cherry'?'walk_attack_ranged':'walk_attack'])for(const dir of ['down','down_right','right','up_right','up','up_left','left','down_left'])for(let f=0;f<6;f++){
+ for(const id of ['succubus_cherry','sakura_dance_cherry'])for(const state of ['walk',id==='succubus_cherry'?'walk_attack_ranged':'walk_attack'])for(const dir of ['down','down_right','right','up_right','up','up_left','left','down_left'])for(let f=0;f<6;f++){
   const p=walk.pose(id,state,dir,f,(f+1)%6,.4,2.37);assert.ok(p);for(const value of [...p.a,...p.b,...p.stride,...p.body,p.radius])assert.ok(Number.isFinite(value));
   assert.ok(p.a[3]>p.a[1]&&p.b[3]>p.b[1]);
  }

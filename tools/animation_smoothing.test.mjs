@@ -56,7 +56,7 @@ test('the shipped entrypoint loads flow data and smoothing before every renderer
 test('all five refreshed skins and all their registered states have motion data; every map exists',()=>{
  const context={window:{}};vm.runInNewContext(readFileSync('src/cherrift_animation_flow.js','utf8'),context);const maps=context.window.CHERRIFT_ANIMATION_FLOW;
  assert.equal(Object.keys(maps).length,191);let pairs=0;
- for(const id of ['cherry_default','archer_cherry','ninja_cherry','succubus_cherry','wuxia_sakura_cherry'])for(const state of ['idle','walk','skill'])for(const dir of ['down','down_right','right','up_right','up'])assert.ok(maps[`${id}/${state}/${dir}`]);
+ for(const id of ['cherry_default','archer_cherry','ninja_cherry','succubus_cherry','sakura_dance_cherry'])for(const state of ['idle','walk','skill'])for(const dir of ['down','down_right','right','up_right','up'])assert.ok(maps[`${id}/${state}/${dir}`]);
  for(const meta of Object.values(maps)){assert.equal(meta.offsets.length,meta.frames);assert.ok(existsSync('assets/player/animation_flow/'+meta.file));pairs+=meta.frames;}assert.equal(pairs,1156);
 });
 test('render adapters keep complete poses and leave gameplay outside the interpolation engine',()=>{

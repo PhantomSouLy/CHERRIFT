@@ -102,3 +102,7 @@ Row 2 STATIONARY DUAL-SWORD ATTACK: poised start, first short diagonal sword cut
 Row 3 WALKING DUAL-SWORD ATTACK: SAME EXACT SIX LEG POSES AND PHASE as row1, with a controlled cross-cut in the arms and upper body, moving attack independent from gait. Both boots clearly readable, do not replace gait with a jump. SAME pelvis and head anchor.
 Row 4 BLOSSOM SPIN SKILL: elegant grounded sword-dance full turn in six phases, low preparation, quarter turn, half turn back showing hair, three-quarter turn, finishing cross-sweep, return to original facing. Two swords out from hands, body centered on fixed pivot, one supporting foot, no levitation, no effects obscuring legs. Keep full height and head scale constant even while turning.
 
+
+## 2026-12-06 – Twin Sakura Jian basic attacks
+
+The Sakura Dance splash art is the costume and character reference. Base Cherry supplies the head-to-body proportions and Gunner Cherry the forward walking reference. Each direction has one neutral idle, a six-pose forward walk, and right, left and dual sword cuts, each with a standing and a moving strip. Every three-pose cut reads as preparation, contact, and follow-through. The two blades remain in their corresponding hands, poses share a grounded pivot, and the rear angles keep the face hidden. The original Blossom Spin sheet is retained.

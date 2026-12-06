@@ -1,7 +1,7 @@
-# Wuxia Sakura Cherry sprite pack
+# SakuraDance Sakura Cherry sprite pack
 
-Game-ready RGBA sprite sheets for the new `wuxia_sakura_cherry` skin, based on
-the supplied Wuxia sheets and Sakura dual-sword splash art.
+Game-ready RGBA sprite sheets for the new `sakura_dance_cherry` skin, based on
+the supplied SakuraDance sheets and Sakura dual-sword splash art.
 
 ## Canonical set
 
@@ -46,12 +46,12 @@ frames because they define the ability's silhouette and hit timing.
 
 - Long chestnut/rose-brown hair with a narrow pink front accent strand
 - One upright rabbit ear and one softly drooping rabbit ear
-- White and sakura-pink wuxia battle dress with gold trim
+- White and sakura-pink sakura dance battle dress with gold trim
 - Matching short pink-glowing jian sword in each hand
 - Warm golden-brown eyes
 
 ## Validation
 
-`wuxia_sakura_cherry_validation.json` records checks for all 16 canonical
+`sakura_dance_cherry_validation.json` records checks for all 16 canonical
 files. Every frame is non-empty, centered on x=96, grounded at y=184, and stays
 inside its 192×192 cell.

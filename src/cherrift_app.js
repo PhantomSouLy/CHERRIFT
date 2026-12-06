@@ -431,7 +431,21 @@ window.CHERRIFT_DATA = {
 
 
 /* ===== BEGIN src/storage.js ===== */
+function canonicalCherrySkinId(id) {
+  // Existing local and online saves may still contain this retired identifier.
+  return id === "wuxia_sakura_cherry" ? "sakura_dance_cherry" : id;
+}
+
+function migrateCherrySkinIds(save) {
+  if (Array.isArray(save.unlockedSkins)) {
+    save.unlockedSkins = [...new Set(save.unlockedSkins.map(canonicalCherrySkinId))];
+  }
+  if (typeof save.selectedSkin === "string") save.selectedSkin = canonicalCherrySkinId(save.selectedSkin);
+  return save;
+}
+
 window.CherriftStorage = {
+  migrateCherrySkinIds,
   key: "cherrift_save_v025_polish",
   defaults() {
     return {
@@ -457,6 +471,7 @@ window.CherriftStorage = {
       save.equipped = data.equipped || {};
       save.inventory = Array.isArray(data.inventory) ? data.inventory : [];
       save.unlockedSkins = Array.isArray(data.unlockedSkins) ? data.unlockedSkins : [...d.unlockedSkins];
+      migrateCherrySkinIds(save);
       for (const id of d.unlockedSkins) if (!save.unlockedSkins.includes(id)) save.unlockedSkins.push(id);
       if (!CHERRIFT_DATA.skins.some(s => s.id === save.selectedSkin)) save.selectedSkin = "cherry_default";
       return save;
@@ -4384,6 +4399,7 @@ console.info(`[CHERRIFT] ${VERSION} loaded. Mode: ${enabled ? "ON" : "OFF"}`);
     out.settings.damageNumbers = out.settings.damageNumbers !== false;
     out.settings.compactHud = out.settings.compactHud !== false;
 
+    migrateCherrySkinIds(out);
     out.unlockedSkins = uniqueStrings(out.unlockedSkins, ["cherry_default"]);
     if (!out.unlockedSkins.includes("cherry_default")) out.unlockedSkins.unshift("cherry_default");
     if (!CHERRIFT_DATA.skins.some(s => s.id === out.selectedSkin) || !out.unlockedSkins.includes(out.selectedSkin)) {
@@ -8935,8 +8951,8 @@ console.info("[CHERRIFT] v0.5.6.0 Gear redesign loaded.");
 (() => {
 "use strict";
 
-const VERSION = "0.5.6.1-wuxia-sakura";
-const SKIN_ID = "wuxia_sakura_cherry";
+const VERSION = "0.5.6.1-sakura-dance-sakura";
+const SKIN_ID = "sakura_dance_cherry";
 const DIRECTIONS = ["down", "up", "left", "right"];
 const FRAME_SIZE = 192;
 
@@ -8962,14 +8978,14 @@ function makeDirections(state) {
   return Object.fromEntries(
     DIRECTIONS.map(direction => [
       direction,
-      `assets/player/skins/wuxia_sakura_cherry/wuxia_sakura_cherry_${state}_${direction}.png?v=090-hf1`
+      `assets/player/skins/sakura_dance_cherry/sakura_dance_cherry_${state}_${direction}.png?v=090-hf1`
     ])
   );
 }
 
 CHERRIFT_CONFIG.player.skins[SKIN_ID] = {
   id: SKIN_ID,
-  folder: "wuxia_sakura_cherry",
+  folder: "sakura_dance_cherry",
   attackType: "melee",
   skillType: "blossom_spin",
   movementSpeedBonus: 0.08,
@@ -9001,7 +9017,7 @@ CHERRIFT_CONFIG.player.skins[SKIN_ID] = {
   }
 };
 
-const wuxiaData = {
+const sakuraDanceData = {
   id: SKIN_ID,
   name: "Sakura Dance Cherry",
   rarity: "Legendary",
@@ -9029,10 +9045,10 @@ const existingSkinIndex = CHERRIFT_DATA.skins.findIndex(
 if (existingSkinIndex >= 0) {
   CHERRIFT_DATA.skins[existingSkinIndex] = {
     ...CHERRIFT_DATA.skins[existingSkinIndex],
-    ...wuxiaData
+    ...sakuraDanceData
   };
 } else {
-  CHERRIFT_DATA.skins.push(wuxiaData);
+  CHERRIFT_DATA.skins.push(sakuraDanceData);
 }
 
 function normalizeSave(save) {
@@ -9041,6 +9057,7 @@ function normalizeSave(save) {
     ? save.unlockedSkins
     : [];
 
+  migrateCherrySkinIds(save);
   if (!save.unlockedSkins.includes("cherry_default")) save.unlockedSkins.push("cherry_default");
   return save;
 }
@@ -9098,14 +9115,14 @@ function spawnPetal(game, options = {}) {
   if (!game?.effects) return;
 
   const particleCount = game.effects.reduce(
-    (count, effect) => count + (effect?.wuxiaParticle ? 1 : 0),
+    (count, effect) => count + (effect?.sakuraDanceParticle ? 1 : 0),
     0
   );
   if (particleCount >= 42) return;
 
   game.effects.push({
-    type: "wuxia_petal",
-    wuxiaParticle: true,
+    type: "sakura_dance_petal",
+    sakuraDanceParticle: true,
     x: options.x ?? game.player.x,
     y: options.y ?? game.player.y,
     vx: options.vx ?? ((Math.random() - 0.5) * 45),
@@ -9203,11 +9220,13 @@ prototype.start = async function startV0561(...args) {
   player.attackType = "melee";
   player.attackCastTimer = 0;
   player.attackCastDuration = config.states.attack.duration || 6 / 18;
-  player.wuxiaKillProgress = 0;
-  player.wuxiaMovingTime = 0;
+  player.sakuraNextStrike = 0;
+  player.sakuraAttack = null;
+  player.sakuraDanceKillProgress = 0;
+  player.sakuraDanceMovingTime = 0;
   player.blossomSpeedTimer = 0;
   player.blossomSpeedDuration = config.blossomSpeedDuration || 1;
-  player.wuxiaPetalTimer = 0;
+  player.sakuraDancePetalTimer = 0;
   return result;
 };
 
@@ -9217,7 +9236,7 @@ prototype.movePlayer = function movePlayerV0561(moveVector, dt) {
 
   if (player?.skin !== SKIN_ID) return previousMovePlayer.call(this, moveVector, dt);
   const moving = Math.hypot(moveVector.x, moveVector.y) > .04;
-  if (!moving) player.wuxiaMovingTime = 0;
+  if (!moving) player.sakuraDanceMovingTime = 0;
   const x = player.x;
   const y = player.y;
 
@@ -9234,14 +9253,14 @@ prototype.movePlayer = function movePlayerV0561(moveVector, dt) {
     remainingRatio;
 
   const originalSpeed = player.speed;
-  const petalSpeed = moving && player.wuxiaMovingTime >= 3 ? 5 : 0;
+  const petalSpeed = moving && player.sakuraDanceMovingTime >= 3 ? 5 : 0;
   player.speed = originalSpeed * (1 + temporaryBonus) + petalSpeed;
   try {
     return previousMovePlayer.call(this, moveVector, dt);
   } finally {
     player.speed = originalSpeed;
-    player.wuxiaMovingTime = moving && (player.x !== x || player.y !== y)
-      ? (player.wuxiaMovingTime || 0) + dt : 0;
+    player.sakuraDanceMovingTime = moving && (player.x !== x || player.y !== y)
+      ? (player.sakuraDanceMovingTime || 0) + dt : 0;
   }
 };
 
@@ -9249,6 +9268,8 @@ const previousUpdate = prototype.update;
 prototype.update = function updateV0561(dt) {
   const player = this.player;
 
+  const attack = player?.sakuraAttack;
+  const advancing = this.mode === "playing" && !(this.__hitStopV085 > 0);
   if (player?.skin === SKIN_ID) {
     player.attackCastTimer = Math.max(
       0,
@@ -9263,8 +9284,18 @@ prototype.update = function updateV0561(dt) {
   const result = previousUpdate.call(this, dt);
   if (player?.skin !== SKIN_ID) return result;
 
+  if (advancing && this.mode === "playing" && this.player === player && player.sakuraAttack === attack && attack) {
+    attack.elapsed = Math.min(attack.duration, attack.elapsed + dt);
+    if (!attack.hit && attack.elapsed + 1e-8 >= attack.duration / 3) {
+      attack.hit = true;
+      resolveSakuraStrike(this, player, attack);
+    }
+    player.attackCastTimer = Math.max(0, attack.duration - attack.elapsed);
+    if (attack.elapsed >= attack.duration) player.sakuraAttack = null;
+  }
+
   for (const effect of this.effects || []) {
-    if (!effect?.wuxiaParticle) continue;
+    if (!effect?.sakuraDanceParticle) continue;
     effect.x += (effect.vx || 0) * dt;
     effect.y += (effect.vy || 0) * dt;
     effect.vy += 14 * dt;
@@ -9278,10 +9309,10 @@ prototype.update = function updateV0561(dt) {
     player.moving &&
     !(player.skillCastTimer > 0)
   ) {
-    player.wuxiaPetalTimer = (player.wuxiaPetalTimer || 0) - dt;
+    player.sakuraDancePetalTimer = (player.sakuraDancePetalTimer || 0) - dt;
 
-    if (player.wuxiaPetalTimer <= 0) {
-      player.wuxiaPetalTimer = 0.085;
+    if (player.sakuraDancePetalTimer <= 0) {
+      player.sakuraDancePetalTimer = 0.085;
       const facing = directionVector(player.lastDir || "down");
 
       spawnPetal(this, {
@@ -9312,84 +9343,54 @@ prototype.update = function updateV0561(dt) {
 const previousAutoFire = prototype.autoFire;
 prototype.autoFire = function autoFireV0561() {
   const player = this.player;
-
-  if (!player || player.skin !== SKIN_ID) {
-    return previousAutoFire.call(this);
-  }
-
-  if (player.fireTimer > 0 || player.skillCastTimer > 0) return;
+  if (player?.skin !== SKIN_ID) return previousAutoFire.call(this);
+  if (player.fireTimer > 0 || player.skillCastTimer > 0 || (player.sakuraAttack && !player.sakuraAttack.hit)) return;
 
   const config = this.activeSkinConfig();
-  const target = nearestLivingEnemy(
-    this,
-    (config.meleeRange || 154) + 30
-  );
+  const target = nearestLivingEnemy(this, config.meleeRange + 30);
   if (!target) return;
 
   const dx = target.x - player.x;
   const dy = target.y - player.y;
-  const length = Math.hypot(dx, dy) || 1;
-  const normalX = dx / length;
-  const normalY = dy / length;
+  const direction = directionFromVector(dx, dy);
+  const duration = config.states.attack.duration || 6 / 18;
+  const strike = player.sakuraNextStrike || 0;
+  player.sakuraNextStrike = (strike + 1) % 3;
+  player.lastDir = direction;
+  player.attackDir = direction;
+  player.attackCastDuration = duration;
+  player.attackCastTimer = duration;
+  player.fireTimer = Math.max(player.fireInterval, duration * 0.82);
+  player.sakuraAttack = {
+    strike, duration, elapsed:0, hit:false,
+    angle:Math.atan2(dy, dx),
+    damage:player.damage * config.meleeDamageMult
+  };
+};
 
-  player.lastDir = directionFromVector(dx, dy);
-  player.attackDir = player.lastDir;
-  player.attackCastDuration =
-    config.states.attack.duration || 6 / 18;
-  player.attackCastTimer = player.attackCastDuration;
-  player.fireTimer = Math.max(
-    player.fireInterval,
-    player.attackCastDuration * 0.82
-  );
-
-  const coneDot = Math.cos(
-    ((config.meleeCone || 112) / 2) * Math.PI / 180
-  );
-
-  for (const enemy of this.enemies) {
+function resolveSakuraStrike(game, player, attack) {
+  const config = game.activeSkinConfig();
+  const normalX = Math.cos(attack.angle);
+  const normalY = Math.sin(attack.angle);
+  const coneDot = Math.cos(config.meleeCone * Math.PI / 360);
+  for (const enemy of game.enemies || []) {
     if (!enemy || enemy.dead) continue;
-
-    const enemyX = enemy.x - player.x;
-    const enemyY = enemy.y - player.y;
-    const distance = Math.hypot(enemyX, enemyY) || 1;
-
-    if (
-      distance >
-      (config.meleeRange || 154) +
-      (enemy.r || 0)
-    ) {
-      continue;
-    }
-
-    const dot =
-      enemyX / distance * normalX +
-      enemyY / distance * normalY;
-
-    if (dot < coneDot) continue;
-
-    this.damageEnemy(
-      enemy,
-      player.damage * (config.meleeDamageMult || 1.18)
-    );
+    const dx = enemy.x - player.x;
+    const dy = enemy.y - player.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance > config.meleeRange + (enemy.r || 0)) continue;
+    if (distance && (dx * normalX + dy * normalY) / distance < coneDot) continue;
+    game.damageEnemy(enemy, attack.damage);
   }
 
-  this.effects.push({
-    type: "wuxia_attack_arc",
-    x: player.x,
-    y: player.y,
-    angle: Math.atan2(normalY, normalX),
-    t: 0,
-    life: 0.24
+  game.effects.push({
+    type:"sakura_dance_attack_arc",
+    strike:attack.strike,
+    x:player.x, y:player.y,
+    angle:attack.angle, t:0, life:0.24
   });
-
-  spawnPetalBurst(
-    this,
-    player.x + normalX * 54,
-    player.y + normalY * 54,
-    6,
-    0.75
-  );
-};
+  spawnPetalBurst(game, player.x + normalX * 54, player.y + normalY * 54, 6, 0.75);
+}
 
 const previousSkill = prototype.skill;
 prototype.skill = function skillV0561() {
@@ -9400,6 +9401,8 @@ prototype.skill = function skillV0561() {
   }
   if (player.skillTimer > 0) return;
 
+  player.sakuraAttack = null;
+  player.attackCastTimer = 0;
   const config = this.activeSkinConfig();
   const state = config.states.skill;
   const duration = state.duration || 6 / 16;
@@ -9455,16 +9458,16 @@ prototype.damageEnemy = function damageEnemyV0561(enemy, damage) {
 
   const config = this.activeSkinConfig();
   const threshold = config.killThreshold || 10;
-  player.wuxiaKillProgress = (player.wuxiaKillProgress || 0) + 1;
+  player.sakuraDanceKillProgress = (player.sakuraDanceKillProgress || 0) + 1;
 
-  if (player.wuxiaKillProgress < threshold) return result;
-  player.wuxiaKillProgress -= threshold;
+  if (player.sakuraDanceKillProgress < threshold) return result;
+  player.sakuraDanceKillProgress -= threshold;
 
   if (!(player.skillTimer > 0)) return result;
   const reduction = config.cooldownReduction || 0.15;
   player.skillTimer *= 1 - reduction;
   this.effects.push({
-    type: "wuxia_cdr",
+    type: "sakura_dance_cdr",
     x: player.x,
     y: player.y - 42,
     text: `-${Math.round(reduction * 100)}% SKILL CD`,
@@ -9515,10 +9518,10 @@ prototype.drawEffect = function drawEffectV0561(
 ) {
   if (
     ![
-      "wuxia_petal",
-      "wuxia_attack_arc",
+      "sakura_dance_petal",
+      "sakura_dance_attack_arc",
       "blossom_spin_pulse",
-      "wuxia_cdr"
+      "sakura_dance_cdr"
     ].includes(effect?.type)
   ) {
     return previousDrawEffect.call(this, context, effect);
@@ -9533,7 +9536,7 @@ prototype.drawEffect = function drawEffectV0561(
   context.save();
   context.globalAlpha = alpha;
 
-  if (effect.type === "wuxia_petal") {
+  if (effect.type === "sakura_dance_petal") {
     context.translate(effect.x, effect.y);
     context.rotate(effect.rotation || 0);
     context.fillStyle =
@@ -9553,7 +9556,7 @@ prototype.drawEffect = function drawEffectV0561(
     return;
   }
 
-  if (effect.type === "wuxia_attack_arc") {
+  if (effect.type === "sakura_dance_attack_arc") {
     context.translate(effect.x, effect.y);
     context.rotate(effect.angle || 0);
     context.strokeStyle = "#ff8ec2";
@@ -9590,7 +9593,7 @@ prototype.drawEffect = function drawEffectV0561(
     return;
   }
 
-  if (effect.type === "wuxia_cdr") {
+  if (effect.type === "sakura_dance_cdr") {
     context.translate(effect.x, effect.y - progress * 27);
     context.fillStyle = "#ffd2e8";
     context.shadowColor = "#ff4fa1";
@@ -9621,11 +9624,11 @@ if (previousRenderSkinCarousel) {
       const bonus = id("skinBonusV055");
       if (bonus) {
         bonus.innerHTML = `
-          <div class="wuxia-passive-v0561">
+          <div class="sakura-dance-passive-v0561">
             <small>PASSIVE</small>
             <b>Every 10 kills: remaining Skill CD -30%</b>
           </div>
-          <div class="wuxia-passive-v0561 unique">
+          <div class="sakura-dance-passive-v0561 unique">
             <small>UNIQUE PASSIVE</small>
             <b>+5% Movement · +5% Attack Speed · Sakura walking trail</b>
           </div>`;
@@ -9964,7 +9967,7 @@ const SKIN_ASSETS = {
     icon: "assets/ui/skins/cherry_ui_skins/optimized/warrior_cherry_icon_1.webp",
     splash: "assets/ui/skins/cherry_ui_skins/optimized/warrior_cherry_1.webp"
   },
-  wuxia_sakura_cherry: {
+  sakura_dance_cherry: {
     icon: "assets/ui/skins/cherry_ui_skins/optimized/sakura_dancer_cherry_icon_1.webp",
     splash: "assets/ui/skins/cherry_ui_skins/optimized/sakura_dancer_cherry_1.webp"
   }
@@ -11569,7 +11572,7 @@ window.CHERRIFT_LOCALES.en = {
     ninja_cherry: { name:"Ninja Cherry", desc:"A fast mobile shuriken fighter.", passive:"Hits poison for 2% of the target’s Max HP over 10s. New hits refresh the duration.", skill:"Shuriken Shots / Katana Spin", skillDesc:"At range, throws 12 shuriken in a circle for 90% ATK each. In melee, the spinning katana deals 150% ATK in an area. Both grant +35% movement speed for 3s. Weapons switch automatically by distance." },
     succubus_cherry: { name:"Succubus Cherry", desc:"A life-draining ranged Cherry.", passive:"+5% HP Drain · +10% ATK. Close-range claws gain +10% Attack Speed after 3s stationary. Moving removes the bonus.", skill:"Soul Drain", skillDesc:"Releases 6–10 homing souls for 40% ATK each. Heals for 5% of the damage, with overheal forming a shield up to 15% Max HP. Cherry claws at close range while stationary and fires magic claws at range or while moving." },
     warrior_cherry: { name:"Warrior Cherry", desc:"A durable close-range sword fighter.", passive:"+5% Max HP", skill:"Whirlwind", skillDesc:"A spinning sword attack that hits three times for 70% ATK each." },
-    wuxia_sakura_cherry: { name:"Sakura Dance Cherry", desc:"A swift dual-sword fighter.", passive:"+8% Movement Speed · +8% Attack Speed. Every 10th kill reduces remaining skill cooldown by 15%. +5 Movement Speed after 3s of continuous movement.", skill:"Blossom Spin", skillDesc:"A twin-sword spin for 310% ATK area damage with a brief, decaying +2% movement bonus. Cherry leaves Sakura petals as she moves." },
+    sakura_dance_cherry: { name:"Sakura Dance Cherry", desc:"A swift dual-sword fighter.", weaponDesc:"Alternates right sword, left sword, then both swords, while standing or moving.", passive:"+8% Movement Speed · +8% Attack Speed. Every 10th kill reduces remaining skill cooldown by 15%. +5 Movement Speed after 3s of continuous movement.", skill:"Blossom Spin", skillDesc:"A twin-sword spin for 310% ATK area damage with a brief, decaying +2% movement bonus. Cherry leaves Sakura petals as she moves." },
     mage_cherry: { name:"Mage Cherry", desc:"A staff-wielding ranged caster.", passive:"Regenerates 1% Max HP per second", skill:"Magical Shot", skillDesc:"Five homing orbs for 40% ATK each. All five track the same enemy when there is only one." },
     archer_cherry: { name:"Archer Cherry", desc:"A mobile ranged bow user.", passive:"+5% Critical Chance · +5% Attack Speed", skill:"Four Arrow Shot", skillDesc:"Four arrows fired in a fan for 150% ATK each." },
     gunner_cherry: { name:"Gunner Cherry", desc:"A mobile ranged Cherry wielding twin pistols and softly glowing pink bullets.", passive:"+10% Movement Speed · +10% Critical Damage. Every fifth shot deals double damage.", skill:"Bullet Ballet", skillDesc:"Cherry spins once and fires 48 bullets over 0.8s for 35% ATK each, then gains +5% Attack Speed for 3s." },
@@ -11687,7 +11690,7 @@ window.CHERRIFT_LOCALES.hu = {
     ninja_cherry: { name:"Ninja Cherry", desc:"Gyors, mozgó shurikenharcos.", passive:"A találatok 10 mp alatt a célpont Max HP-jának 2%-át sebzik. Új találat frissíti a mérget.", skill:"Shuriken Shots / Katana Spin", skillDesc:"Távol 12 shuriken 360°-ban, egyenként 90% ATK. Közel a katana 150% ATK területi sebzést okoz. Mindkét mód +35% mozgási sebességet ad 3 mp-re. A fegyver a távolság szerint automatikusan vált." },
     succubus_cherry: { name:"Succubus Cherry", desc:"Életerőt elszívó ranged Cherry.", passive:"+5% HP Drain · +10% ATK. A közeli karmolás +10% támadási sebességet kap 3 mp egy helyben állás után, mozgásra a bónusz megszűnik.", skill:"Soul Drain", skillDesc:"6–10 célkövető lélek, egyenként 40% ATK sebzéssel. A sebzés 5%-a gyógyít, a túlheal pajzzsá alakul, legfeljebb a Max HP 15%-áig. Cherry állva közelre karmol, távolra vagy mozgás közben mágikus karmokat lő." },
     warrior_cherry: { name:"Warrior Cherry", desc:"Tartós közelharci kardforgató.", passive:"+5% Max HP", skill:"Whirlwind", skillDesc:"Forgó kardcsapás, amely háromszor sebez, találatonként 70% ATK-val." },
-    wuxia_sakura_cherry: { name:"Sakura Dance Cherry", desc:"Gyors, kétkardos harcos.", passive:"+8% mozgási sebesség · +8% támadási sebesség. Minden 10. ölés −15% a skill hátralévő töltési idejéből. 3 mp folyamatos mozgás után +5 mozgási sebesség.", skill:"Blossom Spin", skillDesc:"Forgó kétkardos támadás 310% ATK területi sebzéssel és fokozatosan megszűnő +2% mozgási sebességgel. Cherry mozgás közben Sakura szirmokat hagy maga után." },
+    sakura_dance_cherry: { name:"Sakura Dance Cherry", desc:"Gyors, kétkardos harcos.", weaponDesc:"Jobb kard, bal kard, majd mindkét kard. A sorozat állva és mozgás közben is folytatódik.", passive:"+8% mozgási sebesség · +8% támadási sebesség. Minden 10. ölés −15% a skill hátralévő töltési idejéből. 3 mp folyamatos mozgás után +5 mozgási sebesség.", skill:"Blossom Spin", skillDesc:"Forgó kétkardos támadás 310% ATK területi sebzéssel és fokozatosan megszűnő +2% mozgási sebességgel. Cherry mozgás közben Sakura szirmokat hagy maga után." },
     mage_cherry: { name:"Mage Cherry", desc:"Bottal harcoló távolsági mágus.", passive:"Másodpercenként 1% Max HP regeneráció", skill:"Magical Shot", skillDesc:"Öt célkövető gömb, egyenként 40% ATK sebzéssel. Ha egy ellenfél van, mind az öt őt követi." },
     archer_cherry: { name:"Archer Cherry", desc:"Mozgékony távolsági íjász.", passive:"+5% kritikus esély · +5% támadási sebesség", skill:"Four Arrow Shot", skillDesc:"Négy nyíl legyező alakban, nyilanként 150% ATK sebzéssel." },
     gunner_cherry: { name:"Gunner Cherry", desc:"Mozgékony távolsági Cherry két pisztollyal és enyhén rózsaszínen ragyogó golyókkal.", passive:"+10% mozgási sebesség · +10% kritikus sebzés. Minden 5. lövés dupla sebzésű.", skill:"Bullet Ballet", skillDesc:"Cherry teljesen megfordul és 0,8 mp alatt 48 lövedéket lő ki, egyenként 35% ATK sebzéssel. A forgás után 3 mp-ig +5% támadási sebesség." },
@@ -18381,7 +18384,7 @@ const ART={
   ninja_cherry:["assets/ui/skins/cherry_ui_skins/optimized/ninja_cherry_icon_1.webp","assets/ui/skins/cherry_ui_skins/optimized/ninja_cherry_1.webp"],
   succubus_cherry:["assets/ui/skins/cherry_ui_skins/optimized/succubus_cherry_icon_1.webp","assets/ui/skins/cherry_ui_skins/optimized/succubus_cherry_1.webp"],
   warrior_cherry:["assets/ui/skins/cherry_ui_skins/optimized/warrior_cherry_icon_1.webp","assets/ui/skins/cherry_ui_skins/optimized/warrior_cherry_1.webp"],
-  wuxia_sakura_cherry:["assets/ui/skins/cherry_ui_skins/optimized/sakura_dancer_cherry_icon_1.webp","assets/ui/skins/cherry_ui_skins/optimized/sakura_dancer_cherry_1.webp"],
+  sakura_dance_cherry:["assets/ui/skins/cherry_ui_skins/optimized/sakura_dancer_cherry_icon_1.webp","assets/ui/skins/cherry_ui_skins/optimized/sakura_dancer_cherry_1.webp"],
   mage_cherry:["assets/ui/skins/cherry_ui_skins/optimized/mage_cherry_icon_1.webp","assets/ui/skins/cherry_ui_skins/optimized/mage_cherry_1.webp"],
   archer_cherry:["assets/ui/skins/cherry_ui_skins/optimized/archer_cherry_icon_1.webp","assets/ui/skins/cherry_ui_skins/optimized/archer_cherry_1.webp"]
 };
@@ -18575,7 +18578,7 @@ const COMMON_IDS = new Set([
   "school_uniform_cherry",
   "sport_cherry"
 ]);
-const FIXED_RENDER_IDS = new Set([...COMMON_IDS, "wuxia_sakura_cherry"]);
+const FIXED_RENDER_IDS = new Set([...COMMON_IDS, "sakura_dance_cherry"]);
 
 if (
   !window.CherriftGame ||
@@ -18740,9 +18743,9 @@ function configureCommonSkins() {
     };
   }
 
-  const wuxia = CHERRIFT_CONFIG.player.skins.wuxia_sakura_cherry;
-  if (wuxia) {
-    for (const current of Object.values(wuxia.states || {})) {
+  const sakuraDance = CHERRIFT_CONFIG.player.skins.sakura_dance_cherry;
+  if (sakuraDance) {
+    for (const current of Object.values(sakuraDance.states || {})) {
       current.pivot = FRAME_PIVOT;
       for (const direction of DIRECTIONS) {
         if (current.dirs?.[direction]) {
@@ -18853,9 +18856,9 @@ const EFFECT_ASSETS = Object.freeze({
   succubus_core:"assets/player/skins/succubus_cherry/effects/succubus_soul_hit.png?v=095sc",
   succubus_release:"assets/player/skins/succubus_cherry/effects/succubus_soul_drain_burst_sheet.png?v=095sc",
   succubus_siphon:"assets/player/skins/succubus_cherry/effects/succubus_soul_wisp.png?v=095sc",
-  wuxia_attack:"assets/effects/wuxia_sakura_cherry/attack_1.png?v=091",
-  wuxia_skill:"assets/effects/wuxia_sakura_cherry/skill_effect_1.png?v=091",
-  wuxia_skill_sheet:"assets/effects/wuxia_sakura_cherry/skill_effect_1_sheet.png?v=091"
+  sakura_dance_attack:"assets/effects/sakura_dance_cherry/attack_1.png?v=091",
+  sakura_dance_skill:"assets/effects/sakura_dance_cherry/skill_effect_1.png?v=091",
+  sakura_dance_skill_sheet:"assets/effects/sakura_dance_cherry/skill_effect_1_sheet.png?v=091"
 });
 
 function patchAssetLoading() {
@@ -19109,8 +19112,8 @@ function patchGameplay() {
     const player = this.player;
     if (player?.attackCastTimer > 0) {
       // v0.4, v0.5.5.4 and v0.5.5.7 all decrement this timer.
-      // Wuxia has one additional legacy decrement in v0.5.6.1.
-      player.attackCastTimer += dt * (player.skin === "wuxia_sakura_cherry" ? 3 : 2);
+      // SakuraDance has one additional legacy decrement in v0.5.6.1.
+      player.attackCastTimer += dt * (player.skin === "sakura_dance_cherry" ? 3 : 2);
     }
     const result = previousUpdate.call(this, dt);
     if (player) {
@@ -19381,8 +19384,8 @@ function patchGameplay() {
       return;
     }
 
-    if (effect?.type === "wuxia_attack_arc") {
-      const image = this.assets.get("wuxia_attack");
+    if (effect?.type === "sakura_dance_attack_arc") {
+      const image = this.assets.get("sakura_dance_attack");
       if (!image) return previousDrawEffect.call(this, context, effect);
       const size = 158;
       context.save();
@@ -19390,14 +19393,25 @@ function patchGameplay() {
       context.translate(effect.x, effect.y - 16);
       context.rotate((effect.angle || 0) + Math.PI);
       context.imageSmoothingEnabled = false;
+      if (effect.strike === 2) {
+        context.save();
+        context.rotate(-.30);
+        context.drawImage(image, -size / 2, -size / 2 - 7, size, size);
+        context.restore();
+        context.rotate(.30);
+        context.scale(1, -1);
+      } else {
+        context.rotate(effect.strike === 1 ? .16 : -.16);
+        if (effect.strike === 1) context.scale(1, -1);
+      }
       context.drawImage(image, -size / 2, -size / 2, size, size);
       context.restore();
       return;
     }
 
     if (effect?.type === "blossom_spin_pulse") {
-      const still = this.assets.get("wuxia_skill");
-      const sheet = this.assets.get("wuxia_skill_sheet");
+      const still = this.assets.get("sakura_dance_skill");
+      const sheet = this.assets.get("sakura_dance_skill_sheet");
       if (!still && !sheet) return previousDrawEffect.call(this, context, effect);
       const size = (effect.radius || 188) * 2;
       context.save();
@@ -19680,7 +19694,7 @@ console.info("[CHERRIFT] v0.9.1 Common Skins, PNG VFX and boundary fog loaded.")
 
 const VERSION = "0.9.2-stability-combat";
 const COMMON_SKINS = new Set(window.CHERRIFT_V091?.commonSkins || []);
-const MOBILE_SKINS = new Set(["ninja_cherry", "archer_cherry", "wuxia_sakura_cherry"]);
+const MOBILE_SKINS = new Set(["ninja_cherry", "archer_cherry", "sakura_dance_cherry"]);
 const INTERNAL_REWARD_SOURCES = new Set([
   "equip", "unequip", "equipment_swap", "inventory_move", "inventory_sort",
   "stack_merge", "save_load", "load"
@@ -19988,7 +20002,7 @@ const THUMB_FOLDERS = {
   ninja_cherry:"ninja_cherry",
   succubus_cherry:"succubus_cherry",
   warrior_cherry:"warrior_cherry",
-  wuxia_sakura_cherry:"wuxia_sakura_cherry",
+  sakura_dance_cherry:"sakura_dance_cherry",
   mage_cherry:"mage_cherry",
   archer_cherry:"archer_cherry",
   cake_deliver_cherry:"cake_deliver_cherry",
@@ -20004,7 +20018,7 @@ const SKILL_ICON_ASSETS = Object.freeze({
   ninja_cherry:"assets/ui/skill_icons/ninja_cherry_skill_icon.png",
   succubus_cherry:"assets/ui/skill_icons/succubus_cherry_skill_icon.png",
   warrior_cherry:"assets/ui/skill_icons/warrior_cherry_skill_icon.png",
-  wuxia_sakura_cherry:"assets/ui/skill_icons/wuxia_sakura_cherry_skill_icon.png",
+  sakura_dance_cherry:"assets/ui/skill_icons/sakura_dance_cherry_skill_icon.png",
   mage_cherry:"assets/ui/skill_icons/mage_cherry_skill_icon.png",
   archer_cherry:"assets/ui/skill_icons/archer_cherry_skill_icon.png",
   gunner_cherry:"assets/player/skins/gunner_cherry/gunner_cherry_skill_icon.png",
@@ -20016,7 +20030,7 @@ const SKILL_ICON_ASSETS = Object.freeze({
 });
 const THUMB_PLACEHOLDERS = Object.freeze({
   warrior_cherry:"assets/ui/skins/cherry_ui_skins/optimized/warrior_cherry_icon_1.webp",
-  wuxia_sakura_cherry:"assets/ui/skins/cherry_ui_skins/optimized/sakura_dancer_cherry_icon_1.webp"
+  sakura_dance_cherry:"assets/ui/skins/cherry_ui_skins/optimized/sakura_dancer_cherry_icon_1.webp"
 });
 const WORLD_ART = {
   1:'linear-gradient(180deg,rgba(5,3,12,.02),rgba(5,3,12,.48)),url("assets/map/world1/meadow/splash.webp")',
@@ -20148,7 +20162,7 @@ const SKIN_SKILL_AMOUNTS = {
   ninja_cherry:"12 × 90% / 150% ATK",
   succubus_cherry:"6–10 × 40% ATK",
   warrior_cherry:"3 × 70% ATK",
-  wuxia_sakura_cherry:"310% ATK",
+  sakura_dance_cherry:"310% ATK",
   mage_cherry:"5 × 40% ATK",
   archer_cherry:"4 × 150% ATK",
   gunner_cherry:"48 × 35% ATK",
@@ -25404,13 +25418,13 @@ console.info("[CHERRIFT] Theme System v6 loaded: UI hotfix batch, startup cleanu
 
 
 /* ========================================================================
- * CLEAN RUNTIME 1.2 — WUXIA DOWN-FRAME + WORLD 2 RGBA ASSET HOTFIX
+ * CLEAN RUNTIME 1.2 — SAKURA DANCE DOWN-FRAME + WORLD 2 RGBA ASSET HOTFIX
  * ====================================================================== */
 (() => {
 "use strict";
 
-const VERSION = "1.2.0-wuxia-world2-rgba";
-const SKIN_ID = "wuxia_sakura_cherry";
+const VERSION = "1.2.0-sakura-dance-world2-rgba";
+const SKIN_ID = "sakura_dance_cherry";
 const FRAME_SIZE = 192;
 const CACHE_VERSION = "clean-runtime-1-3";
 const VALID_DIRECTIONS = new Set(["down", "up", "left", "right"]);
@@ -25461,8 +25475,8 @@ function resolveImage(game, state, direction) {
 function patchAssetLoader() {
   if (typeof ImageAssets === "undefined") return;
   const prototype = ImageAssets.prototype;
-  if (prototype.__cleanRuntime12WuxiaAssets) return;
-  prototype.__cleanRuntime12WuxiaAssets = true;
+  if (prototype.__cleanRuntime12SakuraDanceAssets) return;
+  prototype.__cleanRuntime12SakuraDanceAssets = true;
   const previousLoadAll = prototype.loadAll;
   prototype.loadAll = async function loadAllCleanRuntime12(...args) {
     const result = await previousLoadAll.apply(this, args);
@@ -25507,7 +25521,7 @@ function animationFrame(game, player, stateName, stateConfig, image) {
   return Math.floor((Number(game.t) || 0) * fps) % frames;
 }
 
-function drawWuxia(game, context, player) {
+function drawSakuraDance(game, context, player) {
   const config = window.CHERRIFT_CONFIG?.player?.skins?.[SKIN_ID] || game.activeSkinConfig?.();
   const stateName = currentState(player, config);
   const direction = directionFor(player, stateName);
@@ -25550,13 +25564,13 @@ function drawWuxia(game, context, player) {
 function patchPlayerRenderer() {
   if (!window.CherriftGame) return;
   const prototype = CherriftGame.prototype;
-  if (prototype.__cleanRuntime12WuxiaRenderer) return;
-  prototype.__cleanRuntime12WuxiaRenderer = true;
+  if (prototype.__cleanRuntime12SakuraDanceRenderer) return;
+  prototype.__cleanRuntime12SakuraDanceRenderer = true;
   const previousDrawPlayer = prototype.drawPlayer;
   prototype.drawPlayer = function drawPlayerCleanRuntime12(context, player) {
     if (player?.skin !== SKIN_ID) return previousDrawPlayer.call(this, context, player);
-    if (drawWuxia(this, context, player)) return;
-    // Never draw the old pink debug circle for a temporarily missing Wuxia strip.
+    if (drawSakuraDance(this, context, player)) return;
+    // Never draw the old pink debug circle for a temporarily missing SakuraDance strip.
     requestAsset(this, "idle", "down");
   };
 }
@@ -25566,11 +25580,11 @@ patchPlayerRenderer();
 
 window.CHERRIFT_CLEAN_RUNTIME_12 = Object.freeze({
   version:VERSION,
-  wuxiaRenderer:true,
+  sakuraDanceRenderer:true,
   world2RgbaAssets:true,
   cacheVersion:CACHE_VERSION
 });
-console.info("[CHERRIFT] Clean Runtime 1.2 Wuxia renderer and World 2 RGBA asset hotfix loaded.");
+console.info("[CHERRIFT] Clean Runtime 1.2 SakuraDance renderer and World 2 RGBA asset hotfix loaded.");
 })();
 
 /* ========================================================================
@@ -25682,7 +25696,7 @@ window.addEventListener("DOMContentLoaded", async () => {
 });
 
 
-console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: flat mobile-friendly layout, startup, lightweight petals, Wuxia strip safety and World 2 RGBA assets.");
+console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: flat mobile-friendly layout, startup, lightweight petals, SakuraDance strip safety and World 2 RGBA assets.");
 
 
 /* ===== BEGIN Clean Runtime 1.4 gameplay notification hotfix ===== */

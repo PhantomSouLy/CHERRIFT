@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { applyGameAction, prepareSave, serverPower, catalog } from "../_shared/gameplay.mjs";
+import { applyGameAction, canonicalSkinId, prepareSave, serverPower, catalog } from "../_shared/gameplay.mjs";
 
 type JsonObject = Record<string, unknown>;
 
@@ -255,7 +255,7 @@ function sanitizeProgressSave(value: unknown, current: JsonObject, user: any): J
   next.elementalResonance = sanitizeElementalResonance(next.elementalResonance);
   next.security = { ...(isObject(current.security)?current.security:{}), accountOwnerId:String(user.id), schema:2, initializedBy:"player-api" };
   const unlockedSkins = Array.isArray(next.unlockedSkins)
-    ? [...new Set(next.unlockedSkins.filter((id) => typeof id === "string" && id.length <= 80))].slice(0, 500)
+    ? [...new Set(next.unlockedSkins.filter((id) => typeof id === "string" && id.length <= 80).map(canonicalSkinId))].slice(0, 500)
     : ["cherry_default"];
   if (!unlockedSkins.includes("cherry_default")) unlockedSkins.unshift("cherry_default");
   next.unlockedSkins=unlockedSkins;
@@ -283,7 +283,7 @@ function sanitizeProgressSave(value: unknown, current: JsonObject, user: any): J
   }
   const activeTitle = String((next.profile as JsonObject).activeTitle || "");
   const gmPreview = GM_TITLE_IDS.has(activeTitle) && currentTitles.includes(activeTitle);
-  const requestedSkin = String(value.selectedSkin || "");
+  const requestedSkin = canonicalSkinId(String(value.selectedSkin || ""));
   const knownSkin = catalog.skins.some((skin: { id: string }) => skin.id === requestedSkin);
   if (knownSkin && ((next.unlockedSkins as string[]).includes(requestedSkin) || gmPreview)) next.selectedSkin = requestedSkin;
   else if (!(next.unlockedSkins as string[]).includes(String(next.selectedSkin))) next.selectedSkin = "cherry_default";

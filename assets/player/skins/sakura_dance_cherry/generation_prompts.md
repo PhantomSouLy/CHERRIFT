@@ -1,13 +1,13 @@
 # Attack generation prompt set
 
-Built-in image generation was used with the supplied Wuxia sprite sheets as
+Built-in image generation was used with the supplied SakuraDance sprite sheets as
 visual references. Each generated strip used a uniform `#00ff00` chroma-key
 background, which was removed locally before 192×192 cell normalization.
 
 ## Shared prompt
 
 Create one horizontal production sprite sheet containing exactly six equal
-square panels in a single row for Wuxia Sakura Cherry's normal dual-sword
+square panels in a single row for SakuraDance Sakura Cherry's normal dual-sword
 attack. Keep the same full-body adult chibi bunny-woman, scale, costume, hair,
 rabbit ears, anatomy, and matching pink jian swords in every panel.
 
@@ -22,7 +22,7 @@ Sequence:
 
 Character lock: long chestnut/rose-brown hair, narrow pink front accent strand,
 one upright and one softly drooping rabbit ear, ornate white and sakura-pink
-wuxia battle dress with gold trim, layered skirt, white fitted boots/stockings,
+sakura dance battle dress with gold trim, layered skirt, white fitted boots/stockings,
 detached pink-white sleeves, and warm golden-brown eyes. Exactly two arms, two
 hands, two legs, and one matching short glowing pink jian sword in each hand.
 

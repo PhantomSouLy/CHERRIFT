@@ -41,7 +41,7 @@
     sport_cherry:"stoneveil",
     succubus_cherry:"abyssal",
     warrior_cherry:"stoneveil",
-    wuxia_sakura_cherry:"celestial"
+    sakura_dance_cherry:"celestial"
   });
 
   // UI-only WebP art. Skins without new illustrations keep their legacy assets.
@@ -139,7 +139,7 @@
       cutoutAlt:"assets/ui/skins/cherry_ui_skins/optimized/warrior_cherry_transp_2.webp",
       thumbnail:"assets/ui/skins/cherry_ui_skins/optimized/warrior_cherry_thumb_1.webp"
     }),
-    wuxia_sakura_cherry:Object.freeze({
+    sakura_dance_cherry:Object.freeze({
       icon:"assets/ui/skins/cherry_ui_skins/optimized/sakura_dancer_cherry_icon_1.webp",
       splash:"assets/ui/skins/cherry_ui_skins/optimized/sakura_dancer_cherry_1.webp",
       splashAlt:"assets/ui/skins/cherry_ui_skins/optimized/sakura_dancer_cherry_2.webp",

@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import {
   applyGameAction,
+  canonicalSkinId,
   prepareSave,
   serverPower,
   catalog,
@@ -280,6 +281,7 @@ const server = stripTypeScriptTypes(
 );
 test("raw save uploads cannot change any protected progression or entitlement", () => {
   const context = vm.createContext({
+    canonicalSkinId,
     structuredClone,
     TextEncoder,
     Date,
@@ -845,11 +847,21 @@ test("online presentation conflict retry is bounded",async()=>{
 });
 
 test("cloud presentation saves retain valid graphics quality without changing progression",()=>{
- const c=vm.createContext({structuredClone,TextEncoder,Date,serverPower,prepareSave,catalog,MAX_SAVE_BYTES:1500000,
+ const c=vm.createContext({canonicalSkinId,structuredClone,TextEncoder,Date,serverPower,prepareSave,catalog,MAX_SAVE_BYTES:1500000,
    GM_TITLE_IDS:new Set(["gm","senior_gm","head_gm"]),sanitizeElementalResonance:x=>x,discordProfile:()=>({authProvider:"discord"}),starterSave:starter});
  for(const name of ["isObject","safeText","boundedInteger","sanitizeProgressSave"])vm.runInContext(functionSource(server,name),c);
  const current=starter();current.settings={effectQuality:"medium"};
  for(const quality of ["low","medium","high"]){const value={...current,coins:1e12,settings:{effectQuality:quality}};
   const actual=c.sanitizeProgressSave(value,current,{id:"a"});assert.equal(actual.settings.effectQuality,quality);assert.equal(actual.coins,500);}
  assert.equal(c.sanitizeProgressSave({...current,settings:{effectQuality:"invalid"}},current,{id:"a"}).settings.effectQuality,"medium");
+});
+
+test("Sakura Dance canonicalizes owned online skins without creating a duplicate entitlement", () => {
+  const save = starter();
+  save.selectedSkin = "wuxia_sakura_cherry";
+  save.unlockedSkins.push("wuxia_sakura_cherry","sakura_dance_cherry");
+  const migrated = prepareSave(save);
+  assert.equal(migrated.selectedSkin,"sakura_dance_cherry");
+  assert.deepEqual(migrated.unlockedSkins,["cherry_default","sakura_dance_cherry"]);
+  assert.equal(catalog.skins.find(skin => skin.id === migrated.selectedSkin).rarity,"Legendary");
 });

@@ -48,9 +48,7 @@ A Cake Delivery, Kimono, Pajama, School Uniform és Sport Cherry a meglévő ké
 
 ## Sakura Dance Cherry átnevezés
 
-A korábbi **Wuxia Sakura Cherry** megjelenített neve **Sakura Dance Cherry** lett. A név frissült az alapadatokban, a magyar és angol felületszövegekben, a helyi szerverkatalógusban és a skin leírófájljában.
-
-A belső azonosító továbbra is `wuxia_sakura_cherry`. Ez szándékos: a mentések, feloldások és animációhivatkozások így továbbra is ugyanahhoz a skinhez tartoznak. A harci sprite sheetek és animációk nem változtak.
+A Legendary skin neve **Sakura Dance Cherry**, az azonosítója `sakura_dance_cherry`. A korábbi mentésekben szereplő azonosítót a kliens és a szerver betöltéskor átvezeti. Az álló és a mozgó alaptámadás egyazon sorozatot használ: jobb kard, bal kard, majd mindkét kard. A Blossom Spin megőrzi a meglévő képkockáit és értékeit.
 
 ## Fájlok és újraépítés
 

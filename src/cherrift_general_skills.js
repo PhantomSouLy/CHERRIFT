@@ -355,7 +355,7 @@
     if(!d)return true;
     if(level(game.player,upgrade.id)>=d.max)return false;
     // Projectile cards should never be offered to strictly melee-only skins.
-    if(d.projectile&&(game.player?.attackType==="melee"||game.activeSkinConfig?.()?.attackType==="melee"||["warrior_cherry","beastclaw_cherry","wuxia_sakura_cherry"].includes(game.player?.skin))&&!["ninja_cherry","succubus_cherry"].includes(game.player.skin))return false;
+    if(d.projectile&&(game.player?.attackType==="melee"||game.activeSkinConfig?.()?.attackType==="melee"||["warrior_cherry","beastclaw_cherry","sakura_dance_cherry"].includes(game.player?.skin))&&!["ninja_cherry","succubus_cherry"].includes(game.player.skin))return false;
     return true;
   }
   const data=window.CHERRIFT_DATA;

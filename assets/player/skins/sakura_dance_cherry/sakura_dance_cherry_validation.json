@@ -1,5 +1,5 @@
 {
-  "skin": "wuxia_sakura_cherry",
+  "skin": "sakura_dance_cherry",
   "cell_size": [
     192,
     192
@@ -12,7 +12,7 @@
   "valid": true,
   "files": [
     {
-      "file": "wuxia_sakura_cherry_attack_down.png",
+      "file": "sakura_dance_cherry_attack_down.png",
       "frames": 6,
       "size": [
         1152,
@@ -96,7 +96,7 @@
       ]
     },
     {
-      "file": "wuxia_sakura_cherry_attack_left.png",
+      "file": "sakura_dance_cherry_attack_left.png",
       "frames": 6,
       "size": [
         1152,
@@ -180,7 +180,7 @@
       ]
     },
     {
-      "file": "wuxia_sakura_cherry_attack_right.png",
+      "file": "sakura_dance_cherry_attack_right.png",
       "frames": 6,
       "size": [
         1152,
@@ -264,7 +264,7 @@
       ]
     },
     {
-      "file": "wuxia_sakura_cherry_attack_up.png",
+      "file": "sakura_dance_cherry_attack_up.png",
       "frames": 6,
       "size": [
         1152,
@@ -348,7 +348,7 @@
       ]
     },
     {
-      "file": "wuxia_sakura_cherry_idle_down.png",
+      "file": "sakura_dance_cherry_idle_down.png",
       "frames": 4,
       "size": [
         768,
@@ -408,7 +408,7 @@
       ]
     },
     {
-      "file": "wuxia_sakura_cherry_idle_left.png",
+      "file": "sakura_dance_cherry_idle_left.png",
       "frames": 4,
       "size": [
         768,
@@ -468,7 +468,7 @@
       ]
     },
     {
-      "file": "wuxia_sakura_cherry_idle_right.png",
+      "file": "sakura_dance_cherry_idle_right.png",
       "frames": 4,
       "size": [
         768,
@@ -528,7 +528,7 @@
       ]
     },
     {
-      "file": "wuxia_sakura_cherry_idle_up.png",
+      "file": "sakura_dance_cherry_idle_up.png",
       "frames": 4,
       "size": [
         768,
@@ -588,7 +588,7 @@
       ]
     },
     {
-      "file": "wuxia_sakura_cherry_skill_down.png",
+      "file": "sakura_dance_cherry_skill_down.png",
       "frames": 6,
       "size": [
         1152,
@@ -672,7 +672,7 @@
       ]
     },
     {
-      "file": "wuxia_sakura_cherry_skill_left.png",
+      "file": "sakura_dance_cherry_skill_left.png",
       "frames": 6,
       "size": [
         1152,
@@ -756,7 +756,7 @@
       ]
     },
     {
-      "file": "wuxia_sakura_cherry_skill_right.png",
+      "file": "sakura_dance_cherry_skill_right.png",
       "frames": 6,
       "size": [
         1152,
@@ -840,7 +840,7 @@
       ]
     },
     {
-      "file": "wuxia_sakura_cherry_skill_up.png",
+      "file": "sakura_dance_cherry_skill_up.png",
       "frames": 6,
       "size": [
         1152,
@@ -924,7 +924,7 @@
       ]
     },
     {
-      "file": "wuxia_sakura_cherry_walk_down.png",
+      "file": "sakura_dance_cherry_walk_down.png",
       "frames": 6,
       "size": [
         1152,
@@ -1008,7 +1008,7 @@
       ]
     },
     {
-      "file": "wuxia_sakura_cherry_walk_left.png",
+      "file": "sakura_dance_cherry_walk_left.png",
       "frames": 6,
       "size": [
         1152,
@@ -1092,7 +1092,7 @@
       ]
     },
     {
-      "file": "wuxia_sakura_cherry_walk_right.png",
+      "file": "sakura_dance_cherry_walk_right.png",
       "frames": 6,
       "size": [
         1152,
@@ -1176,7 +1176,7 @@
       ]
     },
     {
-      "file": "wuxia_sakura_cherry_walk_up.png",
+      "file": "sakura_dance_cherry_walk_up.png",
       "frames": 6,
       "size": [
         1152,

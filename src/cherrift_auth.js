@@ -196,7 +196,8 @@
 
   function normalizeSave(value) {
     const defaults = window.CherriftStorage?.defaults?.() || {};
-    return mergeDefaults(defaults, isObject(value) ? value : {});
+    const save = mergeDefaults(defaults, isObject(value) ? value : {});
+    return window.CherriftStorage?.migrateCherrySkinIds?.(save) || save;
   }
 
   function deadline(factory, ms, code) {

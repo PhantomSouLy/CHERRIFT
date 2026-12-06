@@ -42,7 +42,7 @@
     sport_cherry:"stoneveil",
     succubus_cherry:"abyssal",
     warrior_cherry:"stoneveil",
-    wuxia_sakura_cherry:"celestial"
+    sakura_dance_cherry:"celestial"
   });
 
   const UI_ASSETS = Object.freeze({

@@ -5,7 +5,7 @@ import {JSDOM} from 'jsdom';
 const root=new URL('../',import.meta.url);
 const source=readFileSync(new URL('src/cherrift_skin_ui.js',root),'utf8');
 const manifest=JSON.parse(readFileSync(new URL('assets/ui/skins/cherry_ui_skins/optimized/manifest.json',root),'utf8'));
-const ids=['cherry_default','archer_cherry','beastclaw_cherry','fairy_cherry','gunner_cherry','mage_cherry','ninja_cherry','wuxia_sakura_cherry','succubus_cherry','warrior_cherry'];
+const ids=['cherry_default','archer_cherry','beastclaw_cherry','fairy_cherry','gunner_cherry','mage_cherry','ninja_cherry','sakura_dance_cherry','succubus_cherry','warrior_cherry'];
 
 test('all new UI art resolves to actual budgeted WebP files, including Mage and Sakura Dance',()=>{
  const dom=new JSDOM('<body></body>',{runScripts:'outside-only'});
@@ -45,7 +45,7 @@ test('the complete source set has two splashes and two transparent variants per 
 test('Sakura Dance display name keeps the owned skin and animation identifiers compatible',()=>{
  const app=readFileSync(new URL('src/cherrift_app.js',root),'utf8');
  const catalog=JSON.parse(readFileSync(new URL('supabase/functions/_shared/game_catalog.json',root),'utf8'));
- assert(!app.includes('Wuxia Sakura Cherry'));
- assert.equal(catalog.skins.find(s=>s.id==='wuxia_sakura_cherry').name,'Sakura Dance Cherry');
- assert(app.includes('wuxia_sakura_cherry'));
+ assert(!app.includes('SakuraDance Sakura Cherry'));
+ assert.equal(catalog.skins.find(s=>s.id==='sakura_dance_cherry').name,'Sakura Dance Cherry');
+ assert(app.includes('sakura_dance_cherry'));
 });

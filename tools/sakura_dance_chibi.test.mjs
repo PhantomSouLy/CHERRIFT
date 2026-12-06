@@ -4,6 +4,7 @@ import {readFileSync,existsSync} from 'node:fs';
 import vm from 'node:vm';
 const app=readFileSync('src/cherrift_app.js','utf8');
 const legacy=app.split('/* ===== BEGIN src/cherrift_v0561.js ===== */')[1].split('/* ===== END src/cherrift_v0561.js ===== */')[0];
+const migration=app.slice(app.indexOf("function canonicalCherrySkinId("),app.indexOf("window.CherriftStorage = {"));
 const patch=readFileSync('src/cherrift_sakura_dance_chibi.js','utf8');
 function fixture(patched=true){
  const config={player:{displayWidth:116,displayHeight:116,skins:{}},effects:{}};
@@ -19,27 +20,28 @@ function fixture(patched=true){
  const data={skins:[]},UI={},document={documentElement:{dataset:{}},getElementById:()=>null};
  const window={CherriftGame:Game,CHERRIFT_CONFIG:config,CHERRIFT_DATA:data,CHERRIFT_V0560:{},CherriftStorage:storage,UI};
  const context=vm.createContext({window,document,CherriftGame:Game,CHERRIFT_CONFIG:config,CHERRIFT_DATA:data,CherriftStorage:storage,ImageAssets:Assets,UI,Math:Object.assign(Object.create(Math),{random:()=>.25}),console:{info(){},error(){}}});
- vm.runInContext(legacy,context);const before=JSON.parse(JSON.stringify(config.player.skins.wuxia_sakura_cherry));
+ vm.runInContext(migration+legacy,context);const before=JSON.parse(JSON.stringify(config.player.skins.sakura_dance_cherry));
  if(patched)vm.runInContext(patch,context);
  const game=new Game();Object.assign(game,{mode:'playing',t:0,bullets:[],effects:[],enemies:[{x:80,y:60,r:16,hp:1000}],input:{getMoveVector:()=>({x:0,y:0})},
- player:{skin:'wuxia_sakura_cherry',x:0,y:0,speed:235,damage:20,hp:100,maxHp:100,fireTimer:0,fireInterval:.8,skillTimer:0,skillCooldown:8,skillCastTimer:0,attackCastTimer:0,lastDir:'down',moving:false,sakuraIdleSeed:123}});
+ player:{skin:'sakura_dance_cherry',x:0,y:0,speed:235,damage:20,hp:100,maxHp:100,fireTimer:0,fireInterval:.8,skillTimer:0,skillCooldown:8,skillCastTimer:0,attackCastTimer:0,lastDir:'down',moving:false,sakuraIdleSeed:123}});
  const calls=[];game.assets={get:key=>({key,width:1152,height:192})};
  const ctx={globalAlpha:1,save(){},restore(){},beginPath(){},rect(){},clip(){},ellipse(){},fill(){},drawImage(...args){calls.push(args)}};
  return {game,config,before,context,ctx,calls};
 }
-const combat=g=>JSON.parse(JSON.stringify({hp:g.player.hp,speed:g.player.speed,fire:g.player.fireTimer,attack:g.player.attackCastTimer,skill:g.player.skillCastTimer,cooldown:g.player.skillTimer,discount:g.player.wuxiaNextCastDiscount,progress:g.player.wuxiaKillProgress,effects:g.effects,enemies:g.enemies}));
-test('new art keeps legacy ID, all Legendary stats and exact cast durations',()=>{
- const {config,before}=fixture(),s=config.player.skins.wuxia_sakura_cherry;
+const combat=g=>JSON.parse(JSON.stringify({hp:g.player.hp,speed:g.player.speed,fire:g.player.fireTimer,attack:g.player.attackCastTimer,skill:g.player.skillCastTimer,cooldown:g.player.skillTimer,discount:g.player.sakuraDanceNextCastDiscount,progress:g.player.sakuraDanceKillProgress,effects:g.effects,enemies:g.enemies}));
+test('new art uses the canonical ID, preserves Legendary stats and exact cast durations',()=>{
+ const {config,before}=fixture(),s=config.player.skins.sakura_dance_cherry;
  for(const [k,v] of Object.entries(before))if(k!=='states')assert.deepEqual(s[k],v,k);
  assert.equal(s.states.attack.duration,before.states.attack.duration);assert.equal(s.states.skill.duration,before.states.skill.duration);
  for(const [name,state] of Object.entries(s.states)){
-  assert.equal(state.frames,6);assert.equal(Object.keys(state.dirs).length,8);
-  for(const file of Object.values(state.dirs)){const p=file.split('?')[0];assert.ok(existsSync(p),p);const b=readFileSync(p);assert.equal(b.readUInt32BE(16),1152);assert.equal(b.readUInt32BE(20),192);assert.equal(b[25],6);}
+  assert.equal(state.frames,name==="idle"?4:name.includes("attack")?3:6);assert.equal(Object.keys(state.dirs).length,8);
+  for(const file of Object.values(state.dirs)){const p=file.split('?')[0];assert.ok(existsSync(p),p);const b=readFileSync(p);assert.equal(b.readUInt32BE(16),state.frames*192);assert.equal(b.readUInt32BE(20),192);assert.equal(b[25],6);}
  }
 });
 test('two-sword melee and Blossom Spin preserve damage, area, effects and cooldown',()=>{
  const a=fixture(false).game,b=fixture().game;
- a.autoFire();b.autoFire();assert.deepEqual(combat(a),combat(b));assert.equal(b.enemies[0].hp,976.4);
+ a.autoFire();b.autoFire();assert.deepEqual(combat(a),combat(b));assert.equal(b.enemies[0].hp,1000);
+ a.update(.12);b.update(.12);assert.deepEqual(combat(a),combat(b));assert.equal(b.enemies[0].hp,976.4);
  for(const g of [a,b]){g.enemies.push({x:-100,y:0,hp:1000,r:16});g.skill();}
  assert.deepEqual(combat(a),combat(b));assert.equal(b.enemies[0].hp,914.4);assert.equal(b.enemies[1].hp,938);assert.equal(b.player.skillTimer,8);
  for(const dt of [.1,.2,.1]){a.update(dt);b.update(dt);assert.deepEqual(combat(a),combat(b));}
@@ -50,14 +52,33 @@ test('every tenth kill reduces remaining cooldown by 15% only while cooling',()=
   assert.deepEqual(combat(a),combat(b));if(cooling)assert.equal(b.player.skillTimer,4.25);else{a.skill();b.skill();assert.equal(b.player.skillTimer,8);assert.deepEqual(combat(a),combat(b));}
  }
 });
-test('three idles alternate at random waits, return to default, and interrupt on movement/attack/skill',()=>{
- const {game,ctx,calls}=fixture(),p=game.player;game.enemies=[];const seen=new Set();
- game.drawPlayer(ctx,p);assert.match(calls.at(-1)[0].key,/_idle_/);
- for(let i=0;i<1600;i++){game.update(.05);if(p.sakuraIdleVariant)seen.add(p.sakuraIdleVariant);else if(p.sakuraLastIdle)assert.ok(p.sakuraIdleWait>0);}
- assert.deepEqual([...seen].sort(),['idle2','idle3']);
- p.sakuraIdleVariant='idle2';game.input.getMoveVector=()=>({x:-1,y:1});game.update(.1);assert.equal(p.sakuraIdleVariant,null);game.drawPlayer(ctx,p);assert.match(calls.at(-1)[0].key,/_walk_down_left$/);
- p.sakuraIdleVariant='idle3';game.enemies=[{x:p.x+50,y:p.y+50,hp:1000,r:16}];game.autoFire();assert.equal(p.sakuraIdleVariant,null);
- p.sakuraIdleVariant='idle2';game.skill();assert.equal(p.sakuraIdleVariant,null);
+test("there is one idle, and right, left and dual strikes share a single sequence across movement",()=>{
+ const {game,config,ctx,calls}=fixture(),p=game.player;
+ assert.deepEqual(Object.keys(config.player.skins.sakura_dance_cherry.states).filter(k=>k.startsWith("idle")),["idle"]);
+ game.drawPlayer(ctx,p);assert.match(calls.at(-1)[0].key,/_idle_down$/);
+ for(const [index, art] of ["attack_down_right","walk_attack_left_up","attack_dual_down_right","attack_down_right"].entries()){
+  p.moving=index===1;
+  if(p.moving)game.movePlayer({x:0,y:-1},0);
+  p.fireTimer=0;
+  game.autoFire();
+  assert.equal(p.sakuraAttack.strike,index%3);
+  game.drawPlayer(ctx,p);
+  assert.ok(calls.at(-1)[0].key.endsWith(art),calls.at(-1)[0].key);
+  game.update(.05);
+  game.mode="paused";
+  game.update(1);
+  game.mode="playing";
+  assert.equal(p.sakuraAttack.elapsed,.05);
+  game.update(.07);
+  assert.equal(game.effects.filter(e=>e.type==="sakura_dance_attack_arc").at(-1).strike,index%3);
+  assert.ok(Math.abs(game.enemies[0].hp-(1000-(index+1)*23.6))<1e-8);
+  game.update(.25);
+ }
+});
+test("an owned and equipped former skin ID migrates to the Legendary Sakura Dance entry",()=>{
+ const {context}=fixture();
+ const output=vm.runInContext(`JSON.stringify(migrateCherrySkinIds({selectedSkin:"wuxia_sakura_cherry",unlockedSkins:["cherry_default","wuxia_sakura_cherry","sakura_dance_cherry"]}))`,context);
+ assert.deepEqual(JSON.parse(output),{selectedSkin:"sakura_dance_cherry",unlockedSkins:["cherry_default","sakura_dance_cherry"]});
 });
 test('moving attack keeps its whole painted pose; pause freezes cast and travel clocks',()=>{
  const {game,context,ctx,calls}=fixture(),p=game.player;
@@ -81,12 +102,18 @@ test('eight directions share the same scale and pivot, missing art uses only new
  }
  p.moving=true;game.assets.get=key=>key.includes('_idle_')?{key,width:1152,height:192}:null;game.drawPlayer(ctx,p);assert.match(calls.at(-1)[0].key,/_idle_/);
 });
-test('idle, moving torso, attack and skill supply fractional pose clocks to the shared renderer',()=>{
- const {game,context,ctx}=fixture(),p=game.player,seen=[];context.window.CHERRIFT_SAKURA_DANCE_GAIT={get:()=>({})};
- context.window.CHERRIFT_ANIMATION_SMOOTHING={draw(...args){seen.push({state:args[3],phase:args[5],options:args[9]});return true;}};
- p.sakuraIdleVariant='idle2';p.sakuraIdleElapsed=.123;game.drawPlayer(ctx,p);assert.equal(seen.at(-1).state,'idle2');assert.ok(seen.at(-1).phase>0&&seen.at(-1).phase<1);
- p.sakuraIdleVariant=null;p.moving=true;p.sakuraStride=.123;game.drawPlayer(ctx,p);assert.equal(seen.at(-1).state,'walk');assert.ok(seen.at(-1).phase>0&&seen.at(-1).phase<1);assert.equal(seen.at(-1).options.makeLower,undefined);assert.equal(seen.at(-1).options.gaitPhase,p.sakuraStride*8);
- p.moving=false;game.autoFire();p.attackCastTimer=p.attackCastDuration-.05;game.drawPlayer(ctx,p);assert.equal(seen.at(-1).state,'attack');assert.ok(seen.at(-1).phase>0&&seen.at(-1).phase<1);
- game.skill();p.skillCastTimer=p.skillCastDuration-.025;game.drawPlayer(ctx,p);assert.equal(seen.at(-1).state,'skill');assert.ok(seen.at(-1).phase>0&&seen.at(-1).phase<1);
+test("the original skill still uses its authored flow and the new attack uses whole poses",()=>{
+ const {game,context,ctx,calls}=fixture(),p=game.player,seen=[];
+ context.window.CHERRIFT_ANIMATION_SMOOTHING={draw(...args){seen.push({state:args[3],phase:args[5]});return true;}};
+ game.autoFire();
+ game.update(.12);
+ game.drawPlayer(ctx,p);
+ assert.equal(seen.length,0);
+ assert.equal(calls.at(-1)[1],192);
+ game.skill();
+ p.skillCastTimer=p.skillCastDuration-.025;
+ game.drawPlayer(ctx,p);
+ assert.equal(seen.at(-1).state,"skill");
+ assert.ok(seen.at(-1).phase>0&&seen.at(-1).phase<1);
+ assert.equal(p.sakuraAttack,null);
 });
-

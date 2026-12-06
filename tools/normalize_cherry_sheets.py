@@ -41,7 +41,7 @@ def shift_archer(frame: Image.Image) -> Image.Image:
     return result
 
 
-def inset_wuxia(frame: Image.Image) -> Image.Image:
+def inset_sakuraDance(frame: Image.Image) -> Image.Image:
     """Add a safe action margin without changing the cell or its ground pivot."""
     target = 184
     resized = frame.resize((target, target), Image.Resampling.LANCZOS)
@@ -128,12 +128,12 @@ def validate(folder: Path) -> dict:
 
 
 def main() -> None:
-    jobs = (("archer_cherry", shift_archer), ("wuxia_sakura_cherry", inset_wuxia))
+    jobs = (("archer_cherry", shift_archer), ("sakura_dance_cherry", inset_sakuraDance))
     for skin, transform in jobs:
         folder = SKIN_ROOT / skin
         files = sprite_files(folder)
         force = False
-        if skin == "wuxia_sakura_cherry":
+        if skin == "sakura_dance_cherry":
             # One shared decision for the whole skin prevents frame-to-frame
             # scale changes. Once every frame has an 8 px inset, reruns are no-ops.
             force = any(
@@ -147,7 +147,7 @@ def main() -> None:
                 ]
             )
         changed = sum(
-            normalize_strip(path, transform if force or skin != "wuxia_sakura_cherry" else lambda frame: frame)
+            normalize_strip(path, transform if force or skin != "sakura_dance_cherry" else lambda frame: frame)
             for path in files
         )
         report = validate(folder)
