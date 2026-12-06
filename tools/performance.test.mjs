@@ -117,6 +117,19 @@ test("A superseded or released image cannot overwrite the current key",async()=>
  waiting[0].onload();assert.equal(await old,false);assert.equal(a.get("k").url,"fresh");assert.equal(a.sources.has("old"),false);
  const late=a.loadImage("gone","late");a.releaseImageKeys(["gone"]);waiting[2].onload();
  assert.equal(await late,false);assert.equal(a.get("gone"),null);
+ const stale=a.loadImage("again","same");a.releaseImageKeys(["again"]);const current=a.loadImage("again","same");
+ waiting[3].onload();assert.equal(await stale,false);assert.equal(a.get("again"),null);
+ waiting[4].onload();assert.equal(await current,true);assert.equal(a.get("again"),waiting[4]);
+});
+test("Released queued loads do not start a network image",async()=>{
+ const from=app.indexOf("class ImageAssets {"),to=app.indexOf("const MAGE_SPRITE_DIRECTIONS",from);
+ const waiting=[];class Image{set src(value){this.url=value;waiting.push(this);}}
+ const Assets=vm.runInNewContext(app.slice(from,to)+"\\nImageAssets",{Image,hasTieredMeadowArt:()=>false,setTimeout,clearTimeout,console});
+ const a=new Assets();a.maxConcurrentLoads=1;
+ const active=a.loadImage("active","active"),queued=a.loadImage("queued","queued");
+ assert.equal(waiting.length,1);a.releaseImageKeys(["queued"]);assert.equal(await queued,false);
+ waiting[0].onload();assert.equal(await active,true);await Promise.resolve();
+ assert.equal(waiting.length,1);assert.equal(a.loadQueue.length,0);
 });
 test("Canonical enemy assets are prepared by chapter, not eagerly by the full catalogue",async()=>{
  const code=readFileSync(new URL("../src/cherrift_runtime.js",import.meta.url),"utf8");

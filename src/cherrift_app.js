@@ -675,8 +675,14 @@ class ImageAssets {
   pruneSource(src) {
     if (!src) return;
     for (const [key,source] of this.sourceByKey) if (source===src && this.images[key]) return;
-    for (const source of this.keyRequests.values()) if (source===src) return;
+    for (const pending of this.keyRequests.values()) if (pending.src===src) return;
     this.sources.delete(src);
+    // Unneeded queued requests have not started yet; avoid decoding them at all.
+    this.loadQueue = this.loadQueue.filter(job=>{
+      if(job.src!==src)return true;
+      job.resolve(null);
+      return false;
+    });
   }
 
   loadImage(key, src) {
@@ -692,18 +698,19 @@ class ImageAssets {
 
     if (this.get(key) && this.sourceByKey.get(key)===src && !this.keyRequests.has(key)) return Promise.resolve(true);
     const previousPending = this.keyRequests.get(key);
-    this.keyRequests.set(key,src);
-    if (previousPending !== src) this.pruneSource(previousPending);
     if (!this.sources.has(src)) {
       const request = this.scheduleImage(src);
       this.sources.set(src,request);
       request.then(image => { if (!image && this.sources.get(src)===request) this.sources.delete(src); });
     }
     const request = this.sources.get(src);
+    const pending = previousPending?.request===request ? previousPending : {src,request};
+    this.keyRequests.set(key,pending);
+    if (previousPending?.src!==src) this.pruneSource(previousPending?.src);
     return request.then(image => {
-      // A newer source or a release must not be overwritten by late decoding.
-      if (this.keyRequests.get(key)!==src && !(this.sourceByKey.get(key)===src && this.images[key]===image && !this.keyRequests.has(key))) return false;
-      if (this.keyRequests.get(key)===src) this.keyRequests.delete(key);
+      // Compare request identity, not only the URL: a released URL can be requested again.
+      if (this.keyRequests.get(key)!==pending && !(image && this.sourceByKey.get(key)===src && this.images[key]===image && !this.keyRequests.has(key))) return false;
+      if (this.keyRequests.get(key)===pending) this.keyRequests.delete(key);
       if (!image) {
         this.pruneSource(src);
         console.warn("Missing image:",key,src);
@@ -721,7 +728,7 @@ class ImageAssets {
     const candidates = new Set();
     for (const key of keys) {
       candidates.add(this.sourceByKey.get(key));
-      candidates.add(this.keyRequests.get(key));
+      candidates.add(this.keyRequests.get(key)?.src);
       delete this.images[key];
       this.sourceByKey.delete(key);
       this.keyRequests.delete(key);

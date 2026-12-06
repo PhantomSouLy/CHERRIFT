@@ -8,3 +8,5 @@ Baseline: 429a17a139376f7c4a8333b04d48dda8d1a54faa. Build 1206-swift-bloom-p4-14
 - Release canonical inactive enemy art between stages. On lobby return release map tier caches, training chunks, meadow state, foliage and legacy object drawables. Paused and result modes are not disposed. Quality change in lobby does not reload the inactive map.
 - Archive one old Base skill icon (2,071,567 bytes) at original relative path under unused/. Active canonical icon and all other original art remain unchanged. No WebP conversion in this increment; active skill-icon sources and dynamically referenced legacy asset paths still need a separate conversion/reference audit.
 - Added deterministic tests for bounded concurrency, shared aliases, late loads, chapter-only enemy preparation and archive location. Real-device memory and rendering improvements must be measured, not inferred from disk size.
+
+Follow-up regression: compare pending request identity even when a released key is requested again with the same URL. Cancel unreferenced queued loads before they start. Initial CI detected a false-positive archived-path test literal; corrected without disabling reference validation.
