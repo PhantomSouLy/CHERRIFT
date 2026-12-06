@@ -334,6 +334,14 @@ test("raw save uploads cannot change any protected progression or entitlement", 
 });
 
 const authSource = readFileSync("src/cherrift_auth.js", "utf8");
+// Never let a missing mocked request starve the event loop until CI times out.
+async function waitForMockRequest(ready) {
+  for(let turn=0;turn<1000;turn++) {
+    if(ready())return;
+    await Promise.resolve();
+  }
+  assert.fail("Expected mocked request was not reached within 1000 microtask turns");
+}
 function authHarness() {
   const data = new Map(),
     applied = [],
@@ -363,6 +371,7 @@ function authHarness() {
     Promise,
     SAVE_VERSION: "test",
     SAVE_DEBOUNCE_MS: 700,
+    saveStats: {duplicatePending:0, duplicateAcknowledged:0, progressRequests:0},
     window: {
       localStorage: {
         getItem: (key) => data.get(key) || null,
@@ -627,7 +636,7 @@ test("a late game action cannot hydrate another account", async () => {
   let finish;
   c.callPlayerApi = () => new Promise((resolve) => (finish = resolve));
   const pending = c.gameAction("open_chest");
-  while (!finish) await Promise.resolve();
+  await waitForMockRequest(()=>!!finish);
   r.session = { user: { id: "b" } };
   r.accountGeneration++;
   r.lastCloudSavedAt = "b1";
@@ -672,7 +681,7 @@ test("Play joins background cloud recovery instead of failing while reconnect is
  const {context:c,runtime:r,requests}=authHarness();r.cloudReady=false;
  let finish;c.callPlayerApi=action=>{requests.push(action);return new Promise(resolve=>finish=resolve)};
  const background=c.reconnectCloud();const play=c.reconnectCloud();
- while(!finish)await Promise.resolve();assert.deepEqual(requests,["bootstrap_save"]);
+ await waitForMockRequest(()=>!!finish);assert.deepEqual(requests,["bootstrap_save"]);
  finish({gameplay_policy:"online-v1",save_data:{coins:500,security:{accountOwnerId:"a"}},updated_at:"r2"});
  assert.equal(await background,true);assert.equal(await play,true);
  assert.equal(r.cloudReady,true);assert.equal(r.reconnectPromise,null);
@@ -705,7 +714,7 @@ test("failed recovery keeps the dirty save and reports a retryable connection er
 test("account switch during reconnect cannot hydrate or mark the next account online",async()=>{
  const {context:c,runtime:r,applied}=authHarness();r.cloudReady=false;
  let finish;c.callPlayerApi=()=>new Promise(resolve=>finish=resolve);
- const old=c.reconnectCloud();while(!finish)await Promise.resolve();
+ const old=c.reconnectCloud();await waitForMockRequest(()=>!!finish);
  r.session={user:{id:"b"}};r.activeUserId="b";r.accountGeneration++;r.lastCloudSavedAt="b1";
  r.reconnectPromise=Promise.resolve("new account recovery");
  finish({gameplay_policy:"online-v1",save_data:{coins:500},updated_at:"a2"});
@@ -787,7 +796,7 @@ test("account switching during async recovery archival cannot acknowledge into t
  const {context:c,runtime:r,applied,data}=authHarness();r.onlinePolicy=true;
  let finish;c.window.CHERRIFT_RECOVERY={preserve:()=>new Promise(resolve=>finish=resolve)};
  const pending=c.sendProgress({coins:900,security:{accountOwnerId:"a"}});
- while(!finish)await Promise.resolve();
+ await waitForMockRequest(()=>!!finish);
  r.session={user:{id:"b"}};r.accountGeneration++;r.lastCloudSavedAt="b1";
  finish(true);assert.equal(await pending,false);
  assert.equal(r.lastCloudSavedAt,"b1");assert.equal(applied.length,0);assert.equal(data.size,0);

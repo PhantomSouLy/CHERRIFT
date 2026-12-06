@@ -10,6 +10,7 @@
     installed: false,
     context: null,
     readiness: null,
+    focusRefresh:null,
   };
   const copy = (hu, en) =>
     window.UI?.save?.settings?.language === "en" ? en : hu;
@@ -363,7 +364,14 @@
   }
   window.addEventListener("cherrift:runtime-clean-ready", install);
   window.addEventListener("focus", () => {
-    if (online() && !state.runId && !state.busy) perform("refresh_state");
+    if(document.hidden||window.navigator?.onLine===false||!online()||state.runId||state.busy)return;
+    const context=window.CHERRIFT_AUTH.captureAccount(),previous=state.focusRefresh;
+    // Repeated tab focus should not send several state-refresh mutations.
+    // Scope the cooldown to the actual account generation and successful call.
+    if(previous&&previous.context.userId===context.userId&&previous.context.generation===context.generation&&Date.now()-previous.at<10000)return;
+    const flight={context,at:Date.now()};
+    state.focusRefresh=flight;
+    perform("refresh_state").then(result=>{if(!result&&state.focusRefresh===flight)state.focusRefresh=null;});
   });
   window.addEventListener("cherrift:savechange", () => {
     if (

@@ -76,12 +76,13 @@ test('an unavailable IndexedDB falls back durably without reporting success for 
 async function signedInFixture({legacy=false}={}) {
  const f=fixture({quota:20000}),w=f.w;
  let server=prepareSave({coins:500,energy:50,settings:{language:'hu',volume:60},account:{level:1,xp:0,totalXp:0},profile:{name:'Fixture',activeTitle:'gm'},ownedTitles:['gm'],security:{accountOwnerId:'a'},unlockedSkins:['cherry_default'],unlockedStages:['world_1_1']});
- let revision=2;
+ let revision=2;const calls=[];
  if(legacy){
   f.data.set(key('a'),JSON.stringify([{...record('a',800),notes:'x'.repeat(40000)}]));
   f.data.set('cherrift-discord-backup-v2:a',JSON.stringify({ownerUserId:'a',cloudUpdatedAt:'r1',dirty:true,saveData:{...structuredClone(server),coins:900}}));
  }
  const client={auth:{getSession:async()=>({data:{session:{user:{id:'a',user_metadata:{full_name:'Fixture'}}}},error:null}),onAuthStateChange:()=>({data:{subscription:{}}}),signOut:async()=>({error:null})},functions:{invoke:async(_name,{body})=>{
+  calls.push(body.action);
   if(body.action==='save_progress')server.settings=structuredClone(body.save_data.settings);
   if(body.action==='game_action')server=applyGameAction(server,body.operation,body.params).save;
   return {data:{ok:true,gameplay_policy:'online-v1',save_data:structuredClone(server),updated_at:'r'+(++revision)},error:null};
@@ -95,7 +96,7 @@ async function signedInFixture({legacy=false}={}) {
   if(Date.now()-start>3000){f.close();throw new Error('fixture auth did not finish')}
   await new Promise(r=>setTimeout(r,5));
  }
- return {...f,auth:w.CHERRIFT_AUTH,server:()=>server};
+ return {...f,auth:w.CHERRIFT_AUTH,server:()=>server,calls};
 }
 
 test('real auth boot recovers from a quota-full legacy archive and permits server-authorized gameplay',async()=>{
@@ -131,5 +132,30 @@ test('signing out clears the previous recovery error from the account gate',asyn
   await f.auth.signOut();
   assert.equal(f.w.document.getElementById('authErrorV064').hidden,true);
   assert.equal(f.w.document.getElementById('authStatusV064').textContent,'Kijelentkeztél a Discord-fiókból.');
+ }finally{f.close()}
+});
+
+test('Identical pending saves are coalesced and acknowledged duplicates do not send a request',async()=>{
+ const f=await signedInFixture();try{
+  const next=structuredClone(f.w.UI.save);next.settings.volume=47;
+  for(let i=0;i<20;i++)f.w.CherriftStorage.save(next);
+  assert.equal(await f.auth.flushCloudSave(),true);
+  assert.equal(f.calls.filter(x=>x==='save_progress').length,1);
+  assert.equal(f.auth.networkStats().duplicatePending,19);
+  f.w.CherriftStorage.save(structuredClone(f.w.UI.save));
+  assert.equal(await f.auth.flushCloudSave(),true);
+  assert.equal(f.calls.filter(x=>x==='save_progress').length,1);
+  assert.equal(f.auth.networkStats().duplicateAcknowledged,1);
+ }finally{f.close()}
+});
+test('A queued revert is not lost before the previous save acknowledgement',async()=>{
+ const f=await signedInFixture();try{
+  const original=structuredClone(f.w.UI.save),changed=structuredClone(original);
+  changed.settings.volume=41;
+  f.w.CherriftStorage.save(changed);const first=f.auth.flushCloudSave();
+  f.w.CherriftStorage.save(original);const second=f.auth.flushCloudSave();
+  await Promise.all([first,second]);
+  assert.equal(f.calls.filter(x=>x==='save_progress').length,2);
+  assert.equal(f.server().settings.volume,original.settings.volume);
  }finally{f.close()}
 });
