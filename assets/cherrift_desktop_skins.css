@@ -127,9 +127,8 @@ body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="low"]{--sp-room-a
    width:clamp(132px,14vw,270px); height:clamp(44px,7vh,76px);
    display:flex; justify-content:center; align-items:center; gap:clamp(7px,.65vw,14px);
    padding:0!important; box-sizing:border-box;
-   border:clamp(8px,.85vw,16px) solid #e8a4c4!important;
-   border-image:var(--sp-back) var(--sp-slice) fill stretch!important;
-   border-radius:12px!important; background:#42233e!important;
+   border:0!important; border-image:none!important; border-radius:0!important;
+   background:var(--sp-back) center/100% 100% no-repeat!important;
    color:#fff0fa!important; text-shadow:0 1px 3px #24152f!important;
    font:600 clamp(15px,1.4vw,27px)/1 var(--sp-font)!important;
    box-shadow:none!important; cursor:pointer;
