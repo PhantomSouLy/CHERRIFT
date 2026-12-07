@@ -225,12 +225,41 @@ test("a walking spin layers the travelling ring around Cherry and emits alternat
  const drawn=calls.length;
  game.drawEffect(ctx,effect);
  assert.equal(calls.length,drawn);
+ game.update(.11);
  calls.length=0;
  game.drawGround(ctx);
  assert.deepEqual(calls.map(call=>call[2]),[0,128]);
+ calls.length=0;
+ game.player.sakuraStride=100; // Rendered marks depend on recorded contacts, not live phase.
+ game.drawGround(ctx);
+ assert.deepEqual(calls.map(call=>call[2]),[0,128]);
  game.input.getMoveVector=()=>({x:0,y:0});
- game.update(.8);
+ game.update(1);
  calls.length=0;
  game.drawGround(ctx);
  assert.equal(calls.length,0);
+});
+
+test("Sakura footsteps render before actors even when maps bypass the shared ground renderer",()=>{
+ const {game,ctx,context,calls,art}=effectFixture();
+ const gradient={addColorStop(){}};
+ Object.assign(ctx,{scale(){},fillRect(){},createLinearGradient:()=>gradient});
+ context.document.addEventListener=()=>{};
+ context.matchMedia=()=>({matches:false});
+ for(const file of ['cherrift_world1.js','cherrift_rework_maps.js']){
+  vm.runInContext(readFileSync('src/'+file,'utf8'),context);
+ }
+ Object.assign(game,{w:1280,h:720,camera:{x:0,y:0},zoom:1.14});
+ game.drawObj=()=>calls.push(['actor']);
+ game.input.getMoveVector=()=>({x:1,y:0});
+ game.update(.39);
+ for(const world of [1,3,0]){
+  game.stage={world,id:world?'world_'+world+'_1':'training_test',training:!world};
+  const map=world===1?context.window.CHERRIFT_WORLD1:context.window.CHERRIFT_REWORK_MAPS[world];
+  calls.length=0;
+  map.drawWorld(game,ctx);
+  const markRows=calls.filter(call=>call[0]===art.sakuraDanceTrailArt).map(call=>call[2]);
+  assert.deepEqual(markRows,[0,128]);
+  assert.ok(calls.findIndex(call=>call[0]===art.sakuraDanceTrailArt)<calls.findIndex(call=>call[0]==='actor'));
+ }
 });

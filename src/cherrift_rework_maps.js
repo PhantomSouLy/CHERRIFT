@@ -139,6 +139,7 @@ window.CHERRIFT_ENVIRONMENT?.ground(g,c);
       for(const list of [g.obstacles,visibleFlowers(g),g.pickups,g.enemies,g.bullets,g.effects])for(const o of list||[])gather(o);
       if(g.player)gather(g.player);
       for(const o of floor)drawObject(g,c,o);
+      window.CHERRIFT_SAKURA_DANCE_VFX?.drawFootsteps(g,c);
       sorted.sort((a,b)=>(a.y||0)-(b.y||0));
       for(const o of sorted) {
         if(o.reworkMap)drawObject(g,c,o);else g.drawObj(c,o);

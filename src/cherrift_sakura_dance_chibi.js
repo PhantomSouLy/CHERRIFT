@@ -22,7 +22,7 @@
     return {
       frames, fps, duration, pivot:PIVOT, loop:name === "idle" || name === "walk",
       dirs:Object.fromEntries(DIRECTIONS.map(direction => [
-        direction, `${ROOT}/sakura_dance_cherry_${name}_${direction}.png?v=${VERSION}`
+        direction, `${ROOT}/sakura_dance_cherry_${name}_${direction}.png?v=${name === "walk" && direction !== "up" && direction !== "down" ? "1207-footwork" : VERSION}`
       ]))
     };
   }

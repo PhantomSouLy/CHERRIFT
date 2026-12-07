@@ -10,7 +10,8 @@
     sakuraDanceSpinArt:"legendary_blossom_spin.webp",
     sakuraDanceTrailArt:"legendary_petal_steps.webp"
   };
-  const FOOTPRINT_LIFE = .78;
+  const FOOTPRINT_LIFE = .96;
+  const FRAMES_PER_FOOTFALL = 3;
   const proto = CherriftGame.prototype;
   const trails = new WeakMap();
   const lowQuality = game => game.save?.settings?.effectQuality === "low";
@@ -134,6 +135,7 @@
       return movePlayer.call(this, vector, dt);
     }
     const {x, y} = player;
+    const previousStride = player.sakuraStride || 0;
     const result = movePlayer.call(this, vector, dt);
     if (this.player !== player) return result;
     const dx = player.x - x;
@@ -141,47 +143,56 @@
     const travelled = Math.hypot(dx, dy);
     if (travelled <= .01) return result;
 
-    let trail = trails.get(player);
-    if (!trail) {
-      trail = {distance:0, foot:0, marks:[]};
-      trails.set(player, trail);
+    const fps = this.activeSkinConfig().states.walk.fps;
+    const before = previousStride * fps / FRAMES_PER_FOOTFALL;
+    const after = player.sakuraStride * fps / FRAMES_PER_FOOTFALL;
+    if (!(after > before)) return result;
+
+    let marks = trails.get(player);
+    const first = Math.floor(before) + (marks ? 1 : 0);
+    const last = Math.floor(after);
+    if (first > last) return result;
+    if (!marks) {
+      marks = [];
+      trails.set(player, marks);
     }
-    const low = lowQuality(this);
-    const interval = low ? 39 : 27;
-    const capacity = low ? 5 : 10;
-    const now = this.t || 0;
+    const capacity = lowQuality(this) ? 3 : 6;
+    const now = this.time ?? this.t ?? 0;
     const angle = Math.atan2(dy, dx);
-    const due = Math.min(capacity, Math.floor((trail.distance + travelled) / interval));
-    for (let index = 0; index < due; index++) {
-      const fraction = clamp((interval * (index + 1) - trail.distance) / travelled);
-      const side = trail.foot ? 7 : -7;
-      trail.marks.push({
+    for (let contact = Math.max(first, last - capacity + 1); contact <= last; contact++) {
+      const fraction = clamp((contact - before) / (after - before));
+      const row = contact % 2;
+      const side = row ? 8 : -8;
+      marks.push({
         x:x + dx * fraction - dy / travelled * side,
         y:y + dy * fraction + dx / travelled * side + 25,
-        angle, time:now, row:trail.foot
+        angle, time:now, row
       });
-      trail.foot ^= 1;
     }
-    trail.distance = (trail.distance + travelled) % interval;
-    if (trail.marks.length > capacity) trail.marks.splice(0, trail.marks.length - capacity);
+    if (marks.length > capacity) marks.splice(0, marks.length - capacity);
     return result;
   };
 
-  const drawGround = proto.drawGround;
-  proto.drawGround = function drawSakuraDanceTrail(ctx, ...args) {
-    const result = drawGround.call(this, ctx, ...args);
-    const image = this.assets?.get?.("sakuraDanceTrailArt");
-    const marks = this.player && trails.get(this.player)?.marks;
-    if (!image || !marks?.length) return result;
-    const now = this.t || 0;
+  function drawFootsteps(game, ctx) {
+    const marks = game.player && trails.get(game.player);
+    if (!marks?.length) return;
+    const image = game.assets?.get?.("sakuraDanceTrailArt");
+    if (!image) return;
+    const now = game.time ?? game.t ?? 0;
     while (marks.length && now - marks[0].time >= FOOTPRINT_LIFE) marks.shift();
     for (const mark of marks) {
       const progress = clamp((now - mark.time) / FOOTPRINT_LIFE);
       const frame = Math.min(3, Math.floor(progress * 4));
-      stamp(ctx, image, frame, mark.row, 53, 38, mark.x, mark.y, mark.angle, .9 * (1 - progress * progress));
+      stamp(ctx, image, frame, mark.row, 68, 49, mark.x, mark.y, mark.angle, 1 - progress * progress);
     }
+  }
+
+  const drawGround = proto.drawGround;
+  proto.drawGround = function drawSakuraDanceTrail(ctx, ...args) {
+    const result = drawGround.call(this, ctx, ...args);
+    drawFootsteps(this, ctx);
     return result;
   };
 
-  window.CHERRIFT_SAKURA_DANCE_VFX = Object.freeze({art:ART});
+  window.CHERRIFT_SAKURA_DANCE_VFX = Object.freeze({art:ART, drawFootsteps});
 })();

@@ -228,6 +228,7 @@
     for(const list of [game.obstacles,game.pickups,game.enemies,game.bullets,game.effects])for(const o of list||[])gather(o);
     if(game.player)gather(game.player);
     for(const o of floor)game.drawObstacle(c,o);
+    window.CHERRIFT_SAKURA_DANCE_VFX?.drawFootsteps(game,c);
     sorted.sort((a,b)=>(a.y||0)-(b.y||0));
     for(const o of sorted)game.drawObj(c,o);
     if(worldId===1)drawEnvironment(game,c);
