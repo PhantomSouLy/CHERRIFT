@@ -87,7 +87,7 @@
       q('[data-sp-zoom]',tools).setAttribute('aria-label','Zoom');q('[data-sp-expand]',tools).setAttribute('aria-label','Expand artwork');
       const dialog=make('dialog','sp-list-dialog',root);dialog.setAttribute('aria-label','Skin List');const title=make('h2','sp-dialog-title',dialog);title.textContent='Skin List';button(dialog,'sp-dialog-close','×','spListClose');const dialogFilter=select.cloneNode(true);dialogFilter.classList.add('sp-dialog-filter');dialogFilter.setAttribute('data-sp-owned','');dialog.append(dialogFilter);make('div','sp-dialog-grid',dialog);
 
-      const back=make('button','sp-back',chrome);back.type='button';back.dataset.spBack='';back.innerHTML='<i aria-hidden="true">‹</i><span></span>';
+      const back=make('button','sp-back',chrome);back.type='button';back.dataset.spBack='';make('span','sp-back-label',back);
       const atmosphere=make('div','sp-petals',chrome);atmosphere.setAttribute('aria-hidden','true');for(let i=0;i<12;i++){const petal=document.createElement('i');petal.style.setProperty('--i',i);atmosphere.append(petal);}
     }
     text(q('.sp-back span',chrome),copy('Vissza','Back'));

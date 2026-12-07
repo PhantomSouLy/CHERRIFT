@@ -1,8 +1,8 @@
 /* Sakura Elegance PC skin selector. All artwork is independent of native game data. */
 @media(min-width:821px){
-body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="high"]{--sp-room-art:url('ui/skin-selector-pc/high/room.webp');--sp-scene-art:url('ui/skin-selector-pc/high/landscape.webp');--sp-panel:url('ui/sakura-elegance/high/panels/panel-tall.webp');--sp-card:url('ui/sakura-elegance/high/panels/panel-card.webp');--sp-row:url('ui/sakura-elegance/high/buttons/button-long-blossom.webp');--sp-selected:url('ui/sakura-elegance/high/banners/banner-light.webp');--sp-pill:url('ui/sakura-elegance/high/buttons/pill-inactive.webp');--sp-pill-active:url('ui/sakura-elegance/high/buttons/pill-active.webp');--sp-equip:url('ui/sakura-elegance/high/buttons/button-primary.webp');--sp-banner:url('ui/sakura-elegance/high/banners/banner-dark.webp');--sp-tab:url('ui/sakura-elegance/high/tabs/tab-inactive.webp');--sp-tab-active:url('ui/sakura-elegance/high/tabs/tab-active.webp');--sp-back:url('ui/sakura-elegance/high/buttons/button-long-dark.webp');--sp-popup:url('ui/sakura-elegance/high/popups/popup-large.webp');--sp-divider:url('ui/sakura-elegance/high/decorations/divider-crystal.webp');--sp-flower:url('ui/sakura-elegance/high/decorations/divider-blossom.webp');--sp-expand:url('ui/sakura-elegance/high/navigation/nav-expand.webp');--sp-zoom:url('ui/sakura-elegance/high/icons/icon-square-search.webp');--sp-grid:url('ui/sakura-elegance/high/icons/icon-square-grid.webp');--sp-weapon:url('ui/sakura-elegance/high/icons/icon-square-sword.webp');--sp-effect:url('ui/sakura-elegance/high/icons/icon-round-crystal.webp');--sp-skin:url('ui/sakura-elegance/high/icons/icon-round-blossom.webp');--sp-skill:url('ui/sakura-elegance/high/icons/icon-round-star.webp');}
-body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="medium"]{--sp-room-art:url('ui/skin-selector-pc/medium/room.webp');--sp-scene-art:url('ui/skin-selector-pc/medium/landscape.webp');--sp-panel:url('ui/sakura-elegance/medium/panels/panel-tall.webp');--sp-card:url('ui/sakura-elegance/medium/panels/panel-card.webp');--sp-row:url('ui/sakura-elegance/medium/buttons/button-long-blossom.webp');--sp-selected:url('ui/sakura-elegance/medium/banners/banner-light.webp');--sp-pill:url('ui/sakura-elegance/medium/buttons/pill-inactive.webp');--sp-pill-active:url('ui/sakura-elegance/medium/buttons/pill-active.webp');--sp-equip:url('ui/sakura-elegance/medium/buttons/button-primary.webp');--sp-banner:url('ui/sakura-elegance/medium/banners/banner-dark.webp');--sp-tab:url('ui/sakura-elegance/medium/tabs/tab-inactive.webp');--sp-tab-active:url('ui/sakura-elegance/medium/tabs/tab-active.webp');--sp-back:url('ui/sakura-elegance/medium/buttons/button-long-dark.webp');--sp-popup:url('ui/sakura-elegance/medium/popups/popup-large.webp');--sp-divider:url('ui/sakura-elegance/medium/decorations/divider-crystal.webp');--sp-flower:url('ui/sakura-elegance/medium/decorations/divider-blossom.webp');--sp-expand:url('ui/sakura-elegance/medium/navigation/nav-expand.webp');--sp-zoom:url('ui/sakura-elegance/medium/icons/icon-square-search.webp');--sp-grid:url('ui/sakura-elegance/medium/icons/icon-square-grid.webp');--sp-weapon:url('ui/sakura-elegance/medium/icons/icon-square-sword.webp');--sp-effect:url('ui/sakura-elegance/medium/icons/icon-round-crystal.webp');--sp-skin:url('ui/sakura-elegance/medium/icons/icon-round-blossom.webp');--sp-skill:url('ui/sakura-elegance/medium/icons/icon-round-star.webp');}
-body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="low"]{--sp-room-art:url('ui/skin-selector-pc/low/room.webp');--sp-scene-art:url('ui/skin-selector-pc/low/landscape.webp');--sp-panel:url('ui/sakura-elegance/low/panels/panel-tall.webp');--sp-card:url('ui/sakura-elegance/low/panels/panel-card.webp');--sp-row:url('ui/sakura-elegance/low/buttons/button-long-blossom.webp');--sp-selected:url('ui/sakura-elegance/low/banners/banner-light.webp');--sp-pill:url('ui/sakura-elegance/low/buttons/pill-inactive.webp');--sp-pill-active:url('ui/sakura-elegance/low/buttons/pill-active.webp');--sp-equip:url('ui/sakura-elegance/low/buttons/button-primary.webp');--sp-banner:url('ui/sakura-elegance/low/banners/banner-dark.webp');--sp-tab:url('ui/sakura-elegance/low/tabs/tab-inactive.webp');--sp-tab-active:url('ui/sakura-elegance/low/tabs/tab-active.webp');--sp-back:url('ui/sakura-elegance/low/buttons/button-long-dark.webp');--sp-popup:url('ui/sakura-elegance/low/popups/popup-large.webp');--sp-divider:url('ui/sakura-elegance/low/decorations/divider-crystal.webp');--sp-flower:url('ui/sakura-elegance/low/decorations/divider-blossom.webp');--sp-expand:url('ui/sakura-elegance/low/navigation/nav-expand.webp');--sp-zoom:url('ui/sakura-elegance/low/icons/icon-square-search.webp');--sp-grid:url('ui/sakura-elegance/low/icons/icon-square-grid.webp');--sp-weapon:url('ui/sakura-elegance/low/icons/icon-square-sword.webp');--sp-effect:url('ui/sakura-elegance/low/icons/icon-round-crystal.webp');--sp-skin:url('ui/sakura-elegance/low/icons/icon-round-blossom.webp');--sp-skill:url('ui/sakura-elegance/low/icons/icon-round-star.webp');}
+body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="high"]{--sp-room-art:url('ui/skin-selector-pc/high/room.webp');--sp-scene-art:url('ui/skin-selector-pc/high/landscape.webp');--sp-panel:url('ui/sakura-elegance/high/panels/panel-tall.webp');--sp-card:url('ui/sakura-elegance/high/panels/panel-card.webp');--sp-row:url('ui/sakura-elegance/high/buttons/button-long-blossom.webp');--sp-list-card:url('ui/sakura-elegance/high/panels/panel-plain.webp');--sp-slice:38;--sp-pill:url('ui/sakura-elegance/high/buttons/pill-inactive.webp');--sp-pill-active:url('ui/sakura-elegance/high/buttons/pill-active.webp');--sp-equip:url('ui/sakura-elegance/high/buttons/button-primary.webp');--sp-banner:url('ui/sakura-elegance/high/banners/banner-dark.webp');--sp-tab:url('ui/sakura-elegance/high/tabs/tab-inactive.webp');--sp-tab-active:url('ui/sakura-elegance/high/tabs/tab-active.webp');--sp-back:url('ui/sakura-elegance/high/buttons/button-shortcut.webp');--sp-back-icon:url('ui/sakura-elegance/high/navigation/nav-back.webp');--sp-popup:url('ui/sakura-elegance/high/popups/popup-large.webp');--sp-divider:url('ui/sakura-elegance/high/decorations/divider-crystal.webp');--sp-flower:url('ui/sakura-elegance/high/decorations/divider-blossom.webp');--sp-expand:url('ui/sakura-elegance/high/navigation/nav-expand.webp');--sp-zoom:url('ui/sakura-elegance/high/icons/icon-square-search.webp');--sp-grid:url('ui/sakura-elegance/high/icons/icon-square-grid.webp');--sp-weapon:url('ui/sakura-elegance/high/icons/icon-square-sword.webp');--sp-effect:url('ui/sakura-elegance/high/icons/icon-round-crystal.webp');--sp-skin:url('ui/sakura-elegance/high/icons/icon-round-blossom.webp');--sp-skill:url('ui/sakura-elegance/high/icons/icon-round-star.webp');}
+body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="medium"]{--sp-room-art:url('ui/skin-selector-pc/medium/room.webp');--sp-scene-art:url('ui/skin-selector-pc/medium/landscape.webp');--sp-panel:url('ui/sakura-elegance/medium/panels/panel-tall.webp');--sp-card:url('ui/sakura-elegance/medium/panels/panel-card.webp');--sp-row:url('ui/sakura-elegance/medium/buttons/button-long-blossom.webp');--sp-list-card:url('ui/sakura-elegance/medium/panels/panel-plain.webp');--sp-slice:25;--sp-pill:url('ui/sakura-elegance/medium/buttons/pill-inactive.webp');--sp-pill-active:url('ui/sakura-elegance/medium/buttons/pill-active.webp');--sp-equip:url('ui/sakura-elegance/medium/buttons/button-primary.webp');--sp-banner:url('ui/sakura-elegance/medium/banners/banner-dark.webp');--sp-tab:url('ui/sakura-elegance/medium/tabs/tab-inactive.webp');--sp-tab-active:url('ui/sakura-elegance/medium/tabs/tab-active.webp');--sp-back:url('ui/sakura-elegance/medium/buttons/button-shortcut.webp');--sp-back-icon:url('ui/sakura-elegance/medium/navigation/nav-back.webp');--sp-popup:url('ui/sakura-elegance/medium/popups/popup-large.webp');--sp-divider:url('ui/sakura-elegance/medium/decorations/divider-crystal.webp');--sp-flower:url('ui/sakura-elegance/medium/decorations/divider-blossom.webp');--sp-expand:url('ui/sakura-elegance/medium/navigation/nav-expand.webp');--sp-zoom:url('ui/sakura-elegance/medium/icons/icon-square-search.webp');--sp-grid:url('ui/sakura-elegance/medium/icons/icon-square-grid.webp');--sp-weapon:url('ui/sakura-elegance/medium/icons/icon-square-sword.webp');--sp-effect:url('ui/sakura-elegance/medium/icons/icon-round-crystal.webp');--sp-skin:url('ui/sakura-elegance/medium/icons/icon-round-blossom.webp');--sp-skill:url('ui/sakura-elegance/medium/icons/icon-round-star.webp');}
+body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="low"]{--sp-room-art:url('ui/skin-selector-pc/low/room.webp');--sp-scene-art:url('ui/skin-selector-pc/low/landscape.webp');--sp-panel:url('ui/sakura-elegance/low/panels/panel-tall.webp');--sp-card:url('ui/sakura-elegance/low/panels/panel-card.webp');--sp-row:url('ui/sakura-elegance/low/buttons/button-long-blossom.webp');--sp-list-card:url('ui/sakura-elegance/low/panels/panel-plain.webp');--sp-slice:15;--sp-pill:url('ui/sakura-elegance/low/buttons/pill-inactive.webp');--sp-pill-active:url('ui/sakura-elegance/low/buttons/pill-active.webp');--sp-equip:url('ui/sakura-elegance/low/buttons/button-primary.webp');--sp-banner:url('ui/sakura-elegance/low/banners/banner-dark.webp');--sp-tab:url('ui/sakura-elegance/low/tabs/tab-inactive.webp');--sp-tab-active:url('ui/sakura-elegance/low/tabs/tab-active.webp');--sp-back:url('ui/sakura-elegance/low/buttons/button-shortcut.webp');--sp-back-icon:url('ui/sakura-elegance/low/navigation/nav-back.webp');--sp-popup:url('ui/sakura-elegance/low/popups/popup-large.webp');--sp-divider:url('ui/sakura-elegance/low/decorations/divider-crystal.webp');--sp-flower:url('ui/sakura-elegance/low/decorations/divider-blossom.webp');--sp-expand:url('ui/sakura-elegance/low/navigation/nav-expand.webp');--sp-zoom:url('ui/sakura-elegance/low/icons/icon-square-search.webp');--sp-grid:url('ui/sakura-elegance/low/icons/icon-square-grid.webp');--sp-weapon:url('ui/sakura-elegance/low/icons/icon-square-sword.webp');--sp-effect:url('ui/sakura-elegance/low/icons/icon-round-crystal.webp');--sp-skin:url('ui/sakura-elegance/low/icons/icon-round-blossom.webp');--sp-skill:url('ui/sakura-elegance/low/icons/icon-round-star.webp');}
 
  body.crystal-desktop.sakura-skins #app>#skins.panel{
  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;transform:none!important;max-width:none!important;max-height:none!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#24152f!important;isolation:isolate;color:#fff0fa;--sp-font:Georgia,'Times New Roman',serif;--sp-drift-x:0px;--sp-drift-y:0px}
@@ -27,16 +27,8 @@ body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="low"]{--sp-room-a
  body.sakura-skins #skins .sp-chrome .crystal-brand{position:absolute!important;left:2.2%!important;top:1.2%!important;width:47%!important;height:7%!important;display:flex;align-items:center;gap:1.3vw;filter:none}
  body.sakura-skins #skins .sp-chrome .crystal-brand img{width:24%!important;height:100%!important;object-fit:contain}
  body.sakura-skins #skins .sp-chrome .crystal-brand p{margin:0!important;flex:1;min-width:0;padding:0 1vw .6vh;font:500 clamp(15px,2.1vw,39px)/1.1 var(--sp-font)!important;letter-spacing:.025em!important;color:#ffe9f8;text-shadow:0 0 8px #f67bbf;background:var(--sp-divider) center bottom/100% 14% no-repeat;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- body.sakura-skins #skins .sp-chrome .crystal-topbar{position:absolute!important;top:1.5%!important;right:2%!important;width:44%!important;height:5.8%!important;display:flex;align-items:center;gap:.45vw}
- body.sakura-skins #skins .sp-chrome .crystal-profile{flex:1;min-width:0;overflow:hidden}
- body.sakura-skins #skins .sp-chrome .crystal-profile-art{width:2.7vw;height:2.7vw}
- body.sakura-skins #skins .sp-chrome .crystal-wallet{flex:2;min-width:0;justify-content:space-between;gap:.3vw}
- body.sakura-skins #skins .sp-chrome .crystal-wallet>span,body.sakura-skins #skins .sp-chrome .crystal-wallet>button{min-width:0;border:0!important;padding:0!important;overflow:hidden}
- body.sakura-skins #skins .sp-chrome .crystal-wallet img{width:1.3vw;height:1.3vw;flex:none}
- body.sakura-skins #skins .sp-chrome .crystal-wallet b{font-size:clamp(8px,.75vw,15px);overflow:hidden;text-overflow:ellipsis}
- body.sakura-skins #skins .sp-chrome .crystal-tool{flex:none;width:2.4vw;height:2.4vw;min-height:0!important;padding:0!important;border:1px solid #e8a9cb!important;border-radius:50%!important;background:#54304b!important}
  body.sakura-skins #skins .sp-filter-controls{position:absolute;top:10.2%;left:2.1%;width:28%;height:11%;display:grid;grid-template-columns:1fr .85fr;grid-template-rows:47% 45%;gap:8% 6%;align-items:center;pointer-events:none!important}
- body.sakura-skins #skins .sp-pill,body.sakura-skins #skins .sp-rarity-select,body.sakura-skins #skins .sp-details-list,body.sakura-skins #skins .sp-back,body.sakura-skins #skins .sp-tab{border:0!important;box-shadow:none!important;background:var(--sp-pill) center/100% 100% no-repeat!important;color:#fff0fa!important;font:500 clamp(10px,1.05vw,20px)/1 var(--sp-font)!important;min-height:0!important;min-width:0!important;padding:.3em .65em!important;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.sakura-skins #skins .sp-pill,body.sakura-skins #skins .sp-rarity-select,body.sakura-skins #skins .sp-details-list,body.sakura-skins #skins .sp-tab{border:0!important;box-shadow:none!important;background:var(--sp-pill) center/100% 100% no-repeat!important;color:#fff0fa!important;font:500 clamp(10px,1.05vw,20px)/1 var(--sp-font)!important;min-height:0!important;min-width:0!important;padding:.3em .65em!important;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  html body.crystal-desktop.sakura-skins #app>#skins .sp-rarity-select{width:100%;height:100%;box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;background:var(--sp-pill) center/100% 100% no-repeat!important;background-color:transparent!important;border:0!important;border-image:none!important;border-radius:999px!important;box-shadow:none!important;text-align:center!important;text-align-last:center!important;padding:0 1.5em!important;color-scheme:dark;max-width:100%;line-height:normal!important}
  body.sakura-skins #skins .sp-rarity-wrap{position:relative;width:100%;height:100%;min-width:0;min-height:0;display:block}
  body.sakura-skins #skins .sp-rarity-wrap::after{content:'⌄';position:absolute;right:.65em;top:50%;transform:translateY(-56%);color:#ffe7f6;font:600 clamp(12px,1.05vw,20px)/1 var(--sp-font);pointer-events:none}
@@ -44,17 +36,48 @@ body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="low"]{--sp-room-a
  body.sakura-skins #skins .sp-filter-bar{grid-column:1/-1;display:flex;align-items:center;gap:.18vw;overflow:auto;scrollbar-width:thin;height:100%;pointer-events:auto!important}
  body.sakura-skins #skins .sp-filter-bar .sp-pill{flex:1 0 auto;font-size:clamp(8px,.78vw,15px)!important;height:80%;padding:0 .55vw!important}
  body.sakura-skins #skins .sp-pill[aria-pressed="true"],body.sakura-skins #skins .sp-tab[aria-pressed="true"]{background-image:var(--sp-pill-active)!important;color:#fff!important}
- body.crystal-desktop.sakura-skins #app>#skins .sp-list-frame{position:absolute;inset:23% auto 13% 1.8%;width:29.2%;box-sizing:border-box;background:var(--sp-panel) center/100% 100% no-repeat;z-index:3;pointer-events:none}
- body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093{position:absolute!important;inset:26% auto 16% 3.15%!important;width:26.5%!important;height:auto!important;max-height:none!important;min-height:0!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:.55vh!important;overflow-x:hidden!important;overflow-y:auto!important;padding:.5vh .35vw!important;margin:0!important;box-sizing:border-box!important;background:none!important;border:0!important;border-image:none!important;border-radius:.65vw!important;box-shadow:none!important;scrollbar-width:thin;scrollbar-color:#f397c8 #44233f;z-index:4!important;overscroll-behavior:contain;scroll-padding-block:.5vh;contain:paint;clip-path:inset(0 round .65vw)}
- body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093{position:relative!important;display:block!important;flex:0 0 7.9vh!important;width:100%!important;height:7.9vh!important;min-height:0!important;max-height:none!important;max-width:none!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:1vw!important;background:var(--sp-row) center/100% 100% no-repeat!important;box-shadow:none!important;transform:none!important;cursor:pointer}
+ body.crystal-desktop.sakura-skins #app>#skins .sp-list-frame {
+   position:absolute; inset:23% auto 13% 1.8%; width:29.2%; box-sizing:border-box;
+   border:clamp(12px,1.3vw,24px) solid #d99ab9;
+   border-image:var(--sp-panel) var(--sp-slice) fill stretch;
+   z-index:3; pointer-events:none;
+ }
+ body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093{position:absolute!important;inset:26% auto 16% 3.15%!important;width:26.5%!important;height:auto!important;max-height:none!important;min-height:0!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:clamp(5px,.8vh,10px)!important;overflow-x:hidden!important;overflow-y:auto!important;padding:.5vh .35vw!important;margin:0!important;box-sizing:border-box!important;background:none!important;border:0!important;border-image:none!important;border-radius:.65vw!important;box-shadow:none!important;scrollbar-width:thin;scrollbar-color:#f397c8 #44233f;z-index:4!important;overscroll-behavior:contain;scroll-padding-block:.5vh;contain:paint;clip-path:inset(0 round .65vw)}
+ body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093 {
+   position:relative!important; display:block!important;
+   flex:0 0 clamp(58px,8.7vh,104px)!important; width:100%!important;
+   height:auto!important; min-height:0!important; max-height:none!important; max-width:none!important;
+   aspect-ratio:auto!important; margin:0!important; padding:0!important; overflow:hidden!important;
+   border:clamp(5px,.6vw,11px) solid #c883ac!important;
+   border-image:var(--sp-list-card) var(--sp-slice) stretch!important;
+   border-radius:12px!important;
+   background:linear-gradient(110deg,#3b2445,#241429 65%)!important;
+   box-shadow:none!important; transform:none!important; cursor:pointer;
+ }
  body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093[data-sp-filtered]{display:none!important}
- body.sakura-skins #skins .skin-list-v093>.skin-icon-v093.active{background-image:var(--sp-selected)!important;box-shadow:inset 0 0 0 1.5px #ffd5f4,0 0 10px #fd89c788!important}
+ body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093[aria-pressed="true"] {
+   background:linear-gradient(110deg,#63324f,#452240 70%)!important;
+   box-shadow:inset 0 0 0 1px #ffc3ea!important;
+ }
  body.sakura-skins #skins .skin-list-v093>.skin-icon-v093>img,body.sakura-skins #skins .skin-list-v093>.skin-icon-v093::after,body.sakura-skins #skins .skin-list-v093>.skin-icon-v093::before{display:none!important}
- body.sakura-skins #skins .sp-card-art{position:absolute;inset:5% auto 5% 2%;width:31%;overflow:hidden;border-radius:.7vw;mask-image:linear-gradient(90deg,#000 72%,transparent)}
- body.sakura-skins #skins .sp-card-art img{width:100%;height:100%;object-fit:cover;object-position:50% 28%}
+ body.sakura-skins #skins .sp-card-art {
+   position:absolute; inset:0 auto 0 0; width:33%; overflow:hidden;
+   border-radius:5px 0 0 5px;
+   mask-image:linear-gradient(90deg,#000 79%,transparent);
+ }
+ body.sakura-skins #skins .sp-card-art img {
+   display:block; width:100%; height:100%; object-fit:cover; object-position:50% 28%;
+ }
  body.sakura-skins #skins .skin-icon-v093.locked .sp-card-art img{filter:saturate(.6) brightness(.66)}
- body.sakura-skins #skins .sp-card-label{position:absolute;inset:11% 13% 10% 33%;display:flex;flex-direction:column;justify-content:center;text-align:left;gap:.3vh;min-width:0;color:#ffedf8;pointer-events:none!important}
- body.sakura-skins #skins .sp-card-label b{font:500 clamp(11px,1.25vw,24px)/1.12 var(--sp-font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ body.sakura-skins #skins .sp-card-label {
+   position:absolute; inset:0 11% 0 34%; display:flex; flex-direction:column;
+   justify-content:center; text-align:left; gap:clamp(3px,.45vh,6px);
+   min-width:0; color:#ffedf8; pointer-events:none!important;
+ }
+ body.sakura-skins #skins .sp-card-label b {
+   font:500 clamp(13px,1.26vw,24px)/1.14 var(--sp-font);
+   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+ }
  body.sakura-skins #skins .sp-card-label small{align-self:flex-start;border:1px solid #d5a0c666;border-radius:999px;padding:.2em .7em;background:#1f142b99;font:clamp(8px,.75vw,14px)/1 var(--sp-font);color:#e8cde4}
  body.sakura-skins #skins .rarity-common .sp-card-label small{color:#83e39b;border-color:#83e39b}
  body.sakura-skins #skins .rarity-uncommon .sp-card-label small{color:#d7d7da;border-color:#d7d7da}
@@ -99,8 +122,22 @@ body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="low"]{--sp-room-a
  body.sakura-skins #skins .sp-tab[data-sp-tab-button="weapon"]::before{background-image:var(--sp-weapon)}
  body.sakura-skins #skins .sp-tab[data-sp-tab-button="skill"]::before{background-image:var(--sp-skill)}
  body.sakura-skins #skins .sp-tab[data-sp-tab-button="effect"]::before{background-image:var(--sp-effect)}
- body.sakura-skins #skins .sp-back{position:absolute;left:2.6%;bottom:2.7%;height:5.5%;width:11%;background-image:var(--sp-back)!important;display:flex;justify-content:center;align-items:center;gap:.6vw}
- body.sakura-skins #skins .sp-back i{font-style:normal;font-size:1.5em}
+ body.sakura-skins #skins .sp-back {
+   position:absolute; left:2.6%; bottom:2.7%;
+   width:clamp(132px,14vw,270px); height:clamp(44px,7vh,76px);
+   display:flex; justify-content:center; align-items:center; gap:clamp(7px,.65vw,14px);
+   padding:0!important; box-sizing:border-box;
+   border:clamp(8px,.85vw,16px) solid #e8a4c4!important;
+   border-image:var(--sp-back) var(--sp-slice) fill stretch!important;
+   border-radius:12px!important; background:#42233e!important;
+   color:#fff0fa!important; text-shadow:0 1px 3px #24152f!important;
+   font:600 clamp(15px,1.4vw,27px)/1 var(--sp-font)!important;
+   box-shadow:none!important; cursor:pointer;
+ }
+ body.sakura-skins #skins .sp-back::before {
+   content:''; flex:none; width:clamp(22px,2.1vw,39px); aspect-ratio:1;
+   background:var(--sp-back-icon) center/contain no-repeat;
+ }
  body.sakura-skins #skins .sp-preview-tools{position:absolute;right:21.3%;bottom:14%;display:flex;gap:.5vw}
  body.sakura-skins #skins .sp-round{width:3.1vw;height:3.1vw;min-height:0!important;border:0!important;background:var(--sp-zoom) center/contain no-repeat!important;color:transparent!important;padding:0!important;cursor:pointer}
  body.sakura-skins #skins .sp-round[data-sp-expand]{background-image:var(--sp-expand)!important}
@@ -111,7 +148,15 @@ body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="low"]{--sp-room-a
  body.sakura-skins #skins .sp-dialog-close{position:absolute;right:2vw;top:2vh;border:0;background:var(--sp-pill) center/100% 100% no-repeat;color:#fff;width:3vw;height:3vw;cursor:pointer}
  html body.crystal-desktop.sakura-skins #app>#skins .sp-dialog-filter{display:block;width:40%;height:4vh;margin:0 auto 1vh}
  body.sakura-skins #skins .sp-dialog-grid{height:calc(100% - 11vh);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:start;gap:1vw;overflow:auto;scrollbar-width:thin;padding:.6vw}
- body.sakura-skins #skins .sp-dialog-card{display:flex;flex-direction:column;align-items:center;gap:.4vh;min-width:0;min-height:0!important;padding:.6vw!important;border:0!important;background:var(--sp-card) center/100% 100% no-repeat!important;color:#fff0fa;font:clamp(10px,1vw,19px)/1.2 var(--sp-font);overflow-wrap:anywhere;cursor:pointer}
+ body.sakura-skins #skins .sp-dialog-card {
+   display:flex; flex-direction:column; align-items:center; gap:.4vh;
+   min-width:0; min-height:0!important; padding:.35vw!important;
+   border:clamp(7px,.65vw,12px) solid #c883ac!important;
+   border-image:var(--sp-list-card) var(--sp-slice) fill stretch!important;
+   border-radius:10px!important; background:#342039!important;
+   color:#fff0fa; font:clamp(11px,1vw,19px)/1.2 var(--sp-font);
+   overflow-wrap:anywhere; cursor:pointer;
+ }
  body.sakura-skins #skins .sp-dialog-card[hidden]{display:none!important}
  body.sakura-skins #skins .sp-dialog-card img{width:100%;height:15vh;object-fit:cover;border-radius:.6vw}
  body.sakura-skins #skins .sp-dialog-card[aria-pressed="true"]{outline:2px solid #ffbcf1}
