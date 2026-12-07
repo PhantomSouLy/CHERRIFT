@@ -1,7 +1,7 @@
 {
   "runtimeVersion": "0.9.8.3-structured-runtime",
   "gameVersion": "0.9.5-prebeta.1",
-  "buildId": "1206-sakura-blossom-spin-146",
+  "buildId": "1207-sakura-legendary-vfx-147",
   "entrypoints": {
     "layout": "src/cherrift_layout.js",
     "warriorCherry": "src/cherrift_warrior_cherry.js",
@@ -45,6 +45,7 @@
     "succubusGait": "src/cherrift_succubus_gait.js",
     "sakuraDanceGait": "src/cherrift_sakura_dance_gait.js",
     "sakuraDanceChibi": "src/cherrift_sakura_dance_chibi.js",
+    "sakuraDanceVfx": "src/cherrift_sakura_dance_vfx.js",
     "ninjaShadowSakura": "src/cherrift_ninja_shadow_sakura.js",
     "basePetalVfx": "src/cherrift_base_petal_vfx.js",
     "succubusCrimsonHunger": "src/cherrift_succubus_crimson_hunger.js",

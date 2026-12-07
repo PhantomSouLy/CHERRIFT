@@ -9307,7 +9307,8 @@ prototype.update = function updateV0561(dt) {
   if (
     this.mode === "playing" &&
     player.moving &&
-    !(player.skillCastTimer > 0)
+    !(player.skillCastTimer > 0) &&
+    !this.assets?.get?.("sakuraDanceTrailArt")
   ) {
     player.sakuraDancePetalTimer = (player.sakuraDancePetalTimer || 0) - dt;
 

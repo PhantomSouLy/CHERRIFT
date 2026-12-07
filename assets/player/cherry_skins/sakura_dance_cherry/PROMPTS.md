@@ -110,3 +110,7 @@ The Sakura Dance splash art is the costume and character reference. Base Cherry 
 ## Blossom Spin
 
 Use the current chibi turnaround as the identity and camera reference, the splash art for dress and blades, and the walk cycle for footwork. Paint eight orientations of one 360° twin-jian sweep. The standing variant pivots on the grounded foot. The moving variant transfers weight between the two short boots while the game handles travel. Preserve both ears, costume, scale and camera in every frame. Export two eight-frame transparent strips with the same pivot.
+
+## Legendary combat effects
+
+Three four-frame rows show the right-hand slash, left-hand slash and simultaneous crossing cut. The eight-frame Blossom Spin is a champagne-gold and sakura-pink ellipse with a clear center, painted in two depth layers around the chibi. Two tiny four-frame petal clusters alternate at the feet and disperse at their original world positions. Render all effects as isolated transparent paintings based on the Sakura Dance splash art.

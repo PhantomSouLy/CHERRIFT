@@ -139,3 +139,65 @@ test("walking through Blossom Spin preserves travel and resumes the same walk cl
  assert.match(calls.at(-1)[0].key,/_walk_down$/);
  assert.equal(calls.at(-1)[1],Math.floor(p.sakuraStride*8)%6*192);
 });
+
+function effectFixture() {
+ const f=fixture();
+ const art={
+  sakuraDanceComboArt:{name:'combo',width:1024,height:768},
+  sakuraDanceSpinArt:{name:'spin',width:1024,height:512},
+  sakuraDanceTrailArt:{name:'trail',width:512,height:256}
+ };
+ const proto=Object.getPrototypeOf(f.game);
+ const fallback=proto.drawEffect;
+ proto.drawEffect=function(...args){this.usedFallback=true;return fallback.apply(this,args);};
+ proto.drawGround=function(){};
+ const get=f.game.assets.get;
+ f.game.assets.get=key=>art[key]||get(key);
+ Object.assign(f.ctx,{translate(){},rotate(){}});
+ vm.runInContext(readFileSync('src/cherrift_sakura_dance_vfx.js','utf8'),f.context);
+ return {...f,art};
+}
+
+test("the art follows successive right, left and dual combat events across repeated cycles",()=>{
+ const {game,ctx,calls,art}=effectFixture();
+ for(let index=0;index<9;index++){
+  game.player.fireTimer=0;
+  game.player.moving=index%2===0;
+  game.autoFire();
+  game.update(.05);
+  game.drawPlayer(ctx,game.player);
+  assert.deepEqual(calls.at(-1).slice(0,3),[art.sakuraDanceComboArt,0,index%3*256]);
+  game.update(.07);
+  const event=game.effects.filter(e=>e.type==='sakura_dance_attack_arc').at(-1);
+  game.drawEffect(ctx,event);
+  assert.deepEqual(calls.at(-1).slice(0,3),[art.sakuraDanceComboArt,256,index%3*256]);
+  game.update(.25);
+ }
+});
+
+test("a walking spin layers the travelling ring around Cherry and emits alternating grounded petals",()=>{
+ const {game,ctx,calls,art}=effectFixture();
+ game.skill();
+ const effect=game.effects.find(e=>e.type==='blossom_spin_pulse');
+ game.input.getMoveVector=()=>({x:1,y:0});
+ game.update(.28);
+ assert.equal(effect.x,game.player.x);
+ assert.equal(effect.y,game.player.y);
+ calls.length=0;
+ game.drawPlayer(ctx,game.player);
+ assert.equal(calls[0][0],art.sakuraDanceSpinArt);
+ assert.match(calls[1][0].key,/_skill_move_/);
+ assert.equal(calls[2][0],art.sakuraDanceSpinArt);
+ assert.equal(calls[2][2]-calls[0][2],128);
+ const drawn=calls.length;
+ game.drawEffect(ctx,effect);
+ assert.equal(calls.length,drawn);
+ calls.length=0;
+ game.drawGround(ctx);
+ assert.deepEqual(calls.map(call=>call[2]),[0,128]);
+ game.input.getMoveVector=()=>({x:0,y:0});
+ game.update(.8);
+ calls.length=0;
+ game.drawGround(ctx);
+ assert.equal(calls.length,0);
+});
