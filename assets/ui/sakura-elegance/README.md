@@ -1,13 +1,13 @@
 # Sakura Elegance 2.0 — CHERRIFT
 
-77 semantic assets × 3 quality tiers, all individual alpha WebP. Generated raster bases are cut from the production source. Resizable panels are derived from the plain base; precise icon symbols and dividers are vector-drawn overlays on matching ImageGen bases. No text is baked into the assets.
+The pack contains 77 UI assets, each available as a transparent WebP in `low`, `medium`, and `high` quality. Button labels and other UI text are rendered by the game.
 
-## Install
-Copy the `assets/` and `concept/` directories into the repository root. This is additive: no existing file is replaced, and `index.html` is not modified. To preview, open `preview.html` at the package root.
+## Desktop main menu
 
-## Integrate
-Load `assets/cherrift_sakura_elegance.css` after the old UI CSS in a future integration commit; opt in per element via `.se-button`, `.se-art`, `.se-panel`, `.se-popup`, `.se-tab`, `.se-scroll`, `.se-range`. Set `document.documentElement.dataset.sakuraQuality` to the current effectQuality (`low`, `medium`, `high`) on startup and actual quality changes. Example: `<button class="se-button se-art" style="--se-art:var(--se-button-long-blossom)">CHERRY</button>`. Use `aria-label` on icon-only buttons.
+The desktop main menu already uses this pack for its buttons, shortcut tiles, news cards, and several icons. The [desktop menu script](../../../src/cherrift_desktop_menu.js) checks the required entries in [manifest.json](manifest.json). The [desktop menu stylesheet](../../cherrift_desktop_menu.css) selects the artwork for the current effects quality and provides CSS fallback styling if the manifest check fails.
 
-`manifest.json` lists exact paths, sizes, byte counts and per-tier nine-slice values. `contain` preserves ornament shapes, `stretch-x/y` is appropriate for matching aspect ratios, `fixed-aspect` requires original proportions, `nine-slice` preserves corners. Do not stretch floral cards to extreme proportions; use the plain nine-slice panel for arbitrary window sizes. Use native dialogs, actual scrollbar behavior and real buttons. The popup shell has no baked controls. Preserve existing skill rarity artwork, currency icons, player portraits and scenery.
+The lobby scenery, logo, and update thumbnail come from [main-menu-quality](../main-menu-quality/). The wallet uses [currency](../currency/) icons.
 
-The pack is opt-in and not yet visually tested inside CHERRIFT.
+## Updating the artwork
+
+The manifest records each file's path, size, byte count, and nine-slice values where applicable. When replacing an asset, update all three quality variants and their manifest entries. Keep the edges of floral cards in proportion. Use the plain panel and its nine-slice values for layouts that need to resize in both directions.
