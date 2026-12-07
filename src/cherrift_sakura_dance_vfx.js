@@ -6,7 +6,7 @@
   const ID = "sakura_dance_cherry";
   const ROOT = "assets/effects/sakura_dance_cherry/";
   const ART = {
-    sakuraDanceComboArt:"legendary_combo.webp?v=petal-traces-2",
+    sakuraDanceComboArt:"legendary_combo.webp?v=petal-traces-3",
     sakuraDanceSpinArt:"legendary_blossom_spin.webp",
     sakuraDanceTrailArt:"legendary_petal_steps.webp"
   };
