@@ -8955,6 +8955,7 @@ const VERSION = "0.5.6.1-sakura-dance-sakura";
 const SKIN_ID = "sakura_dance_cherry";
 const DIRECTIONS = ["down", "up", "left", "right"];
 const FRAME_SIZE = 192;
+const STATIONARY_ATTACK_DELAY = .06;
 
 const id = name => document.getElementById(name);
 
@@ -9221,6 +9222,7 @@ prototype.start = async function startV0561(...args) {
   player.attackCastTimer = 0;
   player.attackCastDuration = config.states.attack.duration || 6 / 18;
   player.sakuraNextStrike = 0;
+  player.sakuraStandDelay = 0;
   player.sakuraAttack = null;
   player.sakuraDanceKillProgress = 0;
   player.sakuraDanceMovingTime = 0;
@@ -9235,7 +9237,19 @@ prototype.movePlayer = function movePlayerV0561(moveVector, dt) {
   const player = this.player;
 
   if (player?.skin !== SKIN_ID) return previousMovePlayer.call(this, moveVector, dt);
-  const moving = Math.hypot(moveVector.x, moveVector.y) > .04;
+  const moving = Math.abs(moveVector.x) > .04 || Math.abs(moveVector.y) > .04;
+  if (moving) {
+    player.sakuraStandDelay = STATIONARY_ATTACK_DELAY;
+    if (player.sakuraAttack) {
+      // Let movement interrupt either half of a swing. Only a committed strike
+      // spends the combo step and keeps its normal attack cooldown.
+      if (!player.sakuraAttack.hit) player.fireTimer = 0;
+      player.sakuraAttack = null;
+      player.attackCastTimer = 0;
+    }
+  } else {
+    player.sakuraStandDelay = Math.max(0, (player.sakuraStandDelay || 0) - dt);
+  }
   if (!moving) player.sakuraDanceMovingTime = 0;
   const x = player.x;
   const y = player.y;
@@ -9288,6 +9302,7 @@ prototype.update = function updateV0561(dt) {
     attack.elapsed = Math.min(attack.duration, attack.elapsed + dt);
     if (!attack.hit && attack.elapsed + 1e-8 >= attack.duration / 3) {
       attack.hit = true;
+      player.sakuraNextStrike = (attack.strike + 1) % 3;
       resolveSakuraStrike(this, player, attack);
     }
     player.attackCastTimer = Math.max(0, attack.duration - attack.elapsed);
@@ -9345,7 +9360,7 @@ const previousAutoFire = prototype.autoFire;
 prototype.autoFire = function autoFireV0561() {
   const player = this.player;
   if (player?.skin !== SKIN_ID) return previousAutoFire.call(this);
-  if (player.fireTimer > 0 || player.skillCastTimer > 0 || (player.sakuraAttack && !player.sakuraAttack.hit)) return;
+  if (player.moving || player.sakuraStandDelay > 1e-8 || player.fireTimer > 0 || player.skillCastTimer > 0 || (player.sakuraAttack && !player.sakuraAttack.hit)) return;
 
   const config = this.activeSkinConfig();
   const target = nearestLivingEnemy(this, config.meleeRange + 30);
@@ -9356,7 +9371,6 @@ prototype.autoFire = function autoFireV0561() {
   const direction = directionFromVector(dx, dy);
   const duration = config.states.attack.duration || 6 / 18;
   const strike = player.sakuraNextStrike || 0;
-  player.sakuraNextStrike = (strike + 1) % 3;
   player.lastDir = direction;
   player.attackDir = direction;
   player.attackCastDuration = duration;
@@ -11573,7 +11587,7 @@ window.CHERRIFT_LOCALES.en = {
     ninja_cherry: { name:"Ninja Cherry", desc:"A fast mobile shuriken fighter.", passive:"Hits poison for 2% of the target’s Max HP over 10s. New hits refresh the duration.", skill:"Shuriken Shots / Katana Spin", skillDesc:"At range, throws 12 shuriken in a circle for 90% ATK each. In melee, the spinning katana deals 150% ATK in an area. Both grant +35% movement speed for 3s. Weapons switch automatically by distance." },
     succubus_cherry: { name:"Succubus Cherry", desc:"A life-draining ranged Cherry.", passive:"+5% HP Drain · +10% ATK. Close-range claws gain +10% Attack Speed after 3s stationary. Moving removes the bonus.", skill:"Soul Drain", skillDesc:"Releases 6–10 homing souls for 40% ATK each. Heals for 5% of the damage, with overheal forming a shield up to 15% Max HP. Cherry claws at close range while stationary and fires magic claws at range or while moving." },
     warrior_cherry: { name:"Warrior Cherry", desc:"A durable close-range sword fighter.", passive:"+5% Max HP", skill:"Whirlwind", skillDesc:"A spinning sword attack that hits three times for 70% ATK each." },
-    sakura_dance_cherry: { name:"Sakura Dance Cherry", desc:"A swift dual-sword fighter.", weaponDesc:"Alternates right sword, left sword, then both swords, while standing or moving.", passive:"+8% Movement Speed · +8% Attack Speed. Every 10th kill reduces remaining skill cooldown by 15%. +5 Movement Speed after 3s of continuous movement.", skill:"Blossom Spin", skillDesc:"A twin-sword spin for 310% ATK area damage with a brief, decaying +2% movement bonus. Cherry leaves Sakura petals as she moves." },
+    sakura_dance_cherry: { name:"Sakura Dance Cherry", desc:"A swift dual-sword fighter.", weaponDesc:"After a brief stop, alternates right sword, left sword, then both swords.", passive:"+8% Movement Speed · +8% Attack Speed. Every 10th kill reduces remaining skill cooldown by 15%. +5 Movement Speed after 3s of continuous movement.", skill:"Blossom Spin", skillDesc:"A twin-sword spin for 310% ATK area damage with a brief, decaying +2% movement bonus. Cherry leaves Sakura petals as she moves." },
     mage_cherry: { name:"Mage Cherry", desc:"A staff-wielding ranged caster.", passive:"Regenerates 1% Max HP per second", skill:"Magical Shot", skillDesc:"Five homing orbs for 40% ATK each. All five track the same enemy when there is only one." },
     archer_cherry: { name:"Archer Cherry", desc:"A mobile ranged bow user.", passive:"+5% Critical Chance · +5% Attack Speed", skill:"Four Arrow Shot", skillDesc:"Four arrows fired in a fan for 150% ATK each." },
     gunner_cherry: { name:"Gunner Cherry", desc:"A mobile ranged Cherry wielding twin pistols and softly glowing pink bullets.", passive:"+10% Movement Speed · +10% Critical Damage. Every fifth shot deals double damage.", skill:"Bullet Ballet", skillDesc:"Cherry spins once and fires 48 bullets over 0.8s for 35% ATK each, then gains +5% Attack Speed for 3s." },
@@ -11691,7 +11705,7 @@ window.CHERRIFT_LOCALES.hu = {
     ninja_cherry: { name:"Ninja Cherry", desc:"Gyors, mozgó shurikenharcos.", passive:"A találatok 10 mp alatt a célpont Max HP-jának 2%-át sebzik. Új találat frissíti a mérget.", skill:"Shuriken Shots / Katana Spin", skillDesc:"Távol 12 shuriken 360°-ban, egyenként 90% ATK. Közel a katana 150% ATK területi sebzést okoz. Mindkét mód +35% mozgási sebességet ad 3 mp-re. A fegyver a távolság szerint automatikusan vált." },
     succubus_cherry: { name:"Succubus Cherry", desc:"Életerőt elszívó ranged Cherry.", passive:"+5% HP Drain · +10% ATK. A közeli karmolás +10% támadási sebességet kap 3 mp egy helyben állás után, mozgásra a bónusz megszűnik.", skill:"Soul Drain", skillDesc:"6–10 célkövető lélek, egyenként 40% ATK sebzéssel. A sebzés 5%-a gyógyít, a túlheal pajzzsá alakul, legfeljebb a Max HP 15%-áig. Cherry állva közelre karmol, távolra vagy mozgás közben mágikus karmokat lő." },
     warrior_cherry: { name:"Warrior Cherry", desc:"Tartós közelharci kardforgató.", passive:"+5% Max HP", skill:"Whirlwind", skillDesc:"Forgó kardcsapás, amely háromszor sebez, találatonként 70% ATK-val." },
-    sakura_dance_cherry: { name:"Sakura Dance Cherry", desc:"Gyors, kétkardos harcos.", weaponDesc:"Jobb kard, bal kard, majd mindkét kard. A sorozat állva és mozgás közben is folytatódik.", passive:"+8% mozgási sebesség · +8% támadási sebesség. Minden 10. ölés −15% a skill hátralévő töltési idejéből. 3 mp folyamatos mozgás után +5 mozgási sebesség.", skill:"Blossom Spin", skillDesc:"Forgó kétkardos támadás 310% ATK területi sebzéssel és fokozatosan megszűnő +2% mozgási sebességgel. Cherry mozgás közben Sakura szirmokat hagy maga után." },
+    sakura_dance_cherry: { name:"Sakura Dance Cherry", desc:"Gyors, kétkardos harcos.", weaponDesc:"Rövid megállás után jobb kard, bal kard, majd mindkét kard. Továbbindulás után a sorozat megmarad.", passive:"+8% mozgási sebesség · +8% támadási sebesség. Minden 10. ölés −15% a skill hátralévő töltési idejéből. 3 mp folyamatos mozgás után +5 mozgási sebesség.", skill:"Blossom Spin", skillDesc:"Forgó kétkardos támadás 310% ATK területi sebzéssel és fokozatosan megszűnő +2% mozgási sebességgel. Cherry mozgás közben Sakura szirmokat hagy maga után." },
     mage_cherry: { name:"Mage Cherry", desc:"Bottal harcoló távolsági mágus.", passive:"Másodpercenként 1% Max HP regeneráció", skill:"Magical Shot", skillDesc:"Öt célkövető gömb, egyenként 40% ATK sebzéssel. Ha egy ellenfél van, mind az öt őt követi." },
     archer_cherry: { name:"Archer Cherry", desc:"Mozgékony távolsági íjász.", passive:"+5% kritikus esély · +5% támadási sebesség", skill:"Four Arrow Shot", skillDesc:"Négy nyíl legyező alakban, nyilanként 150% ATK sebzéssel." },
     gunner_cherry: { name:"Gunner Cherry", desc:"Mozgékony távolsági Cherry két pisztollyal és enyhén rózsaszínen ragyogó golyókkal.", passive:"+10% mozgási sebesség · +10% kritikus sebzés. Minden 5. lövés dupla sebzésű.", skill:"Bullet Ballet", skillDesc:"Cherry teljesen megfordul és 0,8 mp alatt 48 lövedéket lő ki, egyenként 35% ATK sebzéssel. A forgás után 3 mp-ig +5% támadási sebesség." },
@@ -19695,7 +19709,7 @@ console.info("[CHERRIFT] v0.9.1 Common Skins, PNG VFX and boundary fog loaded.")
 
 const VERSION = "0.9.2-stability-combat";
 const COMMON_SKINS = new Set(window.CHERRIFT_V091?.commonSkins || []);
-const MOBILE_SKINS = new Set(["ninja_cherry", "archer_cherry", "sakura_dance_cherry"]);
+const MOBILE_SKINS = new Set(["ninja_cherry", "archer_cherry"]);
 const INTERNAL_REWARD_SOURCES = new Set([
   "equip", "unequip", "equipment_swap", "inventory_move", "inventory_sort",
   "stack_merge", "save_load", "load"

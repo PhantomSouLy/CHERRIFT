@@ -82,7 +82,7 @@
     const result = drawPlayer.call(this, ctx, player);
     if (spin) spinHalf(ctx, image, spin, 1);
     const attack = player.sakuraAttack;
-    if (attack && !attack.hit && !(player.skillCastTimer > 0)) {
+    if (attack && !player.moving && !attack.hit && !(player.skillCastTimer > 0)) {
       const windup = clamp(attack.elapsed * 3 / attack.duration);
       const combo = windup > 0 && this.assets?.get?.("sakuraDanceComboArt");
       if (combo) slash(ctx, combo, attack.strike, 0, player.x, player.y, attack.angle, windup * .62);

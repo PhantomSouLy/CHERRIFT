@@ -43,10 +43,8 @@
     skill_move:spinState("skill_move")
   };
   for (const suffix of STRIKE_SUFFIXES) {
-    for (const prefix of ["attack", "walk_attack"]) {
-      const name = prefix + suffix;
-      skin.states[name] = state(name, 3, 3 / attackDuration, attackDuration);
-    }
+    const name = "attack" + suffix;
+    skin.states[name] = state(name, 3, 3 / attackDuration, attackDuration);
   }
 
   function facing(x, y, fallback = "down") {
@@ -103,15 +101,15 @@
   proto.drawPlayer = function drawSakuraDance(ctx, player) {
     if (player?.skin !== ID) return drawPlayer.call(this, ctx, player);
     const casting = player.skillCastTimer > 0;
-    const attack = !casting && player.sakuraAttack;
+    const attack = !casting && !player.moving && player.sakuraAttack;
     let direction = player.sakuraFacing || player.lastDir;
     let name = player.moving ? "walk" : "idle";
     if (casting) {
       name = player.moving ? "skill_move" : "skill";
       direction = player.sakuraSkillFacing || player.skillDir || direction;
     } else if (attack) {
-      name = (player.moving ? "walk_attack" : "attack") + STRIKE_SUFFIXES[attack.strike];
-      if (!player.moving) direction = player.sakuraAttackFacing || direction;
+      name = "attack" + STRIKE_SUFFIXES[attack.strike];
+      direction = player.sakuraAttackFacing || direction;
     }
     if (!DIRECTIONS.includes(direction)) direction = "down";
     let image = this.assets.get(`player_${ID}_${name}_${direction}`);

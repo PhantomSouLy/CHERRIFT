@@ -23,7 +23,7 @@ function fixture(patched=true){
  vm.runInContext(migration+legacy,context);const before=JSON.parse(JSON.stringify(config.player.skins.sakura_dance_cherry));
  if(patched)vm.runInContext(patch,context);
  const game=new Game();Object.assign(game,{mode:'playing',t:0,bullets:[],effects:[],enemies:[{x:80,y:60,r:16,hp:1000}],input:{getMoveVector:()=>({x:0,y:0})},
- player:{skin:'sakura_dance_cherry',x:0,y:0,speed:235,damage:20,hp:100,maxHp:100,fireTimer:0,fireInterval:.8,skillTimer:0,skillCooldown:8,skillCastTimer:0,attackCastTimer:0,lastDir:'down',moving:false,sakuraIdleSeed:123}});
+ player:{skin:'sakura_dance_cherry',x:0,y:0,speed:235,damage:20,hp:100,maxHp:100,fireTimer:0,fireInterval:.8,skillTimer:0,skillCooldown:8,skillCastTimer:0,attackCastTimer:0,lastDir:'down',moving:false,sakuraIdleSeed:123,sakuraAttack:null,sakuraNextStrike:0,sakuraStandDelay:0}});
  const calls=[];game.assets={get:key=>({key,width:key.includes("_skill_")?1536:1152,height:192})};
  const ctx={globalAlpha:1,save(){},restore(){},beginPath(){},rect(){},clip(){},ellipse(){},fill(){},drawImage(...args){calls.push(args)}};
  return {game,config,before,context,ctx,calls};
@@ -56,9 +56,11 @@ test("there is one idle, and right, left and dual strikes share a single sequenc
  const {game,config,ctx,calls}=fixture(),p=game.player;
  assert.deepEqual(Object.keys(config.player.skins.sakura_dance_cherry.states).filter(k=>k.startsWith("idle")),["idle"]);
  game.drawPlayer(ctx,p);assert.match(calls.at(-1)[0].key,/_idle_down$/);
- for(const [index, art] of ["attack_down_right","walk_attack_left_up","attack_dual_down_right","attack_down_right"].entries()){
-  p.moving=index===1;
-  if(p.moving)game.movePlayer({x:0,y:-1},0);
+ for(const [index, art] of ["attack_down_right","attack_left_down_right","attack_dual_down_right","attack_down_right"].entries()){
+  game.movePlayer({x:0,y:-1},.01);
+  game.autoFire();
+  assert.equal(p.sakuraAttack,null);
+  game.movePlayer({x:0,y:0},.06);
   p.fireTimer=0;
   game.autoFire();
   assert.equal(p.sakuraAttack.strike,index%3);
@@ -72,7 +74,12 @@ test("there is one idle, and right, left and dual strikes share a single sequenc
   game.update(.07);
   assert.equal(game.effects.filter(e=>e.type==="sakura_dance_attack_arc").at(-1).strike,index%3);
   assert.ok(Math.abs(game.enemies[0].hp-(1000-(index+1)*23.6))<1e-8);
-  game.update(.25);
+  const cooldown=p.fireTimer;
+  const x=p.x;
+  game.movePlayer({x:1,y:0},.005);
+  assert.ok(p.x>x);
+  assert.equal(p.sakuraAttack,null);
+  assert.equal(p.fireTimer,cooldown);
  }
 });
 test("an owned and equipped former skin ID migrates to the Legendary Sakura Dance entry",()=>{
@@ -80,12 +87,36 @@ test("an owned and equipped former skin ID migrates to the Legendary Sakura Danc
  const output=vm.runInContext(`JSON.stringify(migrateCherrySkinIds({selectedSkin:"wuxia_sakura_cherry",unlockedSkins:["cherry_default","wuxia_sakura_cherry","sakura_dance_cherry"]}))`,context);
  assert.deepEqual(JSON.parse(output),{selectedSkin:"sakura_dance_cherry",unlockedSkins:["cherry_default","sakura_dance_cherry"]});
 });
-test('moving attack keeps its whole painted pose; pause freezes cast and travel clocks',()=>{
- const {game,context,ctx,calls}=fixture(),p=game.player;
- context.window.CHERRIFT_SAKURA_DANCE_GAIT={get(){throw Error('separate legs must not be drawn');}};
- p.sakuraStride=.4;p.moving=true;game.autoFire();game.drawPlayer(ctx,p);
- assert.match(calls.at(-1)[0].key,/_walk_attack_/);assert.equal(calls.at(-1)[1],0);
- game.mode='paused';const t=game.t,cast=p.attackCastTimer;game.update(.5);assert.equal(p.attackCastTimer,cast);assert.equal(game.t,t);assert.equal(p.sakuraStride,.4);
+test("movement cancels a wind-up without spending a combo step, and attacks resume after 60 ms",()=>{
+ const {game,ctx,calls}=fixture(),p=game.player;
+ game.autoFire();
+ assert.equal(p.sakuraAttack.strike,0);
+ game.update(.05);
+ game.mode="paused";
+ const time=game.t;
+ game.update(.5);
+ assert.equal(game.t,time);
+ assert.equal(p.sakuraAttack.elapsed,.05);
+ game.mode="playing";
+ game.input.getMoveVector=()=>({x:0,y:1});
+ game.update(.08);
+ assert.equal(p.sakuraAttack,null);
+ assert.equal(game.enemies[0].hp,1000);
+ assert.equal(p.sakuraNextStrike,0);
+ game.autoFire();
+ assert.equal(p.sakuraAttack,null);
+ game.drawPlayer(ctx,p);
+ assert.match(calls.at(-1)[0].key,/_walk_down$/);
+ game.input.getMoveVector=()=>({x:0,y:0});
+ game.update(.05);
+ game.autoFire();
+ assert.equal(p.sakuraAttack,null);
+ game.update(.01);
+ game.autoFire();
+ assert.equal(p.sakuraAttack.strike,0);
+ game.update(.12);
+ assert.equal(p.sakuraNextStrike,1);
+ assert.equal(game.enemies[0].hp,976.4);
 });
 test('other skins delegate and double initialization cannot stack combat',()=>{
  const {game,context,ctx}=fixture();vm.runInContext(patch,context);game.player.skin='cherry_default';game.autoFire();assert.equal(game.delegated,'fire');game.skill();assert.equal(game.delegated,'skill');game.drawPlayer(ctx,game.player);assert.equal(game.delegated,'draw');
@@ -162,7 +193,8 @@ test("the art follows successive right, left and dual combat events across repea
  const {game,ctx,calls,art}=effectFixture();
  for(let index=0;index<9;index++){
   game.player.fireTimer=0;
-  game.player.moving=index%2===0;
+  game.movePlayer({x:0,y:-1},.005);
+  game.movePlayer({x:0,y:0},.06);
   game.autoFire();
   game.update(.05);
   game.drawPlayer(ctx,game.player);
