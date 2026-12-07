@@ -9404,7 +9404,6 @@ function resolveSakuraStrike(game, player, attack) {
     x:player.x, y:player.y,
     angle:attack.angle, t:0, life:0.24
   });
-  spawnPetalBurst(game, player.x + normalX * 54, player.y + normalY * 54, 6, 0.75);
 }
 
 const previousSkill = prototype.skill;

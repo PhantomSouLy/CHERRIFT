@@ -203,6 +203,7 @@ test("the art follows successive right, left and dual combat events across repea
   const event=game.effects.filter(e=>e.type==='sakura_dance_attack_arc').at(-1);
   game.drawEffect(ctx,event);
   assert.deepEqual(calls.at(-1).slice(0,3),[art.sakuraDanceComboArt,256,index%3*256]);
+  assert.equal(game.effects.some(effect=>effect.type==="sakura_dance_petal"),false);
   game.update(.25);
  }
 });
