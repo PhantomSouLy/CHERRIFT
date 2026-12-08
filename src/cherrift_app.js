@@ -1001,6 +1001,12 @@ class CherriftGame {
 
     if (this.input.consumeSkill()) this.skill();
     this.spawn(dt);
+    if (this.stageState?.victoryPending) {
+      // Preserve pickups already within reach on the final simulation frame.
+      this.updatePickups(dt);
+      UI.updateHUD(this);
+      return;
+    }
     this.autoFire();
     this.updateBullets(dt);
     this.updateEnemies(dt);
@@ -1172,17 +1178,27 @@ class CherriftGame {
 
   gainXp(v) {
     const p = this.player;
+    if (!p || this.stageState?.cleared ||
+        (this.mode !== "playing" && this.mode !== "level" && !this.stageState?.victoryPending)) return;
+    const goal = Number(this.stage?.goalKills ?? this.stage?.objectiveKills);
+    const finishing = this.stageState?.victoryPending ||
+      (!this.stage?.training && Number.isFinite(goal) && goal > 0 && this.kills >= goal);
     p.xp += v;
     while (p.xp >= p.xpNext) {
       p.xp -= p.xpNext;
       p.level++;
       p.xpNext = Math.floor(p.xpNext * 1.22 + 9);
-      this.mode = "level";
-      UI.showLevelUp(this);
+      // Run XP still counts towards the summary, but a completed chapter
+      // must never reopen the in-run skill picker.
+      if (!finishing) {
+        this.mode = "level";
+        UI.showLevelUp(this);
+      }
     }
   }
 
   applyUpgrade(up) {
+    if (this.mode !== "level" || this.stageState?.victoryPending || this.stageState?.cleared) return;
     up.apply(this.player);
     this.mode = "playing";
     UI.hideLevelUp();
@@ -2050,6 +2066,8 @@ window.UI = {
       }
     };
     UI.showStageClear = function(game,info={}){
+      UI.hideLevelUp();
+      document.body.classList.remove("is-levelup");
       const stage=game.stage; setText("stageClearTitle","STAGE CLEAR!"); setText("stageClearSubtitle",`${stage.name} · ${stage.title} · ${this.fmt(game.time)} · ${game.kills}/${stage.goalKills} defeated`);
       id("stageRewardsRepeat").innerHTML=rewardText(stage.repeatReward); id("stageRewardsFirst").innerHTML=info.firstClear?rewardText(stage.firstClearReward):"Claimed"; setText("stageUnlockText", info.nextStage?`${info.nextStage.name} unlocked`:"All current stages cleared"); id("stageClearModal")?.classList.remove("hidden");
       const actions=q("#stageClearModal .stage-clear-actions"); if(actions&&!id("stageClearWorldBtn")){ const btn=document.createElement("button"); btn.id="stageClearWorldBtn"; btn.className="menu-btn center"; btn.textContent="WORLD SELECT"; bindClick(btn,()=>{this.hideStageClear();this.openWorldSelect();}); actions.insertBefore(btn,id("stageClearToMenuBtn")||null); }
@@ -3902,19 +3920,26 @@ window.UI = {
   proto.stageClear = function stageClearV041e(...args) {
     if (!this.stage || this.stageState?.cleared || this.stageState?.victoryPending) return;
 
-    this.stageState = this.stageState || {};
-    this.stageState.victoryPending = true;
+    const state = this.stageState = this.stageState || {};
+    state.victoryPending = true;
+    // Lock gameplay immediately, not after the victory animation.
+    this.mode = "stageclear";
+    UI.hideLevelUp();
+    document.body.classList.remove("is-levelup");
     this.enemies = [];
     this.bullets = [];
     this.effects = [];
     showVictory(this);
 
     const stageId = this.stage.id;
-    window.clearTimeout(this.stageState.victoryTimer);
-    this.stageState.victoryTimer = window.setTimeout(() => {
-      if (!this.stage || this.stage.id !== stageId || this.stageState?.cleared) return;
+    window.clearTimeout(state.victoryTimer);
+    state.victoryTimer = window.setTimeout(() => {
+      // Identity protects a restarted run of the same chapter as well.
+      if (this.stageState !== state || this.stage?.id !== stageId ||
+          state.cleared || !state.victoryPending || this.mode !== "stageclear") return;
       hideVictory();
-      this.stageState.victoryPending = false;
+      state.victoryTimer = null;
+      state.victoryPending = false;
       oldStageClear.apply(this, args);
     }, 3500);
   };

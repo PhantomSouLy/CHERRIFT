@@ -42,7 +42,7 @@
     "test:migrations": "node tools/migrations_replay.mjs",
     "test:ninja-chibi": "node --test tools/ninja_chibi.test.mjs",
     "test:archer-chibi": "node --test tools/archer_chibi.test.mjs",
-    "test:mobile-gameplay": "node --no-warnings --test tools/mobile_gameplay.test.mjs tools/performance.test.mjs tools/general_skills.test.mjs",
+    "test:mobile-gameplay": "node --no-warnings --test tools/mobile_gameplay.test.mjs tools/performance.test.mjs tools/general_skills.test.mjs tools/stage_end.test.mjs",
     "test:cherry-motion": "node --test tools/cherry_motion.test.mjs",
     "test:succubus-chibi": "node --test tools/succubus_chibi.test.mjs tools/succubus_gait.test.mjs",
     "test:sakura-dance": "node --test tools/sakura_dance_chibi.test.mjs tools/sakura_dance_gait.test.mjs",
