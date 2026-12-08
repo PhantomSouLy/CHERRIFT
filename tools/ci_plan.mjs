@@ -8,12 +8,14 @@ export const smokeCases = ['desktop','wide-desktop','short-desktop','phone-portr
 export const contentScripts = ['test:cherry-art','test:cosmetics','test:world1','test:world2','test:gunner','test:base-cherry','test:ninja-chibi','test:archer-chibi','test:cherry-motion','test:succubus-chibi','test:sakura-dance'];
 export const uiScripts = ['test:menu-audio','test:boot-start','test:desktop'];
 export const authScripts = ['test:migrations','test:recovery','test:integrity','test:online-api','test:mobile-gameplay','smoke:supabase-lock'];
-export const fullScripts = [...uiScripts,...contentScripts,...authScripts];
+export const fullScripts = [...new Set([...uiScripts,...contentScripts,...authScripts,...["test:integrity","test:online-api","test:gunner","test:base-cherry","test:menu-audio","test:boot-start","test:cherry-art","test:cosmetics","test:world1","test:desktop","test:recovery","test:world2","test:migrations","test:ninja-chibi","test:archer-chibi","test:mobile-gameplay","test:cherry-motion","test:succubus-chibi","test:sakura-dance","test:animation-smoothing","test:training-lane","test:admin","test:sport-cherry","test:school-cherry","test:kimono-cherry","test:pajama-cherry","test:general-skills","test:performance"]])];
 const unique = values => [...new Set(values)];
 export const isReleaseRef = ref => /^refs\/tags\//i.test(ref) || /(?:^|\/)(?:release|beta)(?:[-/]|$)/i.test(ref) || /^refs\/heads\/v?\d+\.\d+\.\d+(?:[-/]|$)/i.test(ref);
 
 export function category(path) {
+  if (/[\r\n]/.test(path)) return 'unknown';
   if (/^assets\/.*\.(?:png|webp|jpe?g|gif)$/i.test(path)) return 'image';
+  if (/^assets\/[^/]+\.css$/.test(path) || /^tools\/desktop_[a-z_]+\.test\.mjs$/.test(path)) return 'visual';
   if (/^src\/cherrift_(?:(?:base_cherry|ninja|archer|succubus|sakura_dance)_chibi|base_cherry|gunner|cherry_(?:geometry|gait|motion|shot_alignment)|succubus_gait|sakura_dance_gait)\.js$/.test(path)) return 'skin';
   if (/^src\/(?:supabase_config|cherrift_(?:auth|network_guard|online|recovery|live_services|account_mail|security_ui|desktop_(?:login|profile|mail|social)))\.js$/.test(path) || /^(?:supabase|gm|vendor)\//.test(path)) return 'auth';
   if (/^src\/cherrift_(?:world[12](?:_assets)?|rework_maps|foliage)\.js$/.test(path) || /^assets\/map\/.*\.json$/.test(path)) return 'world';
@@ -24,11 +26,11 @@ export function category(path) {
 
 export function makePlan({files=[],eventName='push',ref='',baseRef='',uncertain=false,versionChanged=false,destructive=false}={}) {
   const categories = unique(files.map(category));
-  const systems = categories.filter(c=>!['image','docs'].includes(c));
+  const systems = unique(categories.filter(c=>!['image','docs'].includes(c)).map(c=>c==='visual'?'ui':c));
   const release = isReleaseRef(ref) || isReleaseRef(`refs/heads/${baseRef}`) || versionChanged || eventName==='release';
   const reasons=[];
   if (uncertain || !files.length) reasons.push('Change range is unavailable or empty');
-  if (eventName==='workflow_dispatch') reasons.push('Manual full verification');
+  if (eventName==='workflow_dispatch' || eventName==='schedule') reasons.push('Manual or scheduled full verification');
   if (release) reasons.push('Release/beta ref or version change');
   if (destructive) reasons.push('Deleted or renamed path requires full regression coverage');
   if (categories.includes('unknown')) reasons.push('Unclassified/central/tooling change');
@@ -39,12 +41,13 @@ export function makePlan({files=[],eventName='push',ref='',baseRef='',uncertain=
   if (full) {scripts=fullScripts;smoke=smokeCases;}
   else {
     if (categories.includes('image')) scripts.push(...contentScripts,...uiScripts,'test:mobile-gameplay');
-    if (categories.includes('skin')) {scripts.push(...contentScripts,'test:boot-start');smoke.push('desktop','phone-portrait');}
+    if (categories.includes('skin')) {scripts.push(...contentScripts,'test:boot-start','test:mobile-gameplay','test:animation-smoothing','test:sport-cherry','test:school-cherry','test:kimono-cherry','test:pajama-cherry');smoke.push('desktop','phone-portrait');}
     if (categories.includes('world')) {scripts.push('test:world1','test:world2','test:mobile-gameplay','test:boot-start');smoke.push('desktop','phone-portrait','gm-returning-session','gm-phone');}
     if (categories.includes('ui')) {scripts.push(...uiScripts,'test:cherry-art','test:cosmetics','test:mobile-gameplay');smoke.push(...smokeCases.slice(0,5));}
+    if (categories.includes('visual')) scripts.push('test:desktop');
     reasons.push(`Audited impact: ${categories.join(', ')}`);
   }
-  return {full,protected:uncertain || release || eventName==='workflow_dispatch',files,categories,reasons,scripts:unique(scripts),smoke:unique(smoke)};
+  return {full,profile:full?'full':smoke.length?'standard':'quick',protected:uncertain || release || ['workflow_dispatch','schedule'].includes(eventName),files,categories,reasons,scripts:unique(scripts),smoke:unique(smoke)};
 }
 
 const git = (args,cwd) => execFileSync('git',args,{cwd,encoding:'utf8',maxBuffer:32*1024*1024});
@@ -110,6 +113,20 @@ export async function detectPlan(event,env=process.env,cwd=process.cwd()) {
     change=await collectChanges(event,env,cwd);
     const tracked=new Set(git(['ls-tree','-r','--name-only','-z',change.head],cwd).split('\0'));
     destructive=change.files.some(path=>!tracked.has(path));
+    // Build query bumps accompany nearly every presentation commit. Ignore them
+    // only if the entire HTML and manifest are otherwise identical.
+    if(change.files.includes('index.html') && change.files.includes('src/cherrift_manifest.json')){
+      const oldManifest=JSON.parse(git(['show',`${change.base}:src/cherrift_manifest.json`],cwd));
+      const newManifest=JSON.parse(git(['show',`${change.head}:src/cherrift_manifest.json`],cwd));
+      const oldBuild=oldManifest.buildId,newBuild=newManifest.buildId;
+      if(typeof oldBuild==='string' && oldBuild && typeof newBuild==='string' && newBuild && oldBuild!==newBuild){
+        const {buildId:ignoredOld,...oldRest}=oldManifest,{buildId:ignoredNew,...newRest}=newManifest;
+        const oldHtml=git(['show',`${change.base}:index.html`],cwd),newHtml=git(['show',`${change.head}:index.html`],cwd);
+        if(JSON.stringify(oldRest)===JSON.stringify(newRest) && oldHtml.replaceAll('?v='+oldBuild+'"','?v='+newBuild+'"')===newHtml){
+          change.files=change.files.filter(p=>p!=='index.html'&&p!=='src/cherrift_manifest.json');
+        }
+      }
+    }
     for(const file of ['package.json','src/cherrift_manifest.json']) {
       const before=JSON.parse(git(['show',`${change.base}:${file}`],cwd));
       const after=JSON.parse(git(['show',`${change.head}:${file}`],cwd));
@@ -125,8 +142,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url)===process.argv[1]) {
   const event=JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));
   const plan=await detectPlan(event);
   writeFileSync('ci-plan.json',JSON.stringify(plan,null,2)+'\n');
-  if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,`plan=${JSON.stringify({...plan,files:undefined,changedCount:plan.files.length,paths:gzipSync(Buffer.from(JSON.stringify(plan.files))).toString('base64')})}\nprotected=${plan.protected}\n`);
+  if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,`plan=${JSON.stringify({...plan,files:undefined,changedCount:plan.files.length,paths:gzipSync(Buffer.from(JSON.stringify(plan.files))).toString('base64')})}\nprotected=${plan.protected}\nprofile=${plan.profile}\n`);
   if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,
-    `### CI selection\n\nMode: **${plan.full?'full':'targeted'}** · ${plan.files.length} changed paths · **${plan.smoke.length}/10 Smoke cases**\n\n${plan.reasons.map(r=>`- ${r}`).join('\n')}\n\nStatic suites: ${plan.scripts.join(', ')||'baseline checks only'}\n\nSmoke: ${plan.smoke.join(', ')||'none (no runtime changes)'}\n`);
+    `### CI selection\n\nMode: **${plan.profile}** · ${plan.files.length} changed paths · **${plan.smoke.length}/10 Smoke cases**\n\n${plan.reasons.map(r=>`- ${r}`).join('\n')}\n\nStatic suites: ${plan.scripts.join(', ')||'baseline checks only'}\n\nSmoke: ${plan.smoke.join(', ')||'none (no runtime changes)'}\n`);
   console.log(JSON.stringify(plan,null,2));
 }

@@ -3,97 +3,92 @@ name: CHERRIFT validation
 on:
   push:
   pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '25 3 * * 1'
 
 permissions:
   contents: read
+  actions: read
+
+# Cancel only superseded ordinary development runs. Full release/manual runs
+# have isolated groups; the planner includes failed/cancelled push changes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/') || contains(github.ref, 'release') || contains(github.ref, 'beta') || contains(github.base_ref, 'release') || contains(github.base_ref, 'beta')) && github.run_id || 'development' }}
+  cancel-in-progress: true
 
 jobs:
   validate:
     name: Validate source
     runs-on: ubuntu-latest
-    # Allow for repository growth, cold dependency caches and runner cleanup.
-    timeout-minutes: 12
-
+    timeout-minutes: 18
+    outputs:
+      plan: ${{ steps.plan.outputs.plan }}
+      profile: ${{ steps.plan.outputs.profile }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
-
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
-
+      - name: Select tests from changed files
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/ci_plan.mjs
       - name: Install dependencies
         run: npm ci
-
+      - name: Source and changed asset validation
+        env:
+          CI_PLAN: ${{ steps.plan.outputs.plan }}
+        run: |
+          npm run validate
+          node tools/ci_assets.mjs
       - name: Set up audit Python
+        if: steps.plan.outputs.profile == 'full'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
       - name: Install audit parser
+        if: steps.plan.outputs.profile == 'full'
         run: python -m pip install -r tools/requirements-audit.txt
-
-      - name: Validate every tracked file
+      - name: Full repository and progression checks
+        if: steps.plan.outputs.profile == 'full'
         run: |
           python tools/check_pages_payload.py
           npm run events:build
           git diff --exit-code -- event/catalog.json
-          npm run test:admin
           node --test tools/gear_progression.test.mjs
-          npm run validate
-          npm run test:migrations
-          npm run test:menu-audio
-          npm run test:boot-start
-          npm run test:desktop
+          node --test tools/ci_plan.test.mjs
           npm run audit
-          npm run test:recovery
-          npm run test:integrity
-          npm run test:online-api
-          npm run test:mobile-gameplay
-          npm run test:gunner
-          npm run test:base-cherry
-          npm run smoke:supabase-lock
+      - name: Run selected unit suites
+        env:
+          CI_PLAN: ${{ steps.plan.outputs.plan }}
+        run: node tools/ci_run.mjs
 
   smoke:
     name: Smoke · ${{ matrix.case }}
     needs: validate
+    if: needs.validate.result == 'success' && needs.validate.outputs.profile != 'quick'
     runs-on: ubuntu-latest
-    # Includes repository download, dependency install, smoke and post-job cleanup.
-    # The smoke process still has its independent 120-second watchdog.
     timeout-minutes: 8
-
     strategy:
       fail-fast: false
       matrix:
-        case:
-          - desktop
-          - wide-desktop
-          - short-desktop
-          - phone-portrait
-          - phone-landscape
-          - returning-session
-          - gm-returning-session
-          - gm-phone
-          - auth-timeout
-          - cloud-timeout
-
+        case: ${{ fromJSON(needs.validate.outputs.plan).smoke }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
-
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
-
       - name: Install dependencies
         run: npm ci
-
       - name: Run smoke case
         env:
           CHERRIFT_SMOKE_TIMEOUT_MS: 120000
         run: npm run smoke -- --case=${{ matrix.case }}
-

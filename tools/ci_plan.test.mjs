@@ -99,14 +99,35 @@ test('all static scripts exist; full plan covers every existing test:* entry wit
   const expected=Object.keys(pkg.scripts).filter(n=>n.startsWith('test:')&&!n.startsWith('test:desktop-')&&n!=='test:ci');
   assert.deepEqual(new Set(fullScripts.filter(n=>n.startsWith('test:'))),new Set(expected));
 });
-test('fixed legacy names, fail-closed dependencies and release-isolated concurrency remain in YAML',()=>{
+test('workflow preserves validation, dynamic smoke, manual full and superseded-run cancellation',()=>{
   const workflow=readFileSync(new URL('../.github/workflows/ci.yml',import.meta.url),'utf8');
   assert.match(workflow,/name: Validate source/);assert(workflow.includes('name: Smoke · ${{ matrix.case }}'));
-  for(const name of smokeCases)assert(workflow.includes(`          - ${name}\n`));
-  assert.equal((workflow.match(/cancel-in-progress:/g)||[]).length,2);
-  assert.equal((workflow.match(/outputs.protected == 'true' && github.run_id/g)||[]).length,2);
-  assert(workflow.includes('test "$DETECTION" = success && test "$VALIDATION" = success'));
-  assert.match(workflow,/workflow_dispatch:/);assert(!/^  paths:/m.test(workflow));assert(!workflow.includes('pages: write'));
+  assert(workflow.includes('fromJSON(needs.validate.outputs.plan).smoke'));
+  assert(workflow.includes("needs.validate.result == 'success'"));
+  assert(workflow.includes('cancel-in-progress: true'));
+  assert(workflow.includes('github.run_id'));
+  assert.match(workflow,/workflow_dispatch:/);assert.match(workflow,/schedule:/);
+  assert(!workflow.includes('pages: write'));
+});
+test('CSS and desktop test changes take the quick path with no session smoke',()=>{
+  const p=select(['assets/cherrift_desktop_skins.css','tools/desktop_skins.test.mjs']);
+  assert.equal(p.profile,'quick');assert.deepEqual(p.smoke,[]);assert(p.scripts.includes('test:desktop'));
+});
+test('cache-only index and manifest bump does not force a full run; real markup does',async()=>{
+  const r=repository(),nativeFetch=globalThis.fetch;try{
+    r.put('index.html','<script src="src/cherrift_app.js?v=old"></script>');
+    r.put('src/cherrift_manifest.json','{"gameVersion":"0.9.5-prebeta.1","buildId":"old"}');
+    const baseline=r.commit();
+    r.put('index.html','<script src="src/cherrift_app.js?v=new"></script>');
+    r.put('src/cherrift_manifest.json','{"gameVersion":"0.9.5-prebeta.1","buildId":"new"}');
+    r.put('assets/cherrift_desktop_skins.css','body{}');
+    const head=r.commit();
+    globalThis.fetch=async()=>({ok:true,json:async()=>({workflow_runs:[{id:1,head_branch:'main',head_sha:baseline}]})});
+    const env={GITHUB_EVENT_NAME:'push',GITHUB_REF:'refs/heads/main',GITHUB_REF_NAME:'main',GITHUB_REPOSITORY:'owner/repo',GITHUB_RUN_ID:'2'};
+    const p=await detectPlan({before:baseline,after:head},env,r.cwd);assert.equal(p.profile,'quick');assert.deepEqual(p.files,['assets/cherrift_desktop_skins.css']);
+    r.put('index.html','<script src="src/cherrift_app.js?v=new"></script><div>new UI</div>');
+    const changed=r.commit();all(await detectPlan({before:head,after:changed},env,r.cwd));
+  }finally{globalThis.fetch=nativeFetch;r.close();}
 });
 test('changed image check rejects corrupt compressed pixels and truncated containers',()=>{
   const dir=mkdtempSync(join(tmpdir(),'cherrift-images-'));try{
