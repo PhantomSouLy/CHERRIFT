@@ -54,7 +54,7 @@ html body.crystal-desktop.celestial-gear #app>#gear .cg-category{flex:1;height:3
 html body.crystal-desktop.celestial-gear #app>#gear :is(.cg-view-button,.cg-category)[aria-pressed="true"]{background-image:var(--cg-active)!important}
 html body.crystal-desktop.celestial-gear #app>#gear .cg-rarity{grid-column:1;grid-row:3;width:100%;height:clamp(22px,3.8vh,42px);appearance:none!important;-webkit-appearance:none!important;text-align:center!important;text-align-last:center!important}
 html body.crystal-desktop.celestial-gear #app>#gear .cg-rarity option{background:#40213e;color:#fff0fa}
-html body.crystal-desktop.celestial-gear #app>#gear .gear-inventory-head-v0560{display:contents!important}
+html body.crystal-desktop.celestial-gear #app>#gear .gear-inventory-head-v0560{display:none!important}
 html body.crystal-desktop.celestial-gear #app>#gear .gear-inventory-head-v0560>div:first-child{display:none!important}
 html body.crystal-desktop.celestial-gear #app>#gear .gear-inventory-tools-v0560{grid-row:3;grid-column:2;display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important}
 html body.crystal-desktop.celestial-gear #app>#gear .gear-inventory-tools-v0560 #gearSortV0560{width:100%!important;min-height:0!important;height:clamp(22px,3.8vh,42px)!important}
@@ -63,21 +63,21 @@ html body.crystal-desktop.celestial-gear #app>#gear .gear-bulk-tools-v082{grid-r
 html body.crystal-desktop.celestial-gear #app>#gear .gear-bulk-tools-v082 [data-v082-select-mode]{width:100%;height:clamp(22px,3.8vh,42px)!important;min-height:0!important}
 html body.crystal-desktop.celestial-gear #app>#gear .gear-bulk-tools-v082 :is(.gear-selection-picks-v096,.gear-selection-actions-v096).hidden{display:none!important}
 /* Compact selection: retain the rarity/sort/cancel row and a single action row. */
-html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560:has(.gear-selection-picks-v096:not(.hidden)){grid-template-columns:repeat(10,minmax(0,1fr))!important;grid-template-rows:auto auto auto auto auto minmax(0,1fr)!important}
-html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560:has(.gear-selection-picks-v096:not(.hidden)) .cg-rarity{grid-column:1/5}
-html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560:has(.gear-selection-picks-v096:not(.hidden)) .gear-inventory-tools-v0560{grid-column:5/8}
-html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560:has(.gear-selection-picks-v096:not(.hidden)) .gear-bulk-tools-v082{display:contents!important}
-html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560:has(.gear-selection-picks-v096:not(.hidden)) [data-v082-select-mode]{grid-row:3;grid-column:8/11;width:100%!important}
-html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560:has(.gear-selection-picks-v096:not(.hidden)) .gear-selection-picks-v096{grid-row:4;grid-column:1/7;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
-html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560:has(.gear-selection-picks-v096:not(.hidden)) .gear-selection-actions-v096:not(.hidden){grid-row:4;grid-column:7/11;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560[data-cg-selecting="true"]{grid-template-columns:repeat(10,minmax(0,1fr))!important;grid-template-rows:auto auto auto auto auto minmax(0,1fr)!important}
+html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560[data-cg-selecting="true"] .cg-rarity{grid-column:1/5!important}
+html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560[data-cg-selecting="true"] .gear-inventory-tools-v0560{grid-row:3!important;grid-column:5/8!important}
+html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560[data-cg-selecting="true"]>.gear-bulk-tools-v082{display:contents!important;position:static!important}
+html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560[data-cg-selecting="true"] [data-v082-select-mode]{grid-row:3!important;grid-column:8/11!important;width:100%!important;margin:0!important}
+html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560[data-cg-selecting="true"] .gear-selection-picks-v096{grid-row:4!important;grid-column:1/7!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560[data-cg-selecting="true"] .gear-selection-actions-v096:not(.hidden){grid-row:4!important;grid-column:7/11!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
 html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560 :is(.gear-selection-picks-v096,.gear-selection-actions-v096){width:100%!important;min-width:0!important;align-items:center!important;gap:.22vw!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
 html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560 :is(.gear-selection-picks-v096,.gear-selection-actions-v096)>:is(button,span){width:100%!important;min-width:0!important;max-width:none!important;height:clamp(20px,3.8vh,38px)!important;min-height:0!important;margin:0!important;padding:0 .12em!important;font:500 clamp(8px,min(.85vw,1.9vh),15px)/1 Georgia,serif!important;white-space:nowrap;display:grid!important;place-items:center!important;text-align:center!important}
 html body.crystal-desktop.celestial-gear #app>#gear #gearSelectedCountV082{background:none!important;border:0!important;box-shadow:none!important;color:#e8c8dd!important}
 html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560 :is([data-v082-bulk-sell],[data-v082-bulk-dismantle]){background:var(--cg-pill) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;color:#fff0fa!important}
 html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560 :is([data-v082-bulk-sell],[data-v082-bulk-dismantle])::before,html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560 :is([data-v082-bulk-sell],[data-v082-bulk-dismantle])::after{content:none!important;display:none!important}
 html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560 :is([data-v082-bulk-sell],[data-v082-bulk-dismantle]) :is(img,svg,i){display:none!important}
-html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560:has(.gear-selection-picks-v096:not(.hidden)) .cg-search{grid-row:5}
-html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560:has(.gear-selection-picks-v096:not(.hidden)) #gearInventoryGridV0560{grid-row:6}
+html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560[data-cg-selecting="true"] .cg-search{grid-row:5}
+html body.crystal-desktop.celestial-gear #app>#gear #gearInventoryZoneV0560[data-cg-selecting="true"] #gearInventoryGridV0560{grid-row:6}
 html body.crystal-desktop.celestial-gear #app>#gear :is(.gear-bulk-tools-v082,.gear-inventory-tools-v0560) button{font-size:clamp(8px,.75vw,15px)!important;padding:.3em .55em!important}
 html body.crystal-desktop.celestial-gear #app>#gear #gearFiltersV0560{display:none!important}
 html body.crystal-desktop.celestial-gear #app>#gear .cg-search{grid-column:1/-1;grid-row:4;width:100%;box-sizing:border-box;min-height:0;flex:none;height:3.5vh;padding:0 .8vw;border:0!important;border-image:none!important;border-radius:999px!important;background:var(--cg-pill) center/100% 100% no-repeat!important;background-color:transparent!important;color:#ffe8f6!important;font:clamp(9px,.8vw,16px)/1.2 Georgia,serif}
@@ -97,7 +97,7 @@ html body.crystal-desktop.celestial-gear #app>#gear .gear-item-v0560>.gear-upgra
 html body.crystal-desktop.celestial-gear #app>#gear .cg-loadout-list{display:none;overflow:auto;min-height:0;flex:1;gap:.5vh}
 html body.crystal-desktop.celestial-gear #app>#gear[data-cg-view="loadout"] .cg-loadout-list{grid-row:2;grid-column:1/-1;display:grid;align-content:start}
 html body.crystal-desktop.celestial-gear #app>#gear[data-cg-view="loadout"] #gearInventoryZoneV0560{grid-template-rows:auto minmax(0,1fr)!important}
-html body.crystal-desktop.celestial-gear #app>#gear[data-cg-view="loadout"] :is(#gearInventoryGridV0560,.cg-search,.cg-categories,.cg-rarity,.gear-inventory-head-v0560,.gear-bulk-tools-v082){display:none!important}
+html body.crystal-desktop.celestial-gear #app>#gear[data-cg-view="loadout"] :is(#gearInventoryGridV0560,.cg-search,.cg-categories,.cg-rarity,.gear-inventory-head-v0560,.gear-bulk-tools-v082,.gear-inventory-tools-v0560){display:none!important}
 html body.crystal-desktop.celestial-gear #app>#gear .cg-overview{position:absolute;inset:12% 1.8% 17% auto;width:28.2%;padding:3vh 1.8vw;z-index:4;overflow:auto!important;scrollbar-width:thin;font-family:Georgia,serif}
 html body.crystal-desktop.celestial-gear #app>#gear .cg-overview h2{margin:.5vh 0 1vh;font:500 clamp(20px,2vw,38px)/1.2 Georgia,serif}
 html body.crystal-desktop.celestial-gear #app>#gear .cg-overview>small{font-size:clamp(9px,.75vw,14px)}
@@ -120,7 +120,10 @@ html body.crystal-desktop.celestial-gear #app>#gearModalV0560 #gearModalBodyV056
 html body.crystal-desktop.celestial-gear #app>#gearModalV0560 #gearModalBodyV0560>*{flex-shrink:0;min-width:0}
 html body.crystal-desktop.celestial-gear #app>#gearModalV0560 .gear-modal-close-v0560{position:absolute!important;z-index:8!important;top:1.5vh!important;right:1vw!important;width:clamp(22px,2.4vw,40px)!important;height:clamp(22px,4.2vh,40px)!important;padding:0!important;color:#fff0fa!important;background:var(--cg-pill) center/100% 100% no-repeat!important;border:0!important;border-radius:999px!important}
 html body.crystal-desktop.celestial-gear #app>#gearModalV0560 .gear-detail-head-v0560{display:grid!important;grid-template-columns:clamp(34px,min(5vw,10vh),86px) minmax(0,1fr)!important;align-items:center!important;gap:.65vw!important;margin:0!important;padding:0 clamp(20px,2vw,38px) .75vh 0!important;border-bottom:1px solid #e8adcf55!important}
-html body.crystal-desktop.celestial-gear #app>#gearModalV0560 .gear-detail-head-v0560>div:last-child{min-width:0}
+html body.crystal-desktop.celestial-gear #app>#gearModalV0560 .gear-detail-head-v0560>div:last-child{min-width:0;display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:.25vw}
+html body.crystal-desktop.celestial-gear #app>#gearModalV0560 .gear-detail-head-v0560>div:last-child>:is(small,p,em){grid-column:1/-1}
+html body.crystal-desktop.celestial-gear #app>#gearModalV0560 .gear-detail-head-v0560 h3{grid-column:1}
+html body.crystal-desktop.celestial-gear #app>#gearModalV0560 .gear-detail-head-v0560 .cg-inline-lock{grid-column:2}
 html body.crystal-desktop.celestial-gear #app>#gearModalV0560 .gear-detail-head-v0560 h3{display:inline!important;margin:0!important;font:500 clamp(15px,min(1.7vw,3.8vh),32px)/1.15 Georgia,serif!important;color:#ffdef5!important;overflow-wrap:anywhere;vertical-align:middle}
 html body.crystal-desktop.celestial-gear #app>#gearModalV0560 .gear-detail-head-v0560 small{display:block!important;font-size:clamp(8px,min(.75vw,1.65vh),13px)!important;margin:0 0 .25vh!important}
 html body.crystal-desktop.celestial-gear #app>#gearModalV0560 .gear-detail-head-v0560 :is(p,em){font-size:clamp(8px,min(.85vw,1.8vh),15px)!important;line-height:1.2!important;margin:.35vh 0 0!important}
@@ -140,7 +143,9 @@ html body.crystal-desktop.celestial-gear #app>#gearModalV0560 :is(.gear-comparis
 html body.crystal-desktop.celestial-gear #app>#gearModalV0560 :is(.gear-stat-row-v0560,.gear-compare-row-v0932,.gear-compare-v0560>div){min-height:0!important;gap:.3vw!important;background:none!important;border:0!important;border-bottom:1px solid #f4cbe51f!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:.45vh 0!important}
 html body.crystal-desktop.celestial-gear #app>#gearModalV0560 .gear-compare-row-v0932{grid-template-columns:minmax(0,1fr) auto auto!important}
 html body.crystal-desktop.celestial-gear #app>#gearModalV0560 :is(.gear-stat-row-v0560,.gear-compare-row-v0932,.gear-compare-v0560>div)>:is(span,b,em,small){font-size:clamp(9px,min(.9vw,2vh),17px)!important;line-height:1.15!important;min-width:0!important}
-html body.crystal-desktop.celestial-gear #app>#gearModalV0560 .gear-compare-row-v0932>em{min-width:3vw!important}
+html body.crystal-desktop.celestial-gear #app>#gearModalV0560 .gear-compare-row-v0932>em{min-width:0!important;align-self:start!important;font-size:clamp(7px,min(.65vw,1.45vh),12px)!important;transform:translateY(-.22em);white-space:nowrap;line-height:1!important;text-align:right}
+html body.crystal-desktop.celestial-gear #app>#gear :is(.gear-item-v0560,[data-v0560-slot]){animation:none!important;transition:none!important}
+html body.crystal-desktop.celestial-gear #app>#gear :is(.gear-item-v0560,[data-v0560-slot]) :is(.gear-icon-v063,.cg-empty-icon){animation:none!important;transition:none!important}
 html body.crystal-desktop.celestial-gear #app>#gearModalV0560 .gear-set-comparison{border-top:1px solid #e8adcf55!important;padding-top:.7vh!important;margin-top:.4vh!important}
 html body.crystal-desktop.celestial-gear #app>#gearModalV0560 .gear-set-comparison p{margin:0!important;padding:.35vh 0!important;font:clamp(10px,min(1vw,2.2vh),18px)/1.25 Georgia,serif!important;overflow-wrap:anywhere;border-bottom:1px solid #f4cbe51f}
 html body.crystal-desktop.celestial-gear #app>#gearModalV0560 .gear-detail-actions-v0560{display:flex!important;flex-wrap:wrap!important;gap:.4vw!important;margin:auto 0 0!important;padding:.5vh 0 0!important}

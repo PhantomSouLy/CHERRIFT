@@ -336,7 +336,7 @@
     }finally{c.restore();}
   };
   function description(game,id,next=false){
-    const p=game?.player,save=game?.save,d=definitions[id],v=Math.round(value(save,id)*1000)/10;
+    const p=game?.player,save=game?.save,d=definitions[id],v=Math.ceil(Number((value(save,id)*100).toPrecision(12)));
     const en=save?.settings?.language==="en";
     switch(id){
       case "double_shot":return en?"Follow-up shot: "+v+"% damage.":"Második lövés: "+v+"% sebzés.";

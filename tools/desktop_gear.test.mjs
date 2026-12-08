@@ -76,9 +76,11 @@ test('item detail moves the native lock by the name and restores it on mobile',(
 });
 test('selection has one compact action row and item stats have no nested card artwork',()=>{
  const css=readFileSync(new URL('../assets/cherrift_desktop_gear.css',import.meta.url),'utf8');
- assert(css.includes('.gear-bulk-tools-v082{display:contents!important}'));
- assert(css.includes('.gear-selection-picks-v096{grid-row:4;grid-column:1/7'));
- assert(css.includes('.gear-selection-actions-v096:not(.hidden){grid-row:4;grid-column:7/11'));
+ assert(css.includes('>.gear-bulk-tools-v082{display:contents!important'));
+ assert(css.includes('.gear-selection-picks-v096{grid-row:4!important;grid-column:1/7!important'));
+ assert(css.includes('.gear-selection-actions-v096:not(.hidden){grid-row:4!important;grid-column:7/11!important'));
  assert(css.includes('.gear-set-comparison){display:grid;gap:.35vh!important;background:none!important'));
  assert(css.includes('[data-v082-bulk-dismantle])::after{content:none!important'));
 });
+
+test('native nested toolbar is docked directly in desktop inventory and restored on phone',()=>{const f=fixture();try{const zone=f.root.querySelector('#gearInventoryZoneV0560');const head=f.w.document.createElement('header');head.innerHTML='<div>Title</div><div class="gear-inventory-tools-v0560"><button id="gearSortV0560">Power</button><div id="gearBulkToolsV082" class="gear-bulk-tools-v082"><button data-v082-select-mode>Cancel</button><div class="gear-selection-picks-v096"><button>Common</button></div><div class="gear-selection-actions-v096"><button>Sell</button></div></div></div>';zone.prepend(head);const sort=head.querySelector('.gear-inventory-tools-v0560'),bulk=head.querySelector('#gearBulkToolsV082');let hits=0;bulk.querySelector('button').onclick=()=>hits++;f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(sort.parentElement,zone);assert.equal(bulk.parentElement,zone);assert.equal(zone.dataset.cgSelecting,'true');bulk.querySelector('button').click();assert.equal(hits,1);bulk.querySelector('.gear-selection-picks-v096').classList.add('hidden');f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(zone.dataset.cgSelecting,'false');f.w.innerWidth=390;f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(sort.parentElement,head);assert.equal(bulk.parentElement,sort);assert.equal(zone.dataset.cgSelecting,undefined);}finally{f.close();}});

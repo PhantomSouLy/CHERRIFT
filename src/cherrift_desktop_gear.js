@@ -35,7 +35,22 @@
     const lock=q('.cg-inline-lock',body),actions=q('.gear-detail-actions-v0560',body);
     if(lock&&actions){actions.append(lock);lock.classList.remove('cg-inline-lock');delete lock.dataset.cgLocked;lock.removeAttribute('aria-pressed');lock.removeAttribute('title');}
   }
-  function restore(){restoreDetail();animations.forEach(a=>a.cancel());animations.clear();backTimer=0;document.body.classList.remove('celestial-gear');qa('[data-cg-owned]').forEach(n=>n.remove());for(const [node,style]of saved){if(node.isConnected){if(style===null)node.removeAttribute('style');else node.setAttribute('style',style);}}saved.clear();active=false;source='';category='all';rarity='all';view='inventory';delete document.body.dataset.cgQuality;const root=q('#gear');if(root){delete root.dataset.cgView;root.style.removeProperty('--cg-x');root.style.removeProperty('--cg-y');}if(driftFrame)cancelAnimationFrame(driftFrame);driftFrame=0;qa('.cg-filtered').forEach(n=>n.classList.remove('cg-filtered'));if(!desktop())window.CHERRIFT_V060?.ensureGearLayout?.();}
+  const nativeTools=new Map();
+  function dockTools(zone){
+    for(const node of [q('.gear-inventory-tools-v0560',zone),q('#gearBulkToolsV082',zone)]){
+      if(!node||node.parentElement===zone)continue;
+      if(!nativeTools.has(node))nativeTools.set(node,{parent:node.parentElement,next:node.nextSibling});
+      zone.append(node);
+    }
+    const picks=q('.gear-selection-picks-v096',zone);
+    const selecting=!!picks&&!picks.classList.contains('hidden');
+    if(zone.dataset.cgSelecting!==String(selecting))zone.dataset.cgSelecting=String(selecting);
+  }
+  function restoreTools(){
+    for(const [node,{parent,next}] of [...nativeTools].reverse())if(node.isConnected&&parent.isConnected)parent.insertBefore(node,next?.parentNode===parent?next:null);
+    nativeTools.clear();const zone=q('#gearInventoryZoneV0560');if(zone)delete zone.dataset.cgSelecting;
+  }
+  function restore(){restoreDetail();restoreTools();animations.forEach(a=>a.cancel());animations.clear();backTimer=0;document.body.classList.remove('celestial-gear');qa('[data-cg-owned]').forEach(n=>n.remove());for(const [node,style]of saved){if(node.isConnected){if(style===null)node.removeAttribute('style');else node.setAttribute('style',style);}}saved.clear();active=false;source='';category='all';rarity='all';view='inventory';delete document.body.dataset.cgQuality;const root=q('#gear');if(root){delete root.dataset.cgView;root.style.removeProperty('--cg-x');root.style.removeProperty('--cg-y');}if(driftFrame)cancelAnimationFrame(driftFrame);driftFrame=0;qa('.cg-filtered').forEach(n=>n.classList.remove('cg-filtered'));if(!desktop())window.CHERRIFT_V060?.ensureGearLayout?.();}
   function chrome(root){
     let header=q('.cg-chrome',root);
     if(!header){header=make('header','cg-chrome',root);const back=make('button','cg-back',header);back.type='button';back.dataset.cgBack='';const scene=make('div','cg-scene',root);scene.setAttribute('aria-hidden','true');make('div','cg-landscape',scene);const room=make('div','cg-room',root);room.setAttribute('aria-hidden','true');const nav=make('nav','cg-bottom',root);nav.setAttribute('aria-label','Gear navigation');for(const [route,label] of routes){const btn=make('button','cg-nav-button',nav);btn.type='button';btn.dataset.cgRoute=route;btn.textContent=label;if(route==='gear')btn.setAttribute('aria-current','page');}}
@@ -73,7 +88,7 @@
     const hint=copy('Válassz egy tárgyat az adataihoz, vagy húzd a megfelelő helyre.','Select an item to inspect, or drag it to its equipment slot.');if(q('.cg-hint',pane).textContent!==hint)q('.cg-hint',pane).textContent=hint;
   }
   function inventory(root){
-    const zone=q('#gearInventoryZoneV0560',root);if(!zone)return;
+    const zone=q('#gearInventoryZoneV0560',root);if(!zone)return;dockTools(zone);
     let controls=q('.cg-controls',zone);
     if(!controls){controls=make('div','cg-controls',zone);const tabs=make('div','cg-view-tabs',controls);for(const [key,label] of [['inventory','Inventory'],['loadout','Loadout']]){const btn=make('button','cg-view-button',tabs);btn.type='button';btn.dataset.cgViewButton=key;btn.textContent=label;}const filters=make('div','cg-categories',controls);for(const [key,label] of categories){const btn=make('button','cg-category',filters);btn.type='button';btn.dataset.cgCategory=key;btn.textContent=label;}const select=make('select','cg-rarity',controls);select.setAttribute('aria-label','Rarity');for(const value of ['all','common','rare','epic','legendary']){const opt=document.createElement('option');opt.value=value;opt.textContent=value==='all'?'Rarity: All':value[0].toUpperCase()+value.slice(1);select.append(opt);}select.addEventListener('change',()=>{rarity=select.value;schedule();});const loadout=make('div','cg-loadout-list',zone);loadout.setAttribute('aria-label','Equipped gear');}
     if(root.dataset.cgView!==view)root.dataset.cgView=view;
@@ -90,7 +105,7 @@
     const root=q('#gear');if(!desktop()||!visible(root)||document.body.classList.contains('is-playing')){if(active)restore();return;}
     const entering=!active;active=true;for(const node of saved.keys())if(!node.isConnected)saved.delete(node);if(!document.body.classList.contains('celestial-gear'))document.body.classList.add('celestial-gear');chrome(root);hero(root);overview(root);inventory(root);detail();
     // The original item modal is visually docked in the right column. Its actions are unchanged.
-    if(entering)animate(q('.gear-inventory-v0560',root),[{opacity:0,transform:'translate3d(-20px,0,0)'},{opacity:1,transform:'translate3d(0,0,0)'}]);
+    // Keep inventory stable during save refreshes.
   }
   function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;if(queued)return;queued=true;queueMicrotask(()=>{queued=false;if(!window.document?.body)return;sync();});}
   function back(){if(backTimer||!desktop()||!visible(q('#gear')))return;backTimer=1;try{window.UI?.open?.('menu');sync();}finally{backTimer=0;}}

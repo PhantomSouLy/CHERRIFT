@@ -2144,7 +2144,7 @@ window.UI = {
         if (fairy && !enemy.dead) enemy.fairyStunnedUntil = (this.t || 0) + 1.5;
       }
     };
-    proto.damageEnemy=function(enemy,damage){ const was=enemy.dead; if(UI.save?.settings?.damageNumbers!==false&&damage>0) this.effects.push({type:"damageText",x:enemy.x+(Math.random()-.5)*18,y:enemy.y-enemy.r-8,value:Math.max(1,Math.round(damage)),t:0,life:.48,big:damage>(this.player?.damage||20)*1.45}); baseDamageEnemy.call(this,enemy,damage); if(!was&&enemy.dead) this.effects.push({type:"deathPop",x:enemy.x,y:enemy.y,r:enemy.r||24,t:0,life:.28}); };
+    proto.damageEnemy=function(enemy,damage){ const was=enemy.dead; if(UI.save?.settings?.damageNumbers!==false&&damage>0) this.effects.push({type:"damageText",x:enemy.x+(Math.random()-.5)*18,y:enemy.y-enemy.r-8,value:Math.max(1,Math.ceil(damage)),t:0,life:.48,big:damage>(this.player?.damage||20)*1.45}); baseDamageEnemy.call(this,enemy,damage); if(!was&&enemy.dead) this.effects.push({type:"deathPop",x:enemy.x,y:enemy.y,r:enemy.r||24,t:0,life:.28}); };
     proto.updateEnemies=function(dt){ baseUpdateEnemies.call(this,dt); };
     proto.drawWorld=function(c){ c.fillStyle="#1f7d45"; c.fillRect(0,0,this.w,this.h); this.zoom=computeZoom(this); const zoom=this.zoom; c.save(); c.translate(this.w/2,this.h/2); c.scale(zoom,zoom); c.translate(-this.camera.x,-this.camera.y); this.drawGround(c,zoom); const ground=this.obstacles.filter(o=>o.kind==="flowers"||o.kind==="mushroom"), solid=this.obstacles.filter(o=>!(o.kind==="flowers"||o.kind==="mushroom")); for(const o of ground) this.drawObstacle(c,o); const drawables=[...solid,...this.pickups,...this.enemies,...(this.player?[this.player]:[]),...this.bullets,...this.effects]; drawables.sort((a,b)=>(a.y||0)-(b.y||0)); for(const o of drawables) this.drawObj(c,o); c.restore(); };
     proto.drawObj=function(c,o){ if(o===this.player) return this.drawPlayer(c,o); if(o?.kind) return this.drawObstacle(c,o); if(o?.type==="xp"||o?.type==="coin"||o?.type==="key") return this.drawPickup(c,o); if(o?.hp!==undefined) return this.drawEnemy(c,o); if(o?.style) return this.drawBullet(c,o); if(o?.type) return this.drawEffect(c,o); };
@@ -5566,7 +5566,7 @@ function renderLibrary(tab="profile") {
         return `<article class="glass v0551-collect ${seen ? "" : "unknown"}">
           <span>${seen ? (enemy.boss ? "👑" : "👾") : "?"}</span>
           <b>${seen ? enemy.name : "Unknown Enemy"}</b>
-          <small>${seen ? `HP ${enemy.hp} · Speed ${enemy.speed}` : "Defeat to discover"}</small>
+          <small>${seen ? `HP ${Math.ceil(enemy.hp)} · Speed ${Math.ceil(enemy.speed)}` : "Defeat to discover"}</small>
         </article>`;
       }).join("")
     }</div>`;
@@ -8052,7 +8052,7 @@ function prettyStat(key) {
 }
 
 function statValue(key, value) {
-  const number = Math.round(Number(value || 0) * 10) / 10;
+  const number = Math.ceil(Number(value || 0));
   if (["crit", "critDamage", "attackSpeed", "moveSpeed"].includes(key)) {
     return `+${number}%`;
   }
@@ -8418,17 +8418,18 @@ function bindItemElement(element, item, source) {
   element.draggable = false;
   element.dataset.v0560ItemId = item.id;
   element.dataset.v0560Source = source;
+  const liveItem=()=>source==="inventory"?inventoryItemById(item.id):equippedItemById(item.id);
 
   element.addEventListener("click", event => {
     if (Date.now() < view.suppressClickUntil) {
       event.preventDefault();
       return;
     }
-    openModal(item, source);
+    const current=liveItem();if(current)openModal(current, source);
   });
 
   element.addEventListener("mouseenter", event => {
-    if (hasHover()) showTooltip(item, source, event.clientX, event.clientY);
+    const current=liveItem();if (current&&hasHover()) showTooltip(current, source, event.clientX, event.clientY);
   });
 
   element.addEventListener("mousemove", event => {
@@ -8442,8 +8443,9 @@ function bindItemElement(element, item, source) {
   element.addEventListener("pointerdown", event => {
     if (event.button !== 0) return;
 
+    const current=liveItem();if(!current)return;
     dragCandidate = {
-      item,
+      item:current,
       source,
       element,
       pointerId: event.pointerId,
@@ -8473,7 +8475,7 @@ function renderSlots() {
     const slot = button.dataset.v0560Slot;
     const item = save.equipped?.[slot];
     const signature = JSON.stringify([item || null, save.arsenal?.slots?.[slot] || null]);
-    if (button.dataset.slotRender === signature && button.__cherriftSlotItem === item) return;
+    if (button.dataset.slotRender === signature) return;
     button.dataset.slotRender = signature;
 
     button.className =
@@ -8544,12 +8546,11 @@ function renderInventory() {
   const countText = `${total} / 80`;
   if (count && count.textContent !== countText) count.textContent = countText;
   const signature = JSON.stringify([view.filter, view.sort, inventory]);
-  const previous = grid.__cherriftInventoryItems;
-  if (grid.__cherriftInventorySignature === signature && previous &&
-      previous.length === inventory.length && previous.every((item,index)=>item===inventory[index]) &&
+  // Identical save snapshots must not replace live DOM nodes or restart artwork.
+  if (grid.__cherriftInventorySignature === signature &&
       grid.children.length === Math.max(1, inventory.length)) return;
   grid.__cherriftInventorySignature = signature;
-  grid.__cherriftInventoryItems = inventory.slice();
+  // Native event handlers resolve current items by ID.
 
   if (!inventory.length) {
     grid.innerHTML = `
@@ -8582,10 +8583,10 @@ function renderSummary() {
     id("gearPowerV0560").textContent = Math.round(totalPower());
   }
   if (id("gearHpV0560")) {
-    id("gearHpV0560").textContent = Math.round(100 + (stats.maxHp || 0));
+    id("gearHpV0560").textContent = Math.ceil(100 + (stats.maxHp || 0));
   }
   if (id("gearAtkV0560")) {
-    id("gearAtkV0560").textContent = Math.round(20 + (stats.damage || 0));
+    id("gearAtkV0560").textContent = Math.ceil(20 + (stats.damage || 0));
   }
   if (id("gearSkinNameV0560")) {
     id("gearSkinNameV0560").textContent = skin?.name || "Cherry";
@@ -8630,7 +8631,7 @@ function compareMarkup(item) {
           Number(item.stats?.[key] || 0) -
           Number(equipped.stats?.[key] || 0);
         const className = delta > 0 ? "good" : delta < 0 ? "bad" : "";
-        const value = Math.round(delta * 10) / 10;
+        const value = Math.ceil(Number(item.stats?.[key] || 0))-Math.ceil(Number(equipped.stats?.[key] || 0));
         return `
           <div>
             <span>${escapeHtml(prettyStat(key))}</span>
@@ -12381,8 +12382,8 @@ function computedStats(save = UI.save) {
     .reduce((sum, item) => sum + (CHERRIFT_V050?.itemPower?.(item) || 0), 0);
   return {
     power: Math.round(power),
-    hp: Math.round(100 + Number(gearStats.maxHp || 0)),
-    atk: Math.round(20 + Number(gearStats.damage || 0))
+    hp: Math.ceil(100 + Number(gearStats.maxHp || 0)),
+    atk: Math.ceil(20 + Number(gearStats.damage || 0))
   };
 }
 
@@ -13395,7 +13396,7 @@ function slotStatsPreview(save, slot) {
   const item = save.equipped?.[slot] || save.inventory?.find(entry => entry.slot === slot);
   if (!item) return `<p class="arsenal-empty-v070">${escapeHtml(t("gearSync"))}</p>`;
   const entries = Object.entries(item.stats || {}).slice(0, 4);
-  return `<div class="arsenal-stat-preview-v070">${entries.map(([key, value]) => `<span>${escapeHtml(STAT_LABELS[key] || key)} <b>+${round1(value)}</b></span>`).join("")}</div>`;
+  return `<div class="arsenal-stat-preview-v070">${entries.map(([key, value]) => `<span>${escapeHtml(STAT_LABELS[key] || key)} <b>+${Math.ceil(Number(value)||0)}</b></span>`).join("")}</div>`;
 }
 function renderArsenal() {
   // The compact renderer owns this panel once the current systems are loaded.
@@ -13422,7 +13423,7 @@ function renderArsenal() {
       <article class="arsenal-card-v070" data-v070-slot-card="${slot}">
         <header><span>${SLOT_ICONS[slot]}</span><div><small>${escapeHtml(slot)} Arsenal</small><h2>Lv.${state.level} · ${stars}</h2></div></header>
         <div class="arsenal-level-track-v070"><i style="width:${Math.min(100, state.level / cap * 100)}%"></i></div>
-        <div class="arsenal-mult-v070"><span>${escapeHtml(t("currentStats"))}</span><b>×${multiplier.toFixed(3)}</b></div>
+        <div class="arsenal-mult-v070"><span>${escapeHtml(t("currentStats"))}</span><b>${Math.ceil(Number((multiplier*100).toPrecision(12)))}%</b></div>
         ${slotStatsPreview(save, slot)}
         <div class="arsenal-cost-v070"><small>${escapeHtml(t("next"))}: Lv.${Math.min(cap, state.level + 1)}</small><p>${levelDisabled ? escapeHtml(t("max")) : costMarkup(level)}</p></div>
         <div class="arsenal-actions-v070">
@@ -14486,7 +14487,7 @@ function t(key){return COPY[language()][key]||COPY.en[key]||key;}
 function nodeName(node){return language()==="hu"?node.nameHu:node.nameEn;}
 function nodeDesc(node){return language()==="hu"?node.descHu:node.descEn;}
 function titleName(title){return language()==="hu"?title.nameHu:title.nameEn;}
-function formatPercent(value){return `${Math.round(Number(value||0)*1000)/10}%`;}
+function formatPercent(value){return `${Math.ceil(Number((Number(value||0)*100).toPrecision(12)))}%`;}
 function totalAchievementCount(save){
   const source=save?.achievements?.completed||save?.achievements||{};
   if(Array.isArray(source))return source.length;
@@ -14887,8 +14888,8 @@ function renderSkillTree(){
   const nodeMarkup=(node,index)=>{
     const state=playerSkillNodeState(save,node.id),rank=state.rank;
     const amount=r=>Math.round(((node.base||0)+r*node.value)*10000)/10000;
-    const current=node.unit==="%"?formatPercent(amount(rank)):Math.round(amount(rank)*100)/100;
-    const next=node.unit==="%"?formatPercent(amount(Math.min(node.max,rank+1))):Math.round(amount(Math.min(node.max,rank+1))*100)/100;
+    const current=node.unit==="%"?formatPercent(amount(rank)):Math.ceil(amount(rank));
+    const next=node.unit==="%"?formatPercent(amount(Math.min(node.max,rank+1))):Math.ceil(amount(Math.min(node.max,rank+1)));
     const gateText=state.levelLocked?`${language()==="hu"?"Szükséges szint":"Required level"}: ${state.unlock}`:state.sequenceLocked?t("previousNode"):"";
     const disabled=state.maxed||state.levelLocked||state.sequenceLocked||save.account.skillPoints<1;
     return `${index&&!selectedBranch.independent?'<i class="skill-chain-connector-v100">↓</i>':""}<article class="skill-node-v082 skill-node-chain-v100 ${state.name}" role="group" data-v096-skill-card data-v096-name="${escapeHtml(nodeName(node))}" data-v096-desc="${escapeHtml(nodeDesc(node))}" data-v096-current="${escapeHtml(String(current))}" data-v096-next="${escapeHtml(String(next))}" data-v096-unlock="${state.unlock}" data-v096-rank="${rank}/${node.max}">
@@ -14939,7 +14940,7 @@ function compactArsenal(){
       cost.cores?`<button type="button" data-v082-material="slotCore">${escapeHtml(slot)} Core ×${cost.cores}</button>`:""
     ].filter(Boolean).join("");
     return `<article class="arsenal-card-v070 arsenal-compact-v082" data-v070-slot-card="${slot}">
-      <header><span>${SLOT_ICONS[slot]}</span><div><small>${escapeHtml(slot)} Arsenal</small><h2>Lv.${state.level} · ${"★".repeat(state.level<=10?1:state.level<=20?2:3)}${"☆".repeat(state.level<=10?2:state.level<=20?1:0)}</h2></div><b>×${multiplier.toFixed(3)}</b></header>
+      <header><span>${SLOT_ICONS[slot]}</span><div><small>${escapeHtml(slot)} Arsenal</small><h2>Lv.${state.level} · ${"★".repeat(state.level<=10?1:state.level<=20?2:3)}${"☆".repeat(state.level<=10?2:state.level<=20?1:0)}</h2></div><b>${Math.ceil(Number((multiplier*100).toPrecision(12)))}%</b></header>
       <div class="arsenal-level-track-v070"><i style="width:${Math.min(100,state.level/cap*100)}%"></i></div>
       <div class="arsenal-compact-cost-v082"><small>${escapeHtml(t("requirements"))}</small><div>${costHtml}</div></div>
       <button type="button" class="arsenal-main-action-v082" ${action.kind==="level"?`data-v070-level="${slot}"`:action.kind==="star"?`data-v070-star="${slot}"`:"disabled"}>${escapeHtml(action.label)}</button>
@@ -15145,9 +15146,9 @@ function estimateStats(save=UI.save){
   const attackSpeed=1+(tree.attackSpeed||0)+(buff.attackSpeed||0)+Number(gear.attackSpeed||0)/100;
   const power=window.CHERRIFT_PREBETA?.calculatePower?.(normalized)||Math.round(100+Object.values(normalized.equipped||{}).filter(Boolean).reduce((sum,item)=>sum+(window.CHERRIFT_V050?.itemPower?.(item)||0),0));
   return {
-    power,damage:Math.round(damage*10)/10,hp:Math.round(hp),move:Math.round(move),crit:Math.round(crit*1000)/10,
-    critDamage:Math.round(critDamage*1000)/10,attackSpeed:Math.round(attackSpeed*1000)/10,
-    cooldown:Math.round((tree.cooldownReduction||0)*1000)/10,reduction:Math.round((tree.damageReduction||0)*1000)/10,
+    power,damage,hp,move,crit:crit*100,
+    critDamage:critDamage*100,attackSpeed:attackSpeed*100,
+    cooldown:(tree.cooldownReduction||0)*100,reduction:(tree.damageReduction||0)*100,
     pickup:110+Number(gear.pickup||0)+(tree.pickupRange||0),regen:Number(gear.regen||0)+(tree.hpRegen||0)
   };
 }
@@ -15158,19 +15159,19 @@ function renderStatSummary(){
   const markup = `${panelHeader(t("statSummary"),t("estimated"),runtime.route==="profileV082"?"profileV082":"playerUpgrade")}
     <main class="stat-summary-v082">
       <section class="stat-final-grid-v082">
-        <article><small>${escapeHtml(t("power"))}</small><b>${stats.power}</b></article>
-        <article><small>${escapeHtml(t("attack"))}</small><b>${stats.damage}</b></article>
-        <article><small>${escapeHtml(t("hp"))}</small><b>${stats.hp}</b></article>
-        <article><small>${escapeHtml(t("move"))}</small><b>${stats.move}</b></article>
-        <article><small>${escapeHtml(t("crit"))}</small><b>${stats.crit}%</b></article>
-        <article><small>${escapeHtml(t("critDmg"))}</small><b>${stats.critDamage}%</b></article>
-        <article><small>ATK SPEED</small><b>×${stats.attackSpeed}</b></article>
-        <article><small>DMG RED.</small><b>${stats.reduction}%</b></article>
+        <article><small>${escapeHtml(t("power"))}</small><b>${Math.ceil(Number(Number(stats.power).toPrecision(12)))}</b></article>
+        <article><small>${escapeHtml(t("attack"))}</small><b>${Math.ceil(Number(Number(stats.damage).toPrecision(12)))}</b></article>
+        <article><small>${escapeHtml(t("hp"))}</small><b>${Math.ceil(Number(Number(stats.hp).toPrecision(12)))}</b></article>
+        <article><small>${escapeHtml(t("move"))}</small><b>${Math.ceil(Number(Number(stats.move).toPrecision(12)))}</b></article>
+        <article><small>${escapeHtml(t("crit"))}</small><b>${Math.ceil(Number(Number(stats.crit).toPrecision(12)))}%</b></article>
+        <article><small>${escapeHtml(t("critDmg"))}</small><b>${Math.ceil(Number(Number(stats.critDamage).toPrecision(12)))}%</b></article>
+        <article><small>ATK SPEED</small><b>${Math.ceil(Number(Number(stats.attackSpeed).toPrecision(12)))}%</b></article>
+        <article><small>DMG RED.</small><b>${Math.ceil(Number(Number(stats.reduction).toPrecision(12)))}%</b></article>
       </section>
       <section class="stat-breakdown-v082">
-        <article><h3>${escapeHtml(t("skill"))}</h3>${Object.entries(tree).filter(([,value])=>value>0).map(([key,value])=>`<p><span>${escapeHtml(nodeName(SKILL_NODES[key]))}</span><b>${SKILL_NODES[key].unit==="%"?formatPercent(value):Math.round(value*100)/100}</b></p>`).join("")||"—"}</article>
+        <article><h3>${escapeHtml(t("skill"))}</h3>${Object.entries(tree).filter(([,value])=>value>0).map(([key,value])=>`<p><span>${escapeHtml(nodeName(SKILL_NODES[key]))}</span><b>${SKILL_NODES[key].unit==="%"?formatPercent(value):Math.ceil(value)}</b></p>`).join("")||"—"}</article>
         <article><h3>${escapeHtml(t("accountBuff"))}</h3>${Object.entries(buff).filter(([,value])=>value>0).map(([key,value])=>`<p><span>${escapeHtml(key)}</span><b>${formatPercent(value)}</b></p>`).join("")||"—"}</article>
-        <article><h3>GEAR</h3>${Object.entries(gear).filter(([,value])=>Number(value)!==0).map(([key,value])=>`<p><span>${escapeHtml(key)}</span><b>+${Math.round(Number(value)*10)/10}</b></p>`).join("")||"—"}</article>
+        <article><h3>GEAR</h3>${Object.entries(gear).filter(([,value])=>Number(value)!==0).map(([key,value])=>`<p><span>${escapeHtml(key)}</span><b>+${Math.ceil(Number(value))}</b></p>`).join("")||"—"}</article>
       </section>
     </main>`;
   window.CHERRIFT_UI_LIFECYCLE.replaceMarkup(body,markup,".stat-summary-v082",false);
@@ -18363,7 +18364,7 @@ function summaryMarkup(game){
   const reward=game.__v080StageReward||{};
   const chests=["common","rare","epic"].reduce((sum,key)=>sum+(Number(reward[key])||0),0);
   return `<section class="run-summary-v089">
-    <article><small>Damage</small><b>${Math.round(stats.damage||0).toLocaleString()}</b></article>
+    <article><small>Damage</small><b>${Math.ceil(stats.damage||0).toLocaleString()}</b></article>
     <article><small>Critical hits</small><b>${stats.criticals||0}</b></article>
     <article><small>Elite / Boss</small><b>${stats.elites||0} / ${stats.bosses||0}</b></article>
     <article><small>Keys / Chests</small><b>${stats.keys||0} / ${chests}</b></article>
@@ -22141,9 +22142,7 @@ function gearScore(item) {
 function itemById(itemId) { return UI.save?.inventory?.find(item => String(item?.id) === String(itemId)) || null; }
 function formatNumber(value) {
   const number = Number(value) || 0;
-  const abs = Math.abs(number);
-  const digits = abs > 0 && abs < .01 ? 3 : abs < 1 ? 2 : 1;
-  return number.toLocaleString(language() === "hu" ? "hu-HU" : "en-US", {minimumFractionDigits:0, maximumFractionDigits:digits});
+  return Math.ceil(number).toLocaleString(language() === "hu" ? "hu-HU" : "en-US", {maximumFractionDigits:0});
 }
 function arsenalContribution(item, key) {
   const finalValue = Number(item?.stats?.[key]) || 0;
@@ -22200,12 +22199,12 @@ function comparisonRows(item) {
   return keys.map(key => {
     const value = Number(item.stats?.[key]) || 0;
     const oldValue = Number(equipped?.stats?.[key]) || 0;
-    const delta = equipped?.id === item.id ? 0 : value - oldValue;
+    const delta = equipped?.id === item.id ? 0 : Math.ceil(value) - Math.ceil(oldValue);
     const className = delta > .0001 ? "good" : delta < -.0001 ? "bad" : "same";
     const arrow = delta > .0001 ? "↑" : delta < -.0001 ? "↓" : "•";
     const stat = String(key).replace(/([A-Z])/g," $1").replace(/^./,char=>char.toUpperCase());
     const percent = ["crit","critDamage","attackSpeed","moveSpeed"].includes(key) ? "%" : "";
-    return `<div class="gear-compare-row-v0932 ${className}"><span>${escapeHtml(stat)}</span><b>${formatNumber(oldValue)}${percent} → ${formatNumber(value)}${percent}</b><em>${arrow} ${delta > 0 ? "+" : ""}${formatNumber(delta)}${percent}</em></div>`;
+    return `<div class="gear-compare-row-v0932 ${className}"><span>${escapeHtml(stat)}</span><b>${formatNumber(oldValue)}${percent} → ${formatNumber(value)}${percent}</b><em>${delta ? (delta > 0 ? "+" : "")+formatNumber(delta)+percent : "—"}</em></div>`;
   }).join("");
 }
 function decorateGearModal(itemId = runtime.pendingGearId) {
@@ -23163,8 +23162,8 @@ function updateTrainingPanel(game) {
     stats.current = 0; stats.total = 0; stats.lastHitAt = 0;
   }
   const current = q("[data-v094-current]", panel), total = q("[data-v094-total]", panel), reset = q("[data-v094-reset]", panel);
-  const currentText = Math.round(stats.current).toLocaleString();
-  const totalText = Math.round(stats.total).toLocaleString();
+  const currentText = Math.ceil(stats.current).toLocaleString();
+  const totalText = Math.ceil(stats.total).toLocaleString();
   const remaining = Math.max(0, 10 - elapsed).toFixed(1);
   const resetText = stats.lastHitAt
     ? copy(`${remaining} mp múlva reset`, `Reset in ${remaining}s`)
@@ -23287,7 +23286,7 @@ function patchGame() {
       stats.total += amount;
       stats.lastHitAt = performance.now();
       if (UI.save?.settings?.damageNumbers !== false && amount > 0) {
-        this.effects.push({type:"damageText",x:enemy.x+(Math.random()-.5)*18,y:enemy.y-enemy.r-8,value:Math.max(1,Math.round(amount)),t:0,life:.48,big:amount>(this.player?.damage||20)*1.45});
+        this.effects.push({type:"damageText",x:enemy.x+(Math.random()-.5)*18,y:enemy.y-enemy.r-8,value:Math.max(1,Math.ceil(amount)),t:0,life:.48,big:amount>(this.player?.damage||20)*1.45});
       }
       this.effects.push({type:"dummyHitV094",x:enemy.x,y:enemy.y,t:0,life:.22});
       updateTrainingPanel(this);
@@ -23328,7 +23327,7 @@ function patchGame() {
         pickup.dead = true;
         const before = player.hp;
         player.hp = Math.min(player.maxHp, player.hp + pickup.value);
-        const healed = Math.max(0, Math.round(player.hp-before));
+        const healed = Math.max(0, Math.ceil(player.hp-before));
         if (healed > 0) UI.toast?.(`+${healed} HP`);
       }
     }

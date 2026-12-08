@@ -102,7 +102,7 @@
   function statRows(){
     let s;try{s=window.CHERRIFT_V082?.profileStatSnapshot?.();}catch{return [];}if(!s)return [];
     return [['Combat Power','power',''],['ATK','damage',''],['HP','hp',''],['CRIT Rate','crit','%'],['CRIT DMG','critDamage','%'],['ATK SPD','attackSpeed','%'],['Move SPD','move',''],['DMG Reduction','reduction','%'],['Cooldown Reduction','cooldown','%'],['Pickup Range','pickup',''],['HP Regen','regen','']]
-      .filter(([,key])=>typeof s[key]==='number'&&Number.isFinite(s[key])).map(([label,key,unit])=>[label,new Intl.NumberFormat(window.UI?.save?.settings?.language==='en'?'en-US':'hu-HU',{maximumFractionDigits:2}).format(s[key])+unit]);
+      .filter(([,key])=>typeof s[key]==='number'&&Number.isFinite(s[key])).map(([label,key,unit])=>[label,new Intl.NumberFormat(window.UI?.save?.settings?.language==='en'?'en-US':'hu-HU',{maximumFractionDigits:0}).format(Math.ceil(Number(s[key].toPrecision(12))))+unit]);
   }
   function paintRows(list,rows){
     if(!list)return;const sig=JSON.stringify(rows);if(list.dataset.signature===sig)return;list.dataset.signature=sig;list.replaceChildren();
