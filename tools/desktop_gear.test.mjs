@@ -63,3 +63,22 @@ test('queued Gear refresh does not recreate UI after leaving the route',async()=
 test('Gear polish removes header branding and keeps the original unprefixed back route',()=>{const f=fixture();try{assert(!f.root.querySelector('.cg-logo,.cg-title'));const back=f.root.querySelector('.cg-back');assert.equal(back.textContent,'Back');back.click();assert.equal(f.calls.at(-1),'menu');assert.equal(f.root.querySelector('[data-cg-route="gear"]').getAttribute('aria-current'),'page');}finally{f.close();}
  const css=readFileSync(new URL('../assets/cherrift_desktop_gear.css',import.meta.url),'utf8');assert(css.includes('button-shortcut.webp'));assert(css.includes('.cg-nav-button+.cg-nav-button::before'));assert(css.includes('grid-row:3;grid-column:2'));assert(css.includes('grid-row:3;grid-column:3'));assert(css.includes('minmax(0,1fr)!important'));assert(!css.includes('#app>#gear .crystal-topbar{'));
 });
+
+test('item detail moves the native lock by the name and restores it on mobile',()=>{
+ const f=fixture();try{
+  const modal=f.w.document.getElementById('gearModalV0560');modal.innerHTML='<div id="gearModalBodyV0560"><header class="gear-detail-head-v0560"><div></div><div><h3>Moonveil Helmet</h3><p>Tier 2</p></div></header><div class="gear-detail-actions-v0560"><button data-v0560-action="equip">Equip</button><button data-v0560-action="lock">Lock</button></div></div>';modal.classList.remove('hidden');
+  const lock=modal.querySelector('[data-v0560-action="lock"]');let clicks=0;lock.onclick=()=>clicks++;
+  f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(modal.querySelector('h3').nextElementSibling,lock);assert.equal(lock.dataset.cgLocked,'false');lock.click();assert.equal(clicks,1);
+  lock.textContent='Unlock';f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(lock.dataset.cgLocked,'true');assert.equal(lock.getAttribute('aria-pressed'),'true');
+  lock.textContent='Feloldás';f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(lock.dataset.cgLocked,'true');
+  f.w.innerWidth=390;f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(lock.parentElement.className,'gear-detail-actions-v0560');assert(!lock.classList.contains('cg-inline-lock'));lock.click();assert.equal(clicks,2);assert.equal(JSON.stringify(f.w.UI.save),f.save);
+ }finally{f.close();}
+});
+test('selection has one compact action row and item stats have no nested card artwork',()=>{
+ const css=readFileSync(new URL('../assets/cherrift_desktop_gear.css',import.meta.url),'utf8');
+ assert(css.includes('.gear-bulk-tools-v082{display:contents!important}'));
+ assert(css.includes('.gear-selection-picks-v096{grid-row:4;grid-column:1/7'));
+ assert(css.includes('.gear-selection-actions-v096:not(.hidden){grid-row:4;grid-column:7/11'));
+ assert(css.includes('.gear-set-comparison){display:grid;gap:.35vh!important;background:none!important'));
+ assert(css.includes('[data-v082-bulk-dismantle])::after{content:none!important'));
+});
