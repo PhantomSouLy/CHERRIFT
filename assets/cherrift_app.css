@@ -2009,6 +2009,10 @@ body:has(#gameOver:not(.hidden)) .global-mobile-nav-v052 {
   font-weight:900;
 }
 
+.gear-detail-actions-v0560:has([data-v0560-action="dismantle"]) [data-v0560-action="equip"] {
+  grid-column:1/-1;
+}
+
 .gear-detail-actions-v0560 button.danger {
   background:rgba(132,40,62,.54);
 }

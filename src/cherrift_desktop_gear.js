@@ -22,10 +22,8 @@
     const body=q('#gearModalBodyV0560',modal);if(!body)return;
     const name=q('.gear-detail-head-v0560 h3',body),lock=q('[data-v0560-action="lock"]',body),actions=q('.gear-detail-actions-v0560',body);
     if(!name||!lock||!actions)return;
-    const locked=/^(unlock|feloldás)$/i.test(lock.textContent.trim());
-    if(!lock.classList.contains('cg-inline-lock'))lock.classList.add('cg-inline-lock');
-    if(lock.dataset.cgLocked!==String(locked))lock.dataset.cgLocked=String(locked);
-    if(lock.getAttribute('aria-pressed')!==String(locked))lock.setAttribute('aria-pressed',String(locked));
+    const locked=lock.getAttribute('aria-pressed')==='true';
+    lock.classList.add('cg-inline-lock');
     const label=locked?copy('Feloldás','Unlock'):copy('Zárolás','Lock');
     if(lock.title!==label)lock.title=label;
     if(name.nextElementSibling!==lock)name.after(lock);
@@ -33,7 +31,7 @@
   function restoreDetail(){
     const body=q('#gearModalBodyV0560');if(!body)return;
     const lock=q('.cg-inline-lock',body),actions=q('.gear-detail-actions-v0560',body);
-    if(lock&&actions){actions.append(lock);lock.classList.remove('cg-inline-lock');delete lock.dataset.cgLocked;lock.removeAttribute('aria-pressed');lock.removeAttribute('title');}
+    if(lock&&actions){actions.append(lock);lock.classList.remove('cg-inline-lock');lock.removeAttribute('title');}
   }
   const nativeTools=new Map();
   function dockTools(zone){

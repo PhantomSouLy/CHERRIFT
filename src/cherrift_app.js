@@ -8651,9 +8651,10 @@ function itemDetailsMarkup(item, source, withActions) {
         ? '<button type="button" data-v0560-action="equip">Equip</button>'
         : '<button type="button" data-v0560-action="unequip">Unequip</button>'}
       ${source === "inventory"
-        ? `<button type="button" class="danger" data-v0560-action="sell" ${item.locked ? "disabled" : ""}>Sell</button>`
+        ? `<button type="button" class="danger" data-v0560-action="sell" ${item.locked ? "disabled" : ""}>Sell</button>
+           <button type="button" class="danger" data-v0560-action="dismantle" ${item.locked ? "disabled" : ""}>Dismantle</button>`
         : ""}
-      <button type="button" data-v0560-action="lock">
+      <button type="button" data-v0560-action="lock" aria-pressed="${Boolean(item.locked)}">
         ${item.locked ? "Unlock" : "Lock"}
       </button>
     </div>`;
@@ -8725,7 +8726,7 @@ function openModal(item, source) {
   body.innerHTML = itemDetailsMarkup(item, source, true);
 
   qa("[data-v0560-action]", body).forEach(button => {
-    button.onclick = () => {
+    button.onclick = async () => {
       const action = button.dataset.v0560Action;
 
       if (action === "equip") {
@@ -8743,13 +8744,19 @@ function openModal(item, source) {
         closeModal();
       }
 
-      if (action === "lock") {
-        UI.toggleGearLockV050?.(item.id);
-        setTimeout(() => {
+      if (action === "dismantle" || action === "lock") {
+        button.disabled = true;
+        try {
+          const result = await (action === "lock"
+            ? UI.toggleGearLockV050?.(item.id)
+            : window.CHERRIFT_ONLINE.perform("dismantle", { item_id: item.id }));
+          if (!result || !button.isConnected || view.modalItemId !== item.id) return;
           const refreshed = anyItemById(item.id);
           if (refreshed) openModal(refreshed, sourceForItem(refreshed));
           else closeModal();
-        }, 0);
+        } finally {
+          button.disabled = false;
+        }
       }
     };
   });
@@ -11153,7 +11160,7 @@ const pairs = [
   ["Total stats", "Összes stat"], ["Item power", "Tárgyerő"], ["Compared to equipped", "Összevetés a felszerelttel"],
   ["No equipment equipped yet.", "Még nincs felszerelt tárgy."], ["No gear collected.", "Még nincs gyűjtött felszerelés."],
   ["No gear equipped.", "Nincs felszerelt tárgy."], ["No items in this category.", "Nincs tárgy ebben a kategóriában."],
-  ["No stat bonuses.", "Nincs statbónusz."], ["Sell", "Eladás"], ["Unequip", "Levétel"], ["Details", "Részletek"],
+  ["No stat bonuses.", "Nincs statbónusz."], ["Sell", "Eladás"], ["Dismantle", "Betörés"], ["Unequip", "Levétel"], ["Details", "Részletek"],
   ["Lock", "Zárolás"], ["Unlock", "Feloldás"], ["Item locked", "Tárgy zárolva"], ["Item unlocked", "Tárgy feloldva"],
   ["Unlock this item before selling", "Eladás előtt oldd fel a tárgy zárolását"],
   ["All slots", "Minden hely"], ["Item level", "Tárgyszint"], ["Newest", "Legújabb"], ["Rarity", "Ritkaság"],

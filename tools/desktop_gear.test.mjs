@@ -66,12 +66,11 @@ test('Gear polish removes header branding and keeps the original unprefixed back
 
 test('item detail moves the native lock by the name and restores it on mobile',()=>{
  const f=fixture();try{
-  const modal=f.w.document.getElementById('gearModalV0560');modal.innerHTML='<div id="gearModalBodyV0560"><header class="gear-detail-head-v0560"><div></div><div><h3>Moonveil Helmet</h3><p>Tier 2</p></div></header><div class="gear-detail-actions-v0560"><button data-v0560-action="equip">Equip</button><button data-v0560-action="lock">Lock</button></div></div>';modal.classList.remove('hidden');
+  const modal=f.w.document.getElementById('gearModalV0560');modal.innerHTML='<div id="gearModalBodyV0560"><header class="gear-detail-head-v0560"><div></div><div><h3>Moonveil Helmet</h3><p>Tier 2</p></div></header><div class="gear-detail-actions-v0560"><button data-v0560-action="equip">Equip</button><button data-v0560-action="lock" aria-pressed="false">Lock</button></div></div>';modal.classList.remove('hidden');
   const lock=modal.querySelector('[data-v0560-action="lock"]');let clicks=0;lock.onclick=()=>clicks++;
-  f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(modal.querySelector('h3').nextElementSibling,lock);assert.equal(lock.dataset.cgLocked,'false');lock.click();assert.equal(clicks,1);
-  lock.textContent='Unlock';f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(lock.dataset.cgLocked,'true');assert.equal(lock.getAttribute('aria-pressed'),'true');
-  lock.textContent='Feloldás';f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(lock.dataset.cgLocked,'true');
-  f.w.innerWidth=390;f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(lock.parentElement.className,'gear-detail-actions-v0560');assert(!lock.classList.contains('cg-inline-lock'));lock.click();assert.equal(clicks,2);assert.equal(JSON.stringify(f.w.UI.save),f.save);
+  f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(modal.querySelector('h3').nextElementSibling,lock);assert.equal(lock.title,'Lock');lock.click();assert.equal(clicks,1);
+  lock.setAttribute('aria-pressed','true');lock.textContent='Feloldás';f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(lock.title,'Unlock');
+  f.w.innerWidth=390;f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(lock.parentElement.className,'gear-detail-actions-v0560');assert(!lock.classList.contains('cg-inline-lock'));assert.equal(lock.getAttribute('aria-pressed'),'true');lock.click();assert.equal(clicks,2);assert.equal(JSON.stringify(f.w.UI.save),f.save);
  }finally{f.close();}
 });
 test('selection has one compact action row and item stats have no nested card artwork',()=>{
