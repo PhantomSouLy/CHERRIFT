@@ -1,6 +1,9 @@
-/* Warm the first desktop-style screens without putting artwork on the login path. */
+/* Warm the first desktop screens without putting artwork on the login path. */
 (() => {
   "use strict";
+
+  // Landscape phones can render the desktop layout and still need on-demand artwork.
+  if (window.CHERRIFT_LAYOUT?.isPhone) return;
 
   const attempted = new Set();
   let queued = false;

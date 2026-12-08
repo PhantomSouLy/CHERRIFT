@@ -273,3 +273,17 @@ test("menu art uses the confirmed settings and processes one image at a time", a
   events.get("cherrift:savechange")();
   assert.equal(idle.length,0);
 });
+
+test("phones skip speculative menu artwork even in their desktop layout", () => {
+  const script=readFileSync(new URL("../src/cherrift_menu_preload.js",import.meta.url),"utf8");
+  for (const landscape of [false,true]) {
+    const window={
+      CHERRIFT_LAYOUT:{isPhone:true,isDesktop:()=>landscape},
+      addEventListener:()=>assert.fail("Phone installed a preload listener"),
+      requestIdleCallback:()=>assert.fail("Phone scheduled artwork")
+    };
+    vm.runInNewContext(script,{window,Image:class {
+      constructor(){assert.fail("Phone requested speculative artwork");}
+    }});
+  }
+});
