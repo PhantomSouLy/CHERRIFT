@@ -6380,7 +6380,7 @@ body[data-cherrift-world="1"] #raidWarningV040{background:linear-gradient(135deg
 .gear-comparison-v0932 h4{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:19px}
 .gear-comparison-v0932 header small{color:#bd9baa;font-size:9px}
 .gear-compare-row-v0932{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:9px;padding:8px 9px;border-radius:9px;background:rgba(255,255,255,.035)}
-.gear-compare-row-v0932>span{font-size:11px;font-weight:800}.gear-compare-row-v0932>b{color:#fff;font-size:12px}.gear-compare-row-v0932>em{min-width:65px;text-align:right;font-size:11px;font-style:normal;font-weight:1000}
+.gear-compare-row-v0932>span{font-size:11px;font-weight:800}.gear-compare-row-v0932>b{color:#fff;font-size:12px}.gear-compare-row-v0932>em{min-width:0;text-align:right;font-size:.75em;font-style:normal;font-weight:900;align-self:start;transform:translateY(-.22em);white-space:nowrap}
 .gear-compare-row-v0932>small{grid-column:1/-1;color:#bba0ad;font-size:8px;text-align:right}
 .gear-compare-row-v0932.good>em{color:var(--v0932-good)}.gear-compare-row-v0932.bad>em{color:var(--v0932-bad)}.gear-compare-row-v0932.same>em{color:#b9a5af}
 
