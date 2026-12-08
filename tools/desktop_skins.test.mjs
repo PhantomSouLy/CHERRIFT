@@ -150,3 +150,14 @@ test('legacy crystal panel frame does not apply to Sakura skins',()=>{
  const css=readFileSync(new URL('../assets/cherrift_desktop_skins.css',import.meta.url),'utf8');
  assert(css.includes('Sakura Cinematic roster'));assert(css.includes('inset:0 0 0 26%'));assert(css.includes('border-color:#ffc4f4!important'));assert(css.includes('skin-list-v093::-webkit-scrollbar-thumb'));
  });
+
+ test('cinematic roster owns a single frame and global rarity artwork excludes it',()=>{
+ const rarity=readFileSync(new URL('../assets/cherrift_sakura_rarity.css',import.meta.url),'utf8');
+ const crystal=readFileSync(new URL('../assets/cherrift_cherry_crystal.css',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../assets/cherrift_desktop_skins.css',import.meta.url),'utf8');
+ const selectors=rarity.split('\n').filter(line=>line.includes('.skin-icon-v093'));
+ assert(selectors.length>0);for(const line of selectors)assert(line.includes('.skin-icon-v093:not([data-sp-card])'),'global rarity selector must exclude cinematic banners');
+ assert(crystal.includes('.skin-icon-v093:not([data-sp-card])::after'));
+ assert(css.includes('.skin-icon-v093[data-sp-card]::after{content:none!important;display:none!important'));
+ const f=fixture();try{const card=f.root.querySelector('[data-v093-skin="cherry_default"]');assert(card.matches('[data-sp-card]'));assert(!card.matches('.skin-icon-v093:not([data-sp-card])'));f.w.innerWidth=390;f.w.CHERRIFT_DESKTOP_SKINS.sync();assert(card.matches('.skin-icon-v093:not([data-sp-card])'));}finally{f.close();}
+ });

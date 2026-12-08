@@ -59,12 +59,13 @@ body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="low"]{--sp-room-a
  body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093[aria-pressed="true"] {
    border-color:#ffc4f4!important;
    background:linear-gradient(105deg,#33204a,#66345e 68%,#352143)!important;
-   box-shadow:inset 0 0 0 1px #ff8be6,inset 0 0 12px #ec67de55,0 0 7px #e980d5aa!important;
+   box-shadow:inset 0 0 12px #ec67de55,0 0 7px #e980d5aa!important;
  }
  body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093:hover:not([aria-pressed="true"]){border-color:#e4aad899!important;box-shadow:0 0 5px #da8dc94a!important}
+ /* Cinematic banners exclusively own their border; do not generate legacy frame layers. */
+ html body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093[data-sp-card]::before,
+ html body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093[data-sp-card]::after{content:none!important;display:none!important;background:none!important;border:0!important;box-shadow:none!important}
  body.sakura-skins #skins .skin-list-v093>.skin-icon-v093>img,
- body.sakura-skins #skins .skin-list-v093>.skin-icon-v093::after,
- body.sakura-skins #skins .skin-list-v093>.skin-icon-v093::before,
  body.sakura-skins #skins .skin-list-v093>.skin-icon-v093>:is(.skin-equipped-v093,.skin-lock-v093){display:none!important}
  body.sakura-skins #skins .sp-card-art {
    position:absolute; inset:0 0 0 26%; width:auto; overflow:hidden; z-index:0;
@@ -101,7 +102,7 @@ body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="low"]{--sp-room-a
  body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093[data-sp-card="unique"]{--sp-rarity:#f6a4ef}
  body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093[data-sp-card="extreme"]{--sp-rarity:#ff887a}
  body.sakura-skins #skins[data-sp-quality="low"] .skin-list-v093>.skin-icon-v093{transition:none!important}
- body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="low"] .skin-list-v093>.skin-icon-v093[aria-pressed="true"]{box-shadow:inset 0 0 0 1px #ff8be6!important}
+ body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="low"] .skin-list-v093>.skin-icon-v093[aria-pressed="true"]{box-shadow:none!important}
  body.sakura-skins #skins .sp-empty{position:absolute;left:4%;top:32%;width:24%;text-align:center;z-index:7;color:#efc7e4;font:1.2vw var(--sp-font)}
  body.sakura-skins #skins .sp-empty[hidden]{display:none!important}
  html body.crystal-desktop.sakura-skins #app>#skins .sp-roster-arrow{position:absolute!important;top:45%;width:4.2vw;height:min(5.8vh,2.7vw);min-height:0!important;min-width:0!important;display:grid!important;place-items:center;box-sizing:border-box!important;padding:0 0 .1em!important;border:0!important;border-image:none!important;border-radius:999px!important;box-shadow:none!important;background:var(--sp-pill) center/100% 100% no-repeat!important;background-color:transparent!important;color:#fff0fa!important;font:600 clamp(18px,2.3vw,42px)/.8 var(--sp-font)!important;text-shadow:0 1px 5px #c34a94;z-index:4;cursor:pointer;filter:none}

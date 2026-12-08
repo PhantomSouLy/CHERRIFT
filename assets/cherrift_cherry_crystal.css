@@ -536,7 +536,7 @@
   html:root[data-crystal-quality]:not(.android-lobby-device) body #app #playerUpgrade .cc-detail::before {
     content:none!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #app #skins .skin-icon-v093::after {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body #app #skins .skin-icon-v093:not([data-sp-card])::after {
     background:var(--cc-frame-square) center/100% 100% no-repeat!important;
   }
   html:root[data-crystal-quality]:not(.android-lobby-device) body:not(.celestial-gear) #app #gear #gearStageV0560 [data-v0560-slot]::after {
