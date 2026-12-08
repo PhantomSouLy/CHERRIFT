@@ -11,15 +11,17 @@ function fixture(id='kimono_cherry'){
  const game=new Game();Object.assign(game,{player:{skin:id,x:0,y:0,skillTimer:0,skillCooldown:8,damage:20,lastDir:'down',hp:40,maxHp:100},enemies:[{x:100,y:0,hp:100}],effects:[],assets:{get:()=>({width:1536,height:1024})},save:{settings:{}},t:0});
  const calls=[],stack=[];const c={globalAlpha:.6,imageSmoothingEnabled:false,save(){stack.push(this.globalAlpha);},restore(){this.globalAlpha=stack.pop();},translate(){},rotate(){},beginPath(){},arc(){},stroke(){},drawImage(...a){calls.push(a);}};return{game,c,calls,Assets,sharedShieldCalls};
 }
-test('the actual Common healer restores 40% max HP, caps HP, keeps cooldown and +5% speed for 2 seconds for every healer',()=>{
+test('the actual Common healer restores 25% max HP, caps HP, keeps cooldown and +5% speed for 2 seconds for every healer',()=>{
  for(const id of ['kimono_cherry','another_common_healer']){
-  const{game}=fixture(id);game.skill();assert.equal(game.player.hp,80);assert.equal(game.player.skillTimer,8);assert.equal(game.player.commonSpeedBuffRate,.05);assert.equal(game.player.commonSpeedBuffTimer,2);assert.equal(game.enemies[0].hp,100);const e=game.effects.find(e=>e.commonHealing);assert.ok(e);assert.equal(e.healTarget,game.player);assert.equal(e.life,.95);game.skill();assert.equal(game.effects.filter(e=>e.commonHealing).length,1);assert.equal(game.player.hp,80);
+  const{game}=fixture(id);game.skill();assert.equal(game.player.hp,65);assert.equal(game.player.skillTimer,8);assert.equal(game.player.commonSpeedBuffRate,.05);assert.equal(game.player.commonSpeedBuffTimer,2);assert.equal(game.enemies[0].hp,100);const e=game.effects.find(e=>e.commonHealing);assert.ok(e);assert.equal(e.healTarget,game.player);assert.equal(e.life,.95);game.skill();assert.equal(game.effects.filter(e=>e.commonHealing).length,1);assert.equal(game.player.hp,65);
   const b=fixture(id).game;b.player.hp=98;b.skill();assert.equal(b.player.hp,100);
  }
 });
-test('Sport and Pajama keep identical existing shield mechanics and share the accepted shield visual',()=>{
+test('Sport and Pajama heal 5%, retain two-second protection and share the shield visual',()=>{
  for(const id of ['sport_cherry','pajama_cherry']){
-  const{game,c,sharedShieldCalls}=fixture(id);game.skill();assert.equal(game.player.hp,50);assert.equal(game.player.commonShieldTimer,2);assert.equal(game.player.invuln,2);assert.equal(game.effects.filter(e=>e.sportShield).length,1);game.drawPlayer(c,game.player);assert.equal(game.player.commonShieldTimer,2);if(id==='pajama_cherry'){assert.equal(game.timerDuringDraw,0);assert.deepEqual(sharedShieldCalls,[2]);game.failDraw=true;assert.throws(()=>game.drawPlayer(c,game.player));assert.equal(game.player.commonShieldTimer,2);}else assert.equal(sharedShieldCalls.length,0);
+  const{game,c,sharedShieldCalls}=fixture(id);game.skill();assert.equal(game.player.hp,45);assert.equal(game.player.commonShieldTimer,2);assert.equal(game.player.invuln,2);assert.equal(game.effects.filter(e=>e.sportShield).length,1);game.drawPlayer(c,game.player);assert.equal(game.player.commonShieldTimer,2);if(id==='pajama_cherry'){assert.equal(game.timerDuringDraw,0);assert.deepEqual(sharedShieldCalls,[2]);game.failDraw=true;assert.throws(()=>game.drawPlayer(c,game.player));assert.equal(game.player.commonShieldTimer,2);}else assert.equal(sharedShieldCalls.length,0);
+  game.skill();assert.equal(game.player.hp,45);assert.equal(game.player.skillTimer,8);assert.equal(game.effects.filter(e=>e.sportShield).length,1);
+  const capped=fixture(id).game;capped.player.hp=98;capped.skill();assert.equal(capped.player.hp,100);
  }
 });
 test('School and Cake keep the original Hybrid AoE and receive the same Pink Burst tags',()=>{

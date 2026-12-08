@@ -61,7 +61,14 @@ test('all five refreshed skins and all their registered states have motion data;
 });
 test('render adapters keep complete poses and leave gameplay outside the interpolation engine',()=>{
  for(const file of ['archer_chibi','ninja_chibi'])assert.match(readFileSync(`src/cherrift_${file}.js`,'utf8'),/drawImage\(image,frame\*192/);
- for(const file of ['sakura_dance_chibi','succubus_chibi'])assert.match(readFileSync(`src/cherrift_${file}.js`,'utf8'),/CHERRIFT_ANIMATION_SMOOTHING/);
+ assert.match(readFileSync('src/cherrift_succubus_chibi.js','utf8'),/CHERRIFT_ANIMATION_SMOOTHING/);
+ // Sakura Dance's combo/spin rework uses complete authored cells, not interpolated legacy poses.
+ const sakura=readFileSync('src/cherrift_sakura_dance_chibi.js','utf8');
+ assert.match(sakura,/ctx\.drawImage\(image, frame \* CELL, 0, CELL, CELL,/);
+ assert.match(sakura,/const CELL = 192;/);
+ assert.match(sakura,/const STRIKE_SUFFIXES = \["", "_left", "_dual"\]/);
+ assert.match(sakura,/player\.sakuraStride/);
+ assert.doesNotMatch(sakura,/CHERRIFT_ANIMATION_SMOOTHING|CHERRIFT_SAKURA_DANCE_GAIT/);
  assert.match(readFileSync('src/cherrift_base_cherry.js','utf8'),/CHERRIFT_CHERRY_MOTION\?\.renderPose/);
  assert.doesNotMatch(code,/damageEnemy|Math\.random|fireTimer\s*=|skillTimer\s*=/);
 });
