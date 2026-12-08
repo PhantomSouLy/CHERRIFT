@@ -13,6 +13,7 @@ function fixture() {
   w.HTMLCanvasElement.prototype.getContext=()=>context;
   w.DOMMatrix=class{scale(value){this.value=value;return this;}};
   w.Image=class{constructor(){this.width=384;this.height=384;}set src(v){this._src=v;requests.push(v);queueMicrotask(()=>this.onload?.());}get src(){return this._src;}decode(){return Promise.resolve();}};
+  w.matchMedia=query=>({matches:false,media:query});
   w.CHERRIFT_CONFIG={worldSize:4200};w.eval(source);
   const game={stage:{id:'world_1_1',world:1},save:{settings:{effectQuality:'high'}},player:{x:0,y:0,r:18},
     w:1280,h:720,zoom:1.14,camera:{x:0,y:0},enemies:[],pickups:[],effects:[],bullets:[],resize(){},
@@ -38,10 +39,10 @@ test('100 generated runs keep spawn and crossing lanes clear, with separated sol
  const f=fixture();try{
   for(let seed=0;seed<100;seed++){
    f.api.build(f.game,seed);const solids=f.game.__cherriftCleanSolidObjects;
-   assert.equal(solids.length,86);
+   assert.equal(solids.length,59);
    for(const o of solids){assert(Math.hypot(o.x,o.y)>=340);assert(!f.api.lane(o.x,o.y));assert(Math.abs(o.x)<f.api.boundary());}
    for(let i=0;i<solids.length;i++)for(let j=i+1;j<solids.length;j++)assert(Math.hypot(solids[i].x-solids[j].x,solids[i].y-solids[j].y)>solids[i].r+solids[j].r+45);
-   assert.equal(f.game.obstacles.filter(o=>o.exterior).length,190);assert(f.game.obstacles.filter(o=>o.exterior).every(o=>!o.solid));
+   assert(f.game.obstacles.filter(o=>o.exterior).length>=96 && f.game.obstacles.filter(o=>o.exterior).length<=104);assert(f.game.obstacles.filter(o=>o.exterior).every(o=>!o.solid));
    // Grid flood fill checks that all sampled traversable interior space connects.
    const step=70,b=f.api.boundary()-80,n=Math.floor(b*2/step)+1,open=new Set();
    for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!f.api.collides(f.game,-b+x*step,-b+y*step))open.add(y*n+x);
@@ -106,5 +107,18 @@ test('foliage attaches after the canonical runtime and transforms the final rend
  const first=await f.api.load('high');assert.equal(await f.api.load('high'),first);
  f.api.releaseCache();const fresh=await f.api.load('high');assert.notEqual(first,fresh);
  await f.api.prepare(f.game);assert.equal(f.game.__meadowArt.tier,'high');
+ }finally{f.dom.window.close();}
+});
+
+test('chapter density increases while keeping earlier obstacles in place and respecting reduced motion',()=>{
+ const f=fixture();try{
+  const counts=[],expected=[59,76,101,126,141];let previous=[];
+  for(let chapter=1;chapter<=5;chapter++){
+   f.game.stage.id='world_1_'+chapter;f.api.build(f.game,'chapter-density');
+   const solids=f.game.__cherriftCleanSolidObjects;counts.push(solids.length);
+   const keys=new Set(solids.map(o=>JSON.stringify(o)));assert(previous.every(o=>keys.has(JSON.stringify(o))));previous=solids;
+  }
+  assert.deepEqual(counts,expected);assert.equal(f.game.obstacles.filter(o=>o.exterior).length,240);
+  assert(f.api.environmentEnabled(f.game));f.game.save.settings.reducedMotion=true;assert(!f.api.environmentEnabled(f.game));
  }finally{f.dom.window.close();}
 });

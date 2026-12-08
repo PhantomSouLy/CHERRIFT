@@ -13,6 +13,7 @@ function fixture() {
   w.HTMLCanvasElement.prototype.getContext=()=>context;
   w.DOMMatrix=class{scale(value){this.value=value;return this;}};
   w.Image=class{constructor(){this.width=384;this.height=384;}set src(v){this._src=v;requests.push(v);queueMicrotask(()=>this.onload?.());}get src(){return this._src;}decode(){return Promise.resolve();}};
+  w.matchMedia=query=>({matches:false,media:query});
   w.CHERRIFT_CONFIG={worldSize:4200};w.eval(source);w.eval(readFileSync(new URL('src/cherrift_world2.js',root),'utf8'));
   const game={stage:{id:'world_2_1',world:2},save:{settings:{effectQuality:'high'}},player:{x:0,y:0,r:18},
     w:1280,h:720,zoom:1.14,camera:{x:0,y:0},enemies:[],pickups:[],effects:[],bullets:[],resize(){},
