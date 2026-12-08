@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 const source=readFileSync(new URL('../src/cherrift_desktop_skins.js',import.meta.url),'utf8');
-const markup=()=>`<header class="panel-head"><button data-v093-back>←</button></header><section class="skin-selector-v093"><nav class="skin-list-v093"><button class="skin-icon-v093 active" data-v093-skin="cherry_default" aria-label="Base Cherry"><img src="base.png"></button><button class="skin-icon-v093 locked" data-v093-skin="other" aria-label="Other"><img src="other.png"></button></nav><article class="skin-showcase-v093"><div class="skin-view-tabs-v093" role="tablist"><button class="active" data-v093-skin-view="splash">Splash art</button></div><div class="skin-art-v093"></div></article><aside class="skin-details-v093"><button data-v093-equip disabled>Equipped</button></aside></section>`;
+const markup=()=>`<header class="panel-head"><button data-v093-back>←</button></header><section class="skin-selector-v093"><nav class="skin-list-v093"><button class="skin-icon-v093 active" data-v093-skin="cherry_default" aria-label="Base Cherry"><img src="base.png"><em class="skin-equipped-v093">Equipped</em></button><button class="skin-icon-v093 locked" data-v093-skin="other" aria-label="Other"><img src="other.png"><i class="skin-lock-v093">🔒</i></button></nav><article class="skin-showcase-v093"><div class="skin-view-tabs-v093" role="tablist"><button class="active" data-v093-skin-view="splash">Splash art</button></div><div class="skin-art-v093"></div></article><aside class="skin-details-v093"><button data-v093-equip disabled>Equipped</button></aside></section>`;
 function fixture(width=1920,height=1080,touch=false){
  const dom=new JSDOM(`<style>.hidden{display:none}</style><body><main id="app"><section id="menu" class="screen hidden"></section><section id="skins" class="panel">${markup()}</section></main></body>`,{runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window,observers=[],calls=[];const Observer=w.MutationObserver;w.MutationObserver=class extends Observer{constructor(cb){super(cb);observers.push(this);}};
@@ -135,4 +135,18 @@ test('legacy crystal panel frame does not apply to Sakura skins',()=>{
 
  test('polished summary has no duplicated native action and uses localized source text',()=>{
  const f=fixture();try{const entry=f.w.CHERRIFT_DATA.skins[0];entry.desc='Short description';entry.passive='Actual passive';f.w.CHERRIFT_CONFIG={player:{skins:{cherry_default:{attackType:'ranged'}}}};f.w.CHERRIFT_DESKTOP_SKINS.sync();assert.equal(f.root.querySelector('.sp-description').textContent,'Short description');assert.equal(f.root.querySelector('.sp-combat-style').textContent,'Ranged combat');assert.equal(f.root.querySelector('.sp-summary-value').textContent,'Passive: Actual passive');assert.equal(f.root.querySelectorAll('[data-v093-equip]').length,1);}finally{f.close();}
+ });
+
+ test('cinematic roster keeps original portrait and left-side status without elemental icon',()=>{
+ const f=fixture();try{
+ const first=f.root.querySelector('[data-v093-skin="cherry_default"]'),second=f.root.querySelector('[data-v093-skin="other"]');
+ assert.equal(first.querySelector('.sp-card-meta .sp-card-status').textContent,'Equipped');
+ assert.equal(second.querySelector('.sp-card-meta .sp-card-status').textContent,'Locked');
+ assert.equal(first.querySelector('.sp-card-art img').getAttribute('src'),'base.png');
+ assert.equal(first.querySelectorAll('.sp-card-label').length,1);assert.equal(first.querySelectorAll('.sp-card-meta img').length,0);
+ const native=first.querySelector('.skin-equipped-v093');native.remove();f.w.CHERRIFT_DESKTOP_SKINS.sync();assert(first.querySelector('.sp-card-status').hidden);
+ f.w.CHERRIFT_DESKTOP_SKINS.sync();assert.equal(first.querySelectorAll('.sp-card-status').length,1);
+ }finally{f.close();}
+ const css=readFileSync(new URL('../assets/cherrift_desktop_skins.css',import.meta.url),'utf8');
+ assert(css.includes('Sakura Cinematic roster'));assert(css.includes('inset:0 0 0 26%'));assert(css.includes('border-color:#ffc4f4!important'));assert(css.includes('skin-list-v093::-webkit-scrollbar-thumb'));
  });

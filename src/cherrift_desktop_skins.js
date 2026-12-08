@@ -114,8 +114,18 @@
         const image=document.createElement('img');image.alt='';image.loading='lazy';image.decoding='async';image.draggable=false;
         if(source)image.src=source;
         art.append(image);
-        const label=make('span','sp-card-label',button);const name=document.createElement('b'),rarity=document.createElement('small');name.textContent=button.getAttribute('aria-label') || entry.name;rarity.textContent=entry.rarity || '';label.append(name,rarity);
+        const label=make('span','sp-card-label',button);
+        const name=document.createElement('b'),meta=document.createElement('span'),rarity=document.createElement('small'),status=document.createElement('span');
+        name.textContent=button.getAttribute('aria-label') || entry.name;
+        meta.className='sp-card-meta';rarity.textContent=entry.rarity || '';
+        status.className='sp-card-status';status.setAttribute('aria-hidden','true');
+        meta.append(rarity,status);label.append(name,meta);
+        const fallback=assets?.icon || entry.icon || entry.splash;
+        image.addEventListener('error',()=>{if(fallback&&image.getAttribute('src')!==fallback)image.src=fallback;else image.hidden=true;},{once:true});
       }
+      const status=q('.sp-card-status',button);
+      const equipped=!!q('.skin-equipped-v093',button);
+      if(status){text(status,button.classList.contains('locked')?copy('Zárolva','Locked'):equipped?copy('Felszerelve','Equipped'):'');status.hidden=!status.textContent;}
       button.setAttribute('aria-pressed',String(button.dataset.v093Skin===skin.id));
     }
     if(!q('.sp-roster-arrow',root))for(const step of [-1,1]){const arrow=make('button',`sp-roster-arrow ${step<0?'sp-prev':'sp-next'}`,root);arrow.type='button';arrow.dataset.spStep=step;arrow.setAttribute('aria-label',step<0?copy('Előző skinek','Previous skins'):copy('Következő skinek','Next skins'));arrow.textContent=step<0?'‹':'›';}
