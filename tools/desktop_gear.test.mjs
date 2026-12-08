@@ -13,7 +13,7 @@ function fixture(width=1920,height=1080,touch=false){
  return {w,root,before,save,slot,calls,clicks:()=>clicks,close:()=>{observers.forEach(o=>o.disconnect());w.close();}};
 }
 test('mobile portrait and coarse landscape preserve native markup and data',()=>{for(const args of [[390,844,true],[844,390,true],[820,1180,false]]){const f=fixture(...args);try{assert.equal(f.root.innerHTML,f.before);assert.equal(JSON.stringify(f.w.UI.save),f.save);assert(!f.w.document.body.classList.contains('celestial-gear'));}finally{f.close();}}});
-test('desktop decorates native inventory and preserves handlers and save',async()=>{const f=fixture();try{f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(f.root.querySelectorAll('.cg-chrome').length,1);assert.equal(f.root.querySelectorAll('.cg-hero').length,1);assert.equal(f.root.querySelector('[data-v0560-slot]'),f.slot);f.root.querySelector('[data-cg-slot]').click();assert.equal(f.clicks(),1);await Promise.resolve();assert.equal(JSON.stringify(f.w.UI.save),f.save);}finally{f.close();}});
+test('desktop decorates native inventory and preserves handlers and save',async()=>{const f=fixture();try{f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(f.root.querySelectorAll('.cg-chrome').length,1);assert.equal(f.root.querySelectorAll('.cg-hero').length,1);assert.equal(f.root.querySelector('[data-v0560-slot]'),f.slot);f.slot.click();assert.equal(f.clicks(),1);await Promise.resolve();assert.equal(JSON.stringify(f.w.UI.save),f.save);}finally{f.close();}});
 test('resize restores every native style and removes presentation elements',()=>{const f=fixture();try{f.w.innerWidth=390;f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(f.root.innerHTML,f.before);assert.equal(f.root.querySelectorAll('[data-cg-owned]').length,0);f.w.innerWidth=1920;f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(f.root.querySelectorAll('.cg-chrome').length,1);}finally{f.close();}});
 test('selected splash follows equipped skin without generating new poses',()=>{const f=fixture();try{f.w.UI.save.selectedSkin='other';f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(f.root.querySelector('.cg-hero').getAttribute('src'),'other.png');assert.equal(f.root.querySelector('.cg-caption h2').textContent,'Other Cherry');}finally{f.close();}});
 
@@ -41,7 +41,7 @@ test('equipment displays the selected new cutout and retains legacy art for unma
 });
 
 test('Sakura Gear has independent image layers and four working route buttons',()=>{const f=fixture();try{const room=f.root.querySelector('.cg-room'),scene=f.root.querySelector('.cg-scene');assert(room&&scene.querySelector('.cg-landscape'));assert.equal(room.parentElement,scene.parentElement);const nav=[...f.root.querySelectorAll('[data-cg-route]')];assert.deepEqual(nav.map(b=>b.textContent),['Gear','Arsenal Upgrade','Player Upgrade','Cherry Skin']);nav[1].click();nav[2].click();nav[3].click();assert.deepEqual(f.calls,['arsenalV070','playerUpgrade','skins']);assert.equal(JSON.stringify(f.w.UI.save),f.save);}finally{f.close();}});
-test('rarity and category filters leave original inventory untouched',async()=>{const f=fixture();try{const card=f.root.querySelector('[data-v0560-item-id]');f.root.querySelector('[data-cg-category="armor"]').click();await Promise.resolve();assert(card.classList.contains('cg-filtered'));f.root.querySelector('[data-cg-category="weapon"]').click();await Promise.resolve();assert(!card.classList.contains('cg-filtered'));const select=f.root.querySelector('.cg-rarity');select.value='epic';select.dispatchEvent(new f.w.Event('change',{bubbles:true}));await Promise.resolve();assert(card.classList.contains('cg-filtered'));f.root.querySelector('[data-cg-view-button="loadout"]').click();await Promise.resolve();assert.equal(f.root.dataset.cgView,'loadout');assert.equal(JSON.stringify(f.w.UI.save),f.save);}finally{f.close();}});
+test('rarity and category filters leave original inventory untouched',async()=>{const f=fixture();try{const card=f.root.querySelector('[data-v0560-item-id]');f.root.querySelector('[data-cg-category="armor"]').click();await Promise.resolve();assert(card.classList.contains('cg-filtered'));f.root.querySelector('[data-cg-category="weapon"]').click();await Promise.resolve();assert(!card.classList.contains('cg-filtered'));const select=f.root.querySelector('.cg-rarity');select.value='epic';select.dispatchEvent(new f.w.Event('change',{bubbles:true}));await Promise.resolve();assert(card.classList.contains('cg-filtered'));assert.equal(JSON.stringify(f.w.UI.save),f.save);}finally{f.close();}});
 
 test('queued Gear refresh is harmless when its browsing context closes',async()=>{
  const f=fixture();
@@ -51,7 +51,7 @@ test('queued Gear refresh is harmless when its browsing context closes',async()=
 });
 test('queued Gear refresh does not recreate UI after leaving the route',async()=>{
  const f=fixture();try{
- f.root.querySelector('[data-cg-view-button="loadout"]').click();
+ f.root.querySelector('[data-cg-category="armor"]').click();
  f.root.classList.add('hidden');
  f.w.CHERRIFT_DESKTOP_GEAR.sync();
  await Promise.resolve();
@@ -89,3 +89,25 @@ test('displayed stats round upward and comparison deltas agree with shown values
 test('sort control stays in the inventory when the native header is rebuilt and preserves native handlers',()=>{const f=fixture();try{const zone=f.root.querySelector('#gearInventoryZoneV0560');const native=()=>{const header=f.w.document.createElement('header');header.className='gear-inventory-head-v0560';header.innerHTML='<div class="gear-inventory-tools-v0560"><button id="gearSortV0560" data-sort="power">Power</button></div>';zone.prepend(header);const b=header.querySelector('button');b.onclick=()=>{b.dataset.sort=b.dataset.sort==='power'?'rarity':'level';};return b;};const first=native();f.w.CHERRIFT_DESKTOP_GEAR.sync();const sort=zone.querySelector('.cg-sort');assert.equal(sort.textContent,'Power ↓');assert.equal(sort.disabled,false);sort.click();f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(first.dataset.sort,'rarity');assert.equal(sort.textContent,'Rarity ↓');first.parentElement.remove();const second=native();f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(zone.querySelector('.cg-sort'),sort);assert.equal(sort.textContent,'Power ↓');sort.click();f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(second.dataset.sort,'rarity');assert.equal(sort.textContent,'Rarity ↓');f.w.innerWidth=390;f.w.CHERRIFT_DESKTOP_GEAR.sync();assert(!zone.querySelector('.cg-sort'));assert(second.isConnected);}finally{f.close();}});
 
 test('gear recommendation pass leaves the native sorting order untouched',()=>{const app=readFileSync(new URL('../src/cherrift_app.js',import.meta.url),'utf8');const fn=app.slice(app.indexOf('function decorateGearRecommendations()'),app.indexOf('function decorateLoadoutSlots()'));assert(!fn.includes('ranked.sort'));assert(!fn.includes('grid.appendChild'));assert(fn.includes('gear-upgrade-arrow-v0932'));});
+
+test('Gear shows current stats as text and updates when the save changes',async()=>{
+ const f=fixture();
+ try{
+  let stats={hp:121.2,damage:20,power:194,crit:7.1};
+  f.w.CHERRIFT_V082={profileStatSnapshot:()=>stats};
+  f.w.CHERRIFT_DESKTOP_GEAR.sync();
+  const panel=f.root.querySelector('.cg-overview');
+  const read=selector=>[...panel.querySelectorAll(selector)].map(node=>node.textContent);
+  assert.deepEqual(read('dt'),['HP','ATK','Power','CRIT Rate']);
+  assert.deepEqual(read('dd'),['122','20','194','8%']);
+  assert.equal(panel.querySelector('button,select'),null);
+  assert.equal(f.root.querySelector('.cg-view-tabs,.cg-loadout-list'),null);
+  f.w.UI.save.settings.language='hu';
+  stats={...stats,hp:154};
+  f.w.dispatchEvent(new f.w.Event('cherrift:savechange'));
+  await Promise.resolve();
+  assert.equal(panel.querySelector('h2').textContent,'Jelenlegi statisztikák');
+  assert.deepEqual(read('dt'),['HP','ATK','Erő','Kritikus esély']);
+  assert.deepEqual(read('dd'),['154','20','194','8%']);
+ }finally{f.close();}
+});
