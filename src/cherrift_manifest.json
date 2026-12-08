@@ -1,7 +1,7 @@
 {
   "runtimeVersion": "0.9.8.3-structured-runtime",
   "gameVersion": "0.9.5-prebeta.1",
-  "buildId": "1208-gear-details-perf-165",
+  "buildId": "1208-menu-preload-166",
   "entrypoints": {
     "layout": "src/cherrift_layout.js",
     "warriorCherry": "src/cherrift_warrior_cherry.js",
@@ -24,6 +24,7 @@
     "desktopGacha": "src/cherrift_desktop_gacha.js",
     "desktopUpgrade": "src/cherrift_desktop_upgrade.js",
     "desktopWorld": "src/cherrift_desktop_world.js",
+    "menuPreload": "src/cherrift_menu_preload.js",
     "desktopSettings": "src/cherrift_desktop_settings.js",
     "desktopProfile": "src/cherrift_desktop_profile.js",
     "desktopMail": "src/cherrift_desktop_mail.js",

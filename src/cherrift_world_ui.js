@@ -228,7 +228,11 @@
     return UI.save?.unlockedStages?.includes(stage.id) || stageCleared(stage) || (stageWorld(stage) === 1 && stageIndex(stage) === 1);
   }
   function trainingStage() { return stages().find(stage => stage.training === true || /train|test/i.test(`${stage.id || ""} ${stage.name || ""}`)); }
-  function worldStages(world) { return stages().filter(stage => stageWorld(stage) === Number(world) && stage !== trainingStage()).sort((a,b) => stageIndex(a)-stageIndex(b)); }
+  function worldStages(world) {
+    const training = trainingStage();
+    return stages().filter(stage => stageWorld(stage) === Number(world) && stage !== training)
+      .sort((a,b) => stageIndex(a)-stageIndex(b));
+  }
   function worldCount() {
     // The selector is the permanent World 1–6 carousel. Worlds without an
     // installed chapter set remain visible as locked previews and cannot open
@@ -315,6 +319,78 @@
     const list = stages().filter(stage => !stage.training && stageWorld(stage) >= 1 && stageWorld(stage) <= worldCount());
     return { earned:list.reduce((sum, stage) => sum + stageStars(stage), 0), max:list.length * 3 };
   }
+  function worldCardData(entry, index) {
+    if (entry.type === "training") {
+      return { index, label:"Training", badge:"T", art:entry.art, locked:false,
+        title:copy("Teszt Training","Test Training"), subtitle:copy("Gyakorlópálya","Training Ground"),
+        stars:copy("TESZT","TEST"), note:"∞ HP Dummy" };
+    }
+    const list = worldStages(entry.world);
+    const earned = list.reduce((sum, stage) => sum + stageStars(stage), 0);
+    const req = window.CHERRIFT_GEAR_REWORK?.worldRequirements(UI.save, entry.world);
+    const requirements = req ? [
+      !req.previousUnlocked ? copy("Korábbi World zárolva","Previous World locked") : "",
+      !req.chapterCleared ? copy("Chapter 5 teljesítése szükséges","Clear Chapter 5") : "",
+      req.level < req.requiredLevel ? `Lv. ${req.level}/${req.requiredLevel}` : "",
+      req.stars < req.requiredStars ? `★ ${req.stars}/${req.requiredStars}` : ""
+    ].filter(Boolean).join(" · ") : "";
+    const label = `World ${entry.world}`;
+    return { index, label, badge:entry.world, art:entry.art, locked:!entry.unlocked,
+      title:worldName(entry.world), subtitle:label, stars:`★ ${earned} / ${list.length * 3 || 15}`,
+      note:entry.unlocked ? "" : requirements || copy("Zárolva","Locked") };
+  }
+
+  function chapterCardData(stage, list, position) {
+    const index = stageIndex(stage, position + 1);
+    const stars = stageStars(stage);
+    const label = `${copy("Fejezet","Chapter")} ${index}`;
+    const actionLabel = `${copy("Fejezet","Chapter")} ${position + 1}`;
+    const title = stage.title || label;
+    const locked = !stageUnlocked(stage);
+    const balance = window.CHERRIFT_BALANCE?.worlds?.[state.selectedWorld];
+    const level = balance ? Math.min(balance.completionLevel, balance.unlockLevel + index - 1) : Math.max(1,(state.selectedWorld - 1) * 5 + index);
+    const range = balance?.recommendedPower || [100,100];
+    const power = Math.round(range[0] + (range[1] - range[0]) * ((index - 1) / Math.max(1,list.length - 1)));
+    const energy = stage.training ? 0 : number(window.CHERRIFT_BALANCE?.energy?.stageCost || 5);
+    const summary = [
+      {label:copy("KIVÁLASZTOTT PÁLYA","SELECTED STAGE"),value:`${stage.name || label} · ${title}`},
+      {label:copy("CÉL","OBJECTIVE"),value:`${number(stage.goalKills)} ${copy("ellenfél","enemies")}`},
+      {label:copy("JUTALOM","REWARD"),value:rewardText(stage.repeatReward || stage.reward)},
+      {label:copy("ELSŐ JUTALOM","FIRST REWARD"),value:UI.save?.firstClearClaimed?.[stage.id] ? copy("Begyűjtve","Claimed") : rewardText(stage.firstClearReward || stage.firstClear)},
+      {label:"ENERGY",value:`⚡ ${energy}`},
+      {label:copy("AJÁNLOTT","RECOMMENDED"),value:`Lv.${level} · ${power} Power`}
+    ];
+    return {index:position, label:actionLabel, badge:position + 1, number:index, title, subtitle:label,
+      locked, art:chapterArt(stage), stars:"★".repeat(stars) + "☆".repeat(3-stars), starsLabel:`${stars}/3 stars`, summary,
+      note:locked ? copy("Zárolva – megtekinthető, de még nem indítható.","Locked – viewable, but not playable yet.") : ""};
+  }
+
+  function galleryEntries(mode) {
+    if (mode === "world") return worldEntries().map(worldCardData);
+    const chapters = worldStages(state.selectedWorld);
+    return chapters.map((stage, index) => chapterCardData(stage, chapters, index));
+  }
+
+  function selectedWorldIndex(entries) {
+    const selected = stages().find(stage => stage.id === UI.save?.selectedStageId);
+    const index = selected ? entries.findIndex(entry => entry.stage?.id === selected.id ||
+      (entry.type === "world" && entry.world === stageWorld(selected))) : -1;
+    return index >= 0 ? index : Math.min(entries.length - 1, state.worldIndex);
+  }
+
+  function previewArtwork() {
+    const entries = worldEntries();
+    const index = selectedWorldIndex(entries);
+    return [entries[index], entries[index + 1], entries[index - 1]].filter(Boolean).map(entry => entry.art);
+  }
+
+  function selectorCardMarkup(entry, training = false) {
+    const starsLabel = entry.starsLabel ? ` aria-label="${esc(entry.starsLabel)}"` : "";
+    const note = training ? `<span class="selector-dummy-v0942">${esc(entry.note)}</span>`
+      : entry.note ? `<p>${esc(entry.note)}</p>` : "";
+    return `<article class="selector-card-v0942 ${entry.locked ? "locked" : ""}" style="background-image:url('${esc(entry.art)}')"><div class="selector-stars-v0942"${starsLabel}>${esc(entry.stars)}</div><div class="selector-copy-v0942"><small>${esc(entry.subtitle)}</small><h3>${esc(entry.title)}</h3>${note}</div></article>`;
+  }
+
   function renderWorldSelector() {
     const entries = worldEntries();
     if (!entries.length) return;
@@ -328,19 +404,7 @@
     const total = allWorldStars();
     id("worldTotalStarsV0942").textContent = `★ ${total.earned} / ${total.max}`;
     start.textContent = copy("Kiválasztás", "Select");
-    if (entry.type === "training") {
-      card.innerHTML = `<article class="selector-card-v0942" style="background-image:url('${esc(entry.art)}')"><div class="selector-stars-v0942">${copy("TESZT", "TEST")}</div><div class="selector-copy-v0942"><small>${copy("Gyakorlópálya", "Training Ground")}</small><h3>${copy("Teszt Training", "Test Training")}</h3><span class="selector-dummy-v0942">∞ HP Dummy</span></div></article>`;
-    } else {
-      const list = worldStages(entry.world);
-      const earned = list.reduce((sum, stage) => sum + stageStars(stage), 0);
-      const max = list.length * 3;
-      const req=window.CHERRIFT_GEAR_REWORK?.worldRequirements(UI.save,entry.world);
-      const lockedText=req?[!req.previousUnlocked?copy("Korábbi World zárolva","Previous World locked"):"",
-        !req.chapterCleared?copy("Chapter 5 teljesítése szükséges","Clear Chapter 5"):"",
-        req.level<req.requiredLevel?`Lv. ${req.level}/${req.requiredLevel}`:"",
-        req.stars<req.requiredStars?`★ ${req.stars}/${req.requiredStars}`:""].filter(Boolean).join(" · "):"";
-      card.innerHTML = `<article class="selector-card-v0942 ${entry.unlocked ? "" : "locked"}" style="background-image:url('${esc(entry.art)}')"><div class="selector-stars-v0942">★ ${earned} / ${max || 15}</div><div class="selector-copy-v0942"><small>World ${entry.world}</small><h3>${esc(worldName(entry.world))}</h3>${entry.unlocked ? "" : `<p>${esc(lockedText||copy("Zárolva", "Locked"))}</p>`}</div></article>`;
-    }
+    card.innerHTML = selectorCardMarkup(worldCardData(entry,state.worldIndex), entry.type === "training");
     start.disabled = !entry.unlocked;
     id("worldDotsV0942").innerHTML = entries.map((item, index) => `<button type="button" class="${index === state.worldIndex ? "active" : ""} ${item.unlocked ? "" : "locked"}" data-world-index="${index}" aria-label="${esc(item.type === "training" ? "Training" : `World ${item.world}`)}">${item.type === "training" ? "T" : item.world}</button>`).join("");
     const previous = q('[data-world-step="-1"]', id("worldSelectorV0942"));
@@ -384,25 +448,16 @@
     const list = worldStages(state.selectedWorld);
     if (!list.length) return openWorldSelector();
     state.chapterIndex = Math.max(0, Math.min(list.length - 1, state.chapterIndex));
-    const stage = list[state.chapterIndex];
-    const index = stageIndex(stage, state.chapterIndex + 1);
-    const stars = stageStars(stage);
-    const unlocked = stageUnlocked(stage);
+    const entry = chapterCardData(list[state.chapterIndex], list, state.chapterIndex);
     id("chapterWorldTitleV0942").textContent = worldName(state.selectedWorld);
     q("[data-chapter-count-label]", id("chapterSelectorV0942")).textContent = copy("FEJEZET", "CHAPTER");
-    id("chapterCountV0942").textContent = `${index} / ${list.length}`;
-    const chapterLabel = `${copy("Fejezet", "Chapter")} ${index}`;
-    id("chapterCardV0942").innerHTML = `<article class="selector-card-v0942 ${unlocked ? "" : "locked"}" style="background-image:url('${esc(chapterArt(stage))}')"><div class="selector-stars-v0942" aria-label="${stars}/3 stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><div class="selector-copy-v0942"><small>${chapterLabel}</small><h3>${esc(stage.title || chapterLabel)}</h3>${unlocked ? "" : `<p>${copy("Zárolva – megtekinthető, de még nem indítható.", "Locked – viewable, but not playable yet.")}</p>`}</div></article>`;
-    const balance = window.CHERRIFT_BALANCE?.worlds?.[state.selectedWorld];
-    const recommendedLevel = balance ? Math.min(balance.completionLevel, balance.unlockLevel + index - 1) : Math.max(1,(state.selectedWorld - 1) * 5 + index);
-    const powerRange = balance?.recommendedPower || [100,100];
-    const recommendedPower = Math.round(powerRange[0] + (powerRange[1] - powerRange[0]) * ((index - 1) / Math.max(1,list.length - 1)));
-    const energy = stage.training ? 0 : number(window.CHERRIFT_BALANCE?.energy?.stageCost || 5);
-    const firstReward = UI.save?.firstClearClaimed?.[stage.id] ? copy("Begyűjtve", "Claimed") : rewardText(stage.firstClearReward || stage.firstClear);
-    id("chapterSummaryV0942").innerHTML = `<div class="chapter-summary-title-v0942"><small>${copy("KIVÁLASZTOTT PÁLYA", "SELECTED STAGE")}</small><b>${esc(stage.name || chapterLabel)} · ${esc(stage.title || chapterLabel)}</b></div><div><small>${copy("CÉL", "OBJECTIVE")}</small><b>${number(stage.goalKills)} ${copy("ellenfél", "enemies")}</b></div><div><small>${copy("JUTALOM", "REWARD")}</small><b>${esc(rewardText(stage.repeatReward || stage.reward))}</b></div><div><small>${copy("ELSŐ JUTALOM", "FIRST REWARD")}</small><b>${esc(firstReward)}</b></div><div><small>ENERGY</small><b>⚡ ${energy}</b></div><div><small>${copy("AJÁNLOTT", "RECOMMENDED")}</small><b>Lv.${recommendedLevel} · ${recommendedPower} Power</b></div>`;
+    id("chapterCountV0942").textContent = `${entry.number} / ${list.length}`;
+    id("chapterCardV0942").innerHTML = selectorCardMarkup(entry);
+    id("chapterSummaryV0942").innerHTML = entry.summary.map(({label,value},index) =>
+      `<div${index === 0 ? ' class="chapter-summary-title-v0942"' : ""}><small>${esc(label)}</small><b>${esc(value)}</b></div>`).join("");
     const play = q("[data-chapter-play]", id("chapterSelectorV0942"));
     play.textContent = copy("Játék", "Play");
-    play.disabled = !unlocked;
+    play.disabled = entry.locked;
     qa("[data-chapter-back]", id("chapterSelectorV0942")).forEach(button => { if (!button.textContent.trim() || button.closest(".selector-actions-v0942")) button.textContent = button.closest(".selector-actions-v0942") ? copy("Vissza", "Back") : "←"; });
     id("chapterDotsV0942").innerHTML = list.map((item, itemIndex) => `<button type="button" class="${itemIndex === state.chapterIndex ? "active" : ""} ${stageUnlocked(item) ? "" : "locked"}" data-chapter-index="${itemIndex}" aria-label="${copy("Fejezet", "Chapter")} ${itemIndex + 1}">${itemIndex + 1}</button>`).join("");
     const previous = q('[data-chapter-step="-1"]', id("chapterSelectorV0942"));
@@ -477,13 +532,7 @@
   }
   function openWorldSelector() {
     const panel = ensureWorldPanel();
-    const selectedId = UI.save?.selectedStageId;
-    const entries = worldEntries();
-    const selectedStage = stages().find(stage => stage.id === selectedId);
-    const selectedIndex = selectedStage
-      ? entries.findIndex(entry => entry.stage?.id === selectedId || (entry.type === "world" && entry.world === stageWorld(selectedStage)))
-      : -1;
-    if (selectedIndex >= 0) state.worldIndex = selectedIndex;
+    state.worldIndex = selectedWorldIndex(worldEntries());
     showOnly(panel);
     renderWorldSelector();
   }
@@ -585,7 +634,7 @@
     console.info(`[CHERRIFT] Bugfix ${VERSION} loaded.`);
   }
 
-  window.CHERRIFT_WORLD_UI = Object.freeze({ version:VERSION, isMobile, patchVisible, openWorldSelector, openChapterSelector, hide:() => {
+  window.CHERRIFT_WORLD_UI = Object.freeze({ version:VERSION, isMobile, patchVisible, openWorldSelector, openChapterSelector, galleryEntries, previewArtwork, hide:() => {
     id("worldSelectorV0942")?.classList.add("hidden");
     id("chapterSelectorV0942")?.classList.add("hidden");
   } });

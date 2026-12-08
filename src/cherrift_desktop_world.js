@@ -16,7 +16,7 @@
     world: { root: '#worldSelectorV0942', host: '#worldCardV0942', dots: '#worldDotsV0942', index: 'worldIndex', action: '[data-world-start]', back: '[data-world-back]' },
     chapter: { root: '#chapterSelectorV0942', host: '#chapterCardV0942', dots: '#chapterDotsV0942', index: 'chapterIndex', action: '[data-chapter-play]', back: '[data-chapter-back]' }
   };
-  const state = { started: false, queued: false, reading: false, root: null, mode: '', key: '', data: [], selected: 0, parent: 0, rendered: '', motion: '', exit: 0, hover: 0, launch: 0, parallax: 0, drift: 0 };
+  const state = { started: false, queued: false, root: null, mode: '', key: '', data: [], selected: 0, parent: 0, rendered: '', motion: '', exit: 0, hover: 0, launch: 0, parallax: 0, drift: 0 };
   const animations = new Set();
   function animate(node, frames, duration = 320) {
     if (!node || reduced()) return;
@@ -36,33 +36,16 @@
   }
   function nativeDots(root, mode) { return qa(`[data-${mode}-index]`, q(source[mode].dots, root)); }
   function read(root, mode) {
-    const config = source[mode], dots = nativeDots(root, mode);
-    if (!dots.length || !q('.selector-card-v0942', q(config.host, root))) return false;
-    const selected = dots.findIndex(n => n.classList.contains('active'));
-    state.selected = Math.max(0, selected);
-    const data = []; state.reading = true;
-    try {
-      for (const dot of dots) {
-        const index = Number(dot.dataset[config.index]);
-        const fresh = nativeDots(root, mode).find(n => Number(n.dataset[config.index]) === index);
-        if (fresh && !fresh.classList.contains('active')) fresh.click();
-        const card = q('.selector-card-v0942', q(config.host, root));
-        if (!card) continue;
-        const currentDot = nativeDots(root, mode).find(n => Number(n.dataset[config.index]) === index);
-        const summary = mode === 'chapter' ? qa('#chapterSummaryV0942>div', root).map(n => ({ label: local(q('small', n)?.textContent), value: local(q('b', n)?.textContent) })) : [];
-        data.push({ index, label: currentDot?.getAttribute('aria-label') || String(index + 1), badge: dot.textContent.trim(),
-          title: local(q('.selector-copy-v0942 h3', card)?.textContent), subtitle: local(q('.selector-copy-v0942 small', card)?.textContent),
-          stars: q('.selector-stars-v0942', card)?.textContent || '', starsLabel: q('.selector-stars-v0942', card)?.getAttribute('aria-label') || '',
-          locked: !!q(config.action, root)?.disabled, note: q('.selector-copy-v0942 p', card)?.textContent || q('.selector-dummy-v0942', card)?.textContent || '',
-          art: card.style.backgroundImage, summary });
-      }
-    } finally {
-      const original = nativeDots(root, mode).find(n => Number(n.dataset[config.index]) === state.selected);
-      if (original && !original.classList.contains('active')) original.click();
-      state.reading = false;
-    }
+    const active = nativeDots(root, mode).find(dot => dot.classList.contains('active'));
+    const data = window.CHERRIFT_WORLD_UI?.galleryEntries?.(mode);
+    if (!active || !data?.length) return false;
+    state.selected = Number(active.dataset[source[mode].index]);
     state.data = data;
-    return data.length > 0;
+    return true;
+  }
+  function background(node, art) {
+    const image = art ? `url("${art}")` : '';
+    if (node.style.backgroundImage !== image) node.style.backgroundImage = image;
   }
   function chrome(root, mode) {
     let bar = q('.wg-chrome', root);
@@ -91,10 +74,10 @@
       for (let i = 0; i < 10; i++) { const p = document.createElement('i'); p.style.setProperty('--i', i); petals.append(p); }
     }
     const landscape = q('.wg-landscape', scene);
-    if (landscape.style.backgroundImage !== entry.art) landscape.style.backgroundImage = entry.art;
+    background(landscape, entry.art);
     let story = q('.wg-story', root);
     if (!story) { story = make('section', 'wg-story', root); story.setAttribute('aria-live', 'polite'); story.innerHTML = '<small></small><h2></h2><p class="wg-story-stars"></p><p class="wg-note"></p><div class="wg-arrows"><button type="button" data-wg-step="-1">‹</button><span></span><button type="button" data-wg-step="1">›</button></div>'; }
-    text(q('small', story), entry.subtitle); text(q('h2', story), entry.title); text(q('.wg-story-stars', story), entry.stars); text(q('.wg-note', story), entry.locked ? copy('Zárolt kaland · egyelőre megtekinthető.', 'Locked adventure · preview available.') : entry.note || (mode === 'world' ? copy('Válassz világot, majd folytasd a fejezetekkel.', 'Choose a world, then explore its chapters.') : copy('Válaszd ki a következő kalandodat.', 'Choose your next adventure.')));
+    text(q('small', story), entry.subtitle); text(q('h2', story), entry.title); text(q('.wg-story-stars', story), entry.stars); text(q('.wg-note', story), entry.note || (mode === 'world' ? copy('Válassz világot, majd folytasd a fejezetekkel.', 'Choose a world, then explore its chapters.') : copy('Válaszd ki a következő kalandodat.', 'Choose your next adventure.')));
     text(q('.wg-arrows span', story), `${state.selected + 1} / ${state.data.length}`);
     for (const b of qa('[data-wg-step]', story)) { const prev = Number(b.dataset.wgStep) < 0; b.disabled = prev ? state.selected === 0 : state.selected === state.data.length - 1; b.setAttribute('aria-label', prev ? copy('Előző', 'Previous') : copy('Következő', 'Next')); }
     const signature = JSON.stringify([mode, state.selected, state.data]);
@@ -104,7 +87,7 @@
       const neighbors = [entry, ...state.data.filter(n => n.index > state.selected), ...state.data.filter(n => n.index < state.selected).reverse()].slice(0, 3);
       for (const [position, item] of neighbors.entries()) {
         const b = document.createElement('button'); b.type = 'button'; b.className = `wg-card${item.locked ? ' wg-locked' : ''}`; b.dataset.wgCard = item.index; b.dataset.position = position; b.setAttribute('aria-pressed', String(item.index === state.selected)); b.setAttribute('aria-label', `${item.label}: ${item.title}${item.locked ? copy(', zárolva', ', locked') : ''}`);
-        const image = document.createElement('span'); image.className = 'wg-card-art'; image.style.backgroundImage = item.art;
+        const image = document.createElement('span'); image.className = 'wg-card-art'; background(image, item.art);
         const frame = document.createElement('img'); frame.className = 'wg-card-frame'; frame.src = 'assets/ui/world/gallery-frame-pc.webp'; frame.alt = ''; frame.draggable = false;
         const label = document.createElement('span'); label.className = 'wg-card-copy';
         const small = document.createElement('small'), title = document.createElement('b'), stars = document.createElement('em'); small.textContent = item.subtitle; title.textContent = item.title; stars.textContent = item.stars; label.append(small, title, stars);
@@ -115,7 +98,7 @@
       const strip = q('.wg-strip', root) || make('nav', 'wg-strip', root); strip.setAttribute('aria-label', mode === 'world' ? copy('Összes világ', 'All worlds') : copy('Összes fejezet', 'All chapters')); strip.replaceChildren();
       for (const item of state.data) {
         const b = document.createElement('button'); b.type = 'button'; b.dataset.wgPick = item.index; b.setAttribute('aria-pressed', String(item.index === state.selected)); b.setAttribute('aria-label', `${item.label}: ${item.title}${item.locked ? copy(', zárolva', ', locked') : ''}`); b.className = item.locked ? 'wg-mini wg-locked' : 'wg-mini';
-        const art = document.createElement('span'); art.className = 'wg-mini-art'; art.style.backgroundImage = item.art;
+        const art = document.createElement('span'); art.className = 'wg-mini-art'; background(art, item.art);
         const name = document.createElement('b'), rank = document.createElement('small'); name.textContent = item.badge; rank.textContent = item.locked ? copy('ZÁROLVA', 'LOCKED') : item.stars; b.append(art, name, rank); strip.append(b);
       }
       if (focusIndex != null) q(`[data-wg-${focusType}="${focusIndex}"]`, root)?.focus({ preventScroll: true });
@@ -137,12 +120,11 @@
     // Native localization changes text after rendering. Keep that work out of the
     // snapshot key so our temporary carousel reads cannot feed a translation loop.
     return JSON.stringify([mode, window.UI?.save?.settings?.language, window.UI?.save?.stageStars, window.UI?.save?.stageStats,
-      window.UI?.save?.firstClearClaimed, window.UI?.save?.account?.level,
+      window.UI?.save?.firstClearClaimed, window.UI?.save?.account?.level, q('#chapterWorldTitleV0942', root)?.textContent,
       nativeDots(root, mode).map(n => [n.dataset[source[mode].index], n.classList.contains('active'), n.classList.contains('locked')]),
       q(source[mode].action, root)?.disabled, q('.selector-card-v0942', q(source[mode].host, root))?.style.backgroundImage]);
   }
   function sync() {
-    if (state.reading) return;
     const mode = ['chapter', 'world'].find(m => visible(q(source[m].root)));
     if (!desktop() || !mode || document.body.classList.contains('is-playing') || document.body.classList.contains('is-loading-stage')) { if (state.root) restore(); return; }
     const root = q(source[mode].root);
@@ -151,7 +133,7 @@
     if (key !== state.key) { if (!read(root, mode)) return; state.key = signature(root, mode); }
     if(!document.body.classList.contains('crystal-world-selector'))document.body.classList.add('crystal-world-selector'); chrome(root, mode); content(root, mode);
   }
-  function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (state.reading || state.queued) return; state.queued = true; queueMicrotask(() => { state.queued = false; sync(); }); }
+  function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (state.queued) return; state.queued = true; queueMicrotask(() => { state.queued = false; sync(); }); }
   function pick(index) {
     if (!state.root || state.exit || state.launch) return;
     const target = nativeDots(state.root, state.mode).find(n => Number(n.dataset[source[state.mode].index]) === index);
@@ -172,11 +154,11 @@
     if (document.documentElement.classList.contains('android-lobby-device')) return;
     
     if (state.started || !q('#app')) return; state.started = true;
-    new MutationObserver(records => { if (!state.reading && records.some(r => !r.target.closest?.('[data-wg-owned]'))) schedule(); }).observe(q('#app'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'disabled'] });
+    new MutationObserver(records => { if (records.some(r => r.target === q('#app') || r.target.closest?.('#worldSelectorV0942, #chapterSelectorV0942') && !r.target.closest?.('[data-wg-owned]'))) schedule(); }).observe(q('#app'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'disabled'] });
     sync();
   }
   document.addEventListener('click', event => {
-    if (!desktop() || !state.root || state.reading) return;
+    if (!desktop() || !state.root) return;
     const b = event.target.closest('button'); if (!b || b.disabled || !b.closest('[data-wg-owned]')) return;
     if (b.hasAttribute('data-wg-card')) pick(Number(b.dataset.wgCard));
     else if (b.hasAttribute('data-wg-pick')) pick(Number(b.dataset.wgPick));

@@ -225,3 +225,51 @@ test("Claim-all stops when account context changes during a server transaction",
  const claim=vm.runInNewContext(code.slice(from,to)+"\nclaimAllMail",ctx);
  await claim({disabled:false});assert.deepEqual(claims,["first"]);assert.equal(refreshes,0);assert.equal(toasts,0);
 });
+
+test("menu art uses the confirmed settings and processes one image at a time", async () => {
+  const script=readFileSync(new URL("../src/cherrift_menu_preload.js",import.meta.url),"utf8");
+  const events=new Map(),idle=[],images=[];
+  const UI={save:{selectedSkin:"guest",settings:{effectQuality:"high"}}};
+  const window={
+    UI,CHERRIFT_LAYOUT:{isDesktop:()=>true},
+    CHERRIFT_DATA:{skins:[{id:"guest",icon:"guest.webp"},{id:"active",icon:"active.webp"}]},
+    CHERRIFT_WORLD_UI:{previewArtwork:()=>["world.webp","next.webp","world.webp"]},
+    addEventListener:(event,callback)=>events.set(event,callback),
+    requestIdleCallback:callback=>idle.push(callback)
+  };
+  const navigator={connection:{saveData:false,effectiveType:"4g"}};
+  const document={hidden:false,body:{classList:{contains:()=>false}},addEventListener(){}};
+  class Image {
+    naturalWidth=10;
+    set src(path){this.path=path;images.push(this);}
+    decode(){this.decoded=true;}
+  }
+  vm.runInNewContext(script,{window,document,navigator,Image,UI});
+  events.get("cherrift:savechange")();
+  assert.equal(idle.length,0);
+  UI.save={selectedSkin:"active",settings:{effectQuality:"medium"}};
+  events.get("cherrift:authgate")({detail:{mode:"discord"}});
+  idle.shift()();
+  events.get("cherrift:savechange")();
+  assert.equal(idle.length,0);
+  assert.equal(images[0].path,"active.webp");
+  assert.equal(images[0].fetchPriority,"low");
+  for(let i=0;i<10;i++){
+    images[i].onload();
+    await new Promise(resolve=>setImmediate(resolve));
+    idle.shift()();
+  }
+  assert.equal(images.length,10);
+  assert(images.every(image=>image.decoded));
+  assert(images.some(image=>image.path.endsWith("gear-selector-pc/medium/room.webp")));
+  assert.equal(images.filter(image=>image.path==="world.webp").length,1);
+  assert(!images.some(image=>image.path.includes("/high/")||image.path==="guest.webp"));
+  UI.save.settings.effectQuality="high";
+  navigator.connection.saveData=true;
+  events.get("cherrift:savechange")();
+  assert.equal(idle.length,0);
+  navigator.connection.saveData=false;
+  UI.save.settings.preloadArtwork=false;
+  events.get("cherrift:savechange")();
+  assert.equal(idle.length,0);
+});
