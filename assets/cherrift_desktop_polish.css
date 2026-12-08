@@ -1,9 +1,6 @@
 /* Screenshot review, 2026-10-25. Loaded after route styles so shared native
    styles cannot repaint headings, tabs or portrait geometry on desktop. */
 @media(min-width:821px){
- html body.crystal-desktop .crystal-topbar{width:max-content!important;max-width:64vw;gap:clamp(8px,1vw,20px);padding:8px 12px;background:linear-gradient(90deg,#190c27d9,#190c2780);border-radius:12px}
- html body.crystal-desktop .crystal-profile{flex:0 0 auto!important;margin-right:clamp(6px,1vw,20px)}
- html body.crystal-desktop .crystal-wallet b{color:#ffe8f6!important}
  html body.crystal-desktop .crystal-button-copy{top:50%!important;justify-content:center;height:65%}
  html body.crystal-desktop .crystal-button-copy small{display:none!important}
  html body.crystal-desktop .crystal-button-copy b{color:#fff0fb!important;line-height:1!important;font-size:clamp(22px,min(2.4vw,4.1vh),60px)!important}

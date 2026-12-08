@@ -296,14 +296,14 @@
       top:2.1%!important; right:3.1%!important;
       width:44%!important; height:6.1%!important; min-height:35px!important; max-width:none!important;
       box-sizing:border-box!important; padding:3px 7px!important;
-      display:grid!important; grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) auto auto;
+      display:grid!important; grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) auto auto!important;
       gap:clamp(4px,.45vw,8px)!important; align-items:center!important;
       border:1px solid #e9b3cc91!important; border-radius:999px!important;
       background:linear-gradient(110deg,#1a1025f2,#28172de8)!important; box-shadow:inset 0 1px 0 #f1b5d519,0 3px 12px #12091d55!important;
       color:#ffeffa!important; font-family:system-ui,sans-serif!important;
     }
     html:not(.android-lobby-device) body.crystal-desktop .crystal-topbar .crystal-profile {
-      min-width:0!important; width:100%!important; min-height:0!important;
+      min-width:0!important; width:100%!important; min-height:0!important; margin:0!important; flex:1!important;
       display:flex!important; align-items:center!important; text-align:left!important;
       gap:4px!important; padding:0!important; overflow:hidden!important; font-family:inherit!important;
     }
@@ -312,21 +312,21 @@
     }
     html:not(.android-lobby-device) body.crystal-desktop .crystal-topbar .crystal-profile :is(b,small) {
       max-width:100%!important; overflow:hidden!important; text-overflow:ellipsis!important;
-      white-space:nowrap!important; margin:0!important;
+      white-space:nowrap!important; margin:0!important; display:block!important; visibility:visible!important; opacity:1!important; color:#ffeffa!important;
     }
     html:not(.android-lobby-device) body.crystal-desktop .crystal-topbar .crystal-wallet {
-      min-width:0!important; display:grid!important; grid-template-columns:repeat(5,minmax(0,1fr));
+      min-width:0!important; display:grid!important; grid-template-columns:repeat(5,minmax(0,1fr))!important;
       gap:2px!important; align-items:center!important; overflow:hidden!important;
     }
     html:not(.android-lobby-device) body.crystal-desktop .crystal-topbar .crystal-wallet>:is(span,button) {
-      min-width:0!important; padding:1px!important; gap:2px!important; border:0!important; overflow:hidden!important;
+      min-width:0!important; padding:1px!important; gap:2px!important; border:0!important; overflow:hidden!important; display:flex!important; align-items:center!important; white-space:nowrap!important;
     }
     html:not(.android-lobby-device) body.crystal-desktop .crystal-topbar .crystal-wallet img {
       width:clamp(12px,1.25vw,23px)!important; height:clamp(12px,1.25vw,23px)!important; flex:none!important;
     }
     html:not(.android-lobby-device) body.crystal-desktop .crystal-topbar .crystal-wallet b {
       min-width:0!important; overflow:hidden!important; text-overflow:ellipsis!important;
-      color:#ffe8f6!important; font-size:clamp(8px,.72vw,13px)!important;
+      color:#ffe8f6!important; font-size:clamp(8px,.72vw,13px)!important; display:block!important; visibility:visible!important; opacity:1!important;
     }
     html:not(.android-lobby-device) body.crystal-desktop .crystal-topbar .crystal-tool {
       width:clamp(25px,2.3vw,40px)!important; height:clamp(25px,2.3vw,40px)!important;

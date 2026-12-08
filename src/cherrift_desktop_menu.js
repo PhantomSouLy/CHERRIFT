@@ -98,14 +98,14 @@
       sync();
     } finally { pending=0; }
   }
-  function refreshArt() {
+  function refreshArt(scope=root) {
     const quality = root.dataset.quality;
-    for (const image of root.querySelectorAll('img[data-menu-art]')) {
+    for (const image of scope.querySelectorAll('img[data-menu-art]')) {
       const src = artUrl(image.dataset.menuArt, quality);
       if (image.getAttribute('src') !== src) image.setAttribute('src', src);
     }
   }
-  function refresh() {
+  function refreshTopbar() {
     if (!root || !desktop()) return;
     const quality = menuQuality();
     if (root.dataset.quality !== quality) root.dataset.quality = quality;
@@ -131,11 +131,31 @@
         }, {once:true});
       }
     }
-    refreshArt();
+    const top=root.querySelector('.crystal-topbar');
+    refreshArt(top);
     set('profile', $('railProfileNameV082')?.textContent || save.profile?.name || 'Guest');
     set('level',`${copy('Szint','Level')} ${save.account?.level || 1}`);
     set('essence',num(save.sakuraEssence));set('scrap',num(save.bag?.materials?.gearScrap ?? save.gearScrap ?? save.scrap));
     set('coins',num(save.coins)); set('gems',num(save.blossomGems ?? save.bloomGems));set('energy',`${num(save.energy)}/${num(save.energyState?.max || 50)}`);
+    for(const node of top.querySelectorAll('[data-crystal-value]'))if(node.title!==node.textContent)node.title=node.textContent;
+    for(const bar of document.querySelectorAll('#app .crystal-topbar')){
+      if(bar===top)continue;
+      for(const node of bar.querySelectorAll('[data-crystal-value]')){
+        const value=top.querySelector(`[data-crystal-value="${node.dataset.crystalValue}"]`);
+        if(value){if(node.textContent!==value.textContent)node.textContent=value.textContent;if(node.title!==value.title)node.title=value.title;}
+      }
+      const avatar=bar.querySelector('.crystal-profile-art');
+      if(avatar && avatar.innerHTML!==art.innerHTML)avatar.replaceChildren(...Array.from(art.childNodes,node=>node.cloneNode(true)));
+      for(const img of bar.querySelectorAll('.crystal-wallet img[data-menu-art]')){
+        const original=top.querySelector(`.crystal-wallet img[data-menu-art="${img.dataset.menuArt}"]`);
+        const src=original?.getAttribute('src');if(src && img.getAttribute('src')!==src)img.setAttribute('src',src);
+      }
+    }
+  }
+  function refresh() {
+    if (!root || !desktop()) return;
+    refreshTopbar();refreshArt();
+    const save=window.UI?.save || {};
     set('version',window.CHERRIFT_BUILD?.displayVersion || '');set('build',window.CHERRIFT_BUILD?.label || '');
     const patch=$('menu')?.querySelector('.patch-card');
     set('updateTitle',patch?.querySelector('h3')?.textContent || 'CHERRIFT');
@@ -179,7 +199,7 @@
       delete root.dataset.leaving;root.querySelectorAll('.is-selected').forEach(b=>b.classList.remove('is-selected'));
       if(lastRoute && lastFocus?.isConnected)lastFocus.focus({preventScroll:true});
     }
-    lastRoute=menuVisible?'menu':'panel';if(menuVisible)refresh();
+    lastRoute=menuVisible?'menu':'panel';if(menuVisible)refresh();else refreshTopbar();
     if (!sourceObserver && $('desktopCurrencyV0943')) {
       sourceObserver=new MutationObserver(queue);
       sourceObserver.observe($('desktopCurrencyV0943'),{childList:true,characterData:true,subtree:true});

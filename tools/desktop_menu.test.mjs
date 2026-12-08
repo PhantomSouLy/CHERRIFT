@@ -190,3 +190,10 @@ test('installed Sakura production pack activates the real main-menu art',async()
   try {await pause();assert.equal(f.root().dataset.sakuraArt,'ready');}
   finally {f.close();}
 });
+
+test('hidden lobby still supplies live currency and profile values to existing panel topbars',()=>{const f=fixture();try{
+ const target=f.w.document.getElementById('target');const bar=f.root().querySelector('.crystal-topbar').cloneNode(true);target.append(bar);target.classList.remove('hidden');
+ const profile=bar.querySelector('.crystal-profile');let clicks=0;profile.addEventListener('click',()=>clicks++);
+ f.w.UI.save.coins=10425;f.w.UI.save.energy=50;f.w.UI.save.profile.name='Live';f.w.UI.save.account.level=7;f.w.UI.save.settings.effectQuality='low';f.w.CHERRIFT_DESKTOP_MENU.sync();
+ assert.equal(f.root().hidden,true);assert.equal(bar.querySelector('[data-crystal-value="coins"]').textContent,f.w.Number(10425).toLocaleString());assert.equal(bar.querySelector('[data-crystal-value="energy"]').textContent,'50/50');assert.equal(bar.querySelector('[data-crystal-value="profile"]').textContent,'Live');assert.match(bar.querySelector('[data-crystal-value="level"]').textContent,/7/);assert.match(bar.querySelector('.crystal-wallet img').getAttribute('src'),/currency\/low\//);assert.equal(bar.querySelector('.crystal-profile'),profile);profile.click();assert.equal(clicks,1);
+ }finally{f.close();}});

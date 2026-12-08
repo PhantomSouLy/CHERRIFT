@@ -59,3 +59,7 @@ test('queued Gear refresh does not recreate UI after leaving the route',async()=
  assert.equal(JSON.stringify(f.w.UI.save),f.save);
  }finally{f.close();}
 });
+
+test('Gear polish removes header branding and keeps the original unprefixed back route',()=>{const f=fixture();try{assert(!f.root.querySelector('.cg-logo,.cg-title'));const back=f.root.querySelector('.cg-back');assert.equal(back.textContent,'Back');back.click();assert.equal(f.calls.at(-1),'menu');assert.equal(f.root.querySelector('[data-cg-route="gear"]').getAttribute('aria-current'),'page');}finally{f.close();}
+ const css=readFileSync(new URL('../assets/cherrift_desktop_gear.css',import.meta.url),'utf8');assert(css.includes('button-shortcut.webp'));assert(css.includes('.cg-nav-button+.cg-nav-button::before'));assert(css.includes('grid-row:3;grid-column:2'));assert(css.includes('grid-row:3;grid-column:3'));assert(css.includes('minmax(0,1fr)!important'));assert(!css.includes('#app>#gear .crystal-topbar{'));
+});
