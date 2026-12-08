@@ -299,7 +299,7 @@
       display:grid!important; grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) auto auto;
       gap:clamp(4px,.45vw,8px)!important; align-items:center!important;
       border:1px solid #e9b3cc91!important; border-radius:999px!important;
-      background:#39253eaa!important; box-shadow:none!important;
+      background:linear-gradient(110deg,#1a1025f2,#28172de8)!important; box-shadow:inset 0 1px 0 #f1b5d519,0 3px 12px #12091d55!important;
       color:#ffeffa!important; font-family:system-ui,sans-serif!important;
     }
     html:not(.android-lobby-device) body.crystal-desktop .crystal-topbar .crystal-profile {

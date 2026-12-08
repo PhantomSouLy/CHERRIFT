@@ -115,9 +115,12 @@ test('all artwork quality tiers exist and no CSS room is drawn',()=>{
  }
 });
 
- test('polish: rarity control stays native and the scrolling roster has its own stationary frame',()=>{
+ test('polish: top controls removed and the scrolling roster has its own stationary frame',()=>{
  const f=fixture();try{
-  const select=f.root.querySelector('.sp-rarity-wrap > select.sp-rarity-select');assert(select);assert.equal(select.value,'all');
+  assert(!f.root.querySelector('.sp-rarity-wrap'));assert(!f.root.querySelector('.sp-list-open'));assert(!f.root.querySelector('.sp-chrome .crystal-brand'));
+  const select=f.root.querySelector('.sp-list-dialog select.sp-rarity-select');assert(select);assert.equal(select.value,'all');assert.equal(f.root.querySelectorAll('[data-sp-list]').length,1);
+  assert.equal(f.root.querySelector('[data-v093-skin="cherry_default"]').dataset.spCard,'common');
+  assert.equal(f.root.querySelector('[data-v093-skin="other"]').dataset.spCard,'rare');
   const frame=f.root.querySelector('.sp-list-frame'),list=f.root.querySelector('.skin-list-v093');assert(frame);assert.equal(frame.parentElement,f.root);assert(!list.contains(frame));assert.equal(frame.getAttribute('aria-hidden'),'true');
   select.value='rare';select.dispatchEvent(new f.w.Event('change',{bubbles:true}));assert(f.root.querySelector('[data-v093-skin="cherry_default"]').hasAttribute('data-sp-filtered'));
   f.w.CHERRIFT_DESKTOP_SKINS.sync();assert.equal(f.root.querySelectorAll('.sp-list-frame').length,1);assert.equal(f.root.querySelectorAll('.sp-roster-arrow').length,2);
@@ -129,3 +132,7 @@ test('all artwork quality tiers exist and no CSS room is drawn',()=>{
 test('legacy crystal panel frame does not apply to Sakura skins',()=>{
  const css=readFileSync(new URL('../assets/cherrift_cherry_crystal.css',import.meta.url),'utf8');assert(css.includes('body:not(.sakura-skins) #app #skins .skin-details-v093 {'));
 });
+
+ test('polished summary has no duplicated native action and uses localized source text',()=>{
+ const f=fixture();try{const entry=f.w.CHERRIFT_DATA.skins[0];entry.desc='Short description';entry.passive='Actual passive';f.w.CHERRIFT_CONFIG={player:{skins:{cherry_default:{attackType:'ranged'}}}};f.w.CHERRIFT_DESKTOP_SKINS.sync();assert.equal(f.root.querySelector('.sp-description').textContent,'Short description');assert.equal(f.root.querySelector('.sp-combat-style').textContent,'Ranged combat');assert.equal(f.root.querySelector('.sp-summary-value').textContent,'Passive: Actual passive');assert.equal(f.root.querySelectorAll('[data-v093-equip]').length,1);}finally{f.close();}
+ });

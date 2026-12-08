@@ -24,16 +24,11 @@ body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="low"]{--sp-room-a
  body.sakura-skins #skins .sp-chrome{position:absolute;inset:0;z-index:5;pointer-events:none!important}
  body.sakura-skins #skins .sp-chrome *{pointer-events:none!important}
  body.sakura-skins #skins .sp-chrome :is(button,select,.crystal-topbar,.crystal-topbar *){pointer-events:auto!important}
- body.sakura-skins #skins .sp-chrome .crystal-brand{position:absolute!important;left:2.2%!important;top:1.2%!important;width:47%!important;height:7%!important;display:flex;align-items:center;gap:1.3vw;filter:none}
- body.sakura-skins #skins .sp-chrome .crystal-brand img{width:24%!important;height:100%!important;object-fit:contain}
- body.sakura-skins #skins .sp-chrome .crystal-brand p{margin:0!important;flex:1;min-width:0;padding:0 1vw .6vh;font:500 clamp(15px,2.1vw,39px)/1.1 var(--sp-font)!important;letter-spacing:.025em!important;color:#ffe9f8;text-shadow:0 0 8px #f67bbf;background:var(--sp-divider) center bottom/100% 14% no-repeat;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- body.sakura-skins #skins .sp-filter-controls{position:absolute;top:10.2%;left:2.1%;width:28%;height:11%;display:grid;grid-template-columns:1fr .85fr;grid-template-rows:47% 45%;gap:8% 6%;align-items:center;pointer-events:none!important}
+ body.sakura-skins #skins .sp-filter-controls{position:absolute;top:16.2%;left:2.1%;width:28.7%;height:4.7%;display:flex;align-items:center;pointer-events:none!important}
  body.sakura-skins #skins .sp-pill,body.sakura-skins #skins .sp-rarity-select,body.sakura-skins #skins .sp-details-list,body.sakura-skins #skins .sp-tab{border:0!important;box-shadow:none!important;background:var(--sp-pill) center/100% 100% no-repeat!important;color:#fff0fa!important;font:500 clamp(10px,1.05vw,20px)/1 var(--sp-font)!important;min-height:0!important;min-width:0!important;padding:.3em .65em!important;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  html body.crystal-desktop.sakura-skins #app>#skins .sp-rarity-select{width:100%;height:100%;box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;background:var(--sp-pill) center/100% 100% no-repeat!important;background-color:transparent!important;border:0!important;border-image:none!important;border-radius:999px!important;box-shadow:none!important;text-align:center!important;text-align-last:center!important;padding:0 1.5em!important;color-scheme:dark;max-width:100%;line-height:normal!important}
- body.sakura-skins #skins .sp-rarity-wrap{position:relative;width:100%;height:100%;min-width:0;min-height:0;display:block}
- body.sakura-skins #skins .sp-rarity-wrap::after{content:'⌄';position:absolute;right:.65em;top:50%;transform:translateY(-56%);color:#ffe7f6;font:600 clamp(12px,1.05vw,20px)/1 var(--sp-font);pointer-events:none}
  body.sakura-skins #skins .sp-rarity-select option{background:#40213e;color:#fff0fa;text-align:center}
- body.sakura-skins #skins .sp-filter-bar{grid-column:1/-1;display:flex;align-items:center;gap:.18vw;overflow:auto;scrollbar-width:thin;height:100%;pointer-events:auto!important}
+ body.sakura-skins #skins .sp-filter-bar{display:flex;align-items:center;gap:.25vw;overflow:auto;scrollbar-width:thin;height:100%;width:100%;pointer-events:auto!important}
  body.sakura-skins #skins .sp-filter-bar .sp-pill{flex:1 0 auto;font-size:clamp(8px,.78vw,15px)!important;height:80%;padding:0 .55vw!important}
  body.sakura-skins #skins .sp-pill[aria-pressed="true"],body.sakura-skins #skins .sp-tab[aria-pressed="true"]{background-image:var(--sp-pill-active)!important;color:#fff!important}
  body.crystal-desktop.sakura-skins #app>#skins .sp-list-frame {
@@ -48,16 +43,17 @@ body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="low"]{--sp-room-a
    flex:0 0 clamp(58px,8.7vh,104px)!important; width:100%!important;
    height:auto!important; min-height:0!important; max-height:none!important; max-width:none!important;
    aspect-ratio:auto!important; margin:0!important; padding:0!important; overflow:hidden!important;
-   border:clamp(5px,.6vw,11px) solid #c883ac!important;
-   border-image:var(--sp-list-card) var(--sp-slice) stretch!important;
-   border-radius:12px!important;
-   background:linear-gradient(110deg,#3b2445,#241429 65%)!important;
-   box-shadow:none!important; transform:none!important; cursor:pointer;
+   --sp-rarity:#d7d7da;
+   border:1px solid var(--sp-rarity)!important;
+   border-image:none!important;
+   border-radius:clamp(7px,.65vw,13px)!important;
+   background:linear-gradient(110deg,#49334b,#201526 64%)!important;
+   box-shadow:inset 0 0 0 2px #ffffff0b,inset 0 -3px 8px #0005!important; transform:none!important; cursor:pointer;
  }
  body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093[data-sp-filtered]{display:none!important}
  body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093[aria-pressed="true"] {
-   background:linear-gradient(110deg,#63324f,#452240 70%)!important;
-   box-shadow:inset 0 0 0 1px #ffc3ea!important;
+   background:linear-gradient(110deg,#583552,#30213b 70%)!important;
+   box-shadow:inset 0 0 0 1px var(--sp-rarity),inset 0 0 12px color-mix(in srgb,var(--sp-rarity) 25%,transparent),0 0 6px var(--sp-rarity)!important;
  }
  body.sakura-skins #skins .skin-list-v093>.skin-icon-v093>img,body.sakura-skins #skins .skin-list-v093>.skin-icon-v093::after,body.sakura-skins #skins .skin-list-v093>.skin-icon-v093::before{display:none!important}
  body.sakura-skins #skins .sp-card-art {
@@ -79,9 +75,15 @@ body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="low"]{--sp-room-a
    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
  }
  body.sakura-skins #skins .sp-card-label small{align-self:flex-start;border:1px solid #d5a0c666;border-radius:999px;padding:.2em .7em;background:#1f142b99;font:clamp(8px,.75vw,14px)/1 var(--sp-font);color:#e8cde4}
- body.sakura-skins #skins .rarity-common .sp-card-label small{color:#83e39b;border-color:#83e39b}
- body.sakura-skins #skins .rarity-uncommon .sp-card-label small{color:#d7d7da;border-color:#d7d7da}
- body.sakura-skins #skins .rarity-rare .sp-card-label small{color:#abd7ff;border-color:#94baff}body.sakura-skins #skins .rarity-epic .sp-card-label small{color:#e9a5ff;border-color:#d58cff}body.sakura-skins #skins .rarity-legendary .sp-card-label small{color:#ffd69b;border-color:#ffbf78}
+ body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093[data-sp-card="common"]{--sp-rarity:#83ce96}
+ body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093[data-sp-card="uncommon"]{--sp-rarity:#c4c6cf}
+ body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093[data-sp-card="rare"]{--sp-rarity:#a2cdff}
+ body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093[data-sp-card="epic"]{--sp-rarity:#d7a0ff}
+ body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093[data-sp-card="legendary"]{--sp-rarity:#f5ce84}
+ body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093[data-sp-card="mythical"]{--sp-rarity:#ff819c}
+ body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093[data-sp-card="unique"]{--sp-rarity:#f6a4ef}
+ body.crystal-desktop.sakura-skins #app>#skins .skin-list-v093>.skin-icon-v093[data-sp-card="extreme"]{--sp-rarity:#ff887a}
+ body.sakura-skins #skins .sp-card-label small{color:var(--sp-rarity);border-color:var(--sp-rarity)}
  body.sakura-skins #skins .skin-equipped-v093,body.sakura-skins #skins .skin-lock-v093{position:absolute!important;inset:30% 5% auto auto!important;max-width:10%!important;width:2vw!important;height:auto!important;min-height:0!important;background:none!important;color:#fff!important;font-size:clamp(9px,.8vw,15px)!important;overflow:hidden;text-overflow:ellipsis}
  body.sakura-skins #skins .skin-equipped-v093{font-size:0!important}body.sakura-skins #skins .skin-equipped-v093::after{content:'✓';font-size:clamp(14px,1.5vw,27px);color:#ffdcf4}
  body.sakura-skins #skins .sp-empty{position:absolute;left:4%;top:32%;width:24%;text-align:center;z-index:7;color:#efc7e4;font:1.2vw var(--sp-font)}
@@ -91,37 +93,38 @@ body.crystal-desktop.sakura-skins #app>#skins[data-sp-quality="low"]{--sp-room-a
  html body.crystal-desktop.sakura-skins #app>#skins .sp-roster-arrow:hover:not(:disabled),html body.crystal-desktop.sakura-skins #app>#skins .sp-roster-arrow:active:not(:disabled){background-image:var(--sp-pill-active)!important}
  body.sakura-skins #skins .sp-roster-arrow:disabled{opacity:.3;cursor:default}
  html body.crystal-desktop.sakura-skins #app>#skins .skin-details-v093{position:absolute!important;inset:12% 2% 22% auto!important;width:28.2%!important;height:auto!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:column!important;gap:1vh!important;padding:3vh 2vw 2.8vh!important;margin:0!important;box-sizing:border-box!important;overflow:hidden!important;background:var(--sp-panel) center/100% 100% no-repeat!important;background-color:transparent!important;border:0!important;border-image:none!important;border-radius:1.2vw!important;box-shadow:none!important;z-index:4!important;pointer-events:auto!important}
- body.sakura-skins #skins .skin-details-v093>.cr-desktop-skin-name-row,body.sakura-skins #skins .skin-details-v093>h3{order:0;position:static!important;display:flex!important;align-items:center;justify-content:center;min-height:0!important;max-width:100%!important;width:100%!important;height:auto!important;margin:0!important;padding:0!important;background:none!important;transform:none!important;text-align:center}
+ body.sakura-skins #skins .skin-details-v093>.cr-desktop-skin-name-row,body.sakura-skins #skins .skin-details-v093>h3{order:0;position:static!important;display:flex!important;align-items:center;justify-content:flex-start;min-height:0!important;max-width:100%!important;width:100%!important;height:auto!important;margin:0!important;padding:0!important;background:none!important;transform:none!important;text-align:left}
  body.sakura-skins #skins .skin-details-v093 h3{margin:0!important;font:italic 600 clamp(18px,2.3vw,43px)/1.12 var(--sp-font)!important;overflow-wrap:anywhere;min-width:0;color:#fff0fa;text-shadow:0 0 12px #f28bc7}
  body.sakura-skins #skins .cr-desktop-element-icon{display:none!important}
- body.sakura-skins #skins .skin-title-v093{order:1;position:static!important;margin:0!important;text-align:center;min-height:0!important}
+ body.sakura-skins #skins .skin-title-v093{order:1;position:static!important;margin:0!important;text-align:left;min-height:0!important}
  body.sakura-skins #skins .skin-title-v093 small{display:none!important}
  body.sakura-skins #skins .skin-title-v093>.rarity-pill{display:inline-flex!important;min-height:0!important;padding:.3em 1em!important;background:var(--sp-pill) center/100% 100% no-repeat!important;border:0!important;font:clamp(10px,1vw,18px)/1.2 var(--sp-font)!important}
  body.sakura-skins #skins .skin-details-v093>:is(p,.skin-stats-v093,.cr-desktop-skin-info,.skill-card-v093,.sp-weapon):not(.sp-summary):not(.skin-locked-hint-v093){display:none!important}
  body.sakura-skins #skins .sp-summary{order:2;flex:1 1 0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:1.2vh;padding:.9vh 0;font:clamp(11px,1.07vw,20px)/1.38 var(--sp-font);scrollbar-width:thin;color:#ffe4f2}
  body.sakura-skins #skins .sp-description{margin:0!important;font:inherit;color:inherit;overflow-wrap:anywhere}
- body.sakura-skins #skins .sp-summary-data{background:var(--sp-card) center/100% 100% no-repeat;padding:1.5vh 1.15vw;min-height:9vh;flex:none;box-sizing:border-box}
- body.sakura-skins #skins .sp-summary-title{font:600 clamp(12px,1.22vw,22px)/1.2 var(--sp-font);margin:0 0 .7vh;text-align:center;background:var(--sp-divider) center bottom/100% 12% no-repeat;padding-bottom:1vh}
+ body.sakura-skins #skins .sp-summary-data{background:none!important;border:0!important;box-shadow:none!important;padding:0;min-height:0;flex:none;box-sizing:border-box}
+ body.sakura-skins #skins :is(.sp-description-title,.sp-summary-title){font:600 clamp(12px,1.22vw,22px)/1.2 var(--sp-font);margin:0 0 .7vh;text-align:left;background:var(--sp-divider) center top/100% 5px no-repeat;padding-top:1.7vh;color:#ffd2e6}
+ body.sakura-skins #skins .sp-description-title{margin:0}
+ body.sakura-skins #skins .sp-combat-style{margin:0;font-style:italic;color:#f2cce3}
+ body.sakura-skins #skins .sp-summary [hidden]{display:none!important}
  body.sakura-skins #skins .sp-summary-value{margin:0!important;overflow-wrap:anywhere;font:inherit;color:#ffe3f1}
  body.sakura-skins #skins .skin-details-v093[data-sp-tab="weapon"]>.sp-weapon{order:3;display:flex!important;align-items:center;gap:.6vw;position:static!important;padding:0!important;margin:0!important;height:auto!important;background:none!important;font:clamp(10px,.9vw,18px)/1.1 var(--sp-font);cursor:pointer}
  body.sakura-skins #skins .sp-weapon img{width:2.1vw;height:2.1vw;object-fit:contain}
  body.sakura-skins #skins .sp-weapon>span{display:none}
  body.sakura-skins #skins .skin-details-v093[data-sp-tab="skill"]>.skill-card-v093{order:3;display:flex!important;align-items:center;gap:.6vw;position:static!important;margin:0!important;padding:.6vh .5vw!important;min-height:0!important;width:100%!important;background:var(--sp-row) center/100% 100% no-repeat!important;border:0!important;color:#ffedf8;cursor:pointer}
  body.sakura-skins #skins .skin-details-v093[data-sp-tab="skill"]>.skill-card-v093>span{width:2.5vw;height:2.5vw;flex:none}body.sakura-skins #skins .skill-card-v093 img{width:100%;height:100%;object-fit:contain}
- body.sakura-skins #skins .skin-details-v093 .cr-skin-action-row{order:4;position:static!important;display:block!important;width:100%!important;height:7.5vh!important;min-height:0!important;flex:none;margin:0!important;padding:0!important}
+ body.sakura-skins #skins .skin-details-v093 .cr-skin-action-row{order:4;position:static!important;display:block!important;width:100%!important;height:6vh!important;min-height:0!important;flex:none;margin:0!important;padding:0!important}
  body.sakura-skins #skins .cr-skin-tools{display:none!important}
  body.sakura-skins #skins .skin-details-v093>.skin-equip-v093{order:4}
- body.crystal-desktop.sakura-skins #app>#skins .skin-equip-v093{position:static!important;display:block!important;width:100%!important;height:7.5vh!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0 2vw 0 4vw!important;border:0!important;box-shadow:none!important;background:var(--sp-equip) center/contain no-repeat!important;color:#4a1434!important;text-shadow:0 1px #ffdaed;font:italic 600 clamp(17px,2vw,40px)/1 var(--sp-font)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transform:none!important;cursor:pointer}
+ body.crystal-desktop.sakura-skins #app>#skins .skin-equip-v093{position:static!important;display:block!important;width:100%!important;height:6vh!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0 1vw!important;border:1px solid #efb8b2!important;border-image:none!important;border-radius:999px!important;box-shadow:inset 0 0 0 2px #6c3158,inset 0 0 12px #fb94c459,0 2px 8px #170d28aa!important;background:linear-gradient(180deg,#66304f,#9c386a 53%,#532540)!important;color:#fff0fa!important;text-shadow:0 1px 3px #371127;font:italic 600 clamp(17px,1.85vw,36px)/1 var(--sp-font)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transform:none!important;cursor:pointer}
  body.sakura-skins #skins .skin-equip-v093:disabled{opacity:.65;filter:saturate(.55);cursor:default}
  body.sakura-skins #skins .sp-details-list{order:5;height:5.7vh;flex:none;width:100%;font-size:clamp(13px,1.3vw,24px)!important}
  body.sakura-skins #skins .skin-locked-hint-v093{order:6;display:block!important;position:static!important;margin:0!important;font:clamp(8px,.75vw,14px)/1.2 var(--sp-font);color:#f9c2e0;overflow-wrap:anywhere}
- body.sakura-skins #skins .sp-bottom-tabs{position:absolute;bottom:2.2%;left:25%;width:50%;height:7.2%;display:flex;gap:.4vw;align-items:center;background:var(--sp-banner) center/100% 100% no-repeat;padding:.5vh 1.2vw;box-sizing:border-box}
- body.sakura-skins #skins .sp-tab{height:88%;flex:1;min-width:0;display:flex;justify-content:center;align-items:center;gap:.45vw;background-image:var(--sp-tab)!important;font-size:clamp(12px,1.35vw,25px)!important}
- body.sakura-skins #skins .sp-tab[aria-pressed="true"]{background-image:var(--sp-tab-active)!important}
- body.sakura-skins #skins .sp-tab::before{content:'';width:1.8vw;height:1.8vw;flex:none;background:var(--sp-skin) center/contain no-repeat}
- body.sakura-skins #skins .sp-tab[data-sp-tab-button="weapon"]::before{background-image:var(--sp-weapon)}
- body.sakura-skins #skins .sp-tab[data-sp-tab-button="skill"]::before{background-image:var(--sp-skill)}
- body.sakura-skins #skins .sp-tab[data-sp-tab-button="effect"]::before{background-image:var(--sp-effect)}
+ body.sakura-skins #skins .sp-bottom-tabs{position:absolute;bottom:2.2%;left:25%;width:50%;height:7.2%;display:flex;gap:0;align-items:center;background:none!important;padding:.5vh 1.2vw;box-sizing:border-box}
+ body.sakura-skins #skins .sp-tab{position:relative;height:70%;flex:1;min-width:0;display:flex;justify-content:center;align-items:center;background:none!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;font-size:clamp(12px,1.35vw,25px)!important;overflow:visible!important}
+ body.sakura-skins #skins .sp-tab+.sp-tab::before{content:'|';position:absolute;left:0;top:50%;transform:translate(-50%,-50%);color:#e1c4d6aa;font-weight:400;pointer-events:none}
+ body.sakura-skins #skins .sp-tab[aria-pressed="true"]{background:none!important;color:#fff!important;text-shadow:0 0 10px #fa78b8,0 0 18px #fa78b8}
+ body.sakura-skins #skins .sp-tab[aria-pressed="true"]::after{content:'';position:absolute;left:12%;right:12%;bottom:-.5vh;height:clamp(4px,.9vh,10px);background:var(--sp-divider) center/100% 100% no-repeat;filter:drop-shadow(0 0 5px #ff6ebc);pointer-events:none}
  body.sakura-skins #skins .sp-back {
    position:absolute; left:2.6%; bottom:2.7%;
    width:clamp(132px,14vw,270px); height:clamp(44px,7vh,76px);
