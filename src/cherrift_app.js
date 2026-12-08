@@ -22153,7 +22153,6 @@ function decorateGearRecommendations() {
   const grid = id("gearInventoryGridV0560");
   if (!grid || !UI.save) return;
   const cards = qa("[data-v0560-item-id]", grid);
-  const ranked = [];
   for (const card of cards) {
     const item = itemById(card.dataset.v0560ItemId);
     if (!item) continue;
@@ -22170,13 +22169,8 @@ function decorateGearRecommendations() {
       }
       arrow.title = copy(`Erősebb: +${formatNumber(delta)}`, `Upgrade: +${formatNumber(delta)}`);
     } else arrow?.remove();
-    ranked.push({card, item, better, delta, score:gearScore(item)});
   }
-  ranked.sort((a,b) => Number(b.better)-Number(a.better) || b.delta-a.delta || b.score-a.score);
-  const currentOrder = qa("[data-v0560-item-id]", grid);
-  if (ranked.some((entry,index) => currentOrder[index] !== entry.card)) {
-    for (const entry of ranked) grid.appendChild(entry.card);
-  }
+  // Native inventory sorting owns order; recommendations only decorate cards.
 }
 function decorateLoadoutSlots() {
   if (!UI.save) return;
@@ -22203,7 +22197,7 @@ function comparisonRows(item) {
     const className = delta > .0001 ? "good" : delta < -.0001 ? "bad" : "same";
     const stat = String(key).replace(/([A-Z])/g," $1").replace(/^./,char=>char.toUpperCase());
     const percent = ["crit","critDamage","attackSpeed","moveSpeed"].includes(key) ? "%" : "";
-    return `<div class="gear-compare-row-v0932 ${className}"><span>${escapeHtml(stat)}</span><b>${formatNumber(oldValue)}${percent} → ${formatNumber(value)}${percent}</b><em>${delta ? (delta > 0 ? "+" : "")+formatNumber(delta)+percent : "—"}</em></div>`;
+    return `<div class="gear-compare-row-v0932 ${className}"><span>${escapeHtml(stat)}</span><b>${formatNumber(oldValue)}${percent} → ${formatNumber(value)}${percent}</b><em>${delta ? (delta > 0 ? "↑ +" : "↓ ")+formatNumber(delta)+percent : "—"}</em></div>`;
   }).join("");
 }
 function decorateGearModal(itemId = runtime.pendingGearId) {
