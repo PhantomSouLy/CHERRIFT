@@ -84,7 +84,30 @@ test('selection has one compact action row and item stats have no nested card ar
 
 test('native nested toolbar is docked directly in desktop inventory and restored on phone',()=>{const f=fixture();try{const zone=f.root.querySelector('#gearInventoryZoneV0560');const head=f.w.document.createElement('header');head.innerHTML='<div>Title</div><div class="gear-inventory-tools-v0560"><button id="gearSortV0560">Power</button><div id="gearBulkToolsV082" class="gear-bulk-tools-v082"><button data-v082-select-mode>Cancel</button><div class="gear-selection-picks-v096"><button>Common</button></div><div class="gear-selection-actions-v096"><button>Sell</button></div></div></div>';zone.prepend(head);const sort=head.querySelector('.gear-inventory-tools-v0560'),bulk=head.querySelector('#gearBulkToolsV082');let hits=0;bulk.querySelector('button').onclick=()=>hits++;f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(sort.parentElement,zone);assert.equal(bulk.parentElement,zone);assert.equal(zone.dataset.cgSelecting,'true');bulk.querySelector('button').click();assert.equal(hits,1);bulk.querySelector('.gear-selection-picks-v096').classList.add('hidden');f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(zone.dataset.cgSelecting,'false');f.w.innerWidth=390;f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(sort.parentElement,head);assert.equal(bulk.parentElement,sort);assert.equal(zone.dataset.cgSelecting,undefined);}finally{f.close();}});
 
-test('displayed stats round upward and comparison deltas agree with shown values',()=>{const app=readFileSync(new URL('../src/cherrift_app.js',import.meta.url),'utf8');const format=app.slice(app.indexOf('function formatNumber(value)'),app.indexOf('function arsenalContribution'));const rows=app.slice(app.indexOf('function comparisonRows(item)'),app.indexOf('function decorateGearModal'));const api=Function('language','UI','escapeHtml',format+rows+';return {formatNumber,comparisonRows}')(()=> 'en',{save:{equipped:{Weapon:{id:'old',stats:{crit:1.2,damage:5.7}}}}},String);assert.equal(api.formatNumber(3.7),'4');assert.equal(api.formatNumber(0),'0');assert.equal(api.formatNumber(.01),'1');assert.equal(api.formatNumber(100.001),'101');const item={id:'new',slot:'Weapon',stats:{crit:3.7,damage:2.1}},before=JSON.stringify(item);const markup=api.comparisonRows(item);assert(markup.includes('2% → 4%')&&markup.includes('<em>↑ +2%</em>'));assert(markup.includes('6 → 3')&&markup.includes('<em>↓ -3</em>'));assert.equal(JSON.stringify(item),before);});
+test('inventory stat deltas match the displayed values and equipped details use their own stats',()=>{
+ const app=readFileSync(new URL('../src/cherrift_app.js',import.meta.url),'utf8');
+ const format=app.slice(app.indexOf('const gearNumberFormats'),app.indexOf('function arsenalContribution'));
+ const rows=app.slice(app.indexOf('function comparisonRows(item)'),app.indexOf('function decorateGearUi'));
+ const old={id:'old',slot:'Weapon',stats:{crit:1.2,damage:5.7}};
+ const UI={save:{equipped:{Weapon:old}}};
+ const api=Function('language','UI','escapeHtml',format+rows+';return {formatNumber,comparisonRows,gearStatsMarkup}')(()=> 'en',UI,String);
+ assert.equal(api.formatNumber(3.7),'4');
+ assert.equal(api.formatNumber(0),'0');
+ assert.equal(api.formatNumber(.01),'1');
+ assert.equal(api.formatNumber(100.001),'101');
+ const item={id:'new',slot:'Weapon',stats:{crit:3.7,damage:2.1,moveSpeed:8}},before=JSON.stringify(item);
+ const markup=api.gearStatsMarkup(item,'inventory',()=>assert.fail('Expected a comparison'));
+ assert(markup.includes('2% → 4%')&&markup.includes('<em>↑ +2%</em>'));
+ assert(markup.includes('6 → 3')&&markup.includes('<em>↓ -3</em>'));
+ assert(markup.includes('0 → 8')&&markup.includes('<em>↑ +8</em>'));
+ const equipped=api.gearStatsMarkup(old,'equipped',selected=>{
+  assert.equal(selected,old);
+  return 'Equipped stats';
+ });
+ assert(equipped.includes('Equipped stats'));
+ assert(!equipped.includes('→'));
+ assert.equal(JSON.stringify(item),before);
+});
 
 test('sort control stays in the inventory when the native header is rebuilt and preserves native handlers',()=>{const f=fixture();try{const zone=f.root.querySelector('#gearInventoryZoneV0560');const native=()=>{const header=f.w.document.createElement('header');header.className='gear-inventory-head-v0560';header.innerHTML='<div class="gear-inventory-tools-v0560"><button id="gearSortV0560" data-sort="power">Power</button></div>';zone.prepend(header);const b=header.querySelector('button');b.onclick=()=>{b.dataset.sort=b.dataset.sort==='power'?'rarity':'level';};return b;};const first=native();f.w.CHERRIFT_DESKTOP_GEAR.sync();const sort=zone.querySelector('.cg-sort');assert.equal(sort.textContent,'Power ↓');assert.equal(sort.disabled,false);sort.click();f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(first.dataset.sort,'rarity');assert.equal(sort.textContent,'Rarity ↓');first.parentElement.remove();const second=native();f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(zone.querySelector('.cg-sort'),sort);assert.equal(sort.textContent,'Power ↓');sort.click();f.w.CHERRIFT_DESKTOP_GEAR.sync();assert.equal(second.dataset.sort,'rarity');assert.equal(sort.textContent,'Rarity ↓');f.w.innerWidth=390;f.w.CHERRIFT_DESKTOP_GEAR.sync();assert(!zone.querySelector('.cg-sort'));assert(second.isConnected);}finally{f.close();}});
 
@@ -109,5 +132,20 @@ test('Gear shows current stats as text and updates when the save changes',async(
   assert.equal(panel.querySelector('h2').textContent,'Jelenlegi statisztikák');
   assert.deepEqual(read('dt'),['HP','ATK','Erő','Kritikus esély']);
   assert.deepEqual(read('dd'),['154','20','194','8%']);
+ }finally{f.close();}
+});
+
+test('opening item details does not recalculate the player stat snapshot',async()=>{
+ const f=fixture();
+ try{
+  let snapshots=0;
+  f.w.CHERRIFT_V082={profileStatSnapshot:()=>{snapshots++;return {hp:121};}};
+  f.w.CHERRIFT_DESKTOP_GEAR.sync();
+  const modal=f.w.document.getElementById('gearModalV0560');
+  modal.innerHTML='<div id="gearModalBodyV0560"><header class="gear-detail-head-v0560"><h3>Item</h3></header><div class="gear-detail-actions-v0560"><button data-v0560-action="lock">Lock</button></div></div>';
+  modal.classList.remove('hidden');
+  await new Promise(resolve=>setTimeout(resolve,0));
+  assert.equal(snapshots,1);
+  assert(modal.querySelector('.cg-inline-lock'));
  }finally{f.close();}
 });

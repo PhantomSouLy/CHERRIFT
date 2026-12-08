@@ -8053,10 +8053,8 @@ function prettyStat(key) {
 
 function statValue(key, value) {
   const number = Math.ceil(Number(value || 0));
-  if (["crit", "critDamage", "attackSpeed", "moveSpeed"].includes(key)) {
-    return `+${number}%`;
-  }
-  return `+${number}`;
+  const unit = ["crit", "critDamage", "attackSpeed"].includes(key) ? "%" : "";
+  return `${number > 0 ? "+" : ""}${number}${unit}`;
 }
 
 function currentSkinData() {
@@ -8341,7 +8339,9 @@ function startAnimationLoop() {
   const loop = timestamp => {
     const panel = id("gear");
     const canvas = id("gearCherryCanvasV0560");
-    const visible = canvas && panel && !panel.classList.contains("hidden") && canvas.offsetParent !== null && !document.hidden && !document.body.classList.contains("is-playing");
+    const visible = canvas && panel && !document.hidden && !panel.classList.contains("hidden") &&
+      !document.body.classList.contains("is-playing") && !document.body.classList.contains("celestial-gear") &&
+      canvas.offsetParent !== null;
     animationRequest = window.setTimeout(() => requestAnimationFrame(loop), visible ? 55 : 500);
     if (!visible) return;
 
@@ -8503,7 +8503,8 @@ function renderSlots() {
 
   const equippedCount = Object.values(save.equipped || {}).filter(Boolean).length;
   const count = id("gearEquippedCountV0560");
-  if (count) count.textContent = `${equippedCount} / 7 equipped`;
+  const countText = `${equippedCount} / 7 equipped`;
+  if (count && count.textContent !== countText) count.textContent = countText;
 }
 
 function visibleInventory() {
@@ -8665,18 +8666,17 @@ function itemDetailsMarkup(item, source, withActions) {
         ${gearEmoji(item)}
       </div>
       <div>
-        <small>${rarity} ${slot}</small>
+        <small class="${rarityClass(item)}">${rarity} ${slot}</small>
         <h3>${escapeHtml(window.CHERRIFT_GEAR_REWORK.identity(item)?.name || item.name || slot)}</h3>
         <p>Tier ${item.gearTier || item.sourceWorld || 1} · Arsenal Lv.${item.arsenalLevel || 1} · Power ${itemPower(item)}</p>
         <em>${starsFor(item)}</em>
       </div>
     </header>
 
-    <div class="gear-detail-stats-v0560">
-      ${statsMarkup(item)}
-    </div>
-
-    ${source === "inventory" ? compareMarkup(item) : ""}
+    ${withActions && window.CHERRIFT_V0932?.gearStatsMarkup
+      ? window.CHERRIFT_V0932.gearStatsMarkup(item, source, statsMarkup)
+      : `<div class="gear-detail-stats-v0560">${statsMarkup(item)}</div>
+         ${source === "inventory" ? compareMarkup(item) : ""}`}
     ${actions}`;
 }
 
@@ -16916,7 +16916,13 @@ function refreshAll() {
   decorateStatSummary();renderBagInventory();decorateShop();renderCollection();mountResourceBar();decorateSupport();patchVersion();
 }
 function scheduleRefresh(){if(state.decorateQueued)return;state.decorateQueued=true;requestAnimationFrame(()=>{state.decorateQueued=false;refreshAll();});}
-function installObserver(){if(state.observer||!document.body)return;state.observer=new MutationObserver(scheduleRefresh);state.observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});}
+function installObserver(){
+  if(state.observer||!document.body)return;
+  state.observer=new MutationObserver(records=>{
+    if(records.some(({target})=>!target.closest?.("#gearModalV0560, [data-cg-owned]")))scheduleRefresh();
+  });
+  state.observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+}
 
 function bindEvents() {
   if(document.documentElement.dataset.v084Events)return;document.documentElement.dataset.v084Events="1";
@@ -18526,7 +18532,7 @@ function markSkinsSeen(){
 }
 
 function finalRefresh(){
-  patchVersion();deviceClass();decorateSkinNavigation();ensureSkinNotice();window.CHERRIFT_V082?.bindMenuTools?.();
+  patchVersion();decorateSkinNavigation();ensureSkinNotice();window.CHERRIFT_V082?.bindMenuTools?.();
   const android = document.documentElement.classList.contains('android-lobby-device');
   if (!android || !id('skins')?.classList.contains('hidden')) stabilizeSkinSplash();
   if (!android || !id('gear')?.classList.contains('hidden')) window.CHERRIFT_V060?.ensureGearLayout?.();
@@ -18593,14 +18599,21 @@ if(window.CherriftGame){
   };
 }
 
-const observer=new MutationObserver(refreshAfterNavigation);
+const observer=new MutationObserver(records=>{
+  if(records.some(({target})=>!target.closest?.("#gearModalV0560, [data-cg-owned]")))refreshAfterNavigation();
+});
 observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
-window.addEventListener("resize",finalRefresh);
-window.visualViewport?.addEventListener("resize",finalRefresh);
+function refreshDeviceLayout(){
+  deviceClass();
+  finalRefresh();
+}
+window.addEventListener("resize",refreshDeviceLayout);
+window.visualViewport?.addEventListener("resize",refreshDeviceLayout);
+window.addEventListener("cherrift:layoutchange",refreshDeviceLayout);
 window.addEventListener("cherrift:languagechange",()=>setTimeout(finalRefresh,0));
 
 ensureCss();
-finalRefresh();
+refreshDeviceLayout();
 window.CHERRIFT_V090={version:VERSION,displayVersion:DISPLAY_VERSION,cacheVersion:CACHE_VERSION,refresh:finalRefresh,art:ART,openMenuTool};
 console.info("[CHERRIFT] v0.9.0 Night Bloom and mobile compatibility loaded.");
 })();
@@ -21892,7 +21905,6 @@ const runtime = {
   refreshQueued:false,
   skinScroll:{top:0,left:0,valid:false,restoring:false},
   bagPopoverItem:null,
-  pendingGearId:null,
   imageCache:new Map()
 };
 
@@ -22146,10 +22158,9 @@ function gearScore(item) {
   const weights = {damage:6,crit:8,critDamage:2.5,attackSpeed:3,maxHp:.32,armor:4,regen:18,moveSpeed:2.5,pickup:.8};
   return Object.entries(item.stats || {}).reduce((sum,[key,value]) => sum + Number(value || 0) * (weights[key] || 1), 0);
 }
-function itemById(itemId) { return UI.save?.inventory?.find(item => String(item?.id) === String(itemId)) || null; }
+const gearNumberFormats = {hu:new Intl.NumberFormat("hu-HU"),en:new Intl.NumberFormat("en-US")};
 function formatNumber(value) {
-  const number = Number(value) || 0;
-  return Math.ceil(number).toLocaleString(language() === "hu" ? "hu-HU" : "en-US", {maximumFractionDigits:0});
+  return gearNumberFormats[language()].format(Math.ceil(Number(value) || 0));
 }
 function arsenalContribution(item, key) {
   const finalValue = Number(item?.stats?.[key]) || 0;
@@ -22159,9 +22170,9 @@ function arsenalContribution(item, key) {
 function decorateGearRecommendations() {
   const grid = id("gearInventoryGridV0560");
   if (!grid || !UI.save) return;
-  const cards = qa("[data-v0560-item-id]", grid);
-  for (const card of cards) {
-    const item = itemById(card.dataset.v0560ItemId);
+  const items = new Map((UI.save.inventory || []).filter(Boolean).map(item => [String(item.id), item]));
+  for (const card of qa("[data-v0560-item-id]", grid)) {
+    const item = items.get(card.dataset.v0560ItemId);
     if (!item) continue;
     const equipped = UI.save.equipped?.[item.slot];
     const delta = equipped?.id === item.id ? 0 : gearScore(item) - (equipped ? gearScore(equipped) : 0);
@@ -22174,7 +22185,8 @@ function decorateGearRecommendations() {
         arrow.textContent = "↑";
         card.appendChild(arrow);
       }
-      arrow.title = copy(`Erősebb: +${formatNumber(delta)}`, `Upgrade: +${formatNumber(delta)}`);
+      const title = copy("Erősebb: +", "Upgrade: +") + formatNumber(delta);
+      if (arrow.title !== title) arrow.title = title;
     } else arrow?.remove();
   }
   // Native inventory sorting owns order; recommendations only decorate cards.
@@ -22185,13 +22197,14 @@ function decorateLoadoutSlots() {
     const slot = button.dataset.v0560Slot;
     const item = UI.save.equipped?.[slot];
     const arsenalLevel = Math.max(1, Number(UI.save.arsenal?.slots?.[slot]?.level) || 1);
-    const art = item ? (UI.gearEmoji?.(item) || "⚙") : ({Weapon:"⚔",Helmet:"⛑",Armor:"🛡",Gloves:"🧤",Boots:"🥾",Ring:"◉",Necklace:"◇"}[slot] || "＋");
     const signature = `${item?.id || "empty"}|${arsenalLevel}`;
     if (button.dataset.v0932Slot !== signature || !q(".gear-slot-icon-v0932", button) || !q(".gear-arsenal-level-v0932", button)) {
+      const art = item ? (UI.gearEmoji?.(item) || "⚙") : ({Weapon:"⚔",Helmet:"⛑",Armor:"🛡",Gloves:"🧤",Boots:"🥾",Ring:"◉",Necklace:"◇"}[slot] || "＋");
       button.dataset.v0932Slot = signature;
       button.innerHTML = `<span class="gear-slot-icon-v0932">${art}</span><i class="gear-arsenal-level-v0932">Lv. ${arsenalLevel}</i>`;
     }
-    button.setAttribute("aria-label", `${slot} · Level ${arsenalLevel}`);
+    const label = `${slot} · Level ${arsenalLevel}`;
+    if (button.getAttribute("aria-label") !== label) button.setAttribute("aria-label", label);
   });
 }
 function comparisonRows(item) {
@@ -22203,45 +22216,37 @@ function comparisonRows(item) {
     const delta = equipped?.id === item.id ? 0 : Math.ceil(value) - Math.ceil(oldValue);
     const className = delta > .0001 ? "good" : delta < -.0001 ? "bad" : "same";
     const stat = String(key).replace(/([A-Z])/g," $1").replace(/^./,char=>char.toUpperCase());
-    const percent = ["crit","critDamage","attackSpeed","moveSpeed"].includes(key) ? "%" : "";
+    const percent = ["crit","critDamage","attackSpeed"].includes(key) ? "%" : "";
     return `<div class="gear-compare-row-v0932 ${className}"><span>${escapeHtml(stat)}</span><b>${formatNumber(oldValue)}${percent} → ${formatNumber(value)}${percent}</b><em>${delta ? (delta > 0 ? "↑ +" : "↓ ")+formatNumber(delta)+percent : "—"}</em></div>`;
   }).join("");
 }
-function decorateGearModal(itemId = runtime.pendingGearId) {
-  const item = itemById(itemId) || Object.values(UI.save?.equipped || {}).find(entry => String(entry?.id) === String(itemId));
-  const body = id("gearModalBodyV0560");
-  if (!item || !body || id("gearModalV0560")?.classList.contains("hidden")) return;
-  q(".gear-detail-stats-v0560", body)?.remove();
-  q(".gear-compare-v0560", body)?.remove();
-  let comparison = q(".gear-comparison-v0932", body);
-  if (!comparison) {
-    comparison = document.createElement("section");
-    comparison.className = "gear-comparison-v0932";
-    q(".gear-detail-head-v0560", body)?.insertAdjacentElement("afterend", comparison);
+function gearStatsMarkup(item, source, statsMarkup) {
+  const equipped = source === "equipped";
+  const stats = equipped ? statsMarkup(item) : comparisonRows(item);
+  if (!["Helmet", "Armor", "Gloves", "Boots"].includes(item.slot)) {
+    return `<section class="gear-comparison-v0932"><header><h4>Stats</h4></header>${stats}</section>`;
   }
-  const heading=q(".gear-detail-head-v0560",body),name=q("h3",heading),meta=q("small",heading);
-  if(name)name.textContent=String(name.textContent||"").replace(new RegExp(`^${item.rarity}\\s+`,"i"),"").trim();
-  if(meta){meta.textContent=`${item.rarity} ${item.slot||item.type||""}`.trim();meta.className=`rarity-${String(item.rarity||"common").toLowerCase()}`;}
-  const G=window.CHERRIFT_GEAR_REWORK, before=UI.save?.equipped||{}, after={...before,[item.slot]:item};
-  const oldSets=G.activeSets(before),newSets=G.activeSets(after),ids=[...new Set([...oldSets,...newSets].map(x=>x.setId))];
+  const G=window.CHERRIFT_GEAR_REWORK, before=UI.save?.equipped||{};
+  const oldSets=G.activeSets(before);
+  const newSets=equipped ? oldSets : G.activeSets({...before,[item.slot]:item});
+  const ids=[...new Set([...oldSets,...newSets].map(x=>x.setId))];
   const setsMarkup=ids.map(setId=>{
     const a=oldSets.find(x=>x.setId===setId),b=newSets.find(x=>x.setId===setId);
     const setName=G.sets.find(x=>x.id===setId)?.name||setId;
     const fmt=x=>x?.four?"2/4 + 4/4":x?.two?"2/4":"—";
-    return "<p>"+escapeHtml(setName)+": "+(a?.count||0)+"/4 → "+(b?.count||0)+"/4 · "+fmt(a)+" → "+fmt(b)+"</p>";
+    const current=(a?.count||0)+"/4";
+    return equipped
+      ? `<p>${escapeHtml(setName)}: ${current} · ${fmt(a)}</p>`
+      : `<p>${escapeHtml(setName)}: ${current} → ${b?.count||0}/4 · ${fmt(a)} → ${fmt(b)}</p>`;
   }).join("");
-  const markup = `<header><h4>Stats</h4></header>${comparisonRows(item)}${setsMarkup?"<section class='gear-set-comparison'><h4>Armor set</h4>"+setsMarkup+"</section>":""}`;
-  if (comparison.dataset.v0932Signature !== markup) {
-    comparison.dataset.v0932Signature = markup;
-    comparison.innerHTML = markup;
-  }
+  const sets = setsMarkup ? `<section class="gear-set-comparison"><h4>Armor set</h4>${setsMarkup}</section>` : "";
+  return `<section class="gear-comparison-v0932"><header><h4>Stats</h4></header>${stats}${sets}</section>`;
 }
 function decorateGearUi() {
   if (document.documentElement.classList.contains('android-lobby-device') && id('gear')?.classList.contains('hidden') && id('gearModalV0560')?.classList.contains('hidden')) return;
   ensureRareSelectionButton();
   decorateLoadoutSlots();
   decorateGearRecommendations();
-  if (runtime.pendingGearId) decorateGearModal(runtime.pendingGearId);
 }
 
 /* -------------------------------------------------------------------------
@@ -22470,11 +22475,6 @@ function bindEvents() {
       UI.open("supportV063");systems?.renderSupport?.();return;
     }
 
-    const gearCard=target.closest("#gearInventoryGridV0560 [data-v0560-item-id]");
-    if(gearCard&&!gearCard.classList.contains("selection-mode-v082")){
-      runtime.pendingGearId=gearCard.dataset.v0560ItemId;
-      setTimeout(()=>decorateGearModal(runtime.pendingGearId),0);
-    }
   },true);
 
   document.addEventListener("click",event=>{
@@ -22484,9 +22484,11 @@ function bindEvents() {
   window.addEventListener("resize",scheduleRefresh);
   window.addEventListener("cherrift:languagechange",()=>setTimeout(refreshAll,0));
 }
-function installObserver(){
+function installObserver() {
   if(runtime.observer||!document.body)return;
-  runtime.observer=new MutationObserver(scheduleRefresh);
+  runtime.observer = new MutationObserver(records => {
+    if (records.some(({target}) => !target.closest?.("#gearModalV0560, [data-cg-owned]"))) scheduleRefresh();
+  });
   observeRuntime();
 }
 function patchVersion(){
@@ -22504,7 +22506,7 @@ installObserver();
 patchVersion();
 scheduleRefresh();
 
-window.CHERRIFT_V0932=Object.freeze({version:VERSION,refresh:refreshAll,closeBagPopover});
+window.CHERRIFT_V0932=Object.freeze({version:VERSION,refresh:refreshAll,closeBagPopover,gearStatsMarkup});
 console.info("[CHERRIFT] v0.9.3.2.1 skin scroll and Succubus claw hotfix loaded.");
 })();
 /* ===== END src/cherrift_v0932.js ===== */
@@ -22767,16 +22769,14 @@ function scheduleRefresh() {
   });
 }
 function installObserver() {
-  if (runtime.observer || !document.body) return;
-  // This decorator owns desktop chrome only; never subscribe on Android.
-  if(document.documentElement.classList.contains("android-lobby-device"))return;
-  runtime.observer = new MutationObserver(scheduleRefresh);
-  runtime.observer.observe(document.body, {
-    childList:true,
-    subtree:true,
-    attributes:true,
-    attributeFilter:["class"]
+  const app = id("app");
+  if (runtime.observer || !app || document.documentElement.classList.contains("android-lobby-device")) return;
+  // Navigation depends on the active screen, not changes inside that screen.
+  runtime.observer = new MutationObserver(records => {
+    if (records.some(({target}) => target === app ||
+      (target.parentElement === app && target.matches(".panel, .screen")))) scheduleRefresh();
   });
+  runtime.observer.observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
 }
 
 ensureCss();

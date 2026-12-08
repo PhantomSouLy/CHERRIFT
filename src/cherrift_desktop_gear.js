@@ -4,10 +4,11 @@
   if(window.CHERRIFT_DESKTOP_GEAR)return;
   const q=(s,r=document)=>r?.querySelector(s),qa=(s,r=document)=>Array.from(r?.querySelectorAll(s)||[]);
   const desktop=()=>window.CHERRIFT_DESKTOP_MENU?.isDesktop?.() ?? (innerWidth>=821 && !((navigator.maxTouchPoints>0 || matchMedia('(pointer:coarse)').matches)&&innerHeight<=600));
-  const visible=n=>n&&!n.classList.contains('hidden')&&!n.hidden&&getComputedStyle(n).display!=='none';
+  const shown=n=>n&&!n.hidden&&!n.classList.contains('hidden');
+  const visible=n=>shown(n)&&getComputedStyle(n).display!=='none';
   const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   const copy=(hu,en)=>window.UI?.save?.settings?.language==='en'?en:hu;
-  const saved=new Map(),animations=new Set();let queued=false,active=false,started=false,source='',backTimer=0,lastHover=0,driftFrame=0,dx=0,dy=0,category='all',rarity='all';
+  const saved=new Map(),animations=new Set();let queued=false,statsDirty=true,active=false,started=false,source='',backTimer=0,lastHover=0,driftFrame=0,dx=0,dy=0,category='all',rarity='all';
   const quality=()=>['low','medium','high'].includes(window.UI?.save?.settings?.effectQuality)?window.UI.save.settings.effectQuality:'high';
   const categories=[['all','All'],['weapon','Weapon'],['armor','Armor'],['accessory','Accessory'],['set','Set']];
   const routes=[['gear','Gear'],['arsenalV070','Arsenal Upgrade'],['playerUpgrade','Player Upgrade'],['skins','Cherry Skin']];
@@ -26,12 +27,12 @@
   function animate(n,frames,duration=280){if(!n||reduced())return;const a=n.animate?.(frames,{duration,easing:'cubic-bezier(.2,.75,.25,1)'});if(a){animations.add(a);a.finished?.catch(()=>{}).finally(()=>animations.delete(a));}}
   // Reuse the native button, preserving its original save/action handler.
   function detail(){
-    const modal=q('#gearModalV0560');if(!visible(modal))return;
+    const modal=q('#gearModalV0560');if(!shown(modal))return;
     const body=q('#gearModalBodyV0560',modal);if(!body)return;
     const name=q('.gear-detail-head-v0560 h3',body),lock=q('[data-v0560-action="lock"]',body),actions=q('.gear-detail-actions-v0560',body);
     if(!name||!lock||!actions)return;
     const locked=lock.getAttribute('aria-pressed')==='true';
-    lock.classList.add('cg-inline-lock');
+    if(!lock.classList.contains('cg-inline-lock'))lock.classList.add('cg-inline-lock');
     const label=locked?copy('Feloldás','Unlock'):copy('Zárolás','Lock');
     if(lock.title!==label)lock.title=label;
     if(name.nextElementSibling!==lock)name.after(lock);
@@ -139,25 +140,86 @@
     if(sort.textContent!==sortLabel)sort.textContent=sortLabel;
     if(sort.disabled!==!nativeSort)sort.disabled=!nativeSort;
     if(sort.dataset.sort!==mode)sort.dataset.sort=mode;
-    sort.setAttribute('aria-label',copy('Rendezés: ','Sort: ')+sortLabel);
+    const sortAria=copy('Rendezés: ','Sort: ')+sortLabel;
+    if(sort.getAttribute('aria-label')!==sortAria)sort.setAttribute('aria-label',sortAria);
     let search=q('.cg-search',zone);if(!search){search=make('input','cg-search',zone);search.type='search';search.maxLength=80;search.autocomplete='off';search.addEventListener('input',schedule);}
-    search.placeholder=copy('Keresés a felszerelések között…','Search equipment…');search.setAttribute('aria-label',search.placeholder);
+    const placeholder=copy('Keresés a felszerelések között…','Search equipment…');
+    if(search.placeholder!==placeholder){
+      search.placeholder=placeholder;
+      search.setAttribute('aria-label',placeholder);
+    }
     const term=search.value.trim().toLocaleLowerCase();
-    for(const card of qa('[data-v0560-item-id]',q('#gearInventoryGridV0560',root))){const item=window.UI?.save?.inventory?.find(i=>i.id===card.dataset.v0560ItemId);const name=item?(window.UI?.gearName?.(item)||`${item.rarity} ${item.type} ${item.slot}`):'';const slot=item?.slot;const match=category==='all'||category==='weapon'&&slot==='Weapon'||category==='armor'&&['Helmet','Armor','Gloves','Boots'].includes(slot)||category==='accessory'&&['Ring','Necklace'].includes(slot)||category==='set'&&Boolean(item?.setId||window.CHERRIFT_GEAR_REWORK?.identity?.(item)?.setId);const filtered=!match||(rarity!=='all'&&String(item?.rarity).toLowerCase()!==rarity)||(!!term&&!name.toLocaleLowerCase().includes(term));if(card.classList.contains('cg-filtered')!==filtered)card.classList.toggle('cg-filtered',filtered);if(item&&!q('.cg-item-rarity',card)){const label=make('span','cg-item-rarity',card);label.textContent=item.rarity||'Common';}}
+    const items=new Map((window.UI?.save?.inventory||[]).filter(Boolean).map(item=>[item.id,item]));
+    for(const card of qa('[data-v0560-item-id]',q('#gearInventoryGridV0560',root))){
+      const item=items.get(card.dataset.v0560ItemId);
+      const slot=item?.slot;
+      const match=category==='all'||category==='weapon'&&slot==='Weapon'||category==='armor'&&['Helmet','Armor','Gloves','Boots'].includes(slot)||category==='accessory'&&['Ring','Necklace'].includes(slot)||category==='set'&&Boolean(item?.setId||window.CHERRIFT_GEAR_REWORK?.identity?.(item)?.setId);
+      const name=term&&item?(window.UI?.gearName?.(item)||`${item.rarity} ${item.type} ${slot}`):'';
+      const filtered=!match||(rarity!=='all'&&String(item?.rarity).toLowerCase()!==rarity)||(!!term&&!name.toLocaleLowerCase().includes(term));
+      if(card.classList.contains('cg-filtered')!==filtered)card.classList.toggle('cg-filtered',filtered);
+      if(item&&!q('.cg-item-rarity',card)){
+        const label=make('span','cg-item-rarity',card);
+        label.textContent=item.rarity||'Common';
+      }
+    }
   }
-  function sync(){
-    const root=q('#gear');if(!desktop()||!visible(root)||document.body.classList.contains('is-playing')){if(active)restore();return;}
-    const entering=!active;active=true;for(const node of saved.keys())if(!node.isConnected)saved.delete(node);if(!document.body.classList.contains('celestial-gear'))document.body.classList.add('celestial-gear');chrome(root);hero(root);overview(root);inventory(root);detail();
-    // The original item modal is visually docked in the right column. Its actions are unchanged.
-    // Keep inventory stable during save refreshes.
+  function sync(refreshStats=true){
+    const root=q('#gear');if(!desktop()||!shown(root)||document.body.classList.contains('is-playing')){if(active)restore();return;}
+    const entering=!active;
+    active=true;
+    for(const node of saved.keys())if(!node.isConnected)saved.delete(node);
+    if(entering)document.body.classList.add('celestial-gear');
+    chrome(root);
+    hero(root);
+    if(entering||statsDirty||refreshStats){
+      statsDirty=false;
+      overview(root);
+    }
+    inventory(root);
+    detail();
   }
-  function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;if(queued)return;queued=true;queueMicrotask(()=>{queued=false;if(!window.document?.body)return;sync();});}
-  function back(){if(backTimer||!desktop()||!visible(q('#gear')))return;backTimer=1;try{window.UI?.open?.('menu');sync();}finally{backTimer=0;}}
-  function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;if(started)return;started=true;const root=q('#gear');if(!root)return;const observer=new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('[data-cg-owned]') && (r.type==='childList'||r.target===q('#gear')||r.target===q('#gearModalV0560')||r.target===root || ((r.attributeName==='class' && r.target.matches?.('.gear-selection-picks-v096,.gear-selection-actions-v096')) || (r.attributeName==='data-sort' && r.target.id==='gearSortV0560')) || (r.attributeName==='style' && (r.target.id==='gearStageV0560'||r.target.hasAttribute?.('data-v0560-slot')) && positions.some(k=>r.target.style.getPropertyValue(k))))))schedule();});for(const target of [root,q('#gearModalV0560')])if(target)observer.observe(target,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','data-sort']});sync();}
+  function schedule(){
+    if(queued||window.CHERRIFT_LAYOUT?.isPhone&&!desktop())return;
+    queued=true;
+    queueMicrotask(()=>{
+      queued=false;
+      if(window.document?.body)sync(false);
+    });
+  }
+  function scheduleStats(){
+    statsDirty=true;
+    schedule();
+  }
+  function back(){if(backTimer||!desktop()||!shown(q('#gear')))return;backTimer=1;try{window.UI?.open?.('menu');sync();}finally{backTimer=0;}}
+  function start(){
+    if(started||window.CHERRIFT_LAYOUT?.isPhone&&!desktop())return;
+    const root=q('#gear');
+    if(!root)return;
+    started=true;
+    const observer=new MutationObserver(records=>{
+      if(records.some(({target,type,attributeName})=>
+        !target.closest?.('[data-cg-owned]')&&(
+          type==='childList'||target===root||
+          attributeName==='class'&&target.matches?.('.gear-selection-picks-v096,.gear-selection-actions-v096')||
+          attributeName==='data-sort'&&target.id==='gearSortV0560'||
+          attributeName==='style'&&(target.id==='gearStageV0560'||target.hasAttribute?.('data-v0560-slot'))&&positions.some(key=>target.style.getPropertyValue(key))
+        )
+      ))schedule();
+    });
+    observer.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','data-sort']});
+    const modal=q('#gearModalV0560');
+    if(modal){
+      const modalObserver=new MutationObserver(()=>{
+        if(active&&desktop()&&window.document?.body)detail();
+      });
+      modalObserver.observe(modal,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+    }
+    sync();
+  }
   document.addEventListener('click',event=>{if(!active||!desktop())return;const b=event.target.closest('button');if(!b)return;if(b.hasAttribute('data-cg-back'))back();else if(b.dataset.cgRoute){if(b.dataset.cgRoute!=='gear'){q('#gearModalV0560:not(.hidden) .gear-modal-close-v0560')?.click();window.UI?.open?.(b.dataset.cgRoute);sync();}}else if(b.dataset.cgCategory){category=b.dataset.cgCategory;q('#gear [data-v0560-filter="all"]')?.click();schedule();}else if(b.hasAttribute('data-v0560-slot')&&!window.UI?.save?.equipped?.[b.dataset.v0560Slot]){category='all';rarity='all';schedule();}else if(b.hasAttribute('data-cg-change'))window.UI?.open?.('skins');else if(b.closest('.cg-chrome')){if(b.dataset.crystalRoute)window.UI?.open?.(b.dataset.crystalRoute);else if(b.dataset.crystalTool)window.CHERRIFT_V082?.openMenuTool?.(b.dataset.crystalTool);else if(b.hasAttribute('data-crystal-energy'))window.CHERRIFT_PREBETA?.showEnergyModal?.();}},true);
   document.addEventListener('pointerover',event=>{if(!active||!desktop())return;const b=event.target.closest('#gear button,#gearModalV0560 button');if(b&&!b.disabled&&!b.contains(event.relatedTarget)&&performance.now()-lastHover>100){lastHover=performance.now();if(!window.CHERRIFT_MENU_AUDIO)window.CHERRIFT_V060?.playClickSound?.();}},{passive:true});
-  document.addEventListener('keydown',event=>{if(event.key!=='Escape'||!active||/INPUT|TEXTAREA|SELECT/.test(event.target.tagName))return;if(visible(q('#gearModalV0560'))||qa('[role=dialog][aria-modal=true],.prebeta-frame-modal').some(visible))return;event.preventDefault();event.stopImmediatePropagation();back();},true);
+  document.addEventListener('keydown',event=>{if(event.key!=='Escape'||!active||/INPUT|TEXTAREA|SELECT/.test(event.target.tagName))return;if(shown(q('#gearModalV0560'))||qa('[role=dialog][aria-modal=true],.prebeta-frame-modal').some(visible))return;event.preventDefault();event.stopImmediatePropagation();back();},true);
   document.addEventListener('pointermove',event=>{if(!active||!desktop()||window.CHERRIFT_LAYOUT?.isPhone||reduced()||quality()==='low'||event.pointerType!=='mouse')return;dx=(event.clientX/Math.max(1,innerWidth)-.5)*22;dy=(event.clientY/Math.max(1,innerHeight)-.5)*14;if(!driftFrame)driftFrame=requestAnimationFrame(()=>{driftFrame=0;if(!active)return;const root=q('#gear');root?.style.setProperty('--cg-x',dx.toFixed(2)+'px');root?.style.setProperty('--cg-y',dy.toFixed(2)+'px');});},{passive:true});
-  window.addEventListener('resize',schedule,{passive:true});for(const e of ['cherrift:languagechange','cherrift:savechange'])window.addEventListener(e,schedule);
+  window.addEventListener('resize',schedule,{passive:true});for(const e of ['cherrift:languagechange','cherrift:savechange'])window.addEventListener(e,scheduleStats);
   window.addEventListener('cherrift:layoutchange',()=>{if(desktop())start();sync();});window.addEventListener('cherrift:runtime-clean-ready',start,{once:true});window.CHERRIFT_DESKTOP_GEAR=Object.freeze({sync,isDesktop:desktop});
 })();
