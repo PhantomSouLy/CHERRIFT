@@ -1,4 +1,4 @@
-/* Crystal Correspondence: desktop presentation over the native mailbox.
+/* Crystal Inbox / Sakura Elegance: desktop presentation over the native mailbox.
    Native handlers own reads, selection, claims, deletion and persistence. */
 (() => {
   'use strict';
@@ -41,12 +41,11 @@
   function chrome(root) {
     let bar = q('.cm-chrome', root);
     if (!bar) {
-      own('div', 'cm-scenery', root).setAttribute('aria-hidden', 'true');
-      const image = own('img', 'cm-ornament', root); image.src = 'assets/ui/mail/crystal-correspondence-pc.webp'; image.alt = ''; image.draggable = false;
-      bar = own('header', 'cm-chrome', root); bar.innerHTML = '<img class="cm-logo" src="assets/ui/cherrift_logo.png" alt="CHERRIFT"><div class="cm-heading"><small>CHERRIFT · MAIL</small><h1></h1></div><button type="button" data-cm-action="back"></button>';
-      const petals = own('div', 'cm-petals', root); petals.setAttribute('aria-hidden', 'true'); for (let i = 0; i < 7; i++) { const p = document.createElement('i'); p.style.setProperty('--i', i); petals.append(p); }
+      for (const layer of ['cm-scenery', 'cm-room', 'cm-inbox-panel', 'cm-reader-panel']) own('div', layer, root).setAttribute('aria-hidden', 'true');
+      bar = own('header', 'cm-chrome', root);
+      bar.innerHTML = '<div class="cm-heading"><h1></h1><small>CHERRIFT</small></div><button type="button" data-cm-action="back"></button><button type="button" data-cm-action="close"></button>';
     }
-    text(q('h1', bar), copy('LEVELEK', 'MAIL')); text(q('[data-cm-action=back]', bar), copy('‹ FŐMENÜ', '‹ LOBBY'));
+    text(q('h1', bar), copy('LEVELEK', 'MAIL')); text(q('[data-cm-action=back]', bar), copy('‹ FŐMENÜ', '‹ LOBBY')); text(q('[data-cm-action=close]', bar), copy('Bezárás ×', 'Close ×'));
     let filters = q('.cm-filters', root);
     if (!filters) { filters = own('nav', 'cm-filters', root); for (const key of ['all', 'unread', 'rewards']) { const b = document.createElement('button'); b.type = 'button'; b.dataset.cmFilter = key; filters.append(b); } }
     filters.setAttribute('aria-label', copy('Levélszűrők', 'Mail filters'));
@@ -63,27 +62,34 @@
   function rows(root) {
     const list = q('.mail-list-bf', root);
     if (list !== state.list) { state.list = list; if (list) list.scrollTop = state.scroll; }
+    const allRows = qa('.mail-row-bf', root), detailOpen = visible(q('#mailDetailModalV096'));
     let matched = 0;
-    for (const row of qa('.mail-row-bf', root)) {
+    for (const row of allRows) {
       const b = q('[data-mail-id]', row), mark = q('.mail-reward-mark-bf', row)?.textContent.trim();
       const match = state.filter === 'all' || (state.filter === 'unread' ? row.classList.contains('unread') : mark === '✦' || mark === '✓');
       attr(row, 'hidden', match ? null : ''); if (match) matched++;
-      attr(b, 'aria-current', visible(q('#mailDetailModalV096')) && b?.dataset.mailId === state.selected ? 'true' : null);
+      attr(b, 'aria-current', detailOpen && b?.dataset.mailId === state.selected ? 'true' : null);
       if (!q('.cm-envelope', row)) { const image = own('img', 'cm-envelope', row); image.src = 'assets/ui/mail_icon.png'; image.alt = ''; image.draggable = false; }
     }
-    const hasRows = qa('.mail-row-bf', root).length > 0;
+    const hasRows = allRows.length > 0;
+    const count = allRows.filter(row => row.classList.contains('unread')).length;
+    text(q('.mail-toolbar-bf small', root), copy(count + ' olvasatlan / ' + allRows.length, count + ' unread / ' + allRows.length));
     q('.cm-no-match', root).hidden = !hasRows || matched > 0;
   }
   function rewards(modal) {
     const source = q('.mail-reward-bf p', modal), parent = source?.parentElement;
     if (!source) return;
     let cards = q('.cm-reward-cards', parent);
-    if (cards?.dataset.source === source.textContent) return;
-    cards?.remove(); cards = own('div', 'cm-reward-cards', parent); cards.dataset.source = source.textContent;
+    const sourceKey = (document.documentElement.dataset.crystalQuality || 'high') + ':' + source.textContent;
+    if (cards?.dataset.source === sourceKey) return;
+    cards?.remove(); cards = own('div', 'cm-reward-cards', parent); cards.dataset.source = sourceKey;
     for (const label of source.textContent.split(' · ').filter(Boolean)) {
       const card = document.createElement('div'), image = document.createElement('img'), caption = document.createElement('span');
       const lower = label.toLowerCase();
-      image.src = /coin|érme/.test(lower) ? 'assets/ui/currency/medium/ccoin.webp' : /gem|gyémánt/.test(lower) ? 'assets/ui/currency/medium/bloom-shard.webp' : 'assets/ui/mail_icon.png';
+      const quality = document.documentElement.dataset.crystalQuality;
+      const tier = ['low', 'medium', 'high'].includes(quality) ? quality : 'high';
+      const currency = /coin|érme|🪙/.test(lower) ? 'ccoin' : /gem|gyémánt|bloom shard|💎/.test(lower) ? 'bloom-shard' : /scrap|törmelék/.test(lower) ? 'scrap' : /rift.essence/.test(lower) ? 'rift-essence' : null;
+      image.src = currency ? 'assets/ui/currency/' + tier + '/' + currency + '.webp' : 'assets/ui/sakura-elegance/' + tier + '/icons/icon-round-gift.webp';
       image.alt = ''; image.draggable = false; caption.textContent = label; card.append(image, caption); cards.append(card);
     }
   }
@@ -117,7 +123,7 @@
   document.addEventListener('click', event => {
     if (!state.active || !desktop()) return;
     const b = event.target.closest('button'); if (!b || b.disabled) return;
-    if (b.dataset.cmAction === 'back') back();
+    if (b.dataset.cmAction === 'back' || b.dataset.cmAction === 'close') back();
     if (b.dataset.cmFilter) { state.filter = b.dataset.cmFilter; sync(); }
     if (b.hasAttribute('data-mail-id')) { state.selected = b.dataset.mailId; state.scroll = q('.mail-list-bf')?.scrollTop || 0; }
   }, true);
