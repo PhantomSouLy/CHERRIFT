@@ -185,3 +185,19 @@ test('world map has no title banner or mode icon; map and route share scrollable
   assert.equal(root.querySelector('.rw-node'),gate);
  }finally{f.close();}
 });
+
+test('chapter footer displays chapter number, stars and grouped reward icons without chapter names',()=>{
+ const f=fixture();
+ try{
+  f.show('chapter');f.sync();
+  const root=f.roots.chapter;
+  assert.equal(root.querySelector('.rg-back').textContent,'Back');
+  assert.equal(root.querySelector('.rg-title h2').textContent,'chapter 1');
+  assert.equal(root.querySelector('.rg-title h2 b'),null);
+  assert.equal(root.querySelector('.rg-stars').textContent,'★★☆');
+  assert(root.querySelector('.rg-rewards [data-summary-kind="reward"] [data-icon="coin"]'));
+  assert(root.querySelector('.rg-requirements [data-summary-kind="energy"] [data-icon="energy"]'));
+  assert.equal(root.querySelector('.rg-rewards dd').textContent,'90 Coin');
+  assert(!root.querySelector('[data-wg-pick="0"]').getAttribute('aria-label').includes('Native chapter'));
+ }finally{f.close();}
+});

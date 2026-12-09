@@ -251,16 +251,22 @@
     if (world === 6) return "assets/map/world6/world6_splashart_1.png";
     return "assets/map/world1/meadow/splash.webp";
   }
-  function rewardText(reward) {
-    if (!reward || typeof reward !== "object") return "—";
+  function rewardParts(reward) {
+    if (!reward || typeof reward !== "object") return [];
     const parts = [];
-    if (reward.coins) parts.push(`${reward.coins} Coin`);
-    if (reward.keys) parts.push(`${reward.keys} ${copy("Common láda", "Common Chest")}`);
-    if (reward.chests?.common) parts.push(`${reward.chests.common} ${copy("Common láda", "Common Chest")}`);
-    if (reward.chests?.rare) parts.push(`${reward.chests.rare} ${copy("Rare láda", "Rare Chest")}`);
-    if (reward.chests?.epic) parts.push(`${reward.chests.epic} ${copy("Epic láda", "Epic Chest")}`);
-    if (reward.gems) parts.push(`${reward.gems} Gem`);
-    return parts.join(" · ") || "—";
+    const add = (kind, amount, name) => { if (amount) parts.push({kind, text:`${amount} ${name}`}); };
+    add("coin", reward.coins, "Coin");
+    add("common", reward.keys, copy("Common láda", "Common Chest"));
+    add("common", reward.chests?.common, copy("Common láda", "Common Chest"));
+    add("rare", reward.chests?.rare, copy("Rare láda", "Rare Chest"));
+    add("epic", reward.chests?.epic, copy("Epic láda", "Epic Chest"));
+    add("gem", reward.gems, "Gem");
+    return parts;
+  }
+
+  function rewardSummary(kind, label, reward, claimed = false) {
+    const parts = claimed ? [{kind:"claimed", text:copy("Begyűjtve","Claimed")}] : rewardParts(reward);
+    return {kind, label, parts, value:parts.map(part => part.text).join(" · ") || "—"};
   }
 
   function ensureWorldPanel() {
@@ -337,11 +343,11 @@
     const power = Math.round(range[0] + (range[1] - range[0]) * ((index - 1) / Math.max(1,list.length - 1)));
     const energy = stage.training ? 0 : number(window.CHERRIFT_BALANCE?.energy?.stageCost || 5);
     const summary = [
-      {label:copy("CÉL","OBJECTIVE"),value:`${number(stage.goalKills)} ${copy("ellenfél","enemies")}`},
-      {label:copy("JUTALOM","REWARD"),value:rewardText(stage.repeatReward || stage.reward)},
-      {label:copy("ELSŐ JUTALOM","FIRST REWARD"),value:UI.save?.firstClearClaimed?.[stage.id] ? copy("Begyűjtve","Claimed") : rewardText(stage.firstClearReward || stage.firstClear)},
-      {label:"ENERGY",value:`⚡ ${energy}`},
-      {label:copy("AJÁNLOTT","RECOMMENDED"),value:`Lv.${level} · ${power} Power`}
+      {kind:"objective",label:copy("CÉL","OBJECTIVE"),value:`${number(stage.goalKills)} ${copy("ellenfél","enemies")}`},
+      rewardSummary("reward",copy("JUTALOM","REWARD"),stage.repeatReward || stage.reward),
+      rewardSummary("first",copy("ELSŐ JUTALOM","FIRST REWARD"),stage.firstClearReward || stage.firstClear,!!UI.save?.firstClearClaimed?.[stage.id]),
+      {kind:"energy",label:copy("ENERGIA","ENERGY"),value:String(energy)},
+      {kind:"power",label:copy("AJÁNLOTT","RECOMMENDED"),value:`Lv.${level} · ${power} Power`}
     ];
     return {index:position, badge:position + 1, title, subtitle:label,
       locked, art, stars:"★".repeat(stars) + "☆".repeat(3-stars), starsLabel:copy(`${stars}/3 csillag`, `${stars}/3 stars`), summary,

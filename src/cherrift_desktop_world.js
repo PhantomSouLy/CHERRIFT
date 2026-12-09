@@ -228,6 +228,40 @@
       animation.frame = requestAnimationFrame(frame);
     });
   }
+  // Preserve native reward amounts and use a separate icon for each item.
+  function renderChapterSummary(summary, rows) {
+    const kinds = new Set(['objective','reward','first','energy','power']);
+    const fallback = {'CÉL':'objective','OBJECTIVE':'objective','JUTALOM':'reward','REWARD':'reward',
+      'ELSŐ JUTALOM':'first','FIRST REWARD':'first','ENERGY':'energy','ENERGIA':'energy','AJÁNLOTT':'power','RECOMMENDED':'power'};
+    const icons = new Set(['coin','gem','common','rare','epic','claimed','objective','energy','power']);
+    const makeGroup = cls => { const group = document.createElement('dl'); group.className = cls; return group; };
+    const objective = makeGroup('rg-stat-group rg-objective');
+    const rewards = makeGroup('rg-stat-group rg-rewards');
+    const requirements = makeGroup('rg-stat-group rg-requirements');
+    summary.replaceChildren();
+    for (const row of rows || []) {
+      const kind = kinds.has(row.kind) ? row.kind : fallback[row.label] || 'other';
+      const cell = document.createElement('div');
+      cell.className = 'rg-stat'; cell.dataset.summaryKind = kind;
+      const label = document.createElement('dt'), value = document.createElement('dd');
+      text(label, row.label);
+      const parts = Array.isArray(row.parts) ? row.parts : [{kind:kind === 'reward' || kind === 'first' ? (/Coin/i.test(row.value) ? 'coin' : '') : kind,text:row.value}];
+      if (!parts.length) text(value, row.value);
+      for (const part of parts) {
+        const item = document.createElement('span'); item.className = 'rg-stat-item';
+        if (icons.has(part.kind)) {
+          const icon = document.createElement('span');
+          icon.className = 'rg-stat-icon'; icon.dataset.icon = part.kind; icon.setAttribute('aria-hidden','true');
+          item.append(icon);
+        }
+        const amount = document.createElement('span'); text(amount, part.text);
+        item.append(amount); value.append(item);
+      }
+      cell.append(label,value);
+      (kind === 'reward' || kind === 'first' ? rewards : kind === 'objective' ? objective : requirements).append(cell);
+    }
+    for (const group of [objective,rewards,requirements]) if (group.children.length) summary.append(group);
+  }
   function chapterGallery(root) {
     const position = state.data.findIndex(item => item.index === state.selected);
     const entry = state.data[position];
@@ -249,8 +283,8 @@
         <nav class="rg-chapters"></nav>
         <footer class="rg-footer">
           <div class="rg-details" aria-live="polite">
-            <div class="rg-title"><h2><span></span><b></b></h2><p class="rg-stars"></p></div>
-            <p class="rg-condition"></p><dl class="wg-summary"></dl>
+            <div class="rg-title"><h2></h2><p class="rg-stars"></p><p class="rg-condition"></p></div>
+            <div class="wg-summary"></div>
           </div>
           <button class="rg-button rg-play" type="button" data-wg-action data-menu-sound="play"></button>
         </footer>`;
@@ -266,24 +300,14 @@
       const world = local(window.CHERRIFT_WORLD_UI.chapterSelection().title);
       text(q('h1', screen), copy('Rift Galéria', 'Rift Gallery'));
       text(q('.rg-world', screen), world);
-      text(q('.rg-back span', screen), copy('Világok', 'Worlds'));
-      text(q('.rg-title h2 span', screen), entry.subtitle);
-      text(q('.rg-title h2 b', screen), entry.title === entry.subtitle ? '' : local(entry.title));
+      text(q('.rg-back span', screen), copy('Vissza', 'Back'));
+      text(q('.rg-title h2', screen), entry.subtitle);
       const stars = q('.rg-stars', screen);
       text(stars, entry.stars);
       stars.setAttribute('aria-label', entry.starsLabel || entry.stars);
       text(q('.rg-condition', screen), entry.note || '');
       text(q('.rg-play', screen), copy('Fejezet indítása', 'Play Chapter'));
-      const summary = q('.wg-summary', screen);
-      summary.replaceChildren();
-      for (const row of entry.summary) {
-        const cell = document.createElement('div');
-        const label = document.createElement('dt'), value = document.createElement('dd');
-        text(label, row.label);
-        text(value, row.value);
-        cell.append(label, value);
-        summary.append(cell);
-      }
+      renderChapterSummary(q('.wg-summary', screen), entry.summary);
 
       const previous = state.data[position - 1], next = state.data[position + 1];
       for (const [slot, chapter] of [
@@ -338,7 +362,7 @@
     q('[data-wg-action]', screen).disabled = entry.locked || !!state.launch || !!state.exit;
   }
   function chapterLabel(entry) {
-    const title = entry.title === entry.subtitle ? entry.subtitle : `${entry.subtitle}: ${local(entry.title)}`;
+    const title = entry.subtitle;
     const status = entry.locked ? copy('zárolva', 'locked') : entry.starsLabel;
     return status ? `${title}, ${status}` : title;
   }
