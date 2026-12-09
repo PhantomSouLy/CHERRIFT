@@ -42,3 +42,24 @@ test('desktop cleanup removes duplicate labels and keeps the larger back control
   assert.match(css,/\.gco-copy\{display:none!important\}/);
  }finally{f.close();}
 });
+
+test('native cinematic uses both atlas frames, waits for the server and keeps the open chest as the final frame',()=>{
+ const native=readFileSync(new URL('../src/cherrift_gacha.js',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../assets/cherrift_desktop_gacha.css',import.meta.url),'utf8');
+ assert.match(native,/OPENING_MS = Object.freeze\(\{common:1600, rare:1900, epic:2200\}\)/);
+ for(const tier of ['common','rare','epic'])assert(native.includes('assets/ui/gacha/'+tier+'-states-pc.webp'));
+ for(const layer of ['gco-atlas-closed','gco-atlas-lid','gco-atlas-base','gco-atlas-open'])assert(native.includes(layer));
+ assert(native.indexOf('openingMarkup(tier, true)')<native.indexOf('await window.CHERRIFT_ONLINE.perform("open_chest"'));
+ assert(native.indexOf('await window.CHERRIFT_ONLINE.perform("open_chest"')<native.indexOf('showOpening(tier,result.rewards'));
+ assert.match(css,/@keyframes gco-open-final\{[^}]*\}80%,100%\{opacity:1\}/);
+ assert(css.includes('prefers-reduced-motion:reduce'));
+ assert.match(native,/gco-reward-cinematic/);assert.match(native,/gco-reward-icon/);
+});
+test('desktop sync does not create a second chest over the shared cinematic',()=>{
+ const f=fixture();try{
+  const modal=f.root.querySelector('#gcoModal');modal.classList.remove('hidden');
+  modal.innerHTML='<div class="gco-opening common gco-cinematic-opening" data-opening-phase="release"><div class="gco-cinematic"><span class="gco-atlas-open"></span></div></div>';
+  f.w.CHERRIFT_DESKTOP_GACHA.sync();f.w.CHERRIFT_DESKTOP_GACHA.sync();
+  assert.equal(modal.querySelectorAll('.gco-cinematic').length,1);assert.equal(modal.querySelector('.bs-opening-chest'),null);
+ }finally{f.close();}
+});

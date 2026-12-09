@@ -53,7 +53,7 @@
  
   }
   function modal(root,tier){
-    const opening=q('.gco-opening',root);if(!opening)return;
+    const opening=q('.gco-opening',root);if(!opening||q('.gco-cinematic',opening))return;
     const origin=tiers.find(t=>opening.classList.contains(t))||tier;
     let chest=q('.bs-opening-chest',opening);if(!chest){chest=make('div','bs-opening-chest',opening);chest.setAttribute('aria-hidden','true');}
     chest.style.backgroundImage=`url("assets/ui/gacha/${origin}-states-pc.webp")`;

@@ -10,6 +10,13 @@
     rare: { name: "Rare Chest", names:{hu:"Rare láda",en:"Rare Chest"}, itemText:{hu:"Common / Rare / Epic gear · Common / Rare skin",en:"Common / Rare / Epic gear · Common / Rare skins"}, pity: 15, rarity: "Rare", asset: "assets/items/chests/rare_chest.png" },
     epic: { name: "Epic Chest", names:{hu:"Epic láda",en:"Epic Chest"}, itemText:{hu:"Rare / Epic / Legendary gear · Rare / Epic skin",en:"Rare / Epic / Legendary gear · Rare / Epic skins"}, pity: 25, rarity: "Epic", asset: "assets/items/chests/epic_chest.png" }
   };
+  // Timings include a short hold on the fully opened chest, after server success.
+  const OPENING_MS = Object.freeze({common:1600, rare:1900, epic:2200});
+  const ATLAS = Object.freeze({
+    common:"assets/ui/gacha/common-states-pc.webp",
+    rare:"assets/ui/gacha/rare-states-pc.webp",
+    epic:"assets/ui/gacha/epic-states-pc.webp"
+  });
   const state = { tier: "common", busy: false, dragStart: null, originalOpen: null, openingTimer: 0 };
   const id = value => document.getElementById(value);
   const q = (selector, root = document) => root?.querySelector?.(selector) || null;
@@ -21,7 +28,7 @@
     hu: {
       title:"Felszerelés ládák", back:"Vissza", guaranteed:"Garantál Skin", opened:"Kinyitva", empty:name => `Nincs ${name}.`,
       need:name => `10 ${name} szükséges.`, openOne:"Nyitás 1×", openTen:"Nyitás 10×",
-      opening:"Láda nyitása…", rewards:"Jutalmak", close:"Bezárás", continue:"Tovább",
+      opening:"Láda nyitása…", rewards:"Jutalmak", obtained:"Megszerezve", close:"Bezárás", continue:"Tovább",
       duplicate:"Duplikált skin Sakura Essence-re váltva.", unlocked:"Új Cherry skin feloldva!",
       inventoryFull:amount => `Megtelt az inventory · ${amount} Coin`, noChest:name => `Nincs ${name}.`,
       previous:"Előző láda", next:"Következő láda"
@@ -29,7 +36,7 @@
     en: {
       title:"Equipment Chests", back:"Back", guaranteed:"Guaranteed Skin", opened:"Opened", empty:name => `You don't have any ${name}s.`,
       need:name => `You need 10 ${name}s.`, openOne:"Open 1×", openTen:"Open 10×",
-      opening:"Opening chest…", rewards:"Rewards", close:"Close", continue:"Continue",
+      opening:"Opening chest…", rewards:"Rewards", obtained:"Obtained", close:"Close", continue:"Continue",
       duplicate:"Duplicate skin converted to Sakura Essence.", unlocked:"New Cherry skin unlocked!",
       inventoryFull:amount => `Inventory full · ${amount} Coin`, noChest:name => `You don't have any ${name}s.`,
       previous:"Previous chest", next:"Next chest"
@@ -419,7 +426,7 @@
   function summaryMarkup(rewards) {
     const rows = aggregate(rewards);
     if (!rows.length) return `<p>All rewards were shown above.</p>`;
-    return `<div class="gco-summary">${rows.map(reward => `<div class="gco-summary-row" tabindex="0" data-cr-item-key="${esc(reward.item?.id || reward.label)}" data-cr-item-name="${esc(reward.label)}" data-cr-item-rarity="${esc(reward.rarity || "Common")}" data-cr-item-description="${esc(reward.item?.description || reward.label)}" style="--reward-rarity:${({common:"#63dd8a",uncommon:"#79d85c",rare:"#58adff",epic:"#c060ff",legendary:"#ffb341"})[String(reward.rarity || "common").toLowerCase()] || "#ffffff"}">${reward.asset ? `<img src="${esc(reward.asset)}" alt="">` : `<span>${reward.icon || "•"}</span>`}<strong>${esc(reward.label)}</strong><b>×${number(reward.amount || 1)}</b></div>`).join("")}</div>`;
+    return `<div class="gco-summary">${rows.map((reward,index) => `<div class="gco-summary-row" tabindex="0" data-cr-item-key="${esc(reward.item?.id || reward.label)}" data-cr-item-name="${esc(reward.label)}" data-cr-item-rarity="${esc(reward.rarity || "Common")}" data-cr-item-description="${esc(reward.item?.description || reward.label)}" style="--reward-index:${Math.min(index,9)};--reward-rarity:${({common:"#63dd8a",uncommon:"#79d85c",rare:"#58adff",epic:"#c060ff",legendary:"#ffb341"})[String(reward.rarity || "common").toLowerCase()] || "#ffffff"}"><span class="gco-reward-icon">${reward.asset ? `<img src="${esc(reward.asset)}" alt="">` : `<span>${reward.icon || "•"}</span>`}<b>×${number(reward.amount || 1)}</b></span><strong>${esc(reward.label)}</strong></div>`).join("")}</div>`;
   }
 
   function showGlobalSummary(rewards) {
@@ -429,7 +436,7 @@
     // last step through the generic reward queue could reopen it later on top
     // of Gear or the main menu.
     modal.classList.remove("hidden");
-    modal.innerHTML = `<div class="gco-modal-card"><h3>${esc(text("rewards"))}</h3>${summaryMarkup(rewards)}<button class="gco-close" type="button">${esc(text("close"))}</button></div>`;
+    modal.innerHTML = `<div class="gco-modal-card gco-reward-cinematic"><h3>${esc(text("obtained"))}</h3>${summaryMarkup(rewards)}<button class="gco-close" type="button">${esc(text("close"))}</button></div>`;
     window.CHERRIFT_OBTAINED?.playSound?.();
     q(".gco-close", modal).onclick = () => modal.classList.add("hidden");
   }
@@ -442,7 +449,7 @@
       const reward = queue.shift();
       if (!reward) return showGlobalSummary(normalRewards);
       modal.classList.remove("hidden");
-      modal.innerHTML = `<div class="gco-modal-card gco-skin-reveal ${reward.duplicate ? "duplicate" : ""}"><small>${esc(reward.rarity)} Skin</small>${reward.asset ? `<img class="gco-skin-art" src="${esc(reward.asset)}" alt="" onerror="this.hidden=true">` : `<div class="gco-skin-fallback">${reward.icon || "🐰"}</div>`}<h3>${esc(reward.label)}</h3><p class="${reward.duplicate ? "gco-duplicate-conversion" : ""}">${esc(reward.duplicate ? `${text("duplicate")} +${number(reward.amount)} Sakura Essence` : text("unlocked"))}</p><button class="gco-next" type="button">${esc(queue.length || normalRewards.length ? text("continue") : text("close"))}</button></div>`;
+      modal.innerHTML = `<div class="gco-modal-card gco-reward-cinematic gco-skin-reveal ${reward.duplicate ? "duplicate" : ""}"><small>${esc(reward.rarity)} Skin</small>${reward.asset ? `<img class="gco-skin-art" src="${esc(reward.asset)}" alt="" onerror="this.hidden=true">` : `<div class="gco-skin-fallback">${reward.icon || "🐰"}</div>`}<h3>${esc(reward.label)}</h3><p class="${reward.duplicate ? "gco-duplicate-conversion" : ""}">${esc(reward.duplicate ? `${text("duplicate")} +${number(reward.amount)} Sakura Essence` : text("unlocked"))}</p><button class="gco-next" type="button">${esc(queue.length || normalRewards.length ? text("continue") : text("close"))}</button></div>`;
       window.CHERRIFT_OBTAINED?.playSound?.();
       q(".gco-next", modal).onclick = () => {
         if (queue.length) nextSkin();
@@ -454,8 +461,24 @@
     else showGlobalSummary(normalRewards);
   }
 
-  function openingMarkup(tier, waiting = false) {
-    return `<div class="gco-modal-card gco-opening ${tier}" data-opening-phase="${waiting ? "request" : "release"}" role="status" aria-live="polite"><span class="cr-summon-ring" aria-hidden="true"></span><span class="cr-summon-ring second" aria-hidden="true"></span><span class="cr-summon-sparks" aria-hidden="true">${Array.from({length:12},(_,i)=>`<i style="--spark:${i}"></i>`).join("")}</span><img src="${esc(DEF[tier].asset)}" alt="${esc(chestName(tier))}" onerror="this.hidden=true"><span class="gco-opening-fallback" aria-hidden="true">CHEST</span><h3>${esc(text("opening"))}</h3></div>`;
+  function openingMarkup(tier, waiting = false, duration = OPENING_MS[tier]) {
+    const count = tier === "common" ? 4 : tier === "rare" ? 8 : 12;
+    const sparks = Array.from({length:count},(_,i)=>{
+      const angle = (i/count)*Math.PI*2;
+      const x = Math.round(Math.cos(angle)*36);
+      const y = Math.round(Math.sin(angle)*20-16);
+      return `<i style="--spark:${i};--sx:${x}vmin;--sy:${y}vmin"></i>`;
+    }).join("");
+    return `<div class="gco-modal-card gco-opening gco-cinematic-opening ${tier}" data-opening-phase="${waiting ? "request" : "release"}" style="--gco-duration:${duration}ms" role="status" aria-live="polite">
+      <div class="gco-cinematic" aria-hidden="true">
+        <span class="gco-floor"></span><span class="gco-energy-ring"></span><span class="gco-energy-ring second"></span>
+        <div class="gco-chest-motion"><span class="gco-atlas-closed"></span><span class="gco-atlas-lid"></span><span class="gco-atlas-base"></span><span class="gco-atlas-open"></span></div>
+        <span class="gco-seam-glow"></span><span class="gco-open-light"></span><span class="gco-cinematic-sparks">${sparks}</span>
+        <img class="gco-atlas-probe" src="${ATLAS[tier]}" alt="" onerror="this.closest('.gco-cinematic-opening')?.classList.add('gco-atlas-failed')">
+      </div>
+      <img class="gco-cinematic-fallback" src="${esc(DEF[tier].asset)}" alt="${esc(chestName(tier))}">
+      <h3>${esc(text("opening"))}</h3>
+    </div>`;
   }
 
   function showOpening(tier, rewards) {
@@ -468,10 +491,10 @@
     }
     clearTimeout(state.openingTimer);
     modal.classList.remove("hidden");
-    modal.innerHTML = openingMarkup(tier);
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const testDuration = Number(window.__CHERRIFT_GACHA_OPENING_MS__);
-    const openingDuration = Number.isFinite(testDuration) && testDuration >= 100 ? testDuration : reducedMotion ? 450 : 2600;
+    const openingDuration = Number.isFinite(testDuration) && testDuration >= 100 ? testDuration : reducedMotion ? 450 : OPENING_MS[tier];
+    modal.innerHTML = openingMarkup(tier, false, openingDuration);
     state.openingTimer = setTimeout(() => {
       state.openingTimer = 0;
       state.busy = false;
