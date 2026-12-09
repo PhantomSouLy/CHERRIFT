@@ -72,8 +72,11 @@
       if (!q('.cm-envelope', row)) { const image = own('img', 'cm-envelope', row); image.src = 'assets/ui/mail_icon.png'; image.alt = ''; image.draggable = false; }
     }
     const hasRows = allRows.length > 0;
-    const count = allRows.filter(row => row.classList.contains('unread')).length;
-    text(q('.mail-toolbar-bf small', root), copy(count + ' olvasatlan / ' + allRows.length, count + ' unread / ' + allRows.length));
+    const counter = q('.mail-toolbar-bf small', root);
+    if (counter) {
+      const total = q('.cm-total', counter) || own('span', 'cm-total', counter);
+      text(total, ' / ' + allRows.length);
+    }
     q('.cm-no-match', root).hidden = !hasRows || matched > 0;
   }
   function rewards(modal) {
