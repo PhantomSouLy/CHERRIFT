@@ -91,3 +91,14 @@ html:root body.ingame-settings-open #app>#settings .settings-quick-v060 #setting
 }
 @media(prefers-reduced-motion:reduce){html body #app :is(.battle-overlay,#boConfirm) *{animation:none!important;transition:none!important}}
 body.v060-reduced-motion #app :is(.battle-overlay,#boConfirm) *{animation:none!important;transition:none!important}
+
+/* Phone uses the same native settings controls, in the existing scrollable shell. */
+html:root body.ingame-settings-open:not(.crystal-settings) #app>#settings .settings-shell-v060{background:none!important;border:0!important;box-shadow:none!important}
+html:root body.ingame-settings-open:not(.crystal-settings) #app>#settings .settings-tabs-v060{width:100%!important;inset:auto!important;background:none!important;border:0!important}
+html:root body.ingame-settings-open:not(.crystal-settings) #app>#settings .settings-content-v060{inset:auto!important;background:none!important}
+html:root body.ingame-settings-open:not(.crystal-settings) #app>#settings .settings-tabs-v060 button{background:var(--bo-dark) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;color:#ffe9f5!important}
+html:root body.ingame-settings-open:not(.crystal-settings) #app>#settings .settings-tabs-v060 button.active{background-image:var(--bo-banner)!important}
+html:root body.ingame-settings-open:not(.crystal-settings) #app>#settings .panel-head{background:none!important;border:0!important;color:#ffe9f5!important}
+@media(max-height:550px) and (orientation:landscape){
+ html:root body.ingame-settings-open:not(.crystal-settings) #app>#settings .settings-tabs-v060{width:116px!important;flex-direction:column!important;overflow-y:auto!important}
+}

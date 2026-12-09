@@ -10,7 +10,7 @@
   const quality = () => ['low','medium','high'].includes(document.documentElement.dataset.crystalQuality) ? document.documentElement.dataset.crystalQuality : 'high';
   const art = path => 'assets/ui/sakura-elegance/'+quality()+'/'+path+'.webp';
   const currency = name => 'assets/ui/currency/'+quality()+'/'+name+'.webp';
-  let confirm, pending, opener, busy=false, resultKey='', scheduled=false;
+  let confirm, pending, opener, busy=false, resultKey='', scheduled=false, baseline=null;
   const set = (node,value) => {if(node && node.textContent!==value)node.textContent=value;};
   function title(modal,name){set(modal?.querySelector('h2'),name);}
   function decorate(modal) {
@@ -57,14 +57,15 @@
       // Preserve the native start guard and checkpoint rollback contract.
       if(wasPaused){
         window.CHERRIFT_PREBETA?.refreshEnergy?.(game.save);
-        const cost=stage.training?0:5;
+        const cost=stage.training?0:(window.CHERRIFT_BALANCE?.energy?.stageCost ?? 5);
+        if(window.CHERRIFT_PREBETA?.isStageUnlocked?.(stage,game.save)===false){game.save.selectedStageId=old;window.UI?.toast?.(copy('Ez a pálya zárolva van.','Stage locked.'));return;}
         if(Number(game.save.energy)<cost){game.save.selectedStageId=old;window.UI?.toast?.(copy('Nincs elég Energy.','Not enough Energy.'));return;}
         window.CHERRIFT_V0931?.rollbackUnsecured?.(game);
       }
       const result=await game.start();
-      if(result===false){game.save.selectedStageId=old;return;}
+      if(result===false){game.save.selectedStageId=old;if(wasPaused&&game.__runEscrowV0931?.rolledBack)window.UI?.quit?.();return;}
       if(game.mode==='playing')for(const name of ['pauseModal','gameOver','stageClearModal'])id(name)?.classList.add('hidden');
-    }catch(error){game.save.selectedStageId=old;console.error('[Battle overlay] Retry failed',error);window.UI?.toast?.(copy('Az újraindítás nem sikerült.','Retry failed.'));}
+    }catch(error){game.save.selectedStageId=old;if(wasPaused&&game.mode==='paused'&&game.__runEscrowV0931?.rolledBack)window.UI?.quit?.();console.error('[Battle overlay] Retry failed',error);window.UI?.toast?.(copy('Az újraindítás nem sikerült.','Retry failed.'));}
     finally{busy=false;schedule();}
   }
   function labels(){
@@ -85,6 +86,21 @@
     }
     card.insertBefore(scroll,actions);
   }
+  function rewardTotals(save){
+    return {coins:num(save?.coins),gems:num(save?.blossomGems),scrap:num(save?.bag?.materials?.gearScrap),common:num(save?.chests?.common),rare:num(save?.chests?.rare),epic:num(save?.chests?.epic),legendary:num(save?.chests?.legendary)};
+  }
+  function captureBaseline(){
+    const game=window.UI?.game;
+    baseline=game?{stageState:game.stageState, totals:rewardTotals(game.__runEscrowV0931?.committed||game.save)}:null;
+    resultKey='';
+  }
+  function resultRewards(game,win){
+    const secured=!win?game.__runEscrowV0931?.committed:null;
+    const final=rewardTotals(secured||game.save);
+    if(!baseline||baseline.stageState!==game.stageState)return {coins:num(game.runCoins)};
+    const out={};for(const k of Object.keys(final))out[k]=Math.max(0,final[k]-baseline.totals[k]);
+    return out;
+  }
   function addReward(parent,name,count,src){
     if(num(count)<=0)return;
     const card=el('article','',parent);const img=el('img','',card);img.src=src;img.alt='';el('span','',card).textContent=name;el('b','',card).textContent='× '+num(count).toLocaleString();
@@ -92,17 +108,19 @@
   function renderResult(modal,win,game){
     buildResult(modal,win);
     const scroll=modal.querySelector('.bo-scroll'), details=scroll.querySelector('.bo-details');
-    const key=[modal.id,game.stage?.id,game.time,game.kills,game.runCoins,game.runStatsV089?.damage,game.__runEscrowV0931?.currentStar,JSON.stringify(game.__v080StageReward||{}),quality(),window.UI?.save?.settings?.language].join('|');
+    const r=resultRewards(game,win);
+    const key=[modal.id,game.stage?.id,game.time,game.kills,game.runCoins,game.runStatsV089?.damage,game.__runEscrowV0931?.currentStar,JSON.stringify(r),quality(),window.UI?.save?.settings?.language].join('|');
     if(key===resultKey)return;resultKey=key;
     for(const child of Array.from(scroll.children))if(child!==details)child.remove();
-    // Reward cards show known secured run coins and actual native stage drops.
+    // Read-only deltas from the native reward ledger; never grant rewards here.
     const wrap=el('div','bo-overview',scroll);scroll.insertBefore(wrap,details);
     el('h3','bo-label',wrap).textContent=copy('Megszerzett jutalmak','Rewards Obtained');
-    const rewards=el('div','bo-rewards',wrap),r=win?(game.__v080StageReward||{}):{};
-    addReward(rewards,'Coin',game.runCoins,currency('ccoin'));
+    const rewards=el('div','bo-rewards',wrap);
+    addReward(rewards,'Coin',r.coins,currency('ccoin'));
+    addReward(rewards,'Scrap',r.scrap,currency('scrap'));
     addReward(rewards,'Bloom Gem',r.gems,currency('bloom-shard'));
-    for(const type of ['common','rare','epic'])addReward(rewards,type[0].toUpperCase()+type.slice(1)+' Chest',r[type],'assets/items/chests/'+type+'_chest.png');
-    if(!rewards.children.length)el('p','',rewards).textContent=copy('Nincs külön megjeleníthető jutalom.','No additional reward to display.');
+    for(const type of ['common','rare','epic','legendary'])addReward(rewards,type[0].toUpperCase()+type.slice(1)+' Chest',r[type],'assets/items/chests/'+type+'_chest.png');
+    if(!rewards.children.length)el('p','',rewards).textContent=copy('Nincs megjeleníthető biztosított jutalom.','No secured reward to display.');
     el('h3','bo-label',wrap).textContent=copy('Teljesítmény','Performance');
     const stats=el('div','bo-stats',wrap), stars=win?3:Math.min(3,num(game.__runEscrowV0931?.currentStar));
     for(const [label,value] of [[copy('Idő','Stage Time'),window.UI?.fmt?.(game.time)||'00:00'],[copy('Sebzés','Damage'),num(game.runStatsV089?.damage).toLocaleString()],[copy('Csillagok','Stars'),'★'.repeat(stars)+'☆'.repeat(3-stars)]]){
@@ -115,7 +133,7 @@
     for(const modal of [p,v,d])decorate(modal);
     labels();
     const settings=document.body.classList.contains('ingame-settings-open')&&game.mode==='paused';
-    if(p){p.inert=!!settings||!!(confirm&&!confirm.hidden);if(settings)p.classList.remove('hidden');}
+    if(p){p.inert=!!settings||!!(confirm&&!confirm.hidden);if(settings&&p.classList.contains('hidden'))p.classList.remove('hidden');}
     if(!settings && game.mode!=='paused' && confirm&&!confirm.hidden && !shown(v)&&!shown(d))closeConfirm(false);
     if(shown(v)&&game.mode==='stageclear')renderResult(v,true,game);
     else if(shown(d)&&game.mode==='gameover')renderResult(d,false,game);
@@ -129,7 +147,7 @@
     }
     new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['class']});
     new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-crystal-quality']});
-    for(const name of ['cherrift:run-enter','cherrift:run-exit','cherrift:languagechange'])window.addEventListener(name,()=>{if(name!=='cherrift:languagechange')closeConfirm(false);schedule();});
+    for(const name of ['cherrift:run-enter','cherrift:run-exit','cherrift:languagechange'])window.addEventListener(name,()=>{if(name==='cherrift:run-enter')captureBaseline();if(name==='cherrift:run-exit')baseline=null;if(name!=='cherrift:languagechange')closeConfirm(false);schedule();});
     window.addEventListener('click',event=>{
       const button=event.target?.closest?.('button');if(!button)return;
       const name=button.id;
