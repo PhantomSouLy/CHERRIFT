@@ -88,6 +88,16 @@ try{
  report.layout=await page.evaluate(()=>({phone:CHERRIFT_LAYOUT.isPhone,android:CHERRIFT_LAYOUT.isAndroid,desktop:CHERRIFT_LAYOUT.phoneDesktop,viewport:{width:innerWidth,height:innerHeight}}));
  assert.equal(report.layout.phone,profile.mobile,"physical device classification");
  if(profile.mobile){assert(report.layout.android,"Android-specific runtime active");assert.equal(report.layout.desktop,profile.width>profile.height,"initial orientation");}
+ log("World Select ↔ Rift Gallery");
+ await page.evaluate(()=>UI.open("worlds"));
+ const worldSelect=page.locator(".rw-screen");
+ const chapterSelect=page.locator(".rg-screen");
+ const selectedWorld=await worldSelect.locator('[data-wg-pick][aria-pressed="true"]').getAttribute("data-wg-pick");
+ await worldSelect.locator("[data-wg-action]").click();
+ await chapterSelect.locator(".rg-play").click({trial:true});
+ await chapterSelect.locator(".rg-back").click();
+ assert.equal(await worldSelect.locator('[data-wg-pick][aria-pressed="true"]').getAttribute("data-wg-pick"),selectedWorld);
+ await page.evaluate(()=>UI.open("menu"));
  const routes=[["settings","settings"],["gear","gear"],["skins","skins"],["gachaV082","gachaChestOnlyV12"],["playerUpgrade","playerUpgrade"],["worlds","worldSelectorV0942"],["menu","menu"]];
  log("repeated navigation");
  for(let cycle=0;cycle<4;cycle++){
