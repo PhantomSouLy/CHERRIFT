@@ -20,7 +20,7 @@ body.rift-world-selector #worldSelectorV0942 > .selector-shell-v0942,
 body.rift-world-selector #worldSelectorV0942::before,
 body.rift-chapter-selector #chapterSelectorV0942 > .selector-shell-v0942,
 body.rift-chapter-selector #chapterSelectorV0942::before,
-:is(body.rift-world-selector,body.rift-chapter-selector) :is(.topnav-v0933,.desktop-subnav-v0933,#desktopResourceBarV0933,#desktopResourceBarV094,.global-rail-v060,#globalMobileNavV052) { display: none !important; }
+:is(body.rift-world-selector,body.rift-chapter-selector) :is(.topnav-v0933,.desktop-subnav-v0933,#desktopResourceBarV0933,#desktopResourceBarV094,.global-rail-v060,#globalMobileNavV052,#resourceBarV082) { display: none !important; }
 :is(body.rift-world-selector,body.rift-chapter-selector) #toast { pointer-events: none !important; }
 :is(.rw-screen,.rg-screen) {
   --rw-long: url('ui/sakura-elegance/high/buttons/button-long-blossom.webp');
