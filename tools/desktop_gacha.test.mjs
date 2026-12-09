@@ -63,3 +63,24 @@ test('desktop sync does not create a second chest over the shared cinematic',()=
   assert.equal(modal.querySelectorAll('.gco-cinematic').length,1);assert.equal(modal.querySelector('.bs-opening-chest'),null);
  }finally{f.close();}
 });
+
+test('foreground vector effects have independent tier colors, release animation, and static reduced-motion fallback',()=>{
+ const native=readFileSync(new URL('../src/cherrift_gacha.js',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../assets/cherrift_desktop_gacha.css',import.meta.url),'utf8');
+ const fn=native.slice(native.indexOf('  function openingFxMarkup('),native.indexOf('  function openingMarkup('));
+ const f=fixture();try{
+  f.w.eval('const OPENING_MS={common:1600,rare:1900,epic:2200};'+fn+';window.fx=openingFxMarkup;');
+  f.w.matchMedia=()=>({matches:false});
+  for(const [tier,color,count] of [['common','#ffd79d',6],['rare','#47bbff',12],['epic','#ec73ff',18]]){
+   const el=f.w.document.createElement('div');el.innerHTML=f.w.fx(tier,false,1600);
+   assert(el.querySelector('svg.gco-vfx'));assert(el.querySelector('[data-gco-fx="burst"] animate'));
+   assert.equal(el.querySelectorAll('[data-gco-particle] animateTransform').length,count);assert(el.innerHTML.includes(color));
+   assert.equal(!!el.querySelector('[data-gco-fx="orbit"]'),tier!=='common');
+  }
+  f.w.matchMedia=q=>({matches:q.includes('reduced-motion')});
+  const el=f.w.document.createElement('div');el.innerHTML=f.w.fx('epic',false,450);
+  assert.equal(el.querySelectorAll('animate,animateTransform').length,0);
+  assert.equal(el.querySelector('[data-gco-fx="burst"]').getAttribute('opacity'),'0.35');
+  assert.match(css,/\.gco-cinematic>\.gco-vfx\{[\s\S]*?z-index:10!important/);
+ }finally{f.close();}
+});

@@ -461,19 +461,57 @@
     else showGlobalSummary(normalRewards);
   }
 
-  function openingMarkup(tier, waiting = false, duration = OPENING_MS[tier]) {
-    const count = tier === "common" ? 4 : tier === "rare" ? 8 : 12;
-    const sparks = Array.from({length:count},(_,i)=>{
-      const angle = (i/count)*Math.PI*2;
-      const x = Math.round(Math.cos(angle)*36);
-      const y = Math.round(Math.sin(angle)*20-16);
-      return `<i style="--spark:${i};--sx:${x}vmin;--sy:${y}vmin"></i>`;
+  // A self-contained vector VFX layer above the chest, independent of shared UI
+  // span styles, CSS gradient masks, and device quality. No external VFX assets.
+  function openingFxMarkup(tier, waiting, duration) {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const animate = !waiting && !reduced;
+    const common = tier === "common", epic = tier === "epic";
+    const color = common ? "#ffd79d" : epic ? "#ec73ff" : "#47bbff";
+    const accent = common ? "#fff3d4" : epic ? "#ffcc7b" : "#b2f6ff";
+    const count = common ? 6 : epic ? 18 : 12;
+    const mobile = matchMedia("(pointer: coarse)").matches;
+    const n = mobile ? Math.min(count, 9) : count;
+    const ms = Math.max(100, Number(duration) || OPENING_MS[tier]);
+    const fade = (values, times) => animate ? `<animate attributeName="opacity" values="${values}" keyTimes="${times}" dur="${ms}ms" fill="freeze"/>` : "";
+    const travel = (x,y) => animate ? `<animateTransform attributeName="transform" type="translate" values="0 0;0 0;${x} ${y};${x} ${y}" keyTimes="0;.48;.91;1" dur="${ms}ms" fill="freeze"/>` : "";
+    const particles = Array.from({length:n},(_,i)=>{
+      const angle = Math.PI*2*i/n, x=Math.round(Math.cos(angle)*(common?112:215)), y=Math.round(Math.sin(angle)*92-130);
+      const shape = common || epic ? '<path d="M-5 0Q-2-9 7-5Q8 4 0 6Z"/>' : '<path d="M0-9 5 0 0 9-5 0Z"/>';
+      return `<g transform="translate(${300+Math.round(Math.cos(angle)*80)} ${275+Math.round(Math.sin(angle)*15)})"><g data-gco-particle="" opacity="0" fill="${i%3===0?accent:color}">${shape}${fade("0;0;1;.75;0","0;.48;.57;.77;1")}${travel(x,y)}</g></g>`;
     }).join("");
+    const rays = common ? '<path d="M285 291L238 139 264 115 308 291Z"/><path d="M304 292L352 141 374 160 320 292Z"/>' :
+      '<path d="M292 294L135 42 204 34 315 294Z"/><path d="M295 295L267 8 329 8 319 295Z"/><path d="M308 295L397 36 466 53 323 295Z"/><path d="M313 295L530 139 550 185 330 302Z"/>';
+    const ringOpacity = waiting ? .26 : reduced ? .38 : .16;
+    return `<svg class="gco-vfx" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" aria-hidden="true" focusable="false" data-gco-vfx="${tier}">
+      <defs>
+        <radialGradient id="gcoFxGlow"><stop offset="0" stop-color="#fff" stop-opacity=".96"/><stop offset=".18" stop-color="${accent}" stop-opacity=".9"/><stop offset=".48" stop-color="${color}" stop-opacity=".65"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>
+        <linearGradient id="gcoFxBeam" x1="0" y1="1" x2="0" y2="0" gradientUnits="objectBoundingBox"><stop stop-color="#fff" stop-opacity=".98"/><stop offset=".26" stop-color="${accent}" stop-opacity=".8"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient>
+      </defs>
+      <g data-gco-fx="floor" opacity="${ringOpacity}" fill="none" stroke="${color}">
+        <ellipse cx="300" cy="517" rx="278" ry="62" stroke-width="${common?3:6}"/>
+        ${common?"":'<ellipse cx="300" cy="517" rx="254" ry="50" stroke-width="2" stroke-dasharray="14 8"/><path d="M22 517Q300 390 578 517Q300 644 22 517Z" stroke-width="2"/>'}
+        ${epic?'<ellipse cx="300" cy="517" rx="290" ry="75" stroke="#ffcc7b" stroke-width="2" stroke-dasharray="5 9"/>':""}
+        ${fade(".16;.65;1;1;.42;.12","0;.18;.42;.62;.86;1")}
+      </g>
+      ${common?"":`<g data-gco-fx="orbit" fill="none" opacity="0"><path d="M37 406C-22 337 158 267 351 284S657 377 554 434" stroke="${color}" stroke-width="13" stroke-opacity=".23"/><path d="M37 406C-22 337 158 267 351 284S657 377 554 434" stroke="${accent}" stroke-width="4"/><path d="M548 353C624 272 463 219 262 244S-30 356 66 395" stroke="${color}" stroke-width="4"/>${fade("0;.4;1;1;.2;0","0;.18;.38;.58;.83;1")}${animate?`<animateTransform attributeName="transform" type="rotate" values="-13 300 335;9 300 335;20 300 335" keyTimes="0;.55;1" dur="${ms}ms" fill="freeze"/>`:""}</g>`}
+      <g data-gco-fx="charge" opacity="${waiting ? .18 : reduced ? .36 : 0}"><ellipse cx="300" cy="292" rx="${common?132:224}" ry="${common?34:60}" fill="url(#gcoFxGlow)"/><path d="M${common?205:100} 292H${common?395:500}" stroke="${accent}" stroke-width="${common?3:6}" stroke-linecap="round"/>${fade("0;.22;.95;1;.2;0","0;.2;.43;.53;.7;1")}</g>
+      <g data-gco-fx="burst" opacity="${reduced && !waiting ? .35 : 0}">
+        <ellipse cx="300" cy="278" rx="${common?136:258}" ry="${common?94:210}" fill="url(#gcoFxGlow)"/>
+        <g fill="url(#gcoFxBeam)">${rays}</g>
+        <path d="M300 236l5 31 30 7-30 6-5 30-6-30-30-6 30-7Z" fill="#fff5ec" opacity=".8"/>
+        ${epic?'<path d="M75 328Q286 85 525 328M132 367Q298 161 468 367" fill="none" stroke="#ffcc7b" stroke-width="3"/>':""}
+        ${fade("0;0;.9;1;.76;.42;.14","0;.45;.55;.65;.78;.91;1")}
+      </g>
+      ${animate?particles:""}
+    </svg>`;
+  }
+
+  function openingMarkup(tier, waiting = false, duration = OPENING_MS[tier]) {
     return `<div class="gco-modal-card gco-opening gco-cinematic-opening ${tier}" data-opening-phase="${waiting ? "request" : "release"}" style="--gco-duration:${duration}ms" role="status" aria-live="polite">
       <div class="gco-cinematic" aria-hidden="true">
-        <span class="gco-floor"></span><span class="gco-energy-ring"></span><span class="gco-energy-ring second"></span>
         <div class="gco-chest-motion"><span class="gco-atlas-closed"></span><span class="gco-atlas-lid"></span><span class="gco-atlas-base"></span><span class="gco-atlas-open"></span></div>
-        <span class="gco-seam-glow"></span><span class="gco-open-light"></span><span class="gco-cinematic-sparks">${sparks}</span>
+        ${openingFxMarkup(tier,waiting,duration)}
         <img class="gco-atlas-probe" src="${ATLAS[tier]}" alt="" onerror="this.closest('.gco-cinematic-opening')?.classList.add('gco-atlas-failed')">
       </div>
       <img class="gco-cinematic-fallback" src="${esc(DEF[tier].asset)}" alt="${esc(chestName(tier))}">
