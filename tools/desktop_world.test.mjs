@@ -56,7 +56,10 @@ test('Rift Gallery displays only adjacent chapters and clips art out of locked s
   const chapter=f.roots.chapter,q=s=>chapter.querySelector(s);
   assert(q('.rg-side[data-position="previous"]').hidden);
   assert(q('[data-wg-step="-1"]').disabled);
-  assert.match(q('.rg-active .rw-rift-art').style.backgroundImage,/native-chapter-0/);
+  assert.match(q('.rg-active .rg-hero-opening > .rg-hero-landscape').style.backgroundImage,/native-chapter-0/);
+  assert(q('.rg-active .rg-hero-frame'));
+  assert(q('.rg-active canvas.rg-hero-effects'));
+  assert.equal(q('.rg-active .rg-hero-opening').style.backgroundImage,'');
   assert.equal(q('[data-wg-card="1"] .rw-rift-art').style.backgroundImage,'');
   q('[data-wg-card="1"]').click();
   assert.equal(f.selected().chapter,1);

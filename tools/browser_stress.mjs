@@ -94,6 +94,11 @@ try{
  const chapterSelect=page.locator(".rg-screen");
  const selectedWorld=await worldSelect.locator('[data-wg-pick][aria-pressed="true"]').getAttribute("data-wg-pick");
  await worldSelect.locator("[data-wg-action]").click();
+ await page.waitForFunction(()=>{
+  const opening=document.querySelector(".rg-hero-opening");
+  const effects=document.querySelector(".rg-hero-effects");
+  return opening && getComputedStyle(opening).maskImage.includes("hero-opening.webp") && effects?.width>300;
+ });
  await chapterSelect.locator(".rg-play").click({trial:true});
  await chapterSelect.locator(".rg-back").click();
  assert.equal(await worldSelect.locator('[data-wg-pick][aria-pressed="true"]').getAttribute("data-wg-pick"),selectedWorld);

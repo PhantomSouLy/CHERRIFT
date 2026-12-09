@@ -19,7 +19,28 @@
   const state = { started: false, queued: false, root: null, mode: '', key: '', data: [], selected: 0, rendered: '', motion: '', exit: 0, hover: 0, launch: 0 };
   const animations = new Set();
   const routeNodes = [[35, 82], [68, 64], [34, 52], [66, 37], [38, 27], [73, 17]];
-  const riftMarkup = '<span class="rw-rift-art"></span><span class="rw-rift-edge"></span><span class="rw-rift-surge"></span><span class="rw-rift-lock" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M7 12V8a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="3" y="11" width="18" height="15" rx="3" fill="currentColor"/><circle cx="12" cy="18" r="2" fill="#24182d"/></svg></span>';
+  const riftLock = '<span class="rw-rift-lock" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M7 12V8a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="3" y="11" width="18" height="15" rx="3" fill="currentColor"/><circle cx="12" cy="18" r="2" fill="#24182d"/></svg></span>';
+  const riftMarkup = '<span class="rw-rift-art"></span><span class="rw-rift-edge"></span><span class="rw-rift-surge"></span>' + riftLock;
+  const heroMarkup = `<div class="rg-hero"><div class="rg-hero-opening"><div class="rg-hero-landscape"></div></div>
+    <div class="rg-hero-frame"></div><canvas class="rg-hero-effects"></canvas>${riftLock}</div>`;
+  const heroAssets = 'assets/ui/world/rift-gallery/';
+  const heroFlames = [
+    { x: .201, y: .638, size: .197, angle: -38, row: 0 },
+    { x: .305, y: .275, size: .154, angle: -18, row: 1 },
+    { x: .761, y: .179, size: .181, angle: 28, row: 0 },
+    { x: .716, y: .555, size: .155, angle: 57, row: 1 },
+    { x: .426, y: .82, size: .147, angle: -54, row: 0 }
+  ];
+  const heroShards = [
+    { x: .17, y: .326, size: .088, angle: -33, row: 3 },
+    { x: .393, y: .188, size: .105, angle: 9, row: 4 },
+    { x: .807, y: .138, size: .072, angle: 43, row: 4 },
+    { x: .844, y: .645, size: .083, angle: 28, row: 3 },
+    { x: .245, y: .827, size: .073, angle: 19, row: 4 },
+    { x: .619, y: .858, size: .091, angle: -38, row: 3 }
+  ];
+  const heroGlints = [[.292,.275],[.422,.235],[.759,.167],[.747,.465],[.577,.755],[.339,.83],[.192,.663]];
+  let heroAnimation, heroArt;
   const atlasArt = 'assets/ui/world/rift-route/';
   const worldArt = entry => routeNodes[Number(entry.badge) - 1] ? `${atlasArt}world-${Number(entry.badge)}.webp` : entry.art;
   function animate(node, frames, duration = 320) {
@@ -31,6 +52,7 @@
     const n = document.createElement(tag); n.className = cls; n.dataset.wgOwned = ''; n.dataset.i18nIgnore = 'true'; parent.append(n); return n;
   }
   function restore() {
+    stopHero();
     clearTimeout(state.launch);
     state.exit = 0; state.launch = 0;
     animations.forEach(a => a.cancel()); animations.clear();
@@ -55,6 +77,104 @@
     const quality = window.UI?.save?.settings?.effectQuality;
     screen.dataset.quality = ['low', 'medium', 'high'].includes(quality) ? quality : (desktop() ? 'high' : 'low');
   }
+  function loadHeroImage(name) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.decoding = 'async';
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = heroAssets + name;
+    });
+  }
+  function stopHero() {
+    if (!heroAnimation) return;
+    cancelAnimationFrame(heroAnimation.frame);
+    heroAnimation.context?.clearRect(0, 0, heroAnimation.canvas.width, heroAnimation.canvas.height);
+    heroAnimation = null;
+  }
+  function paintHero(context, flow, sprites, time, quality) {
+    const { width, height } = context.canvas;
+    const low = quality === 'low';
+    const high = quality === 'high';
+    context.clearRect(0, 0, width, height);
+    const step = time * 10;
+    const frame = Math.floor(step);
+    const blend = step - frame;
+    const flowOpacity = low ? .65 : .88;
+    context.globalCompositeOperation = 'lighter';
+    for (let offset = 0; offset < 2; offset++) {
+      const index = (frame + offset) % 20;
+      context.globalAlpha = flowOpacity * (offset ? blend : 1 - blend);
+      context.drawImage(flow, index % 5 * 352, Math.floor(index / 5) * 200, 352, 200, 0, 0, width, height);
+    }
+    context.globalCompositeOperation = 'source-over';
+    function sprite(row, phase, x, y, size, rotation, alpha, rate) {
+      const index = Math.floor(time * rate + phase) % 12;
+      const extent = size * height;
+      context.save();
+      context.globalAlpha = alpha;
+      context.translate(x * width, y * height);
+      context.rotate(rotation * Math.PI / 180);
+      context.drawImage(sprites, index * 96, row * 96, 96, 96, -extent / 2, -extent / 2, extent, extent);
+      context.restore();
+    }
+    for (let i = 0; i < (low ? 3 : heroFlames.length); i++) {
+      const { x, y, size, angle, row } = heroFlames[i];
+      const breath = Math.sin(time * 2.85 + i * 1.91);
+      sprite(row, i * 4, x, y + breath * .007, size * (1 + breath * .12), angle + breath * 7, .76 + breath * .15, 15 + i);
+    }
+    for (let i = 0; i < (low ? 3 : heroShards.length); i++) {
+      const { x, y, size, angle, row } = heroShards[i];
+      const drift = time * (.75 + i * .055) + i * 1.38;
+      sprite(row, i * 3, x + Math.sin(drift * .8) * .009, y + Math.cos(drift) * .022,
+        size, angle + Math.sin(drift) * 12, .83, 6);
+    }
+    for (let i = 0; i < (low ? 4 : heroGlints.length); i++) {
+      const [x, y] = heroGlints[i];
+      const glint = Math.max(0, Math.sin(time * (1.28 + i * .06) + i * 1.77)) ** 9;
+      sprite(2, i, x, y, .056 + .042 * glint, 14 - 5 * i, .82 * glint, 12);
+    }
+    if (high) {
+      const arc = Math.max(0, Math.cos(time * 1.8)) ** 6;
+      sprite(5, 0, .793, .361, .132, 19, .45 * arc, 16);
+      sprite(5, 7, .306, .61, .118, -18, .35 * (1 - arc), 13);
+    }
+    context.globalAlpha = 1;
+  }
+  function updateHero(screen, locked) {
+    const canvas = q('.rg-hero-effects', screen);
+    const quality = screen.dataset.quality;
+    const enabled = !locked && !document.hidden && !reduced();
+    if (enabled && heroAnimation?.canvas === canvas && heroAnimation.quality === quality) return;
+    stopHero();
+    if (!enabled) return;
+    const animation = { canvas, quality, frame: 0, context: null };
+    heroAnimation = animation;
+    heroArt ??= Promise.all([loadHeroImage('hero-flow.webp'), loadHeroImage('hero-sprites.webp')]).catch(() => {
+      heroArt = null;
+      return null;
+    });
+    heroArt.then(images => {
+      if (heroAnimation !== animation || !images) return;
+      const context = canvas.getContext('2d');
+      if (!context) return;
+      const width = { low: 448, medium: 640, high: 896 }[quality];
+      canvas.width = width;
+      canvas.height = Math.round(width * 9 / 16);
+      animation.context = context;
+      let first, nextPaint = 0;
+      const interval = quality === 'low' ? 1000 / 18 : 1000 / 26;
+      function frame(now) {
+        first ??= now;
+        if (now >= nextPaint) {
+          paintHero(context, ...images, (now - first) / 1000, quality);
+          nextPaint += interval * (Math.floor((now - nextPaint) / interval) + 1);
+        }
+        animation.frame = requestAnimationFrame(frame);
+      }
+      animation.frame = requestAnimationFrame(frame);
+    });
+  }
   function chapterGallery(root) {
     const position = state.data.findIndex(item => item.index === state.selected);
     const entry = state.data[position];
@@ -64,12 +184,12 @@
       screen = make('section', 'rg-screen', root);
       screen.setAttribute('aria-labelledby', 'riftGalleryHeading');
       screen.innerHTML = `
-        <header class="rg-header"><button class="rg-button rg-back" type="button" data-wg-back data-menu-sound="click"></button>
+        <header class="rg-header"><button class="rg-button rg-back" type="button" data-wg-back data-menu-sound="click"><span></span></button>
           <div><h1 id="riftGalleryHeading"></h1><p class="rg-world"></p></div></header>
         <div class="rg-stage">
           <button class="rg-button rg-arrow" type="button" data-wg-step="-1" data-menu-sound="click">‹</button>
           <button class="rg-rift rg-side" type="button" data-position="previous">${riftMarkup}</button>
-          <div class="rg-rift rg-active" aria-hidden="true">${riftMarkup}</div>
+          <div class="rg-rift rg-active" aria-hidden="true">${heroMarkup}</div>
           <button class="rg-rift rg-side" type="button" data-position="next">${riftMarkup}</button>
           <button class="rg-button rg-arrow" type="button" data-wg-step="1" data-menu-sound="click">›</button>
         </div>
@@ -93,7 +213,7 @@
       const world = local(q('#chapterWorldTitleV0942', root)?.textContent);
       text(q('h1', screen), copy('Rift Galéria', 'Rift Gallery'));
       text(q('.rg-world', screen), world);
-      text(q('.rg-back', screen), copy('‹ Világok', '‹ Worlds'));
+      text(q('.rg-back span', screen), copy('Világok', 'Worlds'));
       text(q('.rg-title h2 span', screen), entry.subtitle);
       text(q('.rg-title h2 b', screen), entry.title === entry.subtitle ? '' : local(entry.title));
       const stars = q('.rg-stars', screen);
@@ -127,7 +247,7 @@
           slot.dataset.menuSound = 'click';
         }
         slot.dataset.locked = String(!!chapter?.locked);
-        background(q('.rw-rift-art', slot), chapter && !chapter.locked ? chapter.art : '');
+        background(q('.rg-hero-landscape, .rw-rift-art', slot), chapter && !chapter.locked ? chapter.art : '');
       }
       for (const [direction, chapter, label] of [
         [-1, previous, copy('Előző fejezet', 'Previous chapter')],
@@ -157,11 +277,12 @@
       }
       const motion = `chapter:${world}:${entry.index}`;
       if (state.motion !== motion) {
-        animate(q('.rg-active .rw-rift-art', screen), [{ opacity: .3 }, { opacity: 1 }], 230);
+        animate(q('.rg-hero-landscape', screen), [{ opacity: .68 }, { opacity: 1 }], 285);
         state.motion = motion;
       }
       state.rendered = state.key;
     }
+    updateHero(screen, entry.locked);
     q('[data-wg-action]', screen).disabled = entry.locked || !!q(source.chapter.action, root)?.disabled || !!state.launch || !!state.exit;
   }
   function chapterLabel(entry) {
@@ -323,6 +444,8 @@
     if (b && !b.disabled && !b.contains(event.relatedTarget) && performance.now() - state.hover > 100) { state.hover = performance.now(); if(!window.CHERRIFT_MENU_AUDIO)window.CHERRIFT_V060?.playClickSound?.(); }
   }, { passive: true });
   window.addEventListener('resize', schedule, { passive: true });
+  document.addEventListener('visibilitychange', schedule);
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', schedule);
   for (const e of ['cherrift:savechange', 'cherrift:languagechange', 'cherrift:graphicschange']) window.addEventListener(e, schedule);
   document.addEventListener('change', event => { if (event.target.id === 'effectQualityV085') schedule(); });
   window.addEventListener('cherrift:layoutchange',()=>{start();sync();});window.addEventListener('cherrift:runtime-clean-ready', start, { once: true });
