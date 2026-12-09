@@ -201,3 +201,56 @@ test('chapter footer displays chapter number, stars and grouped reward icons wit
   assert(!root.querySelector('[data-wg-pick="0"]').getAttribute('aria-label').includes('Native chapter'));
  }finally{f.close();}
 });
+
+test('cinematic Void belongs only to Chapter Select and is preserved on chapter changes',()=>{
+ const f=fixture();
+ try{
+  assert.equal(f.roots.world.querySelector('.rg-void-scene'),null);
+  f.show('chapter');f.sync();
+  const root=f.roots.chapter,scene=root.querySelector('.rg-void-scene');
+  assert(scene);
+  assert.equal(scene.getAttribute('aria-hidden'),'true');
+  assert(scene.querySelector('.rg-void-drift'));
+  assert(scene.querySelector('.rg-void-mist'));
+  assert(scene.querySelector('.rg-void-pulse'));
+  assert(scene.querySelector('.rg-void-canvas'));
+  assert(root.querySelector('.rg-screen').hasAttribute('data-void-paused'));
+  root.querySelector('[data-wg-pick="3"]').click();
+  assert.equal(root.querySelector('.rg-void-scene'),scene);
+  root.querySelector('.rg-back').click();f.sync();
+  assert.equal(scene.isConnected,false);
+  assert.equal(f.roots.world.querySelector('.rg-void-scene'),null);
+  assert.equal(JSON.stringify(f.w.UI.save),f.saved);
+ }finally{f.close();}
+});
+
+test('Void renders with the shared RAF and stops for reduced motion',async()=>{
+ const f=fixture(844,390,true);
+ try{
+  const w=f.w, pending=new Map(), drawn=new Map();
+  let next=0;
+  w.matchMedia=q=>({matches:q.includes('coarse')});
+  w.requestAnimationFrame=cb=>{pending.set(++next,cb);return next;};
+  w.cancelAnimationFrame=id=>pending.delete(id);
+  w.Image=class {set src(value){this.onload?.();}};
+  w.HTMLCanvasElement.prototype.getContext=function(){
+   const canvas=this;
+   return {canvas,clearRect(){},save(){},restore(){},translate(){},rotate(){},
+    drawImage(){drawn.set(canvas,(drawn.get(canvas)||0)+1);}};
+  };
+  w.UI.save.settings.effectQuality='low';
+  f.show('chapter');f.sync();
+  const screen=f.roots.chapter.querySelector('.rg-screen'), canvas=screen.querySelector('.rg-void-canvas');
+  assert(screen.hasAttribute('data-void-compact'));
+  assert.equal(screen.hasAttribute('data-void-paused'),false);
+  assert.equal(Math.max(canvas.width,canvas.height),320);
+  for(let i=0;i<8;i++) await Promise.resolve();
+  assert.equal(pending.size,1);
+  const step=[...pending.values()][0];pending.clear();step(1000);
+  assert((drawn.get(canvas)||0)>0);
+  assert.equal(pending.size,1);
+  w.UI.save.settings.reducedMotion=true;f.sync();
+  assert(screen.hasAttribute('data-void-paused'));
+  assert.equal(pending.size,0);
+ }finally{f.close();}
+});

@@ -181,6 +181,85 @@
     }
     context.globalAlpha = 1;
   }
+  // Cinematic Void is a background, not another gate. It borrows the
+  // authored shard, flare and flow atlas frames, with a much slower tempo.
+  const voidSeeds = Array.from({length:28}, (_, i) => {
+    const seed = n => ((Math.sin((i + 1) * 127.1 + n * 311.7) * 43758.5453) % 1 + 1) % 1;
+    return {x:seed(1),y:seed(2),depth:seed(3),phase:seed(4),angle:seed(5)*360};
+  });
+  function voidProfile(screen, quality) {
+    const compact = !desktop() || navigator.maxTouchPoints > 0;
+    const edge = (compact ? {low:320,medium:480,high:640} : {low:480,medium:720,high:960})[quality];
+    const aspect = Math.max(.35, Math.min(3, (screen.clientWidth || innerWidth || 1) / (screen.clientHeight || innerHeight || 1)));
+    const width = Math.max(1, Math.round(edge * Math.min(1,aspect)));
+    const height = Math.max(1, Math.round(edge * Math.min(1,1/aspect)));
+    const count = (compact ? {low:6,medium:10,high:15} : {low:8,medium:16,high:24})[quality];
+    const fps = (compact ? {low:10,medium:14,high:18} : {low:15,medium:20,high:24})[quality];
+    return {width,height,count,fps,quality,key:[width,height,count,fps].join(':')};
+  }
+  function paintVoid(context, flow, sprites, time, profile) {
+    const {width:w,height:h} = context.canvas;
+    const unit = Math.min(w,h);
+    const low = profile.quality === 'low';
+    context.clearRect(0,0,w,h);
+    context.globalCompositeOperation = 'source-over';
+    function sprite(row, frame, x, y, size, angle, alpha, stretch=1) {
+      if (alpha <= .008) return;
+      context.save();
+      context.globalAlpha = Math.min(.72,alpha);
+      context.translate(x*w,y*h);
+      context.rotate(angle);
+      context.drawImage(sprites, ((frame%12+12)%12)*96,row*96,96,96,
+        -size*stretch/2,-size/2,size*stretch,size);
+      context.restore();
+    }
+    const wrap = v => ((v % 1) + 1) % 1;
+    for (let i=0;i<profile.count;i++) {
+      const p=voidSeeds[i];
+      const z=.2+.8*p.depth;
+      const drift=time*(.006+.012*z);
+      const x=wrap(p.x+drift+.025*Math.sin(time*.19+p.phase*6.28));
+      const y=wrap(p.y-drift*.7+.035*Math.cos(time*.15+p.angle));
+      const fade=Math.min(1,x*15,(1-x)*15,y*15,(1-y)*15);
+      // Three depth bands; tiny distant sparks and slowly rotating shards.
+      const size=unit*(.018+.056*z*z);
+      const alpha=(.19+.30*z)*fade*(.78+.22*Math.sin(time*.8+p.angle));
+      const angle=p.angle*Math.PI/180 + time*(i%2?.055:-.035);
+      sprite(i%4===0?2:3+i%2,Math.floor(time*(i%4===0?6:3)+i*3),
+        x,y,size,angle,alpha);
+    }
+    // Distant energy currents use the original flow flipbook, enlarged and
+    // partially off-screen so no second full portal silhouette is formed.
+    context.globalCompositeOperation = 'lighter';
+    const currents = low ? 1 : 2;
+    for(let i=0;i<currents;i++) {
+      const phase=time*.68+i*4.2;
+      const frame=Math.floor(phase*7)%20;
+      const alpha=(.05+.075*Math.sin(phase*.35)**2)*(low?.7:1);
+      const extent=unit*(1.5+i*.35);
+      context.save();
+      context.globalAlpha=alpha;
+      context.translate(w*(i===0?-.10:.99),h*(i===0?.34:.66));
+      context.rotate((i===0?-.55:.8)+.09*Math.sin(phase*.4));
+      context.drawImage(flow,frame%5*352,Math.floor(frame/5)*200,352,200,
+        -extent/2,-extent*.28,extent,extent*.56);
+      context.restore();
+    }
+    // A soft cinematic surge crosses the outer Void every ~13 seconds.
+    // Long smooth envelopes avoid sudden full-screen flashes.
+    const surge=wrap(time/13.7+.17);
+    const envelope=Math.sin(Math.PI*Math.min(1,surge/.24))**2;
+    if(surge<.24) {
+      const progress=surge/.24;
+      const lane=Math.floor((time/13.7+.17))%2===0;
+      const x=lane?.09+progress*.18:.91-progress*.18;
+      const y=lane?.74-progress*.43:.26+progress*.43;
+      sprite(5,Math.floor(time*10),x,y,unit*.31,lane?-.65:.65,envelope*(low?.16:.36),2.6);
+      if(!low) sprite(2,Math.floor(time*8),x,y,unit*.17,0,envelope*.32);
+    }
+    context.globalAlpha=1;
+    context.globalCompositeOperation='source-over';
+  }
   function updateHero(screen) {
     const quality = screen.dataset.quality;
     const enabled = !document.hidden && !reduced();
@@ -188,12 +267,20 @@
       const slot = canvas.closest('[data-rift-tier]');
       return slot && visible(slot);
     }) : [];
+    const voidCanvas = enabled ? q('.rg-void-canvas', screen) : null;
+    const profile = voidCanvas ? voidProfile(screen, quality) : null;
+    if (voidCanvas) canvases.unshift(voidCanvas);
     if (heroAnimation?.quality === quality &&
+        heroAnimation.voidKey === (profile?.key || '') &&
         heroAnimation.targets.length === canvases.length &&
         heroAnimation.targets.every((target, i) => target.canvas === canvases[i])) return;
     stopHero();
     if (!canvases.length) return;
-    const animation = { quality, frame: 0, targets: canvases.map(canvas => {
+    const animation = { quality, voidKey: profile?.key || '', frame: 0, targets: canvases.map(canvas => {
+      if (canvas === voidCanvas) {
+        canvas.width = profile.width; canvas.height = profile.height;
+        return {canvas,profile,context:null,nextPaint:0};
+      }
       const slot = canvas.closest('[data-rift-tier]');
       const compact = slot.matches('.rw-node,.rg-side');
       const width = (compact ? { low: 160, medium: 224, high: 352 } : { low: 448, medium: 640, high: 896 })[quality];
@@ -217,9 +304,14 @@
         for (let i = 0; i < animation.targets.length; i++) {
           const target = animation.targets[i];
           if (!target.context || !target.canvas.isConnected || target.canvas.closest('[hidden]') || now < target.nextPaint) continue;
+          if (target.profile) {
+            paintVoid(target.context,...images,now/1000,target.profile);
+            target.nextPaint=now+1000/target.profile.fps;
+            continue;
+          }
           const selected = target.slot.getAttribute('aria-pressed') === 'true';
           const fps = target.compact ? (quality === 'low' ? (selected ? 18 : 10) : selected ? 26 : 18) : quality === 'low' ? 18 : 30;
-          paintHero(target.context, ...images, (now - first) / 1000 + i * 1.37, quality,
+          paintHero(target.context, ...images, (now - first) / 1000 + (i - (profile ? 1 : 0)) * 1.37, quality,
             Number(target.slot.dataset.riftStrength) || 0, target.slot.dataset.locked === 'true', target.compact);
           target.nextPaint = now + 1000 / fps;
         }
@@ -271,6 +363,10 @@
       screen = make('section', 'rg-screen', root);
       screen.setAttribute('aria-labelledby', 'riftGalleryHeading');
       screen.innerHTML = `
+        <div class="rg-void-scene" aria-hidden="true">
+          <div class="rg-void-drift"></div><div class="rg-void-mist"></div><div class="rg-void-pulse"></div>
+          <canvas class="rg-void-canvas"></canvas><div class="rg-void-vignette"></div>
+        </div>
         <header class="rg-header"><button class="rg-button rg-back" type="button" data-wg-back data-menu-sound="click"><span></span></button>
           <div><h1 id="riftGalleryHeading"></h1><p class="rg-world"></p></div></header>
         <div class="rg-stage">
@@ -292,6 +388,8 @@
     }
     setQuality(screen);
     screen.toggleAttribute('data-reduced-motion', !!window.UI?.save?.settings?.reducedMotion);
+    screen.toggleAttribute('data-void-paused', document.hidden || reduced());
+    screen.toggleAttribute('data-void-compact', !desktop() || navigator.maxTouchPoints > 0);
     if (state.rendered !== state.key) {
       const strip = q('.rg-chapters', screen);
       const focusedIndex = q('[data-wg-pick]:focus', strip)?.dataset.wgPick;

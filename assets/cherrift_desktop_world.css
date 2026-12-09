@@ -338,10 +338,68 @@ body.rift-chapter-selector #app > #chapterSelectorV0942.panel {
 .rg-screen::before {
   content: '';
   position: absolute;
-  z-index: -1;
+  z-index: -2;
   inset: 0;
   background: linear-gradient(180deg,#100714a8,transparent 32%,transparent 58%,#120917b8), var(--rg-backdrop) center / cover no-repeat;
   pointer-events: none;
+}
+/* Void layers stay below the gallery, never intercept input and never add
+   rows to the layout. The original background remains the static fallback. */
+.rg-void-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  contain: paint;
+}
+.rg-void-scene > * { position: absolute; pointer-events: none; }
+.rg-void-drift {
+  inset: -5%;
+  background: linear-gradient(180deg,#100714a8,transparent 32%,transparent 58%,#120917b8), var(--rg-backdrop) center / cover no-repeat;
+  animation: rg-void-drift 29s ease-in-out infinite alternate;
+}
+.rg-void-mist {
+  inset: -22%;
+  background:
+    radial-gradient(ellipse at 18% 68%,#9f38ad38,transparent 39%),
+    radial-gradient(ellipse at 83% 30%,#5f48d939,transparent 42%),
+    radial-gradient(ellipse at 55% 78%,#c94b9240,transparent 37%);
+  animation: rg-void-mist 19s ease-in-out infinite alternate;
+}
+.rg-void-pulse {
+  inset: -12%;
+  background:
+    radial-gradient(ellipse at 11% 22%,#bb62f24a,transparent 38%),
+    radial-gradient(ellipse at 89% 78%,#a83bb94a,transparent 36%);
+  animation: rg-void-pulse 13.7s ease-in-out infinite;
+}
+.rg-void-canvas { inset: 0; width: 100%; height: 100%; }
+.rg-void-vignette {
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 48%,transparent 32%,#0d071b66 78%,#0d071ba6 100%);
+}
+@keyframes rg-void-drift {
+  0% { transform: translate3d(-1.5%,.8%,0) scale(1.015); }
+  100% { transform: translate3d(1.8%,-1.2%,0) scale(1.085); }
+}
+@keyframes rg-void-mist {
+  0% { transform: translate3d(-3%,2%,0) rotate(-5deg); opacity:.52; }
+  100% { transform: translate3d(5%,-3%,0) rotate(7deg); opacity:.90; }
+}
+@keyframes rg-void-pulse {
+  0%,32%,100% { opacity:.24; transform: scale(1); }
+  10% { opacity:.85; transform: scale(1.065); }
+  21% { opacity:.43; transform: scale(1.025); }
+}
+.rg-screen[data-void-compact] .rg-void-mist { opacity:.65; }
+.rg-screen[data-quality="low"] .rg-void-drift { animation-duration: 42s; }
+.rg-screen[data-quality="low"] .rg-void-mist { animation-duration: 32s; }
+.rg-screen[data-quality="low"] .rg-void-pulse { animation: none; opacity:.30; }
+.rg-screen[data-void-paused] .rg-void-scene { display:none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .rg-screen .rg-void-scene { display:none !important; }
 }
 .rg-screen[data-quality="medium"] {
   --rg-pill: url('ui/sakura-elegance/medium/buttons/pill-inactive.webp');
