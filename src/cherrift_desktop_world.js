@@ -20,10 +20,18 @@
   const animations = new Set();
   const routeNodes = [[35, 82], [68, 64], [34, 52], [66, 37], [38, 27], [73, 17]];
   const riftLock = '<span class="rw-rift-lock" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M7 12V8a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="3" y="11" width="18" height="15" rx="3" fill="currentColor"/><circle cx="12" cy="18" r="2" fill="#24182d"/></svg></span>';
-  const riftMarkup = '<span class="rw-rift-art"></span><span class="rw-rift-edge"></span><span class="rw-rift-surge"></span>' + riftLock;
-  function chapterRiftMarkup(animated) {
-    return `<div class="rg-hero"><div class="rg-hero-opening"><div class="rg-hero-landscape"></div></div>
-      <div class="rg-hero-frame"></div>${animated ? '<canvas class="rg-hero-effects"></canvas>' : ''}${riftLock}</div>`;
+  // All map markers, previews and gallery slots use the same authored gate.
+  function riftMarkup() {
+    return `<span class="rg-hero"><span class="rg-hero-opening"><span class="rg-hero-landscape"></span></span>
+      <span class="rg-hero-frame"></span><canvas class="rg-hero-effects" aria-hidden="true"></canvas>${riftLock}</span>`;
+  }
+  function configureRift(slot, entry, mode) {
+    const tier = Math.max(1, Number(entry?.badge) || 1);
+    const strength = Math.min(1, (tier - 1) / (mode === 'world' ? 5 : 4));
+    slot.dataset.riftTier = String(tier);
+    slot.dataset.riftStrength = String(strength);
+    slot.dataset.locked = String(!!entry?.locked);
+    background(q('.rg-hero-landscape', slot), entry && !entry.locked ? (mode === 'world' ? worldArt(entry) : entry.art) : '');
   }
   const heroAssets = 'assets/ui/world/rift-gallery/';
   const heroFlames = [
@@ -31,7 +39,11 @@
     { x: .305, y: .275, size: .154, angle: -18, row: 1 },
     { x: .761, y: .179, size: .181, angle: 28, row: 0 },
     { x: .716, y: .555, size: .155, angle: 57, row: 1 },
-    { x: .426, y: .82, size: .147, angle: -54, row: 0 }
+    { x: .426, y: .82, size: .147, angle: -54, row: 0 },
+    { x: .427, y: .221, size: .146, angle: -6, row: 1 },
+    { x: .779, y: .386, size: .184, angle: 42, row: 0 },
+    { x: .576, y: .745, size: .152, angle: 62, row: 1 },
+    { x: .239, y: .467, size: .163, angle: -45, row: 0 }
   ];
   const heroShards = [
     { x: .17, y: .326, size: .088, angle: -33, row: 3 },
@@ -39,9 +51,14 @@
     { x: .807, y: .138, size: .072, angle: 43, row: 4 },
     { x: .844, y: .645, size: .083, angle: 28, row: 3 },
     { x: .245, y: .827, size: .073, angle: 19, row: 4 },
-    { x: .619, y: .858, size: .091, angle: -38, row: 3 }
+    { x: .619, y: .858, size: .091, angle: -38, row: 3 },
+    { x: .129, y: .517, size: .061, angle: -21, row: 4 },
+    { x: .537, y: .139, size: .078, angle: 26, row: 3 },
+    { x: .871, y: .287, size: .082, angle: 57, row: 4 },
+    { x: .739, y: .805, size: .074, angle: 12, row: 3 },
+    { x: .358, y: .901, size: .066, angle: -23, row: 4 }
   ];
-  const heroGlints = [[.292,.275],[.422,.235],[.759,.167],[.747,.465],[.577,.755],[.339,.83],[.192,.663]];
+  const heroGlints = [[.292,.275],[.422,.235],[.759,.167],[.747,.465],[.577,.755],[.339,.83],[.192,.663],[.239,.467],[.779,.386],[.426,.82],[.576,.745],[.427,.221]];
   let heroAnimation, heroArt;
   const atlasArt = 'assets/ui/world/rift-route/';
   const worldArt = entry => routeNodes[Number(entry.badge) - 1] ? `${atlasArt}world-${Number(entry.badge)}.webp` : entry.art;
@@ -93,22 +110,35 @@
   function stopHero() {
     if (!heroAnimation) return;
     cancelAnimationFrame(heroAnimation.frame);
-    heroAnimation.context?.clearRect(0, 0, heroAnimation.canvas.width, heroAnimation.canvas.height);
+    for (const target of heroAnimation.targets) {
+      target.context?.clearRect(0, 0, target.canvas.width, target.canvas.height);
+    }
     heroAnimation = null;
   }
-  function paintHero(context, flow, sprites, time, quality) {
+  // The atlas is shared; a single RAF services every visible gate. Small map
+  // markers use smaller buffers and lower FPS, independent of their tier.
+  function paintHero(context, flow, sprites, time, quality, strength, locked, compact) {
     const { width, height } = context.canvas;
     const low = quality === 'low';
     const high = quality === 'high';
+    const energy = locked ? .30 : 1;
+    const scale = .82 + strength * .48;
+    const count = (min, max, length) => Math.min(length, Math.round(min + (max - min) * strength));
     context.clearRect(0, 0, width, height);
-    const step = time * 10;
+    const step = time * (8 + 5 * strength) * (locked ? .65 : 1);
     const frame = Math.floor(step);
     const blend = step - frame;
-    const flowOpacity = low ? .65 : .88;
+    const flowOpacity = (.48 + .50 * strength) * energy;
     context.globalCompositeOperation = 'lighter';
     for (let offset = 0; offset < 2; offset++) {
       const index = (frame + offset) % 20;
       context.globalAlpha = flowOpacity * (offset ? blend : 1 - blend);
+      context.drawImage(flow, index % 5 * 352, Math.floor(index / 5) * 200, 352, 200, 0, 0, width, height);
+    }
+    // A second soft pulse of the painted energy, not a procedural line effect.
+    if (!low && !compact && strength > .45 && !locked) {
+      const index = (frame + 8) % 20;
+      context.globalAlpha = strength * (.16 + .14 * Math.sin(time * 2.4) ** 2);
       context.drawImage(flow, index % 5 * 352, Math.floor(index / 5) * 200, 352, 200, 0, 0, width, height);
     }
     context.globalCompositeOperation = 'source-over';
@@ -116,63 +146,82 @@
       const index = Math.floor(time * rate + phase) % 12;
       const extent = size * height;
       context.save();
-      context.globalAlpha = alpha;
+      context.globalAlpha = Math.min(1, alpha * energy);
       context.translate(x * width, y * height);
       context.rotate(rotation * Math.PI / 180);
       context.drawImage(sprites, index * 96, row * 96, 96, 96, -extent / 2, -extent / 2, extent, extent);
       context.restore();
     }
-    for (let i = 0; i < (low ? 3 : heroFlames.length); i++) {
+    const flames = count(2, low ? 5 : compact ? 7 : 9, heroFlames.length);
+    const shards = count(2, low ? 5 : compact ? 8 : 11, heroShards.length);
+    const glints = count(3, low ? 6 : compact ? 9 : 12, heroGlints.length);
+    for (let i = 0; i < flames; i++) {
       const { x, y, size, angle, row } = heroFlames[i];
-      const breath = Math.sin(time * 2.85 + i * 1.91);
-      sprite(row, i * 4, x, y + breath * .007, size * (1 + breath * .12), angle + breath * 7, .76 + breath * .15, 15 + i);
+      const breath = Math.sin(time * (2.5 + strength) + i * 1.91);
+      sprite(row, i * 4, x, y + breath * .007, size * scale * (1 + breath * .14),
+        angle + breath * 8, .70 + .20 * strength + breath * .09, 13 + i * .45);
     }
-    for (let i = 0; i < (low ? 3 : heroShards.length); i++) {
+    for (let i = 0; i < shards; i++) {
       const { x, y, size, angle, row } = heroShards[i];
       const drift = time * (.75 + i * .055) + i * 1.38;
-      sprite(row, i * 3, x + Math.sin(drift * .8) * .009, y + Math.cos(drift) * .022,
-        size, angle + Math.sin(drift) * 12, .83, 6);
+      sprite(row, i * 3, x + Math.sin(drift * .8) * .013, y + Math.cos(drift) * (.018 + .012 * strength),
+        size * scale, angle + Math.sin(drift) * 14, .78 + .20 * strength, 6);
     }
-    for (let i = 0; i < (low ? 4 : heroGlints.length); i++) {
+    for (let i = 0; i < glints; i++) {
       const [x, y] = heroGlints[i];
-      const glint = Math.max(0, Math.sin(time * (1.28 + i * .06) + i * 1.77)) ** 9;
-      sprite(2, i, x, y, .056 + .042 * glint, 14 - 5 * i, .82 * glint, 12);
+      const glint = Math.max(0, Math.sin(time * (1.28 + i * .06 + .50 * strength) + i * 1.77)) ** (7 - 2 * strength);
+      if (glint > .025) sprite(2, i, x, y, (.06 + .055 * glint) * scale, 14 - 5 * i, glint, 12);
     }
-    if (high) {
-      const arc = Math.max(0, Math.cos(time * 1.8)) ** 6;
-      sprite(5, 0, .793, .361, .132, 19, .45 * arc, 16);
-      sprite(5, 7, .306, .61, .118, -18, .35 * (1 - arc), 13);
+    const arcPoints = [[.793,.361,19],[.306,.61,-18],[.43,.24,-28],[.58,.75,55]];
+    const arcs = count(1, low ? 2 : high ? 4 : 3, arcPoints.length);
+    for (let i = 0; i < arcs; i++) {
+      const [x,y,angle] = arcPoints[i];
+      const arc = Math.max(0, Math.cos(time * (1.6 + strength) + i * 1.7)) ** 4;
+      if (arc > .03) sprite(5, i * 3, x, y, (.13 + .09 * strength) * scale, angle, arc * (.40 + .60 * strength), 14);
     }
     context.globalAlpha = 1;
   }
-  function updateHero(screen, locked) {
-    const canvas = q('.rg-hero-effects', screen);
+  function updateHero(screen) {
     const quality = screen.dataset.quality;
-    const enabled = !locked && !document.hidden && !reduced();
-    if (enabled && heroAnimation?.canvas === canvas && heroAnimation.quality === quality) return;
+    const enabled = !document.hidden && !reduced();
+    const canvases = enabled ? qa('.rg-hero-effects', screen).filter(canvas => {
+      const slot = canvas.closest('[data-rift-tier]');
+      return slot && visible(slot);
+    }) : [];
+    if (heroAnimation?.quality === quality &&
+        heroAnimation.targets.length === canvases.length &&
+        heroAnimation.targets.every((target, i) => target.canvas === canvases[i])) return;
     stopHero();
-    if (!enabled) return;
-    const animation = { canvas, quality, frame: 0, context: null };
+    if (!canvases.length) return;
+    const animation = { quality, frame: 0, targets: canvases.map(canvas => {
+      const slot = canvas.closest('[data-rift-tier]');
+      const compact = slot.matches('.rw-node,.rg-side');
+      const width = (compact ? { low: 160, medium: 224, high: 352 } : { low: 448, medium: 640, high: 896 })[quality];
+      canvas.width = width;
+      canvas.height = Math.round(width * 9 / 16);
+      return { canvas, slot, compact, context: null, nextPaint: 0 };
+    }) };
     heroAnimation = animation;
     heroArt ??= Promise.all([loadHeroImage('hero-flow.webp'), loadHeroImage('hero-sprites.webp')]).catch(() => {
       heroArt = null;
       return null;
     });
     heroArt.then(images => {
-      if (heroAnimation !== animation || !images) return;
-      const context = canvas.getContext('2d');
-      if (!context) return;
-      const width = { low: 448, medium: 640, high: 896 }[quality];
-      canvas.width = width;
-      canvas.height = Math.round(width * 9 / 16);
-      animation.context = context;
-      let first, nextPaint = 0;
-      const interval = quality === 'low' ? 1000 / 18 : 1000 / 26;
+      if (heroAnimation !== animation) return;
+      if (!images) { heroAnimation = null; return; }
+      for (const target of animation.targets) target.context = target.canvas.getContext('2d');
+      let first;
       function frame(now) {
+        if (heroAnimation !== animation) return;
         first ??= now;
-        if (now >= nextPaint) {
-          paintHero(context, ...images, (now - first) / 1000, quality);
-          nextPaint += interval * (Math.floor((now - nextPaint) / interval) + 1);
+        for (let i = 0; i < animation.targets.length; i++) {
+          const target = animation.targets[i];
+          if (!target.context || !target.canvas.isConnected || now < target.nextPaint) continue;
+          const selected = target.slot.getAttribute('aria-pressed') === 'true';
+          const fps = target.compact ? (quality === 'low' ? (selected ? 18 : 10) : selected ? 26 : 18) : quality === 'low' ? 18 : 30;
+          paintHero(target.context, ...images, (now - first) / 1000 + i * 1.37, quality,
+            Number(target.slot.dataset.riftStrength) || 0, target.slot.dataset.locked === 'true', target.compact);
+          target.nextPaint = now + 1000 / fps;
         }
         animation.frame = requestAnimationFrame(frame);
       }
@@ -192,9 +241,9 @@
           <div><h1 id="riftGalleryHeading"></h1><p class="rg-world"></p></div></header>
         <div class="rg-stage">
           <button class="rg-button rg-arrow" type="button" data-wg-step="-1" data-menu-sound="click">‹</button>
-          <button class="rg-rift rg-side" type="button" data-position="previous">${chapterRiftMarkup(false)}</button>
-          <div class="rg-rift rg-active" aria-hidden="true">${chapterRiftMarkup(true)}</div>
-          <button class="rg-rift rg-side" type="button" data-position="next">${chapterRiftMarkup(false)}</button>
+          <button class="rg-rift rg-side" type="button" data-position="previous">${riftMarkup()}</button>
+          <div class="rg-rift rg-active" aria-hidden="true">${riftMarkup()}</div>
+          <button class="rg-rift rg-side" type="button" data-position="next">${riftMarkup()}</button>
           <button class="rg-button rg-arrow" type="button" data-wg-step="1" data-menu-sound="click">›</button>
         </div>
         <nav class="rg-chapters"></nav>
@@ -250,8 +299,7 @@
           } else delete slot.dataset.wgCard;
           slot.dataset.menuSound = 'click';
         }
-        slot.dataset.locked = String(!!chapter?.locked);
-        background(q('.rg-hero-landscape', slot), chapter && !chapter.locked ? chapter.art : '');
+        configureRift(slot, chapter, 'chapter');
       }
       for (const [direction, chapter, label] of [
         [-1, previous, copy('Előző fejezet', 'Previous chapter')],
@@ -286,7 +334,7 @@
       }
       state.rendered = state.key;
     }
-    updateHero(screen, entry.locked);
+    updateHero(screen);
     q('[data-wg-action]', screen).disabled = entry.locked || !!state.launch || !!state.exit;
   }
   function chapterLabel(entry) {
@@ -310,13 +358,14 @@
             <path d="M35 82 C44 72 67 72 68 64 S10 64 34 52 S80 47 66 37 S32 34 38 27 S67 25 73 17" pathLength="100"/>
           </svg><div class="rw-nodes"></div><nav class="rw-extra"></nav></section>
         <section class="rw-details" aria-live="polite"><div class="rw-title"><small></small><h2></h2><p></p></div>
-          <div class="rw-preview" aria-hidden="true">${riftMarkup}</div><p class="rw-requirements"></p>
+          <div class="rw-preview" aria-hidden="true">${riftMarkup()}</div><p class="rw-requirements"></p>
           <button class="rw-button rw-enter" type="button" data-wg-action><b></b></button>
         </section>`;
     }
     setQuality(screen);
     const compact = !desktop();
     screen.classList.toggle('rw-compact', compact);
+    screen.toggleAttribute('data-reduced-motion', !!window.UI?.save?.settings?.reducedMotion);
     const signature = JSON.stringify([state.data, state.selected, copy('hu', 'en')]);
     if (signature !== state.rendered) {
       const nodes = q('.rw-nodes', screen);
@@ -339,11 +388,10 @@
           if (coord) {
             node.className = 'rw-node';
             node.style.setProperty('--x', `${coord[0]}%`); node.style.setProperty('--y', `${coord[1]}%`);
-            node.style.setProperty('--delay', `${-item.index * 1.3}s`);
             node.style.setProperty('--hue', `${Number(item.badge) === 2 ? -35 : 0}deg`);
-            node.innerHTML = `<span class="rw-node-visual" aria-hidden="true">${riftMarkup}</span><b></b>`;
+            node.innerHTML = `<span class="rw-node-visual" aria-hidden="true">${riftMarkup()}</span><b></b>`;
             text(q('b', node), String(item.badge).padStart(2, '0'));
-            if (!item.locked) background(q('.rw-rift-art', node), worldArt(item));
+            configureRift(node, item, 'world');
             nodes.append(node);
           } else {
             node.className = 'rw-button'; text(node, item.title); extra.append(node);
@@ -359,14 +407,14 @@
       text(q('.rw-title p', screen), entry.stars);
       text(q('.rw-requirements', screen), entry.locked ? entry.note || copy('Zárolva', 'Locked') : '');
       const preview = q('.rw-preview', screen);
-      preview.dataset.locked = String(entry.locked);
-      background(q('.rw-rift-art', preview), entry.locked ? '' : worldArt(entry));
+      configureRift(preview, entry, 'world');
       if (state.motion !== `world:${entry.index}`) {
         animate(preview, [{ opacity: .35 }, { opacity: 1 }], 240);
         state.motion = `world:${entry.index}`;
       }
       state.rendered = signature;
     }
+    updateHero(screen);
     const action = q('[data-wg-action]', screen);
     const training = entry.badge === 'T';
     action.disabled = !!q(source.world.action, root)?.disabled || entry.locked || !!state.launch || !!state.exit;
