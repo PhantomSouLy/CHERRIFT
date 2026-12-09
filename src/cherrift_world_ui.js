@@ -361,14 +361,30 @@
       {label:copy("AJÁNLOTT","RECOMMENDED"),value:`Lv.${level} · ${power} Power`}
     ];
     return {index:position, label:actionLabel, badge:position + 1, number:index, title, subtitle:label,
-      locked, art:chapterArt(stage), stars:"★".repeat(stars) + "☆".repeat(3-stars), starsLabel:`${stars}/3 stars`, summary,
-      note:locked ? copy("Zárolva – megtekinthető, de még nem indítható.","Locked – viewable, but not playable yet.") : ""};
+      locked, art:chapterArt(stage), stars:"★".repeat(stars) + "☆".repeat(3-stars), starsLabel:copy(`${stars}/3 csillag`, `${stars}/3 stars`), summary,
+      note:locked ? chapterLockText(stage, list) : ""};
+  }
+
+  function chapterLockText(stage, list) {
+    const index = stageIndex(stage);
+    if (window.CHERRIFT_PREBETA?.isStageUnlocked && index > 1 &&
+        list.some(previous => stageIndex(previous) === index - 1)) {
+      return copy(`${index - 1}. fejezet teljesítése legalább 1 csillaggal.`,
+        `Earn at least one star in Chapter ${index - 1}.`);
+    }
+    return copy("Zárolva", "Locked");
   }
 
   function galleryEntries(mode) {
     if (mode === "world") return worldEntries().map(worldCardData);
     const chapters = worldStages(state.selectedWorld);
-    return chapters.map((stage, index) => chapterCardData(stage, chapters, index));
+    return chapters.map((stage, index) => {
+      const entry = chapterCardData(stage, chapters, index);
+      if (state.selectedWorld >= 1 && state.selectedWorld <= 6 && entry.number >= 1 && entry.number <= 5) {
+        entry.art = `assets/ui/world/rift-gallery/world-${state.selectedWorld}-chapter-${entry.number}.webp`;
+      }
+      return entry;
+    });
   }
 
   function selectedWorldIndex(entries) {
@@ -438,7 +454,7 @@
       if (step) { event.preventDefault(); moveChapter(Number(step.dataset.chapterStep)); }
       const dot = event.target.closest("[data-chapter-index]");
       if (dot) { event.preventDefault(); setChapterIndex(Number(dot.dataset.chapterIndex)); }
-      if (event.target.closest("[data-chapter-back]")) openWorldSelector();
+      if (event.target.closest("[data-chapter-back]")) openWorldSelector(state.selectedWorld);
       if (event.target.closest("[data-chapter-play]")) playSelectedChapter();
     });
     bindDrag(q("[data-chapter-drag]", panel), moveChapter);
@@ -530,9 +546,11 @@
     document.body.classList.remove("is-playing", "obtained-open-v098");
     closeMoreDrawer();
   }
-  function openWorldSelector() {
+  function openWorldSelector(world) {
     const panel = ensureWorldPanel();
-    state.worldIndex = selectedWorldIndex(worldEntries());
+    const entries = worldEntries();
+    const index = entries.findIndex(entry => entry.world === world);
+    state.worldIndex = index >= 0 ? index : selectedWorldIndex(entries);
     showOnly(panel);
     renderWorldSelector();
   }
@@ -634,7 +652,7 @@
     console.info(`[CHERRIFT] Bugfix ${VERSION} loaded.`);
   }
 
-  window.CHERRIFT_WORLD_UI = Object.freeze({ version:VERSION, isMobile, patchVisible, openWorldSelector, openChapterSelector, galleryEntries, previewArtwork, hide:() => {
+  window.CHERRIFT_WORLD_UI = Object.freeze({ version:VERSION, isMobile, patchVisible, openWorldSelector, openChapterSelector, galleryEntries, bindChapterDrag:bindDrag, previewArtwork, hide:() => {
     id("worldSelectorV0942")?.classList.add("hidden");
     id("chapterSelectorV0942")?.classList.add("hidden");
   } });
