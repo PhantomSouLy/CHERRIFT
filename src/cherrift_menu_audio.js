@@ -10,8 +10,8 @@
     page:clickCue, slideLeft:clickCue, slideRight:clickCue
   });
   const selector = 'button,a[href],summary,select,input[type=button],input[type=submit],input[type=reset],input[type=checkbox],input[type=radio],input[type=range],[role=button],[role=menuitem],[role=switch],[data-open],[data-action],[data-node]';
-  const playSelector = '[data-wg-action],.crystal-play,[data-chapter-play],[data-world-start],#mobilePlayBtn,#btnPlay,[data-menu-sound="play"]';
-  const pageSelector = '[data-sp-card],[data-wg-card],[data-cc-skin],[data-v093-skin],[data-v093-skin-view],[data-sp-step],[data-wg-step],[data-wg-pick],[data-v093-world-step],[data-v084-skin],[data-rg-step],[data-world-step],[data-chapter-step],[data-world-index],[data-chapter-index],[data-menu-sound="page"]';
+  const playSelector = '[data-wg-action],.crystal-play,[data-world-start],#mobilePlayBtn,#btnPlay,[data-menu-sound="play"]';
+  const pageSelector = '[data-sp-card],[data-wg-card],[data-cc-skin],[data-v093-skin],[data-v093-skin-view],[data-sp-step],[data-wg-step],[data-wg-pick],[data-v093-world-step],[data-v084-skin],[data-world-step],[data-world-index],[data-menu-sound="page"]';
   const pools = new Map(), last = new Map();
   let unlocked = false, hoverTimer = 0, hoverTarget = null, active = [];
 
@@ -24,10 +24,10 @@
     if (Array.from(control.attributes).some(attribute => /^data-(?:.+-)?(?:back|close)$/.test(attribute.name)) ||
         /(?:^|[\s-])(?:back|close)(?:[\s-]|$)/.test(control.className || '') ||
         /^(?:back\b|vissza\b|close\b|bezár)/i.test(control.getAttribute('aria-label') || '')) return 'back';
-    for (const attr of ['data-sp-step','data-wg-step','data-v093-world-step','data-rg-step','data-world-step','data-chapter-step']) {
+    for (const attr of ['data-sp-step','data-wg-step','data-v093-world-step','data-world-step']) {
       if (control.hasAttribute(attr)) return Number(control.getAttribute(attr)) < 0 ? 'slideLeft' : 'slideRight';
     }
-    for (const attr of ['data-v093-skin','data-v084-skin','data-wg-card','data-wg-pick','data-world-index','data-chapter-index']) {
+    for (const attr of ['data-v093-skin','data-v084-skin','data-wg-card','data-wg-pick','data-world-index']) {
       if (!control.hasAttribute(attr)) continue;
       const group = Array.from(control.parentElement?.querySelectorAll(`[${attr}]`) || []);
       const selected = group.find(node => node.classList.contains('active') || node.getAttribute('aria-pressed') === 'true' || node.getAttribute('aria-selected') === 'true');

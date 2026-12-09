@@ -18,7 +18,6 @@ body.rift-chapter-selector #app > #chapterSelectorV0942.panel {
 }
 body.rift-world-selector #worldSelectorV0942 > .selector-shell-v0942,
 body.rift-world-selector #worldSelectorV0942::before,
-body.rift-chapter-selector #chapterSelectorV0942 > .selector-shell-v0942,
 body.rift-chapter-selector #chapterSelectorV0942::before,
 :is(body.rift-world-selector,body.rift-chapter-selector) :is(.topnav-v0933,.desktop-subnav-v0933,#desktopResourceBarV0933,#desktopResourceBarV094,.global-rail-v060,#globalMobileNavV052,#resourceBarV082) { display: none !important; }
 :is(body.rift-world-selector,body.rift-chapter-selector) #toast { pointer-events: none !important; }
@@ -360,13 +359,12 @@ body.rift-chapter-selector #app > #chapterSelectorV0942.panel {
   box-shadow: none !important;
 }
 .rg-rift[hidden] { display: none !important; }
-.rg-rift.rg-side { align-self: center; height: 72%; --hue: -23deg; }
-.rg-rift[data-position="next"] { --hue: 18deg; }
-.rg-rift > :is(.rw-rift-art,.rw-rift-edge,.rw-rift-surge) { inset: -6% -16%; }
-.rg-rift .rw-rift-art {
-  background-size: 36% auto;
-  background-position: 50% 52%;
-}
+.rg-rift.rg-side { align-self: center; height: 72%; }
+.rg-side .rg-hero { inset: 10% 0; width: auto; height: auto; }
+.rg-side .rg-hero-landscape { animation: none; }
+.rg-side .rg-hero-frame { filter: hue-rotate(-19deg); }
+.rg-side[data-position="next"] .rg-hero-frame { filter: hue-rotate(15deg); }
+.rg-side:not(:hover):not(:focus-visible) { opacity: .73; }
 /* Shared geometry for the fixed mask, the illustrated edge and both atlases.
    Only the scenery inside the masked layer moves with the depth animation. */
 .rg-active { container-type: size; }
@@ -403,18 +401,14 @@ body.rift-chapter-selector #app > #chapterSelectorV0942.panel {
   background: url('ui/world/rift-gallery/hero-frame.webp') center / 100% 100% no-repeat;
 }
 .rg-hero-effects { mix-blend-mode: screen; }
-.rg-active[data-locked="true"] .rg-hero-frame { opacity: .53; filter: saturate(.52); }
+.rg-rift[data-locked="true"] .rg-hero-frame { opacity: .53; filter: saturate(.52); }
 .rg-active[data-locked="true"] .rg-hero-effects { display: none; }
 @keyframes rg-scenery-drift {
   0%,100% { transform: perspective(900px) translate3d(-1.6%,.6%,0) rotateY(-2deg) scale(1.05); }
   46% { transform: perspective(900px) translate3d(1.9%,-1.2%,0) rotateY(2deg) scale(1.105); }
   73% { transform: perspective(900px) translate3d(.7%,.3%,0) rotateY(.4deg) scale(1.075); }
 }
-.rg-side .rw-rift-surge { animation-delay: -1.5s; }
-.rg-side:not(:hover):not(:focus-visible) { opacity: .77; }
 .rg-active[data-locked="true"] .rw-rift-lock { width: clamp(24px,4vw,47px); }
-.rg-screen[data-quality="low"] .rg-side .rw-rift-surge { display: none; }
-.rg-screen[data-quality="low"] .rw-rift-edge { animation: none; }
 .rg-chapters {
   display: flex;
   justify-content: center;
@@ -476,7 +470,6 @@ body.rift-chapter-selector #app > #chapterSelectorV0942.panel {
   .rg-stage > .rg-active { grid-column: 1/-1; }
   .rg-hero { width: min(100%,145cqh); height: min(100%,85cqw); }
   .rg-stage > [data-wg-step="1"] { grid-column: 3; }
-  .rg-rift > :is(.rw-rift-art,.rw-rift-edge,.rw-rift-surge) { inset: 0 -21%; }
   .rg-footer { grid-template-columns: minmax(0,1fr); gap: 7px; }
   .rg-details .wg-summary { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
@@ -486,10 +479,6 @@ body.rift-chapter-selector #app > #chapterSelectorV0942.panel {
   .rg-details .wg-summary { grid-template-columns: repeat(5,minmax(0,1fr)); margin-top: .2em; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rg-screen :is(.rw-rift-edge,.rw-rift-surge,.rg-hero-landscape) { animation: none !important; }
-  .rg-screen .rw-rift-surge { opacity: .38; }
-  .rg-screen [data-locked="true"] .rw-rift-surge { opacity: .14; }
+  .rg-screen .rg-hero-landscape { animation: none !important; }
 }
-.rg-screen[data-reduced-motion] :is(.rw-rift-edge,.rw-rift-surge,.rg-hero-landscape) { animation: none !important; }
-.rg-screen[data-reduced-motion] .rw-rift-surge { opacity: .38; }
-.rg-screen[data-reduced-motion] [data-locked="true"] .rw-rift-surge { opacity: .14; }
+.rg-screen[data-reduced-motion] .rg-hero-landscape { animation: none !important; }

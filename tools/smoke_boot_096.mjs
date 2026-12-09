@@ -1343,7 +1343,7 @@ try {
     await window.CHERRIFT_AUTH.flushCloudSave();
     window.UI.open("worlds");
     click(window,document.querySelector("#worldSelectorV0942 [data-world-start]"),"open World 6 chapters");
-    const playButton=document.querySelector("#chapterSelectorV0942 [data-chapter-play]");
+    const playButton=await waitFor(()=>document.querySelector("#chapterSelectorV0942 .rg-play"),"Rift Gallery play control",5000);
     const delayedStart=Promise.withResolvers();
     nextStartResponse=delayedStart;
     const previousStarts=startRequestCount;

@@ -142,12 +142,12 @@ test('online responses do not play a second menu sound',async()=>{
 
 test('skin, world and chapter arrows and cards use the actual slide direction',async()=>{
  const f=fixture();try{
-  for(const attr of ['data-sp-step','data-wg-step','data-world-step','data-chapter-step','data-v093-world-step']){
+  for(const attr of ['data-sp-step','data-wg-step','data-world-step','data-v093-world-step']){
    const b=f.w.document.createElement('button');f.q('app').append(b);
    for(const step of [-1,1]){b.setAttribute(attr,String(step));assert.equal(f.api.classifyControl(b),step<0?'slideLeft':'slideRight')}
    b.remove();
   }
-  for(const attr of ['data-v093-skin','data-wg-card','data-wg-pick','data-world-index','data-chapter-index']){
+  for(const attr of ['data-v093-skin','data-wg-card','data-wg-pick','data-world-index']){
    const group=f.w.document.createElement('nav');
    group.innerHTML=`<button ${attr}="0"></button><button ${attr}="1" aria-pressed="true"></button><button ${attr}="2"></button>`;f.q('app').append(group);
    assert.equal(f.api.classifyControl(group.children[0]),'slideLeft');

@@ -1,5 +1,5 @@
-/* Rift World Select and Chapter Gallery for the native selector routes.
-   The native selector owns content, locks, progression, selection and launch. */
+/* Rift World Select and Chapter Gallery. The game controller owns selection,
+   progression and stage launch. */
 (() => {
   'use strict';
   if (window.CHERRIFT_DESKTOP_WORLD) return;
@@ -13,16 +13,18 @@
   const local = value => window.CHERRIFT_I18N?.translate?.(String(value || ''), copy('hu', 'en')) ?? String(value || '');
   const text = (n, value) => { if (n && n.textContent !== String(value)) n.textContent = value; };
   const source = {
-    world: { root: '#worldSelectorV0942', host: '#worldCardV0942', dots: '#worldDotsV0942', index: 'worldIndex', action: '[data-world-start]', back: '[data-world-back]' },
-    chapter: { root: '#chapterSelectorV0942', host: '#chapterCardV0942', dots: '#chapterDotsV0942', index: 'chapterIndex', action: '[data-chapter-play]', back: '[data-chapter-back]' }
+    world: { root: '#worldSelectorV0942', dots: '#worldDotsV0942', action: '[data-world-start]', back: '[data-world-back]' },
+    chapter: { root: '#chapterSelectorV0942' }
   };
   const state = { started: false, queued: false, root: null, mode: '', key: '', data: [], selected: 0, rendered: '', motion: '', exit: 0, hover: 0, launch: 0 };
   const animations = new Set();
   const routeNodes = [[35, 82], [68, 64], [34, 52], [66, 37], [38, 27], [73, 17]];
   const riftLock = '<span class="rw-rift-lock" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M7 12V8a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="3" y="11" width="18" height="15" rx="3" fill="currentColor"/><circle cx="12" cy="18" r="2" fill="#24182d"/></svg></span>';
   const riftMarkup = '<span class="rw-rift-art"></span><span class="rw-rift-edge"></span><span class="rw-rift-surge"></span>' + riftLock;
-  const heroMarkup = `<div class="rg-hero"><div class="rg-hero-opening"><div class="rg-hero-landscape"></div></div>
-    <div class="rg-hero-frame"></div><canvas class="rg-hero-effects"></canvas>${riftLock}</div>`;
+  function chapterRiftMarkup(animated) {
+    return `<div class="rg-hero"><div class="rg-hero-opening"><div class="rg-hero-landscape"></div></div>
+      <div class="rg-hero-frame"></div>${animated ? '<canvas class="rg-hero-effects"></canvas>' : ''}${riftLock}</div>`;
+  }
   const heroAssets = 'assets/ui/world/rift-gallery/';
   const heroFlames = [
     { x: .201, y: .638, size: .197, angle: -38, row: 0 },
@@ -60,12 +62,14 @@
     document.body.classList.remove('rift-chapter-selector', 'rift-world-selector');
     state.root = null; state.mode = ''; state.key = ''; state.rendered = ''; state.motion = '';
   }
-  function nativeDots(root, mode) { return qa(`[data-${mode}-index]`, q(source[mode].dots, root)); }
+  function worldDots(root) { return qa('[data-world-index]', q(source.world.dots, root)); }
   function read(root, mode) {
-    const active = nativeDots(root, mode).find(dot => dot.classList.contains('active'));
+    const index = mode === 'chapter'
+      ? window.CHERRIFT_WORLD_UI?.chapterSelection?.().index
+      : Number(worldDots(root).find(dot => dot.classList.contains('active'))?.dataset.worldIndex);
     const data = window.CHERRIFT_WORLD_UI?.galleryEntries?.(mode);
-    if (!active || !data?.length) return false;
-    state.selected = Number(active.dataset[source[mode].index]);
+    if (!Number.isInteger(index) || !data?.length) return false;
+    state.selected = index;
     state.data = data;
     return true;
   }
@@ -188,9 +192,9 @@
           <div><h1 id="riftGalleryHeading"></h1><p class="rg-world"></p></div></header>
         <div class="rg-stage">
           <button class="rg-button rg-arrow" type="button" data-wg-step="-1" data-menu-sound="click">‹</button>
-          <button class="rg-rift rg-side" type="button" data-position="previous">${riftMarkup}</button>
-          <div class="rg-rift rg-active" aria-hidden="true">${heroMarkup}</div>
-          <button class="rg-rift rg-side" type="button" data-position="next">${riftMarkup}</button>
+          <button class="rg-rift rg-side" type="button" data-position="previous">${chapterRiftMarkup(false)}</button>
+          <div class="rg-rift rg-active" aria-hidden="true">${chapterRiftMarkup(true)}</div>
+          <button class="rg-rift rg-side" type="button" data-position="next">${chapterRiftMarkup(false)}</button>
           <button class="rg-button rg-arrow" type="button" data-wg-step="1" data-menu-sound="click">›</button>
         </div>
         <nav class="rg-chapters"></nav>
@@ -210,7 +214,7 @@
       const focusedIndex = q('[data-wg-pick]:focus', strip)?.dataset.wgPick;
       const focusedSide = q('.rg-side:focus', screen);
       const focusedCard = focusedSide?.dataset.wgCard;
-      const world = local(q('#chapterWorldTitleV0942', root)?.textContent);
+      const world = local(window.CHERRIFT_WORLD_UI.chapterSelection().title);
       text(q('h1', screen), copy('Rift Galéria', 'Rift Gallery'));
       text(q('.rg-world', screen), world);
       text(q('.rg-back span', screen), copy('Világok', 'Worlds'));
@@ -223,7 +227,7 @@
       text(q('.rg-play', screen), copy('Fejezet indítása', 'Play Chapter'));
       const summary = q('.wg-summary', screen);
       summary.replaceChildren();
-      for (const row of entry.summary.slice(1)) {
+      for (const row of entry.summary) {
         const cell = document.createElement('div');
         const label = document.createElement('dt'), value = document.createElement('dd');
         text(label, row.label);
@@ -247,7 +251,7 @@
           slot.dataset.menuSound = 'click';
         }
         slot.dataset.locked = String(!!chapter?.locked);
-        background(q('.rg-hero-landscape, .rw-rift-art', slot), chapter && !chapter.locked ? chapter.art : '');
+        background(q('.rg-hero-landscape', slot), chapter && !chapter.locked ? chapter.art : '');
       }
       for (const [direction, chapter, label] of [
         [-1, previous, copy('Előző fejezet', 'Previous chapter')],
@@ -283,7 +287,7 @@
       state.rendered = state.key;
     }
     updateHero(screen, entry.locked);
-    q('[data-wg-action]', screen).disabled = entry.locked || !!q(source.chapter.action, root)?.disabled || !!state.launch || !!state.exit;
+    q('[data-wg-action]', screen).disabled = entry.locked || !!state.launch || !!state.exit;
   }
   function chapterLabel(entry) {
     const title = entry.title === entry.subtitle ? entry.subtitle : `${entry.subtitle}: ${local(entry.title)}`;
@@ -370,12 +374,12 @@
     text(q('b', action), entry.locked ? copy('Zárolva', 'Locked') : training ? 'PLAY' : copy('Fejezetek', 'View Chapters'));
   }
   function signature(root, mode) {
-    // Native localization changes text after rendering. Keep that work out of the
-    // snapshot key so our temporary carousel reads cannot feed a translation loop.
-    return JSON.stringify([mode, window.UI?.save?.settings?.language, window.UI?.save?.stageStars, window.UI?.save?.stageStats,
-      window.UI?.save?.firstClearClaimed, window.UI?.save?.account?.level, q('#chapterWorldTitleV0942', root)?.textContent,
-      nativeDots(root, mode).map(n => [n.dataset[source[mode].index], n.classList.contains('active'), n.classList.contains('locked')]),
-      q(source[mode].action, root)?.disabled, q('.selector-card-v0942', q(source[mode].host, root))?.style.backgroundImage]);
+    const save = window.UI?.save;
+    const selection = mode === 'chapter'
+      ? window.CHERRIFT_WORLD_UI?.chapterSelection?.()
+      : worldDots(root).map(n => [n.dataset.worldIndex, n.classList.contains('active'), n.classList.contains('locked')]);
+    return JSON.stringify([mode, save?.settings?.language, save?.stageStars, save?.stageStats, save?.firstClearClaimed,
+      save?.account?.level, save?.unlockedStages, save?.clearedStages, selection]);
   }
   function sync() {
     const mode = ['chapter', 'world'].find(m => visible(q(source[m].root)));
@@ -390,15 +394,17 @@
   function schedule(){ if (state.queued) return; state.queued = true; queueMicrotask(() => { state.queued = false; sync(); }); }
   function pick(index) {
     if (!state.root || state.exit || state.launch) return;
-    const target = nativeDots(state.root, state.mode).find(n => Number(n.dataset[source[state.mode].index]) === index);
-    target?.click(); sync();
+    if (state.mode === 'chapter') window.CHERRIFT_WORLD_UI.setChapterIndex(index);
+    else worldDots(state.root).find(n => Number(n.dataset.worldIndex) === index)?.click();
+    sync();
   }
   function back() {
     if (!state.root || state.exit || state.launch) return;
     const root = state.root, mode = state.mode;
     if (!visible(root)) return;
     state.exit=1;try {
-      q(source[mode].back, root)?.click();
+      if (mode === 'chapter') window.CHERRIFT_WORLD_UI.backFromChapter();
+      else q(source.world.back, root)?.click();
     } finally { state.exit=0; }
     sync(); window.CHERRIFT_DESKTOP_MENU?.sync?.();
   }
@@ -416,10 +422,13 @@
     else if (b.hasAttribute('data-wg-back')) back();
     else if (b.hasAttribute('data-wg-action')) {
       if (state.launch || state.exit) return;
-      const native = q(source[state.mode].action, state.root); if (!native || native.disabled) return;
+      const worldAction = state.mode === 'world' ? q(source.world.action, state.root) : null;
+      if (state.mode === 'world' && (!worldAction || worldAction.disabled)) return;
       // Only debounce the presentation; the native online start path owns its async guard.
       state.launch = setTimeout(() => { state.launch = 0; schedule(); }, 900); b.disabled = true;
-      native.click(); sync();
+      if (state.mode === 'chapter') window.CHERRIFT_WORLD_UI.playSelectedChapter();
+      else worldAction.click();
+      sync();
     }
   }, true);
   document.addEventListener('keydown', event => {

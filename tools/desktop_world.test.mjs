@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 const source=readFileSync(new URL('../src/cherrift_desktop_world.js',import.meta.url),'utf8');
 function fixture(width=1920,height=1080,touch=false,gm=false){
- const markup=mode=>`<div class="selector-shell-v0942"><header><button data-${mode}-back>Back</button><h2 id="chapterWorldTitleV0942">Meadow</h2><b id="worldTotalStarsV0942">★ 2 / 90</b><b id="chapterCountV0942">1 / 5</b></header><div id="${mode}CardV0942"></div><nav id="${mode}DotsV0942"></nav>${mode==='chapter'?'<section id="chapterSummaryV0942"></section>':''}<button data-${mode}-${mode==='world'?'start':'play'}>Select</button></div>`;
- const dom=new JSDOM(`<style>.hidden{display:none}</style><body><main id="app"><section id="worldSelectorV0942" class="panel">${markup('world')}</section><section id="chapterSelectorV0942" class="panel hidden">${markup('chapter')}</section></main></body>`,{runScripts:'outside-only',pretendToBeVisual:true});
+ const markup='<div id="worldCardV0942"></div><nav id="worldDotsV0942"></nav><button data-world-back>Back</button><button data-world-start>Select</button>';
+ const dom=new JSDOM(`<style>.hidden{display:none}</style><body><main id="app"><section id="worldSelectorV0942" class="panel">${markup}</section><section id="chapterSelectorV0942" class="panel hidden"></section></main></body>`,{runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window,observers=[],Observer=w.MutationObserver;w.MutationObserver=class extends Observer{constructor(cb){super(cb);observers.push(this);}};
  Object.defineProperty(w,'innerWidth',{value:width,writable:true});Object.defineProperty(w,'innerHeight',{value:height,writable:true});Object.defineProperty(w.navigator,'maxTouchPoints',{value:touch?1:0});w.matchMedia=q=>({matches:q.includes('coarse')?touch:q.includes('reduced-motion')});
  const q=s=>w.document.querySelector(s),roots={world:q('#worldSelectorV0942'),chapter:q('#chapterSelectorV0942')},calls=[];
@@ -17,12 +17,29 @@ function fixture(width=1920,height=1080,touch=false,gm=false){
  w.CHERRIFT_WORLD_UI={galleryEntries:mode=>namesFor(mode).map((title,index)=>({
   index,title,label:`${mode} ${index+1}`,subtitle:`${mode} ${index+1}`,badge:gm&&mode==='world'?(index===0?'T':index):index+1,
   art:`native-${mode}-${index}.png`,stars:mode==='world'?'★ 2 / 15':'★★☆',
-  locked:index>(gm&&mode==='world'?1:0),note:index>(gm&&mode==='world'?1:0)?'Native locked text':'',summary:[{label:'SELECTED STAGE',value:title},{label:'REWARD',value:'90 Coin'},{label:'ENERGY',value:'⚡ 5'}]
- }))};
- function render(mode){const selected=mode==='world'?world:chapter,names=namesFor(mode);q(`#${mode}DotsV0942`).innerHTML=names.map((n,i)=>`<button data-${mode}-index="${i}" class="${i===selected?'active':''} ${i>0?'locked':''}" aria-label="${mode} ${i+1}">${gm&&mode==='world'?(i===0?'T':i):i+1}</button>`).join('');q(`#${mode}CardV0942`).innerHTML=`<article class="selector-card-v0942 ${selected>0?'locked':''}" style="background-image:url('native-${mode}-${selected}.png')"><div class="selector-stars-v0942">${mode==='world'?'★ 2 / 15':'★★☆'}</div><div class="selector-copy-v0942"><small>${mode} ${selected+1}</small><h3>${names[selected]}</h3>${selected>0?'<p>Native locked text</p>':''}</div></article>`;q(`[data-${mode}-${mode==='world'?'start':'play'}]`).disabled=selected>0;if(mode==='chapter')q('#chapterSummaryV0942').innerHTML='<div><small>SELECTED STAGE</small><b>Actual chapter</b></div><div><small>REWARD</small><b>90 Coin</b></div><div><small>ENERGY</small><b>⚡ 5</b></div>';}
- function show(mode){roots.world.classList.toggle('hidden',mode!=='world');roots.chapter.classList.toggle('hidden',mode!=='chapter');render(mode);}
- for(const[mode,root]of Object.entries(roots))root.addEventListener('click',e=>{const d=e.target.closest(`[data-${mode}-index]`);if(d){nativePicks.push(Number(d.dataset[mode+'Index']));if(mode==='world')world=Number(d.dataset.worldIndex);else chapter=Number(d.dataset.chapterIndex);render(mode);}if(e.target.closest('[data-world-start]')){calls.push('native-world-start');show('chapter');}if(e.target.closest('[data-chapter-play]'))calls.push('native-play');if(e.target.closest('[data-world-back]'))calls.push('native-lobby');if(e.target.closest('[data-chapter-back]'))show('world');});
- render('world');render('chapter');const before=Object.fromEntries(Object.entries(roots).map(([m,r])=>[m,r.innerHTML])),saved=JSON.stringify(save);
+  locked:index>(gm&&mode==='world'?1:0),note:index>(gm&&mode==='world'?1:0)?'Native locked text':'',summary:[{label:'REWARD',value:'90 Coin'},{label:'ENERGY',value:'⚡ 5'}]
+ })),
+  chapterSelection:()=>({world:world+1,title:worlds[world],index:chapter}),
+  setChapterIndex:index=>{chapter=index;nativePicks.push(index);},
+  playSelectedChapter:()=>calls.push('native-play'),
+  backFromChapter:()=>show('world')
+ };
+ function renderWorld(){
+  q('#worldDotsV0942').innerHTML=worlds.map((title,i)=>`<button data-world-index="${i}" class="${i===world?'active':''} ${i>0?'locked':''}" aria-label="${title}">${gm?(i===0?'T':i):i+1}</button>`).join('');
+  q('[data-world-start]').disabled=world>(gm?1:0);
+ }
+ function show(mode){
+  roots.world.classList.toggle('hidden',mode!=='world');
+  roots.chapter.classList.toggle('hidden',mode!=='chapter');
+  if(mode==='world')renderWorld();
+ }
+ roots.world.addEventListener('click',e=>{
+  const dot=e.target.closest('[data-world-index]');
+  if(dot){world=Number(dot.dataset.worldIndex);nativePicks.push(world);renderWorld();}
+  if(e.target.closest('[data-world-start]')){calls.push('native-world-start');show('chapter');}
+  if(e.target.closest('[data-world-back]'))calls.push('native-lobby');
+ });
+ renderWorld();const before=Object.fromEntries(Object.entries(roots).map(([m,r])=>[m,r.innerHTML])),saved=JSON.stringify(save);
  w.eval(source);w.dispatchEvent(new w.Event('cherrift:runtime-clean-ready'));
  return{w,roots,calls,nativePicks,saved,before,show,selected:()=>({world,chapter}),sync:()=>w.CHERRIFT_DESKTOP_WORLD.sync(),close:()=>{observers.forEach(o=>o.disconnect());w.close();}};
 }
@@ -59,13 +76,15 @@ test('Rift Gallery displays only adjacent chapters and clips art out of locked s
   assert.match(q('.rg-active .rg-hero-opening > .rg-hero-landscape').style.backgroundImage,/native-chapter-0/);
   assert(q('.rg-active .rg-hero-frame'));
   assert(q('.rg-active canvas.rg-hero-effects'));
+  assert.equal(q('.selector-shell-v0942, .rw-rift-art, .rw-rift-edge, .rw-rift-surge'),null);
+  assert.equal(chapter.querySelectorAll('canvas').length,1);
   assert.equal(q('.rg-active .rg-hero-opening').style.backgroundImage,'');
-  assert.equal(q('[data-wg-card="1"] .rw-rift-art').style.backgroundImage,'');
+  assert.equal(q('[data-wg-card="1"] .rg-hero-landscape').style.backgroundImage,'');
   q('[data-wg-card="1"]').click();
   assert.equal(f.selected().chapter,1);
   assert.equal(q('.rg-active').dataset.locked,'true');
   assert.match(q('.rg-condition').textContent,/Native locked text/);
-  assert.match(q('[data-wg-card="0"] .rw-rift-art').style.backgroundImage,/native-chapter-0/);
+  assert.match(q('[data-wg-card="0"] .rg-hero-landscape').style.backgroundImage,/native-chapter-0/);
   q('[data-wg-pick="3"]').click();
   q('[data-wg-step="1"]').click();
   assert.equal(f.selected().chapter,4);

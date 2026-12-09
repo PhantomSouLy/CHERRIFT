@@ -52,22 +52,20 @@
       .selector-carousel-v0942{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:stretch;gap:7px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
       .selector-carousel-v0942.dragging{cursor:grabbing}.selector-carousel-v0942 *{user-select:none;-webkit-user-select:none;-webkit-user-drag:none}.selector-carousel-v0942 img{pointer-events:none}
       .selector-arrow-v0942{align-self:center;height:66px;border:1px solid #ffffff22;border-radius:17px;color:#fff;background:#ffffff08;font-size:40px;touch-action:manipulation;cursor:pointer}.selector-arrow-v0942:disabled{opacity:.25}
-      #worldCardV0942,#chapterCardV0942{align-self:stretch;min-width:0;min-height:280px;height:100%;display:block}
+      #worldCardV0942{align-self:stretch;min-width:0;min-height:280px;height:100%;display:block}
       .selector-card-v0942{position:relative;height:100%;min-height:0;overflow:hidden;border:1px solid #ffffff28;border-radius:28px;background:#16091d center/cover no-repeat;box-shadow:0 18px 60px #0008;isolation:isolate}
       .selector-card-v0942::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#06030b19 10%,#09040d16 40%,#08030dde 100%)}
       .selector-card-v0942.locked{filter:grayscale(.75) brightness(.55)}
       .selector-stars-v0942{position:absolute;left:50%;top:16px;translate:-50% 0;display:flex;align-items:center;justify-content:center;gap:3px;padding:7px 13px;border-radius:999px;background:#08040dbd;color:#ffd467;font:900 clamp(20px,6vw,31px)/1 Georgia,serif;white-space:nowrap;text-shadow:0 0 15px #ffc44a88}
       .selector-copy-v0942{position:absolute;left:20px;right:20px;bottom:20px}.selector-copy-v0942 small{display:block;color:#ff93c6;font-size:11px;font-weight:1000;letter-spacing:2px;text-transform:uppercase}.selector-copy-v0942 h3{margin:5px 0 0;font:700 clamp(42px,11vw,62px)/.95 Georgia,serif}.selector-copy-v0942 p{margin:9px 0 0;color:#ead6e1;font-weight:800}.selector-dummy-v0942{display:inline-flex;margin-top:10px;padding:7px 11px;border:1px solid #ffffff24;border-radius:12px;background:#09040db5;font-weight:900}
-      .selector-rewards-v0942{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}.selector-rewards-v0942 span{min-width:0;padding:8px;border-radius:12px;background:#08040dbd;text-align:center}.selector-rewards-v0942 small{color:#dda9c3;font-size:8px;letter-spacing:.8px}.selector-rewards-v0942 b{display:block;margin-top:3px;font-size:12px}
       .selector-dots-v0942{flex:0 0 auto;display:flex;justify-content:center;gap:8px;padding:7px}.selector-dots-v0942 button{display:grid;place-items:center;min-width:25px;height:25px;padding:0 7px;border:1px solid #ffffff25;border-radius:99px;color:#d9b8ce;background:#ffffff0b;font:900 11px/1 system-ui,sans-serif}.selector-dots-v0942 button.active{border-color:#ffacd2;color:#fff;background:#ec4f9b;box-shadow:0 0 18px #ec4f9b66}.selector-dots-v0942 button.locked{opacity:.42}.selector-card-host-v0942.switching{animation:selectorCardInV096 .24s ease both}
-      .chapter-summary-v0942{flex:0 0 auto;display:grid;grid-template-columns:1.5fr repeat(5,minmax(0,1fr));gap:7px;margin:0 0 8px;padding:9px;border:1px solid #ffffff22;border-radius:17px;background:#120819e8}.chapter-summary-v0942>div{min-width:0;padding:7px 9px;border-radius:11px;background:#ffffff08}.chapter-summary-v0942 small{display:block;color:#dda9c3;font-size:7px;font-weight:1000;letter-spacing:.8px;text-transform:uppercase}.chapter-summary-v0942 b{display:block;margin-top:4px;overflow:hidden;color:#fff;font:900 11px/1.25 system-ui,sans-serif;text-overflow:ellipsis;white-space:nowrap}.chapter-summary-v0942 .chapter-summary-title-v0942 b{font-size:14px}
-      .selector-actions-v0942{flex:0 0 auto;display:grid;gap:9px}.selector-actions-v0942.two{grid-template-columns:1fr 1.35fr}.selector-actions-v0942 button{min-height:58px;border:1px solid #ffffff2b;border-radius:17px;color:#fff;background:#ffffff09;font-size:20px;font-weight:1000}.selector-actions-v0942 button.primary{background:linear-gradient(115deg,#dc3281,#ed72ac)}.selector-actions-v0942 button:disabled{opacity:.38;filter:grayscale(1)}
+      .selector-actions-v0942{flex:0 0 auto;display:grid;gap:9px}.selector-actions-v0942 button{min-height:58px;border:1px solid #ffffff2b;border-radius:17px;color:#fff;background:#ffffff09;font-size:20px;font-weight:1000}.selector-actions-v0942 button.primary{background:linear-gradient(115deg,#dc3281,#ed72ac)}.selector-actions-v0942 button:disabled{opacity:.38;filter:grayscale(1)}
       @keyframes selectorCardInV096{from{opacity:.35;transform:translateX(18px) scale(.985)}to{opacity:1;transform:none}}
 
       @media(min-width:821px){
         .selector-shell-v0942{padding:calc(var(--v0933-top,60px) + var(--v0933-sub,38px) + 16px) 24px 24px}
         .selector-head-v0942 h2{font-size:42px}.selector-back-v0942{width:52px;height:52px;border-radius:15px}
-        #worldCardV0942,#chapterCardV0942{min-height:370px;max-height:520px}.selector-carousel-v0942{grid-template-columns:58px minmax(0,1fr) 58px;gap:14px}.selector-arrow-v0942{height:84px}
+        #worldCardV0942{min-height:370px;max-height:520px}.selector-carousel-v0942{grid-template-columns:58px minmax(0,1fr) 58px;gap:14px}.selector-arrow-v0942{height:84px}
         .selector-copy-v0942 h3{font-size:54px}.selector-actions-v0942{width:min(620px,100%);margin:0 auto}
       }
 
@@ -104,8 +102,7 @@
         #gear #gearCherryCanvasV0560,#gear #gearCherryStableV060{width:min(230px,52vw)!important;height:min(230px,52vw)!important;transform:translate(-50%,-46%) scale(1.38)!important}
 
         .selector-head-v0942 h2{font-size:clamp(32px,8vw,44px)}
-        #worldCardV0942,#chapterCardV0942{min-height:clamp(300px,48dvh,520px)}
-        .chapter-summary-v0942{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:7px}.chapter-summary-v0942 .chapter-summary-title-v0942{grid-column:1/-1}.chapter-summary-v0942>div{padding:6px 7px}
+        #worldCardV0942{min-height:clamp(300px,48dvh,520px)}
       }
 
       @media(max-width:820px) and (max-height:700px){
@@ -114,8 +111,7 @@
         #menu .mobile-stage-panel-v051{margin-top:34px!important;padding:6px 8px!important}
         #menu #mobilePlayBtn{min-height:48px!important}
         .selector-shell-v0942{padding-top:max(56px,calc(env(safe-area-inset-top) + 52px))}
-        #worldCardV0942,#chapterCardV0942{min-height:230px}
-        .chapter-summary-v0942{margin-bottom:5px}.chapter-summary-v0942>div{padding:4px 6px}.chapter-summary-v0942 b{font-size:9px;margin-top:2px}.chapter-summary-v0942 small{font-size:6px}
+        #worldCardV0942{min-height:230px}
       }
 
       @media(orientation:landscape) and (max-height:600px) and (pointer:coarse){
@@ -126,7 +122,7 @@
         .selector-shell-v0942{width:min(900px,100%);padding:max(6px,env(safe-area-inset-top)) 48px calc(58px + env(safe-area-inset-bottom))}
         .selector-head-v0942{min-height:38px;margin-bottom:2px}.selector-head-v0942 h2{font-size:30px}.selector-back-v0942{width:40px;height:40px;border-radius:13px;font-size:20px}
         .selector-carousel-v0942{grid-template-columns:34px minmax(0,1fr) 34px;gap:5px}.selector-arrow-v0942{height:48px;font-size:30px}.selector-card-v0942{min-height:205px;border-radius:20px}
-        .selector-stars-v0942{top:8px;padding:4px 9px;font-size:18px}.selector-copy-v0942{left:14px;right:14px;bottom:10px}.selector-copy-v0942 h3{font-size:30px}.selector-copy-v0942 p{margin-top:4px}.selector-rewards-v0942{margin-top:5px}.selector-rewards-v0942 span{padding:5px}.selector-actions-v0942{gap:6px}.selector-actions-v0942 button{min-height:40px;font-size:16px}.selector-dots-v0942{padding:3px}
+        .selector-stars-v0942{top:8px;padding:4px 9px;font-size:18px}.selector-copy-v0942{left:14px;right:14px;bottom:10px}.selector-copy-v0942 h3{font-size:30px}.selector-copy-v0942 p{margin-top:4px}.selector-actions-v0942{gap:6px}.selector-actions-v0942 button{min-height:40px;font-size:16px}.selector-dots-v0942{padding:3px}
       }
     `;
     document.head.appendChild(style);
@@ -255,21 +251,6 @@
     if (world === 6) return "assets/map/world6/world6_splashart_1.png";
     return "assets/map/world1/meadow/splash.webp";
   }
-  function chapterArt(stage) {
-    const world = stageWorld(stage);
-    const index = stageIndex(stage);
-    if (window.CHERRIFT_REWORK_MAPS[world]) return window.CHERRIFT_REWORK_MAPS[world].splash;
-    if (world === 1) {
-      const artIndex = index <= 2 ? 1 : index <= 4 ? 2 : 3;
-      return window.CHERRIFT_WORLD1_ASSETS.splashArts[artIndex - 1];
-    }
-    if (world === 2) return window.CHERRIFT_WORLD2.splash;
-    if (world === 4) return stage.splash || stage.splashArt || stage.art || stage.image || `assets/map/world4/world4_splashart_${index <= 2 ? 1 : 2}.png`;
-    if (world === 5) return `assets/map/world5/world5_splashart_${index <= 2 ? 1 : index <= 4 ? 2 : 3}.png`;
-    if (world === 6) return `assets/map/world6/world6_splashart_${index <= 2 ? 1 : index <= 4 ? 2 : 3}.png`;
-    const artIndex = index <= 2 ? 1 : index <= 4 ? 2 : 3;
-    return stage.splash || stage.splashArt || stage.art || stage.image || `assets/map/world${world}/world${world}_splashart_${artIndex}.png`;
-  }
   function rewardText(reward) {
     if (!reward || typeof reward !== "object") return "—";
     const parts = [];
@@ -344,7 +325,10 @@
     const index = stageIndex(stage, position + 1);
     const stars = stageStars(stage);
     const label = `${copy("Fejezet","Chapter")} ${index}`;
-    const actionLabel = `${copy("Fejezet","Chapter")} ${position + 1}`;
+    const world = state.selectedWorld;
+    const art = world >= 1 && world <= 6 && index >= 1 && index <= 5
+      ? `assets/ui/world/rift-gallery/world-${world}-chapter-${index}.webp`
+      : stage.splash || stage.splashArt || stage.art || stage.image || worldArt(world);
     const title = stage.title || label;
     const locked = !stageUnlocked(stage);
     const balance = window.CHERRIFT_BALANCE?.worlds?.[state.selectedWorld];
@@ -353,15 +337,14 @@
     const power = Math.round(range[0] + (range[1] - range[0]) * ((index - 1) / Math.max(1,list.length - 1)));
     const energy = stage.training ? 0 : number(window.CHERRIFT_BALANCE?.energy?.stageCost || 5);
     const summary = [
-      {label:copy("KIVÁLASZTOTT PÁLYA","SELECTED STAGE"),value:`${stage.name || label} · ${title}`},
       {label:copy("CÉL","OBJECTIVE"),value:`${number(stage.goalKills)} ${copy("ellenfél","enemies")}`},
       {label:copy("JUTALOM","REWARD"),value:rewardText(stage.repeatReward || stage.reward)},
       {label:copy("ELSŐ JUTALOM","FIRST REWARD"),value:UI.save?.firstClearClaimed?.[stage.id] ? copy("Begyűjtve","Claimed") : rewardText(stage.firstClearReward || stage.firstClear)},
       {label:"ENERGY",value:`⚡ ${energy}`},
       {label:copy("AJÁNLOTT","RECOMMENDED"),value:`Lv.${level} · ${power} Power`}
     ];
-    return {index:position, label:actionLabel, badge:position + 1, number:index, title, subtitle:label,
-      locked, art:chapterArt(stage), stars:"★".repeat(stars) + "☆".repeat(3-stars), starsLabel:copy(`${stars}/3 csillag`, `${stars}/3 stars`), summary,
+    return {index:position, badge:position + 1, title, subtitle:label,
+      locked, art, stars:"★".repeat(stars) + "☆".repeat(3-stars), starsLabel:copy(`${stars}/3 csillag`, `${stars}/3 stars`), summary,
       note:locked ? chapterLockText(stage, list) : ""};
   }
 
@@ -378,13 +361,7 @@
   function galleryEntries(mode) {
     if (mode === "world") return worldEntries().map(worldCardData);
     const chapters = worldStages(state.selectedWorld);
-    return chapters.map((stage, index) => {
-      const entry = chapterCardData(stage, chapters, index);
-      if (state.selectedWorld >= 1 && state.selectedWorld <= 6 && entry.number >= 1 && entry.number <= 5) {
-        entry.art = `assets/ui/world/rift-gallery/world-${state.selectedWorld}-chapter-${entry.number}.webp`;
-      }
-      return entry;
-    });
+    return chapters.map((stage, index) => chapterCardData(stage, chapters, index));
   }
 
   function selectedWorldIndex(entries) {
@@ -446,54 +423,27 @@
     if (panel) return panel;
     panel = document.createElement("section");
     panel.id = "chapterSelectorV0942";
-    panel.className = "panel selector-v0942 hidden";
-    panel.innerHTML = `<div class="selector-shell-v0942"><header class="selector-head-v0942"><button class="selector-back-v0942" type="button" data-chapter-back aria-label="Back">←</button><h2 id="chapterWorldTitleV0942">World</h2><span class="selector-total-v0942"><small data-chapter-count-label></small><b id="chapterCountV0942"></b></span></header><div class="selector-carousel-v0942" data-chapter-drag><button type="button" class="selector-arrow-v0942" data-chapter-step="-1" aria-label="Previous chapter">‹</button><div id="chapterCardV0942" class="selector-card-host-v0942"></div><button type="button" class="selector-arrow-v0942" data-chapter-step="1" aria-label="Next chapter">›</button></div><div id="chapterDotsV0942" class="selector-dots-v0942"></div><section id="chapterSummaryV0942" class="chapter-summary-v0942"></section><div class="selector-actions-v0942 two"><button type="button" data-chapter-back></button><button type="button" class="primary" data-chapter-play></button></div></div>`;
+    panel.className = "panel hidden";
     id("app")?.appendChild(panel);
-    panel.addEventListener("click", event => {
-      const step = event.target.closest("[data-chapter-step]");
-      if (step) { event.preventDefault(); moveChapter(Number(step.dataset.chapterStep)); }
-      const dot = event.target.closest("[data-chapter-index]");
-      if (dot) { event.preventDefault(); setChapterIndex(Number(dot.dataset.chapterIndex)); }
-      if (event.target.closest("[data-chapter-back]")) openWorldSelector(state.selectedWorld);
-      if (event.target.closest("[data-chapter-play]")) playSelectedChapter();
-    });
-    bindDrag(q("[data-chapter-drag]", panel), moveChapter);
     return panel;
   }
-  function renderChapterSelector() {
-    const list = worldStages(state.selectedWorld);
-    if (!list.length) return openWorldSelector();
-    state.chapterIndex = Math.max(0, Math.min(list.length - 1, state.chapterIndex));
-    const entry = chapterCardData(list[state.chapterIndex], list, state.chapterIndex);
-    id("chapterWorldTitleV0942").textContent = worldName(state.selectedWorld);
-    q("[data-chapter-count-label]", id("chapterSelectorV0942")).textContent = copy("FEJEZET", "CHAPTER");
-    id("chapterCountV0942").textContent = `${entry.number} / ${list.length}`;
-    id("chapterCardV0942").innerHTML = selectorCardMarkup(entry);
-    id("chapterSummaryV0942").innerHTML = entry.summary.map(({label,value},index) =>
-      `<div${index === 0 ? ' class="chapter-summary-title-v0942"' : ""}><small>${esc(label)}</small><b>${esc(value)}</b></div>`).join("");
-    const play = q("[data-chapter-play]", id("chapterSelectorV0942"));
-    play.textContent = copy("Játék", "Play");
-    play.disabled = entry.locked;
-    qa("[data-chapter-back]", id("chapterSelectorV0942")).forEach(button => { if (!button.textContent.trim() || button.closest(".selector-actions-v0942")) button.textContent = button.closest(".selector-actions-v0942") ? copy("Vissza", "Back") : "←"; });
-    id("chapterDotsV0942").innerHTML = list.map((item, itemIndex) => `<button type="button" class="${itemIndex === state.chapterIndex ? "active" : ""} ${stageUnlocked(item) ? "" : "locked"}" data-chapter-index="${itemIndex}" aria-label="${copy("Fejezet", "Chapter")} ${itemIndex + 1}">${itemIndex + 1}</button>`).join("");
-    const previous = q('[data-chapter-step="-1"]', id("chapterSelectorV0942"));
-    const next = q('[data-chapter-step="1"]', id("chapterSelectorV0942"));
-    if (previous) previous.disabled = state.chapterIndex <= 0;
-    if (next) next.disabled = state.chapterIndex >= list.length - 1;
-    const host = id("chapterCardV0942");
-    host?.classList.remove("switching");
-    requestAnimationFrame(() => host?.classList.add("switching"));
+
+  function chapterSelection() {
+    return { world: state.selectedWorld, title: worldName(state.selectedWorld), index: state.chapterIndex };
+  }
+
+  function backFromChapter() {
+    openWorldSelector(state.selectedWorld);
   }
 
   function setChapterIndex(index) {
     const list = worldStages(state.selectedWorld);
+    if (!list.length) return;
     const next = Math.max(0, Math.min(list.length - 1, number(index)));
     if (next === state.chapterIndex) return;
     window.CHERRIFT_MENU_AUDIO?.slide(next - state.chapterIndex);
     state.chapterIndex = next;
-    renderChapterSelector();
   }
-  function moveChapter(step) { setChapterIndex(state.chapterIndex + Number(step || 0)); }
 
   function bindDrag(element, callback) {
     if (!element || element.__dragV0942) return;
@@ -555,12 +505,13 @@
     renderWorldSelector();
   }
   function openChapterSelector(world) {
+    const chapters = worldStages(world);
+    if (!chapters.length) return openWorldSelector(world);
     state.selectedWorld = world;
     const selectedId = UI.save?.selectedStageId;
-    state.chapterIndex = Math.max(0, worldStages(world).findIndex(stage => stage.id === selectedId));
+    state.chapterIndex = Math.max(0, chapters.findIndex(stage => stage.id === selectedId));
     const panel = ensureChapterPanel();
     showOnly(panel);
-    renderChapterSelector();
   }
   function startSelectedWorld() {
     const entry = worldEntries()[state.worldIndex];
@@ -613,7 +564,7 @@
     };
     UI.renderWorldPanel = function renderCarouselWorldPanel() {
       if (!id("worldSelectorV0942")?.classList.contains("hidden")) renderWorldSelector();
-      if (!id("chapterSelectorV0942")?.classList.contains("hidden")) renderChapterSelector();
+      if (!id("chapterSelectorV0942")?.classList.contains("hidden")) window.CHERRIFT_DESKTOP_WORLD?.sync?.();
     };
     UI.__cherriftCarouselWorldRoute = true;
   }
@@ -652,7 +603,7 @@
     console.info(`[CHERRIFT] Bugfix ${VERSION} loaded.`);
   }
 
-  window.CHERRIFT_WORLD_UI = Object.freeze({ version:VERSION, isMobile, patchVisible, openWorldSelector, openChapterSelector, galleryEntries, bindChapterDrag:bindDrag, previewArtwork, hide:() => {
+  window.CHERRIFT_WORLD_UI = Object.freeze({ version:VERSION, isMobile, patchVisible, openWorldSelector, openChapterSelector, galleryEntries, chapterSelection, setChapterIndex, playSelectedChapter, backFromChapter, bindChapterDrag:bindDrag, previewArtwork, hide:() => {
     id("worldSelectorV0942")?.classList.add("hidden");
     id("chapterSelectorV0942")?.classList.add("hidden");
   } });
