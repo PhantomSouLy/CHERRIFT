@@ -12,21 +12,26 @@ function fixture(){
  w.UI={game,save,fmt:()=> '00:40',quit(){calls.push('quit');game.mode='menu';q('#pauseModal').classList.add('hidden')},hideStageClear(){q('#stageClearModal').classList.add('hidden')}};
  w.CHERRIFT_V0931={rollbackUnsecured(){calls.push('rollback')}};
  w.eval(source);
- d.dispatchEvent(new w.Event('DOMContentLoaded'));
- return {w,d,q,game,save,calls,close:()=>dom.window.close()};
+ // Let JSDOM dispatch its real DOMContentLoaded event, exactly once.
+ return {w,d,q,game,save,calls,close:async()=>{
+   // Drain queued MutationObserver callbacks and the overlay's microtask sync
+   // while the window and document are still alive.
+   await flush();
+   dom.window.close();
+ }};
 }
 test('return to lobby requires confirmation and cancel retains paused run',async()=>{
- const f=fixture();try{await flush();f.q('#quit').click();assert.equal(f.q('#boConfirm').hidden,false);assert.deepEqual(f.calls,[]);f.q('[data-bo-cancel]').click();assert.equal(f.q('#boConfirm').hidden,true);assert.equal(f.game.mode,'paused');f.q('#quit').click();f.q('[data-bo-accept]').click();assert.deepEqual(f.calls,['quit']);}finally{f.close();}
+ const f=fixture();try{await flush();f.q('#quit').click();assert.equal(f.q('#boConfirm').hidden,false);assert.deepEqual(f.calls,[]);f.q('[data-bo-cancel]').click();assert.equal(f.q('#boConfirm').hidden,true);assert.equal(f.game.mode,'paused');f.q('#quit').click();f.q('[data-bo-accept]').click();assert.deepEqual(f.calls,['quit']);}finally{await f.close();}
 });
 test('settings leaves pause visible and does not change run state',async()=>{
- const f=fixture();try{await flush();f.d.body.classList.add('ingame-settings-open');f.q('#settings').classList.remove('hidden');await flush();assert.equal(f.q('#pauseModal').classList.contains('hidden'),false);assert.equal(f.q('#pauseModal').inert,true);assert.equal(f.game.mode,'paused');f.d.body.classList.remove('ingame-settings-open');await flush();assert.equal(f.q('#pauseModal').inert,false);}finally{f.close();}
+ const f=fixture();try{await flush();f.d.body.classList.add('ingame-settings-open');f.q('#settings').classList.remove('hidden');await flush();assert.equal(f.q('#pauseModal').classList.contains('hidden'),false);assert.equal(f.q('#pauseModal').inert,true);assert.equal(f.game.mode,'paused');f.d.body.classList.remove('ingame-settings-open');await flush();assert.equal(f.q('#pauseModal').inert,false);}finally{await f.close();}
 });
 test('pause retry confirms, rolls back and restarts the same stage',async()=>{
- const f=fixture();try{await flush();f.q('#pauseRetry').click();assert.deepEqual(f.calls,[]);f.q('[data-bo-accept]').click();await flush();assert.deepEqual(f.calls,['rollback','start:world_1_1']);assert.equal(f.game.mode,'playing');}finally{f.close();}
+ const f=fixture();try{await flush();f.q('#pauseRetry').click();assert.deepEqual(f.calls,[]);f.q('[data-bo-accept]').click();await flush();assert.deepEqual(f.calls,['rollback','start:world_1_1']);assert.equal(f.game.mode,'playing');}finally{await f.close();}
 });
 test('victory cards use current run deltas and never mutate save; no combo or loadout',async()=>{
- const f=fixture();try{await flush();f.w.dispatchEvent(new f.w.Event('cherrift:run-enter'));f.save.coins+=23;f.save.blossomGems+=2;f.save.chests.common++;f.game.mode='stageclear';f.q('#pauseModal').classList.add('hidden');f.q('#stageClearModal').classList.remove('hidden');const before=JSON.stringify(f.save);await flush();const cards=f.q('#stageClearModal .bo-rewards').textContent;assert.match(cards,/Coin× 23/);assert.match(cards,/Bloom Gem× 2/);assert.match(cards,/Common Chest× 1/);assert.doesNotMatch(f.q('#stageClearModal').textContent,/combo|loadout/i);assert.equal(JSON.stringify(f.save),before);f.q('#replayStageBtn').click();await flush();assert.deepEqual(f.calls,['start:world_1_1']);}finally{f.close();}
+ const f=fixture();try{await flush();f.w.dispatchEvent(new f.w.Event('cherrift:run-enter'));f.save.coins+=23;f.save.blossomGems+=2;f.save.chests.common++;f.game.mode='stageclear';f.q('#pauseModal').classList.add('hidden');f.q('#stageClearModal').classList.remove('hidden');const before=JSON.stringify(f.save);await flush();const cards=f.q('#stageClearModal .bo-rewards').textContent;assert.match(cards,/Coin× 23/);assert.match(cards,/Bloom Gem× 2/);assert.match(cards,/Common Chest× 1/);assert.doesNotMatch(f.q('#stageClearModal').textContent,/combo|loadout/i);assert.equal(JSON.stringify(f.save),before);f.q('#replayStageBtn').click();await flush();assert.deepEqual(f.calls,['start:world_1_1']);}finally{await f.close();}
 });
 test('defeat uses committed rewards instead of uncommitted current save',async()=>{
- const f=fixture();try{await flush();f.w.dispatchEvent(new f.w.Event('cherrift:run-enter'));f.game.__runEscrowV0931.currentStar=1;f.game.__runEscrowV0931.committed.coins=112;f.save.coins=999;f.game.mode='gameover';f.q('#pauseModal').classList.add('hidden');f.q('#gameOver').classList.remove('hidden');await flush();assert.match(f.q('#gameOver .bo-rewards').textContent,/Coin× 12/);assert.match(f.q('#gameOver .bo-stars').textContent,/★☆☆/);assert.doesNotMatch(f.q('#gameOver').textContent,/combo|loadout/i);}finally{f.close();}
+ const f=fixture();try{await flush();f.w.dispatchEvent(new f.w.Event('cherrift:run-enter'));f.game.__runEscrowV0931.currentStar=1;f.game.__runEscrowV0931.committed.coins=112;f.save.coins=999;f.game.mode='gameover';f.q('#pauseModal').classList.add('hidden');f.q('#gameOver').classList.remove('hidden');await flush();assert.match(f.q('#gameOver .bo-rewards').textContent,/Coin× 12/);assert.match(f.q('#gameOver .bo-stars').textContent,/★☆☆/);assert.doesNotMatch(f.q('#gameOver').textContent,/combo|loadout/i);}finally{await f.close();}
 });
