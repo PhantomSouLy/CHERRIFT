@@ -19,7 +19,7 @@
 
   const COPY = Object.freeze({
     hu: {
-      title:"Felszerelés ládák", back:"Vissza", guaranteed:"Skin garancia", opened:"Kinyitva", empty:name => `Nincs ${name}.`,
+      title:"Felszerelés ládák", back:"Vissza", guaranteed:"Garantál Skin", opened:"Kinyitva", empty:name => `Nincs ${name}.`,
       need:name => `10 ${name} szükséges.`, openOne:"Nyitás 1×", openTen:"Nyitás 10×",
       opening:"Láda nyitása…", rewards:"Jutalmak", close:"Bezárás", continue:"Tovább",
       duplicate:"Duplikált skin Sakura Essence-re váltva.", unlocked:"Új Cherry skin feloldva!",
@@ -27,7 +27,7 @@
       previous:"Előző láda", next:"Következő láda"
     },
     en: {
-      title:"Equipment Chests", back:"Back", guaranteed:"Skin Guarantee", opened:"Opened", empty:name => `You don't have any ${name}s.`,
+      title:"Equipment Chests", back:"Back", guaranteed:"Guaranteed Skin", opened:"Opened", empty:name => `You don't have any ${name}s.`,
       need:name => `You need 10 ${name}s.`, openOne:"Open 1×", openTen:"Open 10×",
       opening:"Opening chest…", rewards:"Rewards", close:"Close", continue:"Continue",
       duplicate:"Duplicate skin converted to Sakura Essence.", unlocked:"New Cherry skin unlocked!",
