@@ -193,12 +193,36 @@ html:root body.gacha-open #app>#gachaChestOnlyV12 #gcoModal .gco-reward-cinemati
   #gachaChestOnlyV12 #gcoModal [data-opening-phase="release"] .gco-atlas-open{opacity:1}
 }
 
-/* Isolated SVG effects: explicit foreground layer, unaffected by generic span
-   styling or legacy summon pseudo-elements. SVG owns its own finite timeline. */
+/* The VFX is real generated WebP artwork, not procedural geometry.
+   Two cells interpolate opacity while their hidden atlas positions jump.
+   The 4x2 sheet is loaded only for the selected chest. */
 html:root body.gacha-open #app>#gachaChestOnlyV12 #gcoModal .gco-cinematic-opening::after{content:none!important;display:none!important;animation:none!important}
-html:root body.gacha-open #app>#gachaChestOnlyV12 #gcoModal .gco-cinematic>.gco-vfx{
-  position:absolute!important;inset:-5%!important;width:110%!important;height:110%!important;
-  max-width:none!important;max-height:none!important;display:block!important;visibility:visible!important;
-  opacity:1!important;z-index:10!important;overflow:visible!important;pointer-events:none!important;
-  background:none!important;transform:none!important;filter:none!important;animation:none!important;
+html:root body.gacha-open #app>#gachaChestOnlyV12 #gcoModal .gco-cinematic>.gco-vfx-sheet{
+  position:absolute!important;inset:-12% -12% -12%!important;display:block!important;visibility:visible!important;
+  pointer-events:none!important;z-index:10!important;overflow:hidden!important;
+  mix-blend-mode:screen;opacity:.22;transform:translateY(4%);
+}
+html:root body.gacha-open #app>#gachaChestOnlyV12 #gcoModal .gco-vfx-sheet>.gco-vfx-frame{
+  position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
+  background-image:var(--gco-fx-atlas)!important;background-repeat:no-repeat!important;
+  background-size:400% 200%!important;pointer-events:none!important;
+  transform:none!important;filter:none!important;box-shadow:none!important;border:0!important;
+}
+#gachaChestOnlyV12 #gcoModal .gco-vfx-even{background-position:0 0;opacity:1}
+#gachaChestOnlyV12 #gcoModal .gco-vfx-odd{background-position:33.333333% 0;opacity:0}
+#gachaChestOnlyV12 #gcoModal .common .gco-vfx-sheet{--sheet-strength:.68}
+#gachaChestOnlyV12 #gcoModal .rare .gco-vfx-sheet{--sheet-strength:.92}
+#gachaChestOnlyV12 #gcoModal .epic .gco-vfx-sheet{--sheet-strength:1}
+#gachaChestOnlyV12 #gcoModal [data-opening-phase="release"] .gco-vfx-sheet{animation:gco-sheet-envelope var(--gco-duration) linear both}
+#gachaChestOnlyV12 #gcoModal [data-opening-phase="release"] .gco-vfx-even{animation:gco-sheet-even-positions var(--gco-duration) step-end both,gco-sheet-even-opacity var(--gco-duration) linear both}
+#gachaChestOnlyV12 #gcoModal [data-opening-phase="release"] .gco-vfx-odd{animation:gco-sheet-odd-positions var(--gco-duration) step-end both,gco-sheet-odd-opacity var(--gco-duration) linear both}
+@keyframes gco-sheet-even-positions{0%{background-position:0 0}12.5%{background-position:66.666667% 0}37.5%{background-position:0 100%}62.5%,100%{background-position:66.666667% 100%}}
+@keyframes gco-sheet-odd-positions{0%{background-position:33.333333% 0}25%{background-position:100% 0}50%{background-position:33.333333% 100%}75%,100%{background-position:100% 100%}}
+@keyframes gco-sheet-even-opacity{0%,25%,50%,75%{opacity:1}12.5%,37.5%,62.5%,87.5%,100%{opacity:0}}
+@keyframes gco-sheet-odd-opacity{0%,25%,50%,75%{opacity:0}12.5%,37.5%,62.5%,87.5%,100%{opacity:1}}
+@keyframes gco-sheet-envelope{0%{opacity:.22;transform:translateY(4%) scale(.94)}25%{opacity:calc(var(--sheet-strength)*.72)}48%,65%{opacity:var(--sheet-strength);transform:translateY(4%) scale(1.02)}85%{opacity:calc(var(--sheet-strength)*.48)}100%{opacity:0;transform:translateY(4%) scale(1.05)}}
+@media(prefers-reduced-motion:reduce){
+  #gachaChestOnlyV12 #gcoModal [data-opening-phase="release"] .gco-vfx-sheet{animation:none!important;opacity:.3}
+  #gachaChestOnlyV12 #gcoModal [data-opening-phase="release"] .gco-vfx-even{animation:none!important;opacity:1;background-position:66.666667% 100%}
+  #gachaChestOnlyV12 #gcoModal [data-opening-phase="release"] .gco-vfx-odd{animation:none!important;opacity:0}
 }

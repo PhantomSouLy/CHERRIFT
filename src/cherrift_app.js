@@ -15886,6 +15886,8 @@ function itemSnapshot(save) {
   return {
     gear,
     skins:new Set(Array.isArray(source.unlockedSkins) ? source.unlockedSkins.filter(Boolean) : []),
+    titles:new Set(Array.isArray(source.ownedTitles) ? source.ownedTitles.filter(Boolean) : []),
+    themes:new Set(Array.isArray(source.unlockedThemes) ? source.unlockedThemes.filter(Boolean) : []),
     bagItems:mapCounts(source.bag?.items),
     chests:mapCounts(source.chests),
     commonChestKeys:count(source.keys),
@@ -15972,6 +15974,11 @@ function currencyReward(key, name, amount, asset = "", glyph = "", rarity = "Com
 }
 
 function bagItemReward(itemId, amount) {
+  const rift = /^gacha_rift_stone_w([1-6])$/.exec(itemId);
+  if(rift){
+    const art=window.CHERRIFT_STONE_ART?.rift?.(Number(rift[1]));
+    return rewardItem({key:"rift:"+rift[1],name:art?.name || "Rift Stone",asset:art?.asset || "",glyph:"◆",amount,rarity:"Epic",kind:"stone",subtitle:"Gacha progression"});
+  }
   const food = window.CHERRIFT_V080?.foodCatalog?.[itemId];
   const effect = food ? `${Math.round(Number(food.value || 0) * 100)}% ${String(food.effect || "Buff").replaceAll("_", " ")}` : "";
   return rewardItem({
@@ -16012,6 +16019,12 @@ function collectNewItems(before, after) {
   }
   for (const skinId of after.skins) {
     if (!before.skins.has(skinId)) items.push(skinReward(skinId));
+  }
+  for (const titleId of after.titles || []) {
+    if (!(before.titles || new Set()).has(titleId)) items.push(rewardItem({key:"title:"+titleId,name:String(titleId).replaceAll("_"," "),glyph:"◇",rarity:"Rare",kind:"item",subtitle:language()==="hu"?"Cím":"Title"}));
+  }
+  for (const themeId of after.themes || []) {
+    if (themeId!=="default" && !(before.themes || new Set()).has(themeId)) items.push(rewardItem({key:"theme:"+themeId,name:String(themeId).replaceAll("_"," "),glyph:"✦",rarity:"Rare",kind:"item",subtitle:language()==="hu"?"Téma":"Theme"}));
   }
   for (const [itemId, amount] of Object.entries(after.bagItems)) {
     const delta = amount - count(before.bagItems[itemId]);
@@ -16154,8 +16167,9 @@ function normalizeObtainedItem(value) {
 }
 
 function rewardClaimCopy() {
-  return matchMedia("(hover:none), (pointer:coarse)").matches ? "Tap to claim" : "Click to claim";
+  return language()==="hu" ? "Bezárás" : "Close";
 }
+function obtainedHeadingCopy(){return language()==="hu" ? "Megszerezve" : "Obtained"}
 
 function obtainedArt(item) {
   if (item.html) return `<div class="obtained-art-v098 obtained-art-html-v098">${item.html}</div>`;
@@ -16163,13 +16177,12 @@ function obtainedArt(item) {
   return `<div class="obtained-art-v098"><span>${escapeHtml(item.glyph || "✦")}</span></div>`;
 }
 
-function obtainedCard(item) {
+function obtainedCard(item,index=0) {
   const rarity = safeRarity(item.rarity);
   const info = item.description || item.subtitle || item.name;
-  return `<article class="obtained-item-v098 rarity-${rarityClass(rarity)}" tabindex="0" role="button" data-obtained-key="${escapeHtml(item.key)}" aria-label="${escapeHtml(`${item.name}, ${rarity}`)}">
-    <em class="obtained-amount-v098">${item.amount}</em>
-    ${obtainedArt(item)}
-    <div class="obtained-copy-v098"><small>${escapeHtml(rarity)}</small><h3>${escapeHtml(item.name)}</h3>${item.subtitle ? `<p>${escapeHtml(item.subtitle)}</p>` : ""}</div>
+  return `<article class="obtained-item-v098 rarity-${rarityClass(rarity)}" tabindex="0" role="button" data-obtained-key="${escapeHtml(item.key)}" style="--reward-index:${Math.min(index,9)}" aria-label="${escapeHtml(`${item.name}, ${rarity}, ×${item.amount}`)}">
+    <div class="obtained-icon-tile-v098">${obtainedArt(item)}<b class="obtained-amount-v098">×${item.amount}</b></div>
+    <div class="obtained-copy-v098"><h3>${escapeHtml(item.name)}</h3></div>
     <div class="obtained-info-v098" aria-hidden="true"><b>${escapeHtml(item.name)}</b><small>${escapeHtml(rarity)}</small><p>${escapeHtml(info)}</p></div>
   </article>`;
 }
@@ -16184,7 +16197,7 @@ function ensureObtainedOverlay() {
   overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-labelledby", "obtainedTitleV098");
   overlay.innerHTML = `<div class="obtained-shell-v098">
-    <header class="obtained-head-v098"><i aria-hidden="true"></i><h2 id="obtainedTitleV098">${escapeHtml(t("obtained"))}</h2><i aria-hidden="true"></i></header>
+    <header class="obtained-head-v098"><i aria-hidden="true"></i><h2 id="obtainedTitleV098">${escapeHtml(obtainedHeadingCopy())}</h2><i aria-hidden="true"></i></header>
     <div id="obtainedItemsV098" class="obtained-items-v098"></div>
     <button id="obtainedClaimV098" type="button" class="obtained-claim-v098">${escapeHtml(rewardClaimCopy())}</button>
   </div>`;
@@ -16215,7 +16228,7 @@ function renderObtainedBatch(batch) {
   const title = id("obtainedTitleV098");
   const list = id("obtainedItemsV098");
   const claim = id("obtainedClaimV098");
-  if (title) title.textContent = batch.title || t("obtained");
+  if (title) title.textContent = batch.title || obtainedHeadingCopy();
   if (claim) claim.textContent = rewardClaimCopy();
   if (list) list.innerHTML = batch.items.map(obtainedCard).join("");
   overlay.classList.add("open");
@@ -16228,7 +16241,7 @@ function showObtained(items, options = {}) {
   if (!sourceCanShowObtained(options.source || "explicit") || gameplayActive()) return false;
   const normalized = mergeGenericRewards((Array.isArray(items) ? items : []).map(normalizeObtainedItem).filter(Boolean));
   if (!normalized.length) return false;
-  state.queue.push({ title:options.title || t("obtained"), items:normalized, source:String(options.source || "explicit") });
+  state.queue.push({ title:options.title || "", items:normalized, source:String(options.source || "explicit") });
   if (!state.active) renderObtainedBatch(state.queue.shift());
   return true;
 }
@@ -16340,6 +16353,8 @@ function captureObtained(source, callback, options = {}) {
   if (typeof callback !== "function") return undefined;
   if (!sourceCanShowObtained(source) || !window.UI?.save) return callback();
   const before = itemSnapshot(UI.save);
+  const account=window.CHERRIFT_AUTH?.captureAccount?.();
+  const sameAccount=()=>!account || window.CHERRIFT_AUTH?.isCurrentAccount?.(account);
   state.captureDepth++;
   let result;
   try { result = callback(); }
@@ -16351,7 +16366,8 @@ function captureObtained(source, callback, options = {}) {
   if (result && typeof result.then === "function") {
     return Promise.resolve(result).then(value => {
       state.captureDepth = Math.max(0, state.captureDepth - 1);
-      finishCapturedAcquisition(source, before, options);
+      if(sameAccount() && value!==false && value!==null) finishCapturedAcquisition(source, before, options);
+      else syncObtainedBaseline();
       return value;
     }, error => {
       state.captureDepth = Math.max(0, state.captureDepth - 1);
@@ -16360,7 +16376,8 @@ function captureObtained(source, callback, options = {}) {
     });
   }
   state.captureDepth = Math.max(0, state.captureDepth - 1);
-  finishCapturedAcquisition(source, before, options);
+  if(sameAccount() && result!==false && result!==null) finishCapturedAcquisition(source, before, options);
+  else syncObtainedBaseline();
   return result;
 }
 
@@ -16407,7 +16424,7 @@ function bindGlobalEvents() {
   window.addEventListener("cherrift:languagechange", () => {
     const title = id("obtainedTitleV098");
     const button = id("obtainedClaimV098");
-    if (title && state.active) title.textContent = t("obtained");
+    if (title && state.active) title.textContent = obtainedHeadingCopy();
     if (button) button.textContent = rewardClaimCopy();
     wireCatalogAssets();
     scheduleDecorate();
@@ -16430,7 +16447,8 @@ window.CHERRIFT_OBTAINED = Object.freeze({
   reset:resetObtained,
   playSound:playRewardSound,
   collect:collectNewItems,
-  snapshot:itemSnapshot
+  snapshot:itemSnapshot,
+  syncBaseline:syncObtainedBaseline
 });
 window.CHERRIFT_V083 = {
   version: VERSION,

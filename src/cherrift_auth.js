@@ -549,9 +549,12 @@
     if (window.UI) window.UI.save = save;
     if (window.UI?.game) window.UI.game.save = save;
 
-    // Account hydration is not an acquisition. Close any acquisition UI left
-    // from the previous account before refreshing the newly authoritative save.
-    window.CHERRIFT_OBTAINED?.reset?.();
+    // Account hydration is not an acquisition. Same-account transactions
+    // must not dismiss an already acknowledged reward batch.
+    const obtained=window.CHERRIFT_OBTAINED;
+    const retainRewards=["game-action","server-operation","action-conflict","cloud-acknowledged"].includes(source) && typeof obtained?.syncBaseline==="function";
+    if(retainRewards) obtained.syncBaseline(save);
+    else obtained?.reset?.();
 
     try {
       window.UI?.refreshMenu?.();
@@ -560,7 +563,8 @@
       // Refresh listeners normalize GM preview access and may save again.
       // Establish the baseline after those mutations and cancel any queued
       // automatic reveal produced by hydration, including legacy sessions.
-      window.CHERRIFT_OBTAINED?.reset?.();
+      if(retainRewards) obtained.syncBaseline(window.UI?.save || save);
+      else obtained?.reset?.();
     }
   }
 
@@ -683,6 +687,8 @@
     const task = runtime.savePromise.catch(() => {}).then(async () => {
       if (!isCurrentAccount(context)) throw new Error("stale_account_response");
       let response;
+      const acquisition = /^(?:buy_chest|buy_skin|buy_food|shop_free|sell|dismantle|salvage_gear|merge_gear|evolve_legendary|refill_energy|drink_energy|claim_login|claim_daily|claim_daily_all|claim_daily_bonus|claim_weekly|claim_achievement|event_login|event_daily|event_shop|welcome_reward|checkpoint_run|end_run)$/.test(operation);
+      let beforeRewardSave=runtime.lastSavedJson;
       for (let attempt=0; attempt<2; attempt++) {
         try {
           response = await callPlayerApi("game_action", { operation, params, operation_id:operationId, expected_updated_at:runtime.lastCloudSavedAt });
@@ -696,11 +702,27 @@
         if (!isCurrentAccount(context)) throw new Error("stale_account_response");
         if (!response.conflict) break;
         runtime.lastCloudSavedAt = String(response.updated_at || "");
-        if (isObject(response.save_data)) applySaveToUi(normalizeSave(response.save_data), "action-conflict");
+        if (isObject(response.save_data)) {
+          const conflictSave=normalizeSave(response.save_data);
+          beforeRewardSave=JSON.stringify(conflictSave);
+          applySaveToUi(conflictSave, "action-conflict");
+        }
       }
       if (!response?.ok || !isObject(response.save_data)) throw new Error("game_action_rejected");
       const save = normalizeSave(response.save_data);
       applyDiscordProfile(save);
+      // The response's acquisition list is UI-only metadata. Do not write it
+      // to saves or infer rewards from speculative combat state.
+      if(acquisition && !response.replayed){
+        response.obtainedItems=[];
+        try{
+          const api=window.CHERRIFT_OBTAINED;
+          if(beforeRewardSave && api?.snapshot && api?.collect){
+            const before=api.snapshot(JSON.parse(beforeRewardSave)),after=api.snapshot(save);
+            response.obtainedItems=api.collect(before,after);
+          }
+        }catch(error){console.warn("[CHERRIFT Obtained] receipt presentation unavailable",error)}
+      }
       runtime.lastCloudSavedAt = String(response.updated_at || "");
       runtime.lastSavedJson = JSON.stringify(save);
       runtime.pendingSave = null;

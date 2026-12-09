@@ -11,6 +11,10 @@
     context: null,
     readiness: null,
     focusRefresh:null,
+    runRewards:[],
+    rewardContext:null,
+    serverRunEnded:false,
+    runRewardSnapshot:null,
   };
   const copy = (hu, en) =>
     window.UI?.save?.settings?.language === "en" ? en : hu;
@@ -61,6 +65,43 @@
     }
     window.dispatchEvent(new CustomEvent("cherrift:eventchange"));
   }
+  function acquisitionOperation(operation){
+    return /^(?:buy_chest|buy_skin|buy_food|shop_free|sell|dismantle|salvage_gear|merge_gear|evolve_legendary|refill_energy|drink_energy|claim_login|claim_daily|claim_daily_all|claim_daily_bonus|claim_weekly|claim_achievement|event_login|event_daily|event_shop|welcome_reward|checkpoint_run|end_run)$/.test(operation);
+  }
+  function flushRunRewards(){
+    if(state.runId || state.ending || !state.runRewards.length)return false;
+    if(!state.rewardContext || !window.CHERRIFT_AUTH?.isCurrentAccount?.(state.rewardContext)){
+      state.runRewards=[];state.rewardContext=null;return false;
+    }
+    try{
+      if(window.CHERRIFT_OBTAINED?.show?.(state.runRewards,{source:"acquisition"})){
+        state.runRewards=[];state.rewardContext=null;return true;
+      }
+    }catch(error){console.warn("[CHERRIFT Obtained] presentation failed",error)}
+    return false;
+  }
+  function presentActionRewards(operation,result,context,before){
+    const api=window.CHERRIFT_OBTAINED;
+    if(operation==="start_run"){
+      state.runRewardSnapshot=api?.snapshot?.(result.save_data);
+      state.serverRunEnded=false;
+      return;
+    }
+    if(!acquisitionOperation(operation) || result.replayed || !api)return;
+    const run=operation==="checkpoint_run" || operation==="end_run";
+    let items=Array.isArray(result.obtainedItems)?result.obtainedItems:null;
+    // Local preview uses the same server simulator but not the production
+    // auth bridge. Diff its authoritative run snapshot rather than local loot.
+    if(!items && api.snapshot && api.collect && result.save_data){
+      const after=api.snapshot(result.save_data);
+      items=api.collect(run?state.runRewardSnapshot:before,after);
+    }
+    if(run){
+      state.runRewardSnapshot=api.snapshot?.(result.save_data);
+      state.serverRunEnded=result.save_data?.security?.online?.run?.ended===true;
+      if(items?.length){state.runRewards.push(...items);state.rewardContext=context}
+    }else if(items?.length)api.show(items,{source:"acquisition"});
+  }
   async function perform(operation, params = {}) {
     const requestedBy = window.CHERRIFT_AUTH.captureAccount();
     if (!await ensureOnline()) return null;
@@ -70,11 +111,15 @@
     const context = window.CHERRIFT_AUTH.captureAccount();
     try {
       const previousBP=window.CHERRIFT_PREBETA?.calculatePower?.(window.UI?.save);
+      const before=acquisitionOperation(operation) && operation!=="checkpoint_run" && operation!=="end_run" ? window.CHERRIFT_OBTAINED?.snapshot?.(window.UI?.save) : null;
       const result = await window.CHERRIFT_AUTH.gameAction(operation, params);
       refresh();
       if (result && !result.replayed && window.CHERRIFT_AUTH.isCurrentAccount(context)) {
         const nextBP=window.CHERRIFT_PREBETA?.calculatePower?.(window.UI?.save),delta=nextBP-previousBP;
         if(Number.isFinite(delta)&&delta!==0)toast(`${Math.round(nextBP)} BP · ${delta>0?"+":""}${Math.round(delta)}`);
+        // Reward UI must not alter the success or failure of a server action.
+        try{presentActionRewards(operation,result,context,before)}
+        catch(error){console.warn("[CHERRIFT Obtained] presentation failed",error)}
         // Menu audio belongs to the original button click, not the later server response.
       }
       return result;
@@ -335,10 +380,13 @@
       finish(this);
       return result;
     };
+    window.CHERRIFT_UI_LIFECYCLE?.after?.(UI,"open","obtained-run-rewards",()=>flushRunRewards());
     const quit = UI.quit.bind(UI);
     UI.quit = function (...args) {
       finish(this.game);
-      return quit(...args);
+      const result=quit(...args);
+      flushRunRewards();
+      return result;
     };
   }
   async function finish(game, star = game?.__runEscrowV0931?.currentStar || 0) {
@@ -349,7 +397,7 @@
     // Wait for any checkpoint before closing the run. Auth also serializes the
     // actual API calls, including retries with the same idempotency key.
     while (state.busy) await new Promise((resolve) => setTimeout(resolve, 30));
-    if (window.CHERRIFT_AUTH.isCurrentAccount(context))
+    if (window.CHERRIFT_AUTH.isCurrentAccount(context) && !state.serverRunEnded)
       await perform("end_run", {
         run_id: runId,
         star: game?.stage?.training ? 0 : star,
@@ -358,6 +406,9 @@
     if (state.runId === runId && state.context === context) {
       state.runId = "";
       state.ending = false;
+      state.runRewardSnapshot=null;
+      state.serverRunEnded=false;
+      flushRunRewards();
     }
   }
   window.addEventListener("cherrift:runtime-clean-ready", install);
@@ -380,6 +431,10 @@
       state.ending = false;
       state.busy = false;
       state.context = null;
+      state.runRewards=[];
+      state.rewardContext=null;
+      state.runRewardSnapshot=null;
+      state.serverRunEnded=false;
       if (window.UI?.game) {
         window.UI.game.mode = "menu";
         document.body.classList.remove(
