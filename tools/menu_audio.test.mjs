@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {JSDOM} from 'jsdom';
 const source=readFileSync(new URL('../src/cherrift_menu_audio.js',import.meta.url),'utf8');
 function fixture() {
@@ -17,25 +18,27 @@ function fixture() {
    hoverTick:()=>{const current=[...timers.values()];timers.clear();for(const timer of current)timer.callback()},close:()=>w.close()};
 }
 
-test('WAV files are real short PCM16 stereo cues with no clipping and the hover is quieter',()=>{
+test('only the two uploaded MP3 derivatives are active and their bytes match the verified blobs',()=>{
  const manifest=JSON.parse(readFileSync(new URL('../assets/audio/menu/manifest.json',import.meta.url),'utf8'));
- assert.equal(manifest.assets.length,5);const peaks={};let bytes=0;
- for(const entry of manifest.assets){
-  const wav=readFileSync(new URL('../assets/audio/menu/'+entry.file,import.meta.url));bytes+=wav.length;
-  assert.equal(wav.toString('ascii',0,4),'RIFF');assert.equal(wav.toString('ascii',8,12),'WAVE');
-  assert.equal(wav.readUInt16LE(20),1);assert.equal(wav.readUInt16LE(22),2);assert.equal(wav.readUInt32LE(24),48000);assert.equal(wav.readUInt16LE(34),16);
-  assert.equal(wav.length,entry.bytes);assert(entry.seconds>0&&entry.seconds<=.6);
-  let peak=0;for(let offset=44;offset<wav.length;offset+=2)peak=Math.max(peak,Math.abs(wav.readInt16LE(offset)));
-  assert(peak>1000&&peak<30000);assert.equal(wav.readInt16LE(wav.length-2),0);peaks[entry.kind]=peak;
- }
- assert(bytes<300000);assert(peaks.play>peaks.click);assert(peaks.click>peaks.hover);
+ assert.deepEqual(manifest.assets.map(entry=>entry.kind),['click','hover']);
+ assert.equal(manifest.format,'mp3');
+ const f=fixture();try{
+  assert.deepEqual([...new Set(Object.values(f.api.cues).map(c=>c.src))].sort(),
+   ['assets/audio/menu/click.mp3','assets/audio/menu/hover.mp3']);
+  for(const entry of manifest.assets){
+   const mp3=readFileSync(new URL('../assets/audio/menu/'+entry.file,import.meta.url));
+   assert.equal(mp3.length,entry.bytes);
+   assert.equal(mp3[0],255);assert.equal(mp3[1]&224,224);
+   assert.equal(createHash('sha1').update('blob '+mp3.length+'\0').update(mp3).digest('hex'),entry.gitBlobSha);
+  }
+ }finally{f.close()}
 });
 
-test('Play, normal buttons, back and skin navigation use distinct cues without changing control actions',()=>{
+test('Play, normal buttons, back and skin navigation share the click cue without changing control actions',()=>{
  const f=fixture();try{
  for(const [id,kind] of [['play','play'],['click','click'],['back','back'],['page','slideRight'],['skin','slideRight']]){
   f.clock(1000+f.played.length*200);assert.equal(f.api.classifyControl(f.q(id)),kind);
-  f.send('click',{target:f.q(id)});assert(f.played.at(-1).src.endsWith(({play:'play',click:'click',hover:'hover',back:'click',page:'slide_right',slideLeft:'slide_left',slideRight:'slide_right'}[kind])+'.wav'));
+  f.send('click',{target:f.q(id)});assert(f.played.at(-1).src.endsWith('click.mp3'));
  }
  const count=f.played.length;f.q('click').click();assert.equal(f.played.length,count,'synthetic rerender/keyboard clicks cannot duplicate trusted audio');
  assert.equal(f.api.classifyControl(f.q('off')),null);
@@ -47,7 +50,7 @@ test('disabled, hidden, inert, silent and gameplay HUD controls do not emit UI a
  for(const id of ['disabled','hidden','inert','off'])f.send('click',{target:f.q(id)});
  assert.equal(f.played.length,0);
  f.w.document.body.classList.add('is-playing');f.send('click');assert.equal(f.played.length,0);
- f.send('click',{target:f.q('pause-back')});assert(f.played[0].src.endsWith('click.wav'));
+ f.send('click',{target:f.q('pause-back')});assert(f.played[0].src.endsWith('click.mp3'));
  }finally{f.close()}
 });
 
@@ -67,11 +70,11 @@ test('hover waits for a user gesture, ignores child transitions/touch and cancel
  f.send('pointerover',{pointerType:'mouse',relatedTarget:null});assert.equal(f.timers.size,0);
  f.send('pointerdown');f.send('pointerover',{pointerType:'touch',relatedTarget:null});assert.equal(f.timers.size,0);
  f.send('pointerover',{pointerType:'mouse',relatedTarget:null});assert.equal(f.timers.size,1);
- f.hoverTick();assert(f.played[0].src.endsWith('hover.wav'));assert.equal(f.played[0].volume,.18);
+ f.hoverTick();assert(f.played[0].src.endsWith('hover.mp3'));assert.equal(f.played[0].volume,.51);
  f.send('pointerover',{pointerType:'mouse',relatedTarget:f.q('click')});assert.equal(f.timers.size,0);
  f.send('pointerover',{pointerType:'mouse',relatedTarget:null});f.send('pointerout',{relatedTarget:null});assert.equal(f.timers.size,0);
  f.send('pointerover',{pointerType:'mouse',relatedTarget:null});f.send('click');assert.equal(f.timers.size,0);
- assert(f.played.at(-1).src.endsWith('click.wav'));
+ assert(f.played.at(-1).src.endsWith('click.mp3'));
  }finally{f.close()}
 });
 
@@ -81,8 +84,8 @@ test('rapid events are bounded to five voices and only handled keyboard navigati
  assert(f.sounds.filter(sound=>!sound.paused).length<=5);
  let count=f.played.length;f.clock(5000);
  f.send('keydown',{key:'Escape',defaultPrevented:false});await Promise.resolve();assert.equal(f.played.length,count);
- f.send('keydown',{key:'Escape',defaultPrevented:true});await Promise.resolve();assert(f.played.at(-1).src.endsWith('click.wav'));
- f.clock(5200);f.send('keydown',{target:f.q('skin'),key:'ArrowRight',defaultPrevented:true});await Promise.resolve();assert(f.played.at(-1).src.endsWith('slide_right.wav'));
+ f.send('keydown',{key:'Escape',defaultPrevented:true});await Promise.resolve();assert(f.played.at(-1).src.endsWith('click.mp3'));
+ f.clock(5200);f.send('keydown',{target:f.q('skin'),key:'ArrowRight',defaultPrevented:true});await Promise.resolve();assert(f.played.at(-1).src.endsWith('click.mp3'));
  }finally{f.close()}
 });
 
@@ -95,11 +98,11 @@ test('new desktop buttons remain audible inside pointer-transparent chrome and f
   for(const [selector,kind] of [['[data-wg-action]','play'],['[data-wg-back]','back'],['[data-sp-card]','page']]){
    f.clock(1000+f.played.length*200);const button=layer.querySelector(selector);
    f.send('click',{target:button.firstElementChild||button});
-   assert(f.played.at(-1)?.src.endsWith(({play:'play',click:'click',hover:'hover',back:'click',page:'slide_right',slideLeft:'slide_left',slideRight:'slide_right'}[kind])+'.wav'),selector+' emits '+kind);
+   assert(f.played.at(-1)?.src.endsWith('click.mp3'),selector+' emits '+kind);
   }
   const count=f.played.length;f.send('click',{target:layer.querySelector('#blocked-pointer')});assert.equal(f.played.length,count);
   f.send('pointerdown');f.send('pointerover',{target:layer.querySelector('[data-wg-action]'),pointerType:'mouse',relatedTarget:null});
-  f.hoverTick();assert(f.played.at(-1).src.endsWith('hover.wav'));
+  f.hoverTick();assert(f.played.at(-1).src.endsWith('hover.mp3'));
  }finally{f.close()}
 });
 
@@ -110,36 +113,29 @@ test('trusted audio runs before online handlers consume persistent-action clicks
 });
 
 
-test('uploaded equipment, sale, scrap and reward cues respect mute and master volume',()=>{
+test('legacy action-specific cues are disabled and click aliases share a pool and throttle',()=>{
  const f=fixture();try{
-  for(const [kind,file] of [['equip','armor_equip'],['sell','sell_coin'],['scrap','gear_scraping'],['reward','reward']]){
-   assert(f.api.play(kind));assert(f.played.at(-1).src.endsWith(file+'.wav'));
-   assert.equal(f.played.at(-1).volume,.33);
-   const wav=readFileSync(new URL('../'+f.api.cues[kind].src,import.meta.url));
-   assert.equal(wav.toString('ascii',0,4),'RIFF');assert.equal(wav.toString('ascii',8,12),'WAVE');
-  }
-  f.w.UI.save.settings.muted=true;f.clock(5000);assert.equal(f.api.play('reward'),false);
+  for(const kind of ['equip','sell','scrap','reward'])assert.equal(f.api.play(kind),false);
+  assert.equal(f.played.length,0);
+  assert(f.api.play('play'));assert.equal(f.api.play('slideLeft'),false);
+  f.clock(1200);assert(f.api.play('back'));
+  assert.equal(f.sounds.length,3);assert(f.played.every(cue=>cue.src.endsWith('click.mp3')));
  }finally{f.close()}
 });
 
 
-test('online action audio follows server success and stays silent on rejection, replay or account change',async()=>{
+test('online responses do not play a second menu sound',async()=>{
  const f=fixture();try{
   let response={ok:true},current=true;const context={userId:'player'};
   f.w.CHERRIFT_AUTH={getState:()=>({mode:'discord',cloudReady:true,onlinePolicy:true}),
    captureAccount:()=>context,isCurrentAccount:()=>current,gameAction:async()=>{if(response instanceof Error)throw response;return response}};
   f.w.eval(readFileSync(new URL('../src/cherrift_online.js',import.meta.url),'utf8'));
-  for(const [op,file] of [['equip','armor_equip'],['sell','sell_coin'],['dismantle','gear_scraping'],['salvage_gear','gear_scraping']]){
-   f.clock(1000+f.played.length*200);await f.w.CHERRIFT_ONLINE.perform(op);
-   assert(f.played.at(-1).src.endsWith(file+'.wav'));
-  }
-  response={ok:true,rewards:[{kind:'coins',amount:1}]};
-  await f.w.CHERRIFT_ONLINE.perform('claim_login');assert(f.played.at(-1).src.endsWith('reward.wav'));
-  const count=f.played.length;f.clock(5000);
+  for(const op of ['equip','sell','dismantle','salvage_gear'])await f.w.CHERRIFT_ONLINE.perform(op);
+  response={ok:true,rewards:[{kind:'coins',amount:1}]};await f.w.CHERRIFT_ONLINE.perform('claim_login');
   response=new Error('not_enough_coins');await f.w.CHERRIFT_ONLINE.perform('sell');
   response={ok:true,replayed:true};await f.w.CHERRIFT_ONLINE.perform('equip');
   f.w.CHERRIFT_AUTH.gameAction=async()=>{current=false;return {ok:true}};
-  await f.w.CHERRIFT_ONLINE.perform('equip');assert.equal(f.played.length,count);
+  await f.w.CHERRIFT_ONLINE.perform('equip');assert.equal(f.played.length,0);
  }finally{f.close()}
 });
 
@@ -159,8 +155,8 @@ test('skin, world and chapter arrows and cards use the actual slide direction',a
    assert.equal(f.api.classifyControl(group.children[2]),'slideRight');group.remove();
   }
   f.send('keydown',{target:f.q('skin'),key:'ArrowLeft',defaultPrevented:true});await Promise.resolve();
-  assert(f.played.at(-1).src.endsWith('slide_left.wav'));
-  f.clock(2000);f.api.slide(1);assert(f.played.at(-1).src.endsWith('slide_right.wav'));
+  assert(f.played.at(-1).src.endsWith('click.mp3'));
+  f.clock(2000);f.api.slide(1);assert(f.played.at(-1).src.endsWith('click.mp3'));
   assert(Object.values(f.api.cues).every(cue=>!cue.src.includes('crystal-')));
  }finally{f.close()}
 });

@@ -75,9 +75,7 @@
       if (result && !result.replayed && window.CHERRIFT_AUTH.isCurrentAccount(context)) {
         const nextBP=window.CHERRIFT_PREBETA?.calculatePower?.(window.UI?.save),delta=nextBP-previousBP;
         if(Number.isFinite(delta)&&delta!==0)toast(`${Math.round(nextBP)} BP · ${delta>0?"+":""}${Math.round(delta)}`);
-        const cue = {equip:"equip", unequip:"equip", sell:"sell", dismantle:"scrap", salvage_gear:"scrap"}[operation];
-        if (cue) window.CHERRIFT_MENU_AUDIO?.play(cue);
-        else if (result.rewards?.length) window.CHERRIFT_MENU_AUDIO?.play("reward");
+        // Menu audio belongs to the original button click, not the later server response.
       }
       return result;
     } catch (error) {

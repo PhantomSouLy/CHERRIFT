@@ -1,19 +1,13 @@
-/* Crystal UI audio. One event owner, existing master volume, uploaded WAV cues. */
+/* Menu audio: only the two user-supplied click and hover cues. */
 (() => {
   'use strict';
   if (window.CHERRIFT_MENU_AUDIO) return;
+  const clickCue = Object.freeze({src:'assets/audio/menu/click.mp3', gain:.55, gap:35});
+  const hoverCue = Object.freeze({src:'assets/audio/menu/hover.mp3', gain:.85, gap:110});
+  // Keep the navigation classification API, but share a single click pool and cooldown.
   const cues = Object.freeze({
-    play: Object.freeze({src:'assets/audio/menu/play.wav', gain:.65, gap:90}),
-    click: Object.freeze({src:'assets/audio/menu/click.wav', gain:.55, gap:35}),
-    hover: Object.freeze({src:'assets/audio/menu/hover.wav', gain:.30, gap:110}),
-    back: Object.freeze({src:'assets/audio/menu/click.wav', gain:.50, gap:65}),
-    page: Object.freeze({src:'assets/audio/menu/slide_right.wav', gain:.50, gap:65}),
-    slideLeft: Object.freeze({src:'assets/audio/menu/slide_left.wav', gain:.50, gap:100}),
-    slideRight: Object.freeze({src:'assets/audio/menu/slide_right.wav', gain:.50, gap:100}),
-    equip: Object.freeze({src:'assets/audio/menu/armor_equip.wav', gain:.55, gap:65}),
-    sell: Object.freeze({src:'assets/audio/menu/sell_coin.wav', gain:.55, gap:65}),
-    scrap: Object.freeze({src:'assets/audio/menu/gear_scraping.wav', gain:.55, gap:65}),
-    reward: Object.freeze({src:'assets/audio/menu/reward.wav', gain:.55, gap:90})
+    click:clickCue, hover:hoverCue, play:clickCue, back:clickCue,
+    page:clickCue, slideLeft:clickCue, slideRight:clickCue
   });
   const selector = 'button,a[href],summary,select,input[type=button],input[type=submit],input[type=reset],input[type=checkbox],input[type=radio],input[type=range],[role=button],[role=menuitem],[role=switch],[data-open],[data-action],[data-node]';
   const playSelector = '[data-wg-action],.crystal-play,[data-chapter-play],[data-world-start],#mobilePlayBtn,#btnPlay,[data-menu-sound="play"]';
@@ -77,6 +71,7 @@
   }
   function play(kind = 'click') {
     if (!Object.hasOwn(cues, kind) || document.hidden || typeof Audio !== 'function') return false;
+    kind = kind === 'hover' ? 'hover' : 'click';
     if (kind === 'hover' && !unlocked) return false;
     const gain = volume(kind), now = performance.now();
     if (gain <= 0 || now - (last.get(kind) ?? -Infinity) < cues[kind].gap) return false;
@@ -133,5 +128,5 @@
     if (!document.hidden) return;
     clearHover(true); for (const sound of active) sound.pause(); active = [];
   });
-  window.CHERRIFT_MENU_AUDIO = Object.freeze({version:'1.2-uploaded-cues', play, slide:step => step ? play(step < 0 ? 'slideLeft' : 'slideRight') : false, classifyControl, cues});
+  window.CHERRIFT_MENU_AUDIO = Object.freeze({version:'1.3-click-hover-only', play, slide:step => step ? play(step < 0 ? 'slideLeft' : 'slideRight') : false, classifyControl, cues});
 })();

@@ -1,37 +1,22 @@
 {
-  "sampleRate": 48000,
+  "format": "mp3",
+  "sampleRate": 32000,
   "channels": 2,
-  "bits": 16,
+  "bitrate": 48000,
   "assets": [
     {
-      "kind": "play",
-      "file": "crystal-play.wav",
-      "seconds": 0.55,
-      "bytes": 105644
-    },
-    {
       "kind": "click",
-      "file": "crystal-click.wav",
-      "seconds": 0.22,
-      "bytes": 42284
+      "file": "click.mp3",
+      "seconds": 0.54,
+      "bytes": 3240,
+      "gitBlobSha": "0d07096da13cd77430d52872120df6b886cc6a97"
     },
     {
       "kind": "hover",
-      "file": "crystal-hover.wav",
-      "seconds": 0.12,
-      "bytes": 23084
-    },
-    {
-      "kind": "back",
-      "file": "crystal-back.wav",
-      "seconds": 0.32,
-      "bytes": 61484
-    },
-    {
-      "kind": "page",
-      "file": "crystal-page.wav",
-      "seconds": 0.29,
-      "bytes": 55724
+      "file": "hover.mp3",
+      "seconds": 0.54,
+      "bytes": 3240,
+      "gitBlobSha": "b065519084491d02d006005b6b37d46fa3e5feba"
     }
   ]
 }
