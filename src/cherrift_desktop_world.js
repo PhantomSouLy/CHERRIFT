@@ -216,7 +216,7 @@
         first ??= now;
         for (let i = 0; i < animation.targets.length; i++) {
           const target = animation.targets[i];
-          if (!target.context || !target.canvas.isConnected || now < target.nextPaint) continue;
+          if (!target.context || !target.canvas.isConnected || target.canvas.closest('[hidden]') || now < target.nextPaint) continue;
           const selected = target.slot.getAttribute('aria-pressed') === 'true';
           const fps = target.compact ? (quality === 'low' ? (selected ? 18 : 10) : selected ? 26 : 18) : quality === 'low' ? 18 : 30;
           paintHero(target.context, ...images, (now - first) / 1000 + i * 1.37, quality,
@@ -349,16 +349,17 @@
     if (!screen) {
       screen = make('section', 'rw-screen', root);
       screen.innerHTML = `
-        <aside class="rw-modes"><h2></h2><button class="rw-button rw-mode" type="button" aria-pressed="true"><span class="rw-mode-icon" aria-hidden="true"></span>Rift Explore</button>
+        <aside class="rw-modes"><h2></h2><button class="rw-button rw-test" type="button" data-menu-sound="click" aria-pressed="false" hidden></button>
+          <button class="rw-button rw-mode" type="button" data-wg-explore data-menu-sound="click" aria-pressed="true">Rift Explore</button>
           <button class="rw-button rw-coming" type="button" disabled><span aria-hidden="true">&#128274;</span><b></b></button>
           <button class="rw-button rw-back" type="button" data-wg-back></button></aside>
-        <section class="rw-map" aria-labelledby="riftWorldHeading"><h1 id="riftWorldHeading"></h1>
+        <section class="rw-map"><div class="rw-map-scroll" tabindex="0"><div class="rw-map-content">
           <svg class="rw-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <path d="M35 82 C44 72 67 72 68 64 S10 64 34 52 S80 47 66 37 S32 34 38 27 S67 25 73 17" pathLength="100"/>
             <path d="M35 82 C44 72 67 72 68 64 S10 64 34 52 S80 47 66 37 S32 34 38 27 S67 25 73 17" pathLength="100"/>
-          </svg><div class="rw-nodes"></div><nav class="rw-extra"></nav></section>
+          </svg><div class="rw-nodes"></div><nav class="rw-extra"></nav></div></div></section>
         <section class="rw-details" aria-live="polite"><div class="rw-title"><small></small><h2></h2><p></p></div>
-          <div class="rw-preview" aria-hidden="true">${riftMarkup()}</div><p class="rw-requirements"></p>
+          <div class="rw-preview" aria-hidden="true">${riftMarkup()}<div class="rw-test-art" hidden></div></div><p class="rw-requirements"></p>
           <button class="rw-button rw-enter" type="button" data-wg-action><b></b></button>
         </section>`;
     }
@@ -376,12 +377,29 @@
       const backButton = q('.rw-back', screen);
       text(backButton, copy('Vissza', 'Back'));
       backButton.setAttribute('aria-label', copy('Vissza', 'Back'));
-      text(q('.rw-map h1', screen), copy('Világválasztó', 'World Select'));
+      q('.rw-map-scroll', screen).setAttribute('aria-label', copy('Világtérkép', 'World map'));
+      const trainingEntry = state.data.find(item => item.badge === 'T');
+      const testButton = q('.rw-test', screen);
+      testButton.hidden = !trainingEntry;
+      text(testButton, copy('Teszt', 'Test'));
+      if (trainingEntry) {
+        testButton.dataset.wgPick = trainingEntry.index;
+        testButton.disabled = !!trainingEntry.locked;
+      } else {
+        delete testButton.dataset.wgPick;
+        testButton.setAttribute('aria-pressed', 'false');
+      }
+      const training = entry.badge === 'T';
+      const exploreButton = q('.rw-mode', screen);
+      exploreButton.setAttribute('aria-pressed', String(!training));
+      exploreButton.disabled = !state.data.some(item => item.badge !== 'T');
+      if (!training) screen.dataset.lastExplore = String(entry.badge);
       const roster = JSON.stringify([state.data, copy('hu', 'en')]);
       if (nodes.dataset.roster !== roster) {
         nodes.dataset.roster = roster;
         nodes.replaceChildren(); extra.replaceChildren();
         for (const item of state.data) {
+          if (item.badge === 'T') continue;
           const node = document.createElement('button');
           const coord = routeNodes[Number(item.badge) - 1];
           node.type = 'button'; node.dataset.wgPick = item.index; node.dataset.menuSound = 'click';
@@ -404,11 +422,18 @@
         button.setAttribute('aria-pressed', String(Number(button.dataset.wgPick) === state.selected));
       }
       if (focused != null) q(`[data-wg-pick="${focused}"]`, screen)?.focus({ preventScroll: true });
-      text(q('.rw-title small', screen), entry.subtitle);
-      text(q('.rw-title h2', screen), entry.title);
-      text(q('.rw-title p', screen), entry.stars);
+      text(q('.rw-title small', screen), training ? copy('Teszt pálya', 'Test stage') : entry.subtitle);
+      text(q('.rw-title h2', screen), training ? copy('Teszt', 'Test') : entry.title);
+      const stars = q('.rw-title p', screen);
+      stars.hidden = training;
+      text(stars, training ? '' : entry.stars);
       text(q('.rw-requirements', screen), entry.locked ? entry.note || copy('Zárolva', 'Locked') : '');
       const preview = q('.rw-preview', screen);
+      preview.dataset.training = String(training);
+      q('.rg-hero', preview).hidden = training;
+      const testArt = q('.rw-test-art', preview);
+      testArt.hidden = !training;
+      background(testArt, training ? entry.art : '');
       configureRift(preview, entry, 'world');
       if (state.motion !== `world:${entry.index}`) {
         animate(preview, [{ opacity: .35 }, { opacity: 1 }], 240);
@@ -421,7 +446,7 @@
     const training = entry.badge === 'T';
     action.disabled = !!q(source.world.action, root)?.disabled || entry.locked || !!state.launch || !!state.exit;
     action.dataset.menuSound = training ? 'play' : 'click';
-    text(q('b', action), entry.locked ? copy('Zárolva', 'Locked') : training ? 'PLAY' : copy('Fejezetek', 'View Chapters'));
+    text(q('b', action), entry.locked ? copy('Zárolva', 'Locked') : training ? 'Start' : copy('Fejezetek', 'View Chapters'));
   }
   function signature(root, mode) {
     const save = window.UI?.save;
@@ -468,6 +493,14 @@
     const b = event.target.closest('button'); if (!b || b.disabled || !b.closest('[data-wg-owned]')) return;
     if (b.hasAttribute('data-wg-card')) pick(Number(b.dataset.wgCard));
     else if (b.hasAttribute('data-wg-pick')) pick(Number(b.dataset.wgPick));
+    else if (b.hasAttribute('data-wg-explore')) {
+      if (state.mode !== 'world') return;
+      const last = b.closest('.rw-screen').dataset.lastExplore;
+      const entry = state.data.find(item => item.badge !== 'T' && String(item.badge) === last)
+        || state.data.find(item => item.badge !== 'T' && !item.locked)
+        || state.data.find(item => item.badge !== 'T');
+      if (entry && entry.index !== state.selected) pick(entry.index);
+    }
     else if (b.hasAttribute('data-wg-step')) pick(state.selected + Number(b.dataset.wgStep));
     else if (b.hasAttribute('data-wg-back')) back();
     else if (b.hasAttribute('data-wg-action')) {

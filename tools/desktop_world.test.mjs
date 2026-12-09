@@ -36,7 +36,7 @@ function fixture(width=1920,height=1080,touch=false,gm=false){
  roots.world.addEventListener('click',e=>{
   const dot=e.target.closest('[data-world-index]');
   if(dot){world=Number(dot.dataset.worldIndex);nativePicks.push(world);renderWorld();}
-  if(e.target.closest('[data-world-start]')){calls.push('native-world-start');show('chapter');}
+  if(e.target.closest('[data-world-start]')){if(gm&&world===0){calls.push('native-training-start');}else{calls.push('native-world-start');show('chapter');}}
   if(e.target.closest('[data-world-back]'))calls.push('native-lobby');
  });
  renderWorld();const before=Object.fromEntries(Object.entries(roots).map(([m,r])=>[m,r.innerHTML])),saved=JSON.stringify(save);
@@ -63,7 +63,35 @@ test('chapter Play delegates exactly once to the native launch and debounces a r
 test('arrow keys follow focus; all worlds including the final preview stay reachable',()=>{const f=fixture();try{const b=f.roots.world.querySelector('[data-wg-pick="2"]');b.focus();b.dispatchEvent(new f.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));assert.equal(f.selected().world,3);f.w.document.activeElement.dispatchEvent(new f.w.KeyboardEvent('keydown',{key:'End',bubbles:true,cancelable:true}));assert.equal(f.selected().world,5);assert.equal(f.roots.world.querySelectorAll('.rw-node').length,6);}finally{f.close();}});
 test('resize retains the atlas and switches the chapter presentation without leaking nodes',()=>{const f=fixture();try{f.w.innerWidth=390;f.sync();assert(f.roots.world.querySelector('.rw-screen.rw-compact'));assert.equal(f.roots.chapter.innerHTML,f.before.chapter);f.w.innerWidth=1920;f.sync();assert.equal(f.roots.world.querySelectorAll('.rw-screen').length,1);assert(!f.roots.world.querySelector('.rw-screen.rw-compact'));assert.equal(JSON.stringify(f.w.UI.save),f.saved);}finally{f.close();}});
 test('Escape returns chapter → world and then lobby via native controls',async()=>{const f=fixture();try{f.show('chapter');f.sync();f.w.document.dispatchEvent(new f.w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await new Promise(r=>setTimeout(r,10));f.sync();assert(!f.roots.world.classList.contains('hidden'));f.roots.world.querySelector('[data-wg-back]').click();await new Promise(r=>setTimeout(r,10));assert.equal(f.calls.at(-1),'native-lobby');}finally{f.close();}});
-test('GM Training entry is only displayed when the native selector supplies it',()=>{const f=fixture(1920,1080,false,true);try{assert.equal(f.roots.world.querySelectorAll('[data-wg-pick]').length,7);f.roots.world.querySelector('[data-wg-pick="0"]').click();assert.equal(f.roots.world.querySelector('.rw-title h2').textContent,'Training');assert.equal(f.roots.world.querySelector('[data-wg-action] b').textContent,'PLAY');assert.equal(JSON.stringify(f.w.UI.save),f.saved);}finally{f.close();}});
+test('GM Test mode is first, uses existing stage art and delegates directly to native training',()=>{
+ const f=fixture(1920,1080,false,true);
+ try{
+  const root=f.roots.world;
+  const testButton=root.querySelector('.rw-test');
+  assert.equal(root.querySelector('.rw-modes button'),testButton);
+  assert.equal(root.querySelectorAll('.rw-node').length,6);
+  assert.equal(root.querySelector('.rw-extra').children.length,0);
+  assert.equal(testButton.textContent,'Test');
+  const firstGate=root.querySelector('.rw-node');
+  testButton.click();
+  assert.equal(root.querySelector('.rw-title h2').textContent,'Test');
+  assert.equal(root.querySelector('.rw-title small').textContent,'Test stage');
+  assert.equal(root.querySelector('.rw-mode').getAttribute('aria-pressed'),'false');
+  assert.equal(root.querySelector('.rw-preview .rg-hero').hidden,true);
+  assert.match(root.querySelector('.rw-test-art').style.backgroundImage,/native-world-0/);
+  assert.equal(root.querySelector('[data-wg-action] b').textContent,'Start');
+  root.querySelector('.rw-mode').click();
+  assert.equal(f.selected().world,1);
+  assert.equal(root.querySelector('.rw-test-art').hidden,true);
+  assert.equal(root.querySelector('.rw-preview .rg-hero').hidden,false);
+  assert.equal(root.querySelector('.rw-node'),firstGate);
+  testButton.click();
+  root.querySelector('[data-wg-action]').click();
+  assert.deepEqual(f.calls,['native-training-start']);
+  assert.equal(f.roots.chapter.classList.contains('hidden'),true);
+  assert.equal(JSON.stringify(f.w.UI.save),f.saved);
+ }finally{f.close();}
+});
 
 
 test('Rift Gallery displays only adjacent chapters and clips art out of locked slots',()=>{
@@ -139,5 +167,21 @@ test('world back control keeps its accessible label with the skin-selector icon'
   assert.equal(back.getAttribute('aria-label'),'Back');
   assert.equal(back.textContent,'Back');
   back.click();assert.equal(f.calls.at(-1),'native-lobby');
+ }finally{f.close();}
+});
+
+test('world map has no title banner or mode icon; map and route share scrollable content',()=>{
+ const f=fixture();
+ try{
+  const root=f.roots.world;
+  assert.equal(root.querySelector('.rw-map h1,.rw-mode-icon'),null);
+  const scroll=root.querySelector('.rw-map-scroll');
+  assert(scroll.querySelector('.rw-map-content > .rw-route'));
+  assert.equal(scroll.querySelectorAll('.rw-map-content > .rw-nodes > .rw-node').length,6);
+  assert(root.querySelector('.rw-test').hidden);
+  assert.equal(root.querySelector('.rw-test').hasAttribute('data-wg-pick'),false);
+  const gate=root.querySelector('.rw-node');
+  root.querySelector('[data-wg-pick="2"]').click();
+  assert.equal(root.querySelector('.rw-node'),gate);
  }finally{f.close();}
 });
