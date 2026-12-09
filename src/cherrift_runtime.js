@@ -751,7 +751,8 @@
     if(window.UI?.game?.mode!=="paused")return false;
     state.inGameSettings=true;
     document.body.classList.add("settings-from-pause","ingame-settings-open","cr-run-active");
-    id("pauseModal")?.classList.add("hidden");
+    // The battle overlay keeps the paused world and its menu visible beneath Settings.
+    id("pauseModal")?.classList.remove("hidden");
     id("settings")?.classList.remove("hidden");
     q('#settings [data-v060-settings="general"]')?.click?.();
     return true;

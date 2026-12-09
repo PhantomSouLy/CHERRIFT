@@ -1,7 +1,7 @@
 {
   "runtimeVersion": "0.9.8.3-structured-runtime",
   "gameVersion": "0.9.5-prebeta.1",
-  "buildId": "1209-sakura-inbox-fix",
+  "buildId": "1209-sakura-battle",
   "entrypoints": {
     "layout": "src/cherrift_layout.js",
     "warriorCherry": "src/cherrift_warrior_cherry.js",
@@ -73,7 +73,8 @@
     "cakeCherry": "src/cherrift_cake_cherry.js",
     "cherryCrystal": "src/cherrift_cherry_crystal.js",
     "desktopArsenal": "src/cherrift_desktop_arsenal.js",
-    "performance": "src/cherrift_performance.js"
+    "performance": "src/cherrift_performance.js",
+    "battleOverlay": "src/cherrift_battle_overlay.js"
   },
   "stylesheets": {
     "shell": "assets/cherrift_shell.css",
@@ -105,7 +106,8 @@
     "desktopLogin": "assets/cherrift_desktop_login.css",
     "frameGeometry": "assets/cherrift_frame_geometry.css",
     "desktopPolish": "assets/cherrift_desktop_polish.css",
-    "eventHub": "assets/cherrift_event_hub.css"
+    "eventHub": "assets/cherrift_event_hub.css",
+    "battleOverlay": "assets/cherrift_battle_overlay.css"
   },
   "externalConfiguration": [
     "src/config.js",

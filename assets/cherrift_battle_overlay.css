@@ -1,0 +1,93 @@
+/* Sakura Elegance battle-only overlay. No lobby scenery or combat simulation changes. */
+:root{--bo-panel:url('ui/sakura-elegance/high/popups/popup-large.webp');--bo-ornate:url('ui/sakura-elegance/high/popups/popup-ornate.webp');--bo-banner:url('ui/sakura-elegance/high/banners/banner-crystal.webp');--bo-darkbanner:url('ui/sakura-elegance/high/banners/banner-dark.webp');--bo-primary:url('ui/sakura-elegance/high/buttons/button-primary.webp');--bo-dark:url('ui/sakura-elegance/high/buttons/button-long-dark.webp');--bo-card:url('ui/sakura-elegance/high/panels/panel-card.webp');--bo-divider:url('ui/sakura-elegance/high/decorations/divider-crystal.webp');--bo-flower:url('ui/sakura-elegance/high/icons/icon-round-blossom.webp');--bo-star:url('ui/sakura-elegance/high/icons/icon-round-star.webp');--bo-track:url('ui/sakura-elegance/high/controls/slider-track.webp');--bo-thumb:url('ui/sakura-elegance/high/controls/slider-thumb.webp');--bo-check:url('ui/sakura-elegance/high/controls/checkbox-off.webp');--bo-checked:url('ui/sakura-elegance/high/controls/checkbox-on.webp');--bo-input:url('ui/sakura-elegance/high/controls/input-text.webp');}
+html[data-crystal-quality="medium"]{--bo-panel:url('ui/sakura-elegance/medium/popups/popup-large.webp');--bo-ornate:url('ui/sakura-elegance/medium/popups/popup-ornate.webp');--bo-banner:url('ui/sakura-elegance/medium/banners/banner-crystal.webp');--bo-darkbanner:url('ui/sakura-elegance/medium/banners/banner-dark.webp');--bo-primary:url('ui/sakura-elegance/medium/buttons/button-primary.webp');--bo-dark:url('ui/sakura-elegance/medium/buttons/button-long-dark.webp');--bo-card:url('ui/sakura-elegance/medium/panels/panel-card.webp');--bo-divider:url('ui/sakura-elegance/medium/decorations/divider-crystal.webp');--bo-flower:url('ui/sakura-elegance/medium/icons/icon-round-blossom.webp');--bo-star:url('ui/sakura-elegance/medium/icons/icon-round-star.webp');--bo-track:url('ui/sakura-elegance/medium/controls/slider-track.webp');--bo-thumb:url('ui/sakura-elegance/medium/controls/slider-thumb.webp');--bo-check:url('ui/sakura-elegance/medium/controls/checkbox-off.webp');--bo-checked:url('ui/sakura-elegance/medium/controls/checkbox-on.webp');--bo-input:url('ui/sakura-elegance/medium/controls/input-text.webp');}
+html[data-crystal-quality="low"]{--bo-panel:url('ui/sakura-elegance/low/popups/popup-large.webp');--bo-ornate:url('ui/sakura-elegance/low/popups/popup-ornate.webp');--bo-banner:url('ui/sakura-elegance/low/banners/banner-crystal.webp');--bo-darkbanner:url('ui/sakura-elegance/low/banners/banner-dark.webp');--bo-primary:url('ui/sakura-elegance/low/buttons/button-primary.webp');--bo-dark:url('ui/sakura-elegance/low/buttons/button-long-dark.webp');--bo-card:url('ui/sakura-elegance/low/panels/panel-card.webp');--bo-divider:url('ui/sakura-elegance/low/decorations/divider-crystal.webp');--bo-flower:url('ui/sakura-elegance/low/icons/icon-round-blossom.webp');--bo-star:url('ui/sakura-elegance/low/icons/icon-round-star.webp');--bo-track:url('ui/sakura-elegance/low/controls/slider-track.webp');--bo-thumb:url('ui/sakura-elegance/low/controls/slider-thumb.webp');--bo-check:url('ui/sakura-elegance/low/controls/checkbox-off.webp');--bo-checked:url('ui/sakura-elegance/low/controls/checkbox-on.webp');--bo-input:url('ui/sakura-elegance/low/controls/input-text.webp');}
+html body #app :is(#pauseModal,#gameOver,#stageClearModal).battle-overlay:not(.hidden){
+ position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:clamp(12px,3vh,28px)!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:rgba(30,14,44,.48)!important;backdrop-filter:blur(7px)!important;-webkit-backdrop-filter:blur(7px)!important;z-index:214710!important;
+}
+html body #app :is(#pauseModal,#gameOver,#stageClearModal).battle-overlay.hidden{display:none!important}
+html body #app .battle-overlay>.modal-card{
+ position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:clamp(8px,1.8vh,19px)!important;width:min(35vw,550px)!important;min-width:min(320px,92vw)!important;max-width:92vw!important;max-height:88dvh!important;height:auto!important;box-sizing:border-box!important;margin:0!important;padding:clamp(20px,4.4vh,48px) clamp(20px,3vw,54px)!important;border:0!important;border-image:none!important;border-radius:20px!important;background:var(--bo-panel) center/100% 100% no-repeat!important;box-shadow:none!important;color:#ffe9f5!important;text-align:center!important;overflow:visible!important;
+}
+html body #app .battle-overlay>.modal-card::before{content:"";position:absolute;inset:-1.4vh 8% auto;height:clamp(21px,5vh,48px);background:var(--bo-divider) center/100% 100% no-repeat;pointer-events:none}
+html body #app .battle-overlay>.modal-card::after{content:"";position:absolute;inset:auto 8% -1.4vh;height:clamp(21px,5vh,48px);background:var(--bo-divider) center/100% 100% no-repeat;pointer-events:none}
+html body #app .battle-overlay .bo-flower{position:absolute;width:clamp(30px,5vw,70px);height:auto;top:0;left:-1.5%;pointer-events:none;animation:bo-shimmer 4s ease-in-out infinite alternate}
+html body #app .battle-overlay .bo-flower.right{left:auto;right:-1.5%;animation-delay:-2s}
+@keyframes bo-shimmer{0%,100%{opacity:.82;transform:scale(.97)}50%{opacity:1;transform:scale(1.035)}}
+html body #app .battle-overlay>.modal-card>h2{display:grid!important;place-items:center!important;position:relative!important;margin:0 0 .4vh!important;padding:clamp(8px,1.6vh,18px) 2vw!important;min-height:clamp(42px,8vh,84px)!important;box-sizing:border-box!important;background:var(--bo-banner) center/100% 100% no-repeat!important;font:600 italic clamp(26px,4.8vh,58px)/1.1 Georgia,serif!important;letter-spacing:.07em;color:#fff0eb!important;text-shadow:0 2px 6px #572346!important}
+html body #app #pauseModal.battle-overlay>.modal-card>h2{background:var(--bo-darkbanner) center/100% 100% no-repeat!important}
+html body #app #gameOver.battle-overlay>.modal-card>h2{background:var(--bo-darkbanner) center/100% 100% no-repeat!important;color:#ffb6cd!important}
+html body #app .battle-overlay button:not([hidden]),html body #app #boConfirm button,html body.ingame-settings-open #app>#settings .bo-settings-back{
+ border:0!important;border-image:none!important;border-radius:999px!important;background:var(--bo-dark) center/100% 100% no-repeat!important;box-shadow:none!important;color:#fff0fa!important;font:600 clamp(12px,2.4vh,25px)/1.15 Georgia,serif!important;min-height:clamp(36px,6.6vh,68px)!important;height:auto!important;min-width:0!important;margin:0!important;padding:7px 12px!important;cursor:pointer;white-space:normal!important;clip-path:none!important;transition:filter .15s,transform .15s;
+}
+html body #app .battle-overlay button:is(#resume,#nextStageBtn,#retry):not([hidden]),html body #app #boConfirm [data-bo-accept]{background-image:var(--bo-primary)!important;padding-left:clamp(24px,4vw,70px)!important}
+html body #app .battle-overlay button[hidden],html body #app #boConfirm[hidden]{display:none!important}
+html body #app .battle-overlay button:disabled{opacity:.45!important;cursor:default!important}
+html body #app .battle-overlay button:not(:disabled):hover,html body #app #boConfirm button:hover{filter:brightness(1.13)}
+html body #app .battle-overlay button:not(:disabled):active{transform:scale(.98)}
+html body #app :is(.battle-overlay,#boConfirm) button:focus-visible{outline:2px solid #ffe6ff!important;outline-offset:3px}
+html body #app #pauseModal .modal-card>button{width:100%!important;flex:0 0 auto!important}
+html body #app :is(#stageClearModal,#gameOver).battle-overlay>.modal-card{width:min(64vw,980px)!important;max-height:88dvh!important;padding:clamp(17px,3vh,34px) clamp(20px,3vw,48px)!important;gap:clamp(5px,1vh,12px)!important}
+html body #app .battle-overlay .bo-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 4px;display:grid;gap:8px}
+html body #app .battle-overlay .bo-label{margin:0;padding:4px 0 9px;background:var(--bo-divider) center bottom/100% 5px no-repeat;font:600 clamp(15px,2.4vh,26px)/1.2 Georgia,serif;color:#ffe4f2}
+html body #app .battle-overlay .bo-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;background:var(--bo-card) center/100% 100% no-repeat;padding:clamp(8px,1.5vh,17px)}
+html body #app .battle-overlay .bo-stats>div{min-width:0;display:grid;gap:4px;align-content:center}
+html body #app .battle-overlay .bo-stats small{color:#f4cde5;font:clamp(10px,1.6vh,17px)/1.2 Georgia,serif}
+html body #app .battle-overlay .bo-stats b{font:600 clamp(16px,3vh,32px)/1.2 Georgia,serif;color:#fff2ed;overflow-wrap:anywhere}
+html body #app .battle-overlay .bo-stars{color:#ffb2dc!important;letter-spacing:.08em}
+html body #app .battle-overlay .bo-rewards{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+html body #app .battle-overlay .bo-rewards>article{background:var(--bo-card) center/100% 100% no-repeat;flex:0 1 124px;min-width:75px;display:grid;justify-items:center;gap:3px;padding:8px 7px;color:#ffeaf7;font:clamp(11px,1.8vh,18px)/1.2 Georgia,serif}
+html body #app .battle-overlay .bo-rewards img{width:clamp(32px,7vh,65px);height:clamp(32px,7vh,65px);object-fit:contain}
+html body #app .battle-overlay .bo-rewards b{font-size:1.15em;color:#fff0df}
+html body #app .battle-overlay .bo-details{font:clamp(10px,1.5vh,16px)/1.3 Georgia,serif;color:#e4bed9;text-align:left}
+html body #app .battle-overlay .bo-details summary{cursor:pointer;text-align:center;padding:5px}
+html body #app .battle-overlay .bo-details :is(.stage-clear-summary,.run-summary-v089){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(100px,1fr))!important;gap:5px!important}
+html body #app .battle-overlay .bo-details :is(.glass,article){background:var(--bo-card) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;padding:8px!important;color:#ffeaf5!important}
+html body #app .battle-overlay .bo-details h3{font-size:1em!important;margin:0 0 4px!important}
+html body #app #stageClearSubtitle{font:clamp(10px,1.6vh,17px)/1.2 Georgia,serif!important;color:#e8c2df!important;margin:0!important}
+html body #app .battle-overlay .stage-clear-actions,html body #app #gameOver .bo-actions{display:flex!important;gap:8px!important;justify-content:center!important;align-items:stretch!important;flex:0 0 auto!important;margin:0!important}
+html body #app .battle-overlay :is(.stage-clear-actions,.bo-actions)>button{flex:1!important;width:auto!important;max-width:none!important}
+html body #app #stageClearModal #nextStageBtn{order:1;flex:1.3!important}
+html body #app #stageClearModal #stageClearToMenuBtn{order:2}
+html body #app #stageClearModal #stageClearWorldBtn{display:none!important}
+html body #app #boConfirm{position:fixed;inset:0;z-index:214740;display:grid;place-items:center;background:rgba(18,9,28,.53);padding:16px;box-sizing:border-box}
+html body #app #boConfirm>.bo-confirm-card{width:min(92vw,650px);box-sizing:border-box;padding:clamp(23px,5vh,48px) clamp(20px,3vw,45px);background:var(--bo-ornate) center/100% 100% no-repeat;text-align:center;color:#fff0fa}
+html body #app #boConfirm h2{font:600 italic clamp(22px,4vh,42px)/1.2 Georgia,serif;margin:0 0 14px;padding-bottom:12px;background:var(--bo-divider) center bottom/100% 6px no-repeat}
+html body #app #boConfirm p{font:clamp(14px,2.3vh,22px)/1.45 Georgia,serif;margin:0 0 20px}
+html body #app #boConfirm .bo-actions{display:flex;gap:10px}
+html body #app #boConfirm .bo-actions button{flex:1}
+html body.ingame-settings-open #app>#pauseModal.battle-overlay>.modal-card{transform:translateX(-27vw);width:min(27vw,420px)!important;min-width:0!important;pointer-events:none!important}
+html:root body.ingame-settings-open #app>#settings.panel,html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings.panel{
+ position:fixed!important;inset:8% 4% 8% 32%!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;min-height:0!important;margin:0!important;padding:clamp(12px,2vh,24px)!important;box-sizing:border-box!important;z-index:214720!important;background:var(--bo-panel) center/100% 100% no-repeat!important;border:0!important;border-image:none!important;box-shadow:none!important;overflow:hidden!important;
+}
+html body.ingame-settings-open #app>#settings.hidden{display:none!important}
+html:root body.ingame-settings-open #app>#settings :is(.cs-scenery,.cs-ornament,.cs-logo,.crystal-topbar,.cs-footer>p,.cs-resume){display:none!important}
+html:root body.ingame-settings-open #app>#settings .cs-heading{left:10%!important;width:80%!important;background:var(--bo-banner) center/100% 100% no-repeat!important;padding:8px!important}
+html:root body.ingame-settings-open #app>#settings .cs-heading h1{font-size:clamp(19px,3.8vh,40px)!important}
+html:root body.ingame-settings-open #app>#settings .settings-tabs-v060{inset:17% auto 16% 4%!important;width:24%!important}
+html:root body.ingame-settings-open #app>#settings .settings-content-v060{inset:16% 4% 15% 30%!important;background:none!important}
+html:root body.ingame-settings-open #app>#settings .cs-footer{inset:auto 5% 3% 5%!important;justify-content:center!important}
+html:root body.ingame-settings-open #app>#settings .cs-return{position:static!important;width:40%!important;background:var(--bo-primary) center/100% 100% no-repeat!important}
+html:root body.ingame-settings-open #app>#settings [data-v060-settings="account"]{display:none!important}
+html:root body.ingame-settings-open #app>#settings .settings-quick-v060 #settingsResumeAction{display:none!important}
+html:root body.ingame-settings-open #app>#settings .settings-quick-v060>div{display:none!important}
+html:root body.ingame-settings-open #app>#settings .settings-quick-v060{justify-content:center!important}
+html:root body.ingame-settings-open #app>#settings .settings-quick-v060 #settingsBackAction{background:var(--bo-primary) center/100% 100% no-repeat!important;color:#fff0fa!important;border:0!important}
+@media(max-width:820px),(max-height:550px){
+ html body #app :is(#pauseModal,#gameOver,#stageClearModal).battle-overlay:not(.hidden){backdrop-filter:blur(4px)!important;-webkit-backdrop-filter:blur(4px)!important}
+ html body #app .battle-overlay>.modal-card{width:min(78vw,420px)!important;min-width:0!important;gap:7px!important;padding:14px 20px!important}
+ html body #app :is(#stageClearModal,#gameOver).battle-overlay>.modal-card{width:min(92vw,670px)!important;padding:13px 20px!important;max-height:91dvh!important}
+ html body #app .battle-overlay>.modal-card>h2{min-height:30px!important;padding:5px!important;font-size:clamp(20px,5vh,36px)!important}
+ html body #app .battle-overlay button:not([hidden]){min-height:34px!important;padding:5px 8px!important;font-size:clamp(11px,2.8vh,18px)!important}
+ html body #app .battle-overlay .bo-rewards>article{flex-basis:92px;padding:5px}
+ html body #app .battle-overlay .bo-flower{width:30px;animation:none}
+ html:root body.ingame-settings-open #app>#settings.panel,html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings.panel{inset:4% 3% 4% 20%!important;padding:12px!important}
+ html body.ingame-settings-open #app>#pauseModal.battle-overlay>.modal-card{transform:translateX(-30vw) scale(.8);opacity:.7}
+}
+@media(max-width:600px) and (orientation:portrait){
+ html:root body.ingame-settings-open #app>#settings.panel,html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings.panel{inset:12% 3% 4%!important}
+ html body.ingame-settings-open #app>#pauseModal.battle-overlay>.modal-card{transform:translateY(-28vh) scale(.8);opacity:.75}
+ html body #app .battle-overlay>.modal-card{width:86vw!important}
+}
+@media(prefers-reduced-motion:reduce){html body #app :is(.battle-overlay,#boConfirm) *{animation:none!important;transition:none!important}}
+body.v060-reduced-motion #app :is(.battle-overlay,#boConfirm) *{animation:none!important;transition:none!important}
