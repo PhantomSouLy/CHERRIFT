@@ -5,7 +5,7 @@ import {JSDOM} from 'jsdom';
 const source=readFileSync(new URL('../src/cherrift_battle_overlay.js',import.meta.url),'utf8');
 const flush=()=>new Promise(resolve=>setTimeout(resolve,0));
 function fixture(){
- const dom=new JSDOM('<main id="app"><section id="pauseModal" class="modal"><div class="modal-card"><h2>PAUSE</h2><button id="resume"></button><button id="pauseSettings"></button><button id="pauseRetry"></button><button id="quit"></button></div></section><section id="settings" class="hidden"></section><section id="gameOver" class="hidden"><div class="modal-card"><h2>RUN COMPLETE</h2><div id="runResult"></div><button id="retry"></button><button id="toMenu"></button></div></section><section id="stageClearModal" class="hidden"><div class="modal-card"><h2 id="stageClearTitle"></h2><div class="stage-clear-summary"></div><div class="stage-clear-actions"><button id="nextStageBtn"></button><button id="replayStageBtn"></button><button id="stageClearToMenuBtn"></button></div></div></section></main>',{runScripts:'outside-only'});
+ const dom=new JSDOM('<canvas id="game"></canvas><main id="app"><section id="worldSelectorV0942" class="panel"></section><section id="chapterSelectorV0942" class="panel"></section><section id="pauseModal" class="modal"><div class="modal-card"><h2>PAUSE</h2><button id="resume"></button><button id="pauseSettings"></button><button id="pauseRetry"></button><button id="quit"></button></div></section><section id="settings" class="hidden"></section><section id="gameOver" class="hidden"><div class="modal-card"><h2>RUN COMPLETE</h2><div id="runResult"></div><button id="retry"></button><button id="toMenu"></button></div></section><section id="stageClearModal" class="hidden"><div class="modal-card"><h2 id="stageClearTitle"></h2><div class="stage-clear-summary"></div><div class="stage-clear-actions"><button id="nextStageBtn"></button><button id="replayStageBtn"></button><button id="stageClearToMenuBtn"></button></div></div></section></main>',{runScripts:'outside-only'});
  const w=dom.window,d=w.document,q=s=>d.querySelector(s),calls=[];
  const save={settings:{language:'en'},selectedStageId:'world_1_2',energy:20,coins:100,blossomGems:10,chests:{common:1},bag:{materials:{gearScrap:1}}};
  const game={mode:'paused',stage:{id:'world_1_1'},stageState:{},save,time:40,runCoins:0,runStatsV089:{damage:100},__runEscrowV0931:{currentStar:0,committed:JSON.parse(JSON.stringify(save))},async start(){calls.push('start:'+save.selectedStageId);this.mode='playing';return true;}};
@@ -34,4 +34,30 @@ test('victory cards use current run deltas and never mutate save; no combo or lo
 });
 test('defeat uses committed rewards instead of uncommitted current save',async()=>{
  const f=fixture();try{await flush();f.w.dispatchEvent(new f.w.Event('cherrift:run-enter'));f.game.__runEscrowV0931.currentStar=1;f.game.__runEscrowV0931.committed.coins=112;f.save.coins=999;f.game.mode='gameover';f.q('#pauseModal').classList.add('hidden');f.q('#gameOver').classList.remove('hidden');await flush();assert.match(f.q('#gameOver .bo-rewards').textContent,/Coin× 12/);assert.match(f.q('#gameOver .bo-stars').textContent,/★☆☆/);assert.doesNotMatch(f.q('#gameOver').textContent,/combo|loadout/i);}finally{await f.close();}
+});
+
+test('battle backdrop excludes stale world and chapter routes through pause, settings and results',async()=>{
+ const f=fixture();try{
+  await flush();
+  const selectors=['#worldSelectorV0942','#chapterSelectorV0942'];
+  assert(selectors.every(s=>f.q(s).classList.contains('hidden')));
+  const canvas=f.q('#game');
+  for(const mode of ['playing','paused','level','stageclear','gameover']){
+   f.game.mode=mode;
+   for(const s of selectors)f.q(s).classList.remove('hidden');
+   f.w.CHERRIFT_BATTLE_OVERLAY.sync();await flush();
+   assert(selectors.every(s=>f.q(s).classList.contains('hidden')),mode);
+   assert.equal(f.q('#game'),canvas);
+  }
+  f.game.mode='menu';f.q('#pauseModal').classList.add('hidden');
+  f.q('#worldSelectorV0942').classList.remove('hidden');
+  f.w.CHERRIFT_BATTLE_OVERLAY.sync();await flush();
+  assert.equal(f.q('#worldSelectorV0942').classList.contains('hidden'),false);
+ }finally{await f.close();}
+});
+test('battle blur isolates selector routes and preserves the actual canvas',()=>{
+ const css=readFileSync(new URL('../assets/cherrift_battle_overlay.css',import.meta.url),'utf8');
+ assert.match(css,/#app > :is\(#worldSelectorV0942,#chapterSelectorV0942,#worlds,#worldsV094\)/);
+ assert.match(css,/#game\{\s*display:block!important;visibility:visible!important;opacity:1!important/);
+ assert.match(css,/backdrop-filter:blur\(/);
 });

@@ -821,6 +821,11 @@
           try {
             const result = await startRun.apply(game,args);
             if (result !== false && game.mode === "playing") {
+              // The selectors are real routes, not gameplay layers. Do not rely on
+              // .is-playing CSS: pause, level-up and results remove that class.
+              window.CHERRIFT_WORLD_UI?.hide?.();
+              for(const name of ["worldSelectorV0942","chapterSelectorV0942","worlds","worldsV094"])id(name)?.classList.add("hidden");
+              window.CHERRIFT_DESKTOP_WORLD?.sync?.();
               await visibleFor;
               if (game.mode === "playing") {
                 if (game.__cherriftMobileClock) game.__cherriftMobileClock.reduced = false;

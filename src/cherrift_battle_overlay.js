@@ -130,6 +130,16 @@
   function sync(){
     scheduled=false;const game=window.UI?.game;if(!game)return;
     const p=id('pauseModal'),v=id('stageClearModal'),d=id('gameOver');
+    // Keep stale selection routes out of the backdrop even if a run was
+    // entered through an older or alternate launch path.
+    if(['playing','paused','level','stageclear','gameover'].includes(game.mode)){
+      let changed=false;
+      for(const name of ['worldSelectorV0942','chapterSelectorV0942','worlds','worldsV094']){
+        const panel=id(name);
+        if(panel&&!panel.classList.contains('hidden')){panel.classList.add('hidden');changed=true;}
+      }
+      if(changed)window.CHERRIFT_DESKTOP_WORLD?.sync?.();
+    }
     for(const modal of [p,v,d])decorate(modal);
     labels();
     const settings=document.body.classList.contains('ingame-settings-open')&&game.mode==='paused';

@@ -102,3 +102,12 @@ html:root body.ingame-settings-open:not(.crystal-settings) #app>#settings .panel
 @media(max-height:550px) and (orientation:landscape){
  html:root body.ingame-settings-open:not(.crystal-settings) #app>#settings .settings-tabs-v060{width:116px!important;flex-direction:column!important;overflow-y:auto!important}
 }
+
+/* Defensive layer isolation: the live canvas, never a lobby route, is the
+   backdrop for paused combat, its settings/confirmation and the result UI. */
+html:root body:has(#pauseModal.battle-overlay:not(.hidden),#gameOver.battle-overlay:not(.hidden),#stageClearModal.battle-overlay:not(.hidden)) #app > :is(#worldSelectorV0942,#chapterSelectorV0942,#worlds,#worldsV094){
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+html:root body:has(#pauseModal.battle-overlay:not(.hidden),#gameOver.battle-overlay:not(.hidden),#stageClearModal.battle-overlay:not(.hidden)) #game{
+  display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;inset:0!important;z-index:0!important;
+}
