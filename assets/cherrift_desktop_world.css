@@ -29,6 +29,22 @@ body.rift-chapter-selector #chapterSelectorV0942::before,
   --rw-gate: url('ui/world/rift-gallery/hero-frame.webp');
 }
 .rw-screen {
+  --rw-skin-tall: url('ui/sakura-elegance/high/panels/panel-tall.webp');
+  --rw-skin-card: url('ui/sakura-elegance/high/panels/panel-card.webp');
+  --rw-skin-plain: url('ui/sakura-elegance/high/panels/panel-plain.webp');
+  --rw-skin-pill: url('ui/sakura-elegance/high/buttons/pill-inactive.webp');
+  --rw-skin-active: url('ui/sakura-elegance/high/buttons/pill-active.webp');
+  --rw-skin-row: url('ui/sakura-elegance/high/buttons/button-long-blossom.webp');
+  --rw-skin-shortcut: url('ui/sakura-elegance/high/buttons/button-shortcut.webp');
+  --rw-skin-back: url('ui/sakura-elegance/high/navigation/nav-back.webp');
+  --rw-skin-divider: url('ui/sakura-elegance/high/decorations/divider-crystal.webp');
+  --rw-skin-banner: url('ui/sakura-elegance/high/banners/banner-dark.webp');
+  --rw-album-panel: url('ui/cherry-gallery/high/portrait.webp');
+  --rw-album-button: url('ui/cherry-gallery/high/details-button.webp');
+  --rw-album-banner: url('ui/cherry-gallery/high/banner.webp');
+  --rw-album-rarity: url('ui/cherry-gallery/high/rarity.webp');
+  --rw-album-back: url('ui/cherry-gallery/high/back.webp');
+  --rw-album-equip: url('ui/android-lobby/high/play.webp');
   display: grid;
   grid-template-columns: minmax(0,20fr) minmax(0,53fr) minmax(0,27fr);
   height: 100%;
@@ -46,6 +62,22 @@ body.rift-chapter-selector #chapterSelectorV0942::before,
   --rw-panel: url('ui/sakura-elegance/medium/panels/panel-plain.webp');
 }
 .rw-screen[data-quality="medium"] {
+  --rw-skin-tall: url('ui/sakura-elegance/medium/panels/panel-tall.webp');
+  --rw-skin-card: url('ui/sakura-elegance/medium/panels/panel-card.webp');
+  --rw-skin-plain: url('ui/sakura-elegance/medium/panels/panel-plain.webp');
+  --rw-skin-pill: url('ui/sakura-elegance/medium/buttons/pill-inactive.webp');
+  --rw-skin-active: url('ui/sakura-elegance/medium/buttons/pill-active.webp');
+  --rw-skin-row: url('ui/sakura-elegance/medium/buttons/button-long-blossom.webp');
+  --rw-skin-shortcut: url('ui/sakura-elegance/medium/buttons/button-shortcut.webp');
+  --rw-skin-back: url('ui/sakura-elegance/medium/navigation/nav-back.webp');
+  --rw-skin-divider: url('ui/sakura-elegance/medium/decorations/divider-crystal.webp');
+  --rw-skin-banner: url('ui/sakura-elegance/medium/banners/banner-dark.webp');
+  --rw-album-panel: url('ui/cherry-gallery/medium/portrait.webp');
+  --rw-album-button: url('ui/cherry-gallery/medium/details-button.webp');
+  --rw-album-banner: url('ui/cherry-gallery/medium/banner.webp');
+  --rw-album-rarity: url('ui/cherry-gallery/medium/rarity.webp');
+  --rw-album-back: url('ui/cherry-gallery/medium/back.webp');
+  --rw-album-equip: url('ui/android-lobby/medium/play.webp');
   --rw-map: url('ui/world/rift-route/map-medium.webp');
 }
 :is(.rw-screen,.rg-screen)[data-quality="low"] {
@@ -54,6 +86,22 @@ body.rift-chapter-selector #chapterSelectorV0942::before,
   --rw-panel: url('ui/sakura-elegance/low/panels/panel-plain.webp');
 }
 .rw-screen[data-quality="low"] {
+  --rw-skin-tall: url('ui/sakura-elegance/low/panels/panel-tall.webp');
+  --rw-skin-card: url('ui/sakura-elegance/low/panels/panel-card.webp');
+  --rw-skin-plain: url('ui/sakura-elegance/low/panels/panel-plain.webp');
+  --rw-skin-pill: url('ui/sakura-elegance/low/buttons/pill-inactive.webp');
+  --rw-skin-active: url('ui/sakura-elegance/low/buttons/pill-active.webp');
+  --rw-skin-row: url('ui/sakura-elegance/low/buttons/button-long-blossom.webp');
+  --rw-skin-shortcut: url('ui/sakura-elegance/low/buttons/button-shortcut.webp');
+  --rw-skin-back: url('ui/sakura-elegance/low/navigation/nav-back.webp');
+  --rw-skin-divider: url('ui/sakura-elegance/low/decorations/divider-crystal.webp');
+  --rw-skin-banner: url('ui/sakura-elegance/low/banners/banner-dark.webp');
+  --rw-album-panel: url('ui/cherry-gallery/low/portrait.webp');
+  --rw-album-button: url('ui/cherry-gallery/low/details-button.webp');
+  --rw-album-banner: url('ui/cherry-gallery/low/banner.webp');
+  --rw-album-rarity: url('ui/cherry-gallery/low/rarity.webp');
+  --rw-album-back: url('ui/cherry-gallery/low/back.webp');
+  --rw-album-equip: url('ui/android-lobby/low/play.webp');
   --rw-map: url('ui/world/rift-route/map-low.webp');
 }
 .rw-screen > * { min-width: 0; min-height: 0; overflow: hidden; }
@@ -62,8 +110,13 @@ body.rift-chapter-selector #chapterSelectorV0942::before,
   flex-direction: column;
   align-items: stretch;
   gap: clamp(6px,1.15vh,14px);
-  background: var(--rw-panel) center / 100% 100% no-repeat, linear-gradient(160deg,#2c1735,#190e22);
-  padding: clamp(10px,1.15vw,24px);
+  /* Same transparent tall artwork as .skin-details-v093. No rectangular
+     color fill behind the cut-out crystal corners. */
+  background: var(--rw-skin-tall) center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: clamp(12px,1.65vw,32px);
 }
 .rw-modes h2,.rw-map h1 {
   color: #ffeadc;
@@ -73,14 +126,18 @@ body.rift-chapter-selector #chapterSelectorV0942::before,
   letter-spacing: .12em;
   margin: 0;
 }
-.rw-modes h2 { margin: 5vh 0 1.1vh; }
+.rw-modes h2 {
+  margin: 5vh 0 1.1vh;
+  padding-bottom: 1.7vh;
+  background: var(--rw-skin-divider) center bottom / 100% 5px no-repeat;
+}
 .rw-map h1 {
   position: absolute;
   top: 0;
   width: 100%;
   z-index: 4;
   padding: clamp(8px,2.1vh,28px) 6px .25em;
-  background: linear-gradient(180deg,#160e23ef,transparent);
+  background: var(--rw-skin-banner) center / 100% 100% no-repeat;
   pointer-events: none;
   font-size: clamp(18px,3.2vw,56px);
 }
@@ -88,9 +145,20 @@ body.rift-chapter-selector #chapterSelectorV0942::before,
   position: relative;
   isolation: isolate;
   background: #1b142b var(--rw-map) center / 100% 100% no-repeat;
-  border: 1px solid #aa728b;
-  border-radius: 6px;
-  box-shadow: inset 0 0 22px #1a0a23aa;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  /* Keep the map as a separate layer; its route and coordinates do not move. */
+  clip-path: polygon(2% 0,98% 0,100% 2%,100% 98%,98% 100%,2% 100%,0 98%,0 2%);
+}
+.rw-map::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border: clamp(10px,1.4vw,27px) solid transparent;
+  border-image: var(--rw-skin-card) 18% stretch;
 }
 .rw-screen .rw-button {
   position: relative;
@@ -104,16 +172,39 @@ body.rift-chapter-selector #chapterSelectorV0942::before,
   margin: 0;
   padding: .55em .65em !important;
   border: 0 !important;
-  border-radius: 4px !important;
+  border-image: none !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
-  background: var(--rw-dark) center / 100% 100% no-repeat !important;
+  background: var(--rw-skin-pill) center / 100% 100% no-repeat !important;
   color: #ffedfa !important;
   font: 600 clamp(13px,1.38vw,25px)/1.14 Georgia,serif !important;
   text-align: center;
   overflow-wrap: anywhere;
 }
-.rw-screen .rw-button:is(.rw-mode,.rw-enter,[aria-pressed="true"]) { background-image: var(--rw-long) !important; }
-.rw-screen .rw-button:disabled { filter: saturate(.35); opacity: .8; }
+.rw-screen .rw-button:is(.rw-mode,[aria-pressed="true"]) { background-image: var(--rw-skin-active) !important; }
+.rw-screen .rw-button.rw-back { background-image: var(--rw-skin-shortcut) !important; }
+.rw-screen .rw-back::before {
+  content: ''; flex: none; width: clamp(18px,2.1vw,39px); aspect-ratio: 1;
+  background: var(--rw-skin-back) center / contain no-repeat;
+}
+/* Match the actual desktop Skin Selector equip treatment, including its
+   explicit gradient override rather than its unused primary asset. */
+.rw-screen .rw-button.rw-enter {
+  border: 1px solid #efb8b2 !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 0 0 2px #6c3158,inset 0 0 12px #fb94c459,0 2px 8px #170d28aa !important;
+  background: linear-gradient(180deg,#66304f,#9c386a 53%,#532540) !important;
+  font-style: italic !important;
+}
+.rw-screen .rw-button:disabled { filter: saturate(.35); opacity: .8; cursor: default; }
+.rw-screen .rw-button:not(:disabled) { cursor: pointer; }
+@media (hover:hover) {
+  .rw-screen .rw-button:not(:disabled):hover { filter: brightness(1.16); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .rw-screen:not([data-reduced-motion]) .rw-button { transition: filter 150ms ease, transform 150ms ease; }
+  .rw-screen:not([data-reduced-motion]) .rw-button:active:not(:disabled) { transform: scale(.97); }
+}
 .rw-screen button:focus-visible { outline: 2px solid #ffdcf7; outline-offset: -3px; }
 .rw-screen .rw-mode-icon { flex: 0 0 30%; height: 2em; background: var(--rw-gate) center / contain no-repeat; }
 .rw-screen .rw-back { margin-top: auto; }
@@ -148,12 +239,12 @@ body.rift-chapter-selector #chapterSelectorV0942::before,
   z-index: 2;
   min-width: 2.45em;
   padding: .18em .35em .25em;
-  background: var(--rw-dark) center / 100% 100% no-repeat;
+  background: var(--rw-skin-pill) center / 100% 100% no-repeat;
   font: 700 clamp(13px,1.45vw,24px)/1 Georgia,serif;
   text-shadow: 0 1px 3px #0f0218;
 }
 .rw-node[aria-pressed="true"] { z-index: 2; }
-.rw-node[aria-pressed="true"] b { background-image: var(--rw-long); color: #fff2d6; }
+.rw-node[aria-pressed="true"] b { background-image: var(--rw-skin-active); color: #fff2d6; }
 .rw-node-visual,.rw-preview { position: relative; isolation: isolate; overflow: hidden; }
 .rw-node-visual { position: absolute; inset: -10% -12% 0; transform: scale(.88); pointer-events: none; }
 .rw-node[aria-pressed="true"] .rw-node-visual { transform: scale(1.16); }
@@ -164,8 +255,8 @@ body.rift-chapter-selector #chapterSelectorV0942::before,
 .rw-extra .rw-button { min-width: max-content !important; min-height: 34px !important; }
 .rw-details { justify-content: space-between; text-align: center; padding-top: clamp(17px,5.3vh,48px); }
 .rw-title small { color: #ffcadd; text-transform: uppercase; letter-spacing: .15em; font-size: clamp(12px,1.25vw,23px); }
-.rw-title h2 { margin: .25em 0; color: #ffede6; font: 500 clamp(19px,2.45vw,48px)/1.08 Georgia,serif; overflow-wrap: anywhere; }
-.rw-title p { color: #ffdaad; margin: .4em 0 0; font-size: clamp(14px,1.6vw,27px); }
+.rw-title h2 { margin: .25em 0; color: #fff0fa; font: italic 600 clamp(19px,2.45vw,48px)/1.12 Georgia,serif; overflow-wrap: anywhere; text-shadow: 0 0 12px #f28bc7; }
+.rw-title p { color: #ffdaad; margin: .4em 0 0; padding: 0 0 .65em; background: var(--rw-skin-divider) center bottom / 100% 5px no-repeat; font-size: clamp(14px,1.6vw,27px); }
 .rw-preview { flex: 1; min-height: 0; }
 .rw-requirements { min-height: 1.25em; margin: 0; color: #f5c2df; font-size: clamp(11px,1.08vw,18px); overflow-wrap: anywhere; }
 .rw-requirements:empty { min-height: 0; }
@@ -184,6 +275,28 @@ body.rift-chapter-selector #chapterSelectorV0942::before,
 .rw-compact .rw-requirements,.rw-compact .rw-enter { grid-column: 1/-1; }
 .rw-compact .rw-requirements:empty { display: none; }
 .rw-compact .rw-enter { justify-self: center; width: 75%; }
+.rw-compact :is(.rw-modes,.rw-details) {
+  background: none;
+  border: 7px solid transparent;
+  border-image: var(--rw-album-panel) 15% fill stretch;
+}
+.rw-compact .rw-modes { padding: 2px; gap: 3px; }
+.rw-compact .rw-details { padding: 4px; }
+.rw-compact .rw-map::after { border-width: 9px; border-image: var(--rw-album-panel) 15% stretch; }
+.rw-compact .rw-map h1 { background-image: var(--rw-album-banner); color: #381126; text-shadow: none; }
+.rw-compact .rw-title p { background-image: none; padding-bottom: 0; }
+.rw-screen.rw-compact .rw-button { background-image: var(--rw-album-button) !important; }
+.rw-screen.rw-compact .rw-button:is(.rw-mode,[aria-pressed="true"]) { background-image: var(--rw-album-banner) !important; color: #381126 !important; text-shadow: none; }
+.rw-screen.rw-compact .rw-button.rw-back { background-image: var(--rw-album-back) !important; background-size: 46px 42px !important; font-size: 0 !important; }
+.rw-screen.rw-compact .rw-back::before { display: none; }
+.rw-screen.rw-compact .rw-button.rw-enter {
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  background: var(--rw-album-equip) center / 100% 100% no-repeat !important;
+  padding: 5px 9% 5px 25% !important;
+  color: #321023 !important; text-shadow: none; font-style: normal !important;
+}
+.rw-compact .rw-node b { background-image: var(--rw-album-rarity); }
+.rw-compact .rw-node[aria-pressed="true"] b { background-image: var(--rw-album-banner); color: #381126; text-shadow: none; }
 @media (prefers-reduced-motion: reduce) {
   .rw-screen .rw-route path { animation: none !important; }
 }

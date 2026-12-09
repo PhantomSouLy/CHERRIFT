@@ -131,3 +131,13 @@ test('gallery intensity follows chapter number, including locked previews and ad
   assert.equal(root.querySelector('[data-wg-action]').disabled,true);
  }finally{f.close();}
 });
+
+test('world back control keeps its accessible label with the skin-selector icon',()=>{
+ const f=fixture(390,844,true);
+ try{
+  const back=f.roots.world.querySelector('.rw-back');
+  assert.equal(back.getAttribute('aria-label'),'Back');
+  assert.equal(back.textContent,'Back');
+  back.click();assert.equal(f.calls.at(-1),'native-lobby');
+ }finally{f.close();}
+});

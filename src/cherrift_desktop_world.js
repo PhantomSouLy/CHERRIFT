@@ -373,7 +373,9 @@
       const focused = q('[data-wg-pick]:focus', screen)?.dataset.wgPick;
       text(q('.rw-modes h2', screen), copy('Játékmód', 'Game Mode'));
       text(q('.rw-coming b', screen), copy('Hamarosan…', 'Coming Soon…'));
-      text(q('.rw-back', screen), copy('‹ Vissza', '‹ Back'));
+      const backButton = q('.rw-back', screen);
+      text(backButton, copy('Vissza', 'Back'));
+      backButton.setAttribute('aria-label', copy('Vissza', 'Back'));
       text(q('.rw-map h1', screen), copy('Világválasztó', 'World Select'));
       const roster = JSON.stringify([state.data, copy('hu', 'en')]);
       if (nodes.dataset.roster !== roster) {
