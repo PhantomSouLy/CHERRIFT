@@ -16,8 +16,8 @@
   function restore(){exit=0;animations.forEach(a=>a.cancel());animations.clear();qa('[data-bs-owned]').forEach(n=>n.remove());for(const[n,attrs]of modified){if(n.isConnected)for(const[k,v]of attrs){if(v===null)n.removeAttribute(k);else n.setAttribute(k,v);}}modified.clear();document.body.classList.remove('blossom-gacha');active=false;current='';modalState='';modalNode=null;focusTier='';}
   function chrome(root){
     let bar=q('.bs-chrome',root);
-    if(!bar){bar=make('header','bs-chrome',root);const logo=make('img','bs-logo',bar);logo.src='assets/ui/cherrift_logo.png';logo.alt='CHERRIFT';const title=make('div','bs-heading',bar);title.innerHTML='<small>BLOSSOM SUMMONING</small><h1>GACHA</h1>';const back=make('button','bs-back',bar);back.type='button';back.dataset.bsBack='';}
-    text(q('.bs-back',bar),copy('‹ FŐMENÜ','‹ LOBBY'));
+    if(!bar){bar=make('header','bs-chrome',root);const back=make('button','bs-back',bar);back.type='button';back.dataset.bsBack='';}
+    text(q('.bs-back',bar),copy('‹ VISSZA','‹ BACK'));
     const original=q('#crystalDesktopMenu>.crystal-topbar');if(original&&bar.dataset.signature!==original.innerHTML){q('.crystal-topbar',bar)?.remove();const clone=original.cloneNode(true);qa('[id]',clone).forEach(n=>n.removeAttribute('id'));bar.append(clone);bar.dataset.signature=original.innerHTML;}
   }
   function art(root,tier,changed){
@@ -40,18 +40,17 @@
   }
   function detail(root,tier){
     const card=q('[data-gco-card]',root);if(!card)return;
-    let owned=q('.bs-owned',card);if(!owned)owned=make('p','bs-owned',card);
-    text(owned,`${copy('BIRTOKOLT LÁDA','CHESTS OWNED')} · ${Number(window.UI?.save?.chests?.[tier])||0}`);
+    // Stock is already shown on the three selector cards. Keep the native
+    // description intact for mobile, but hide it on the desktop presentation.
+    const description=q('.gco-copy',card);if(description)remember(description,'hidden','');
     const actions=q('.gco-actions',card);if(actions)remember(actions,'aria-label',copy('Láda nyitása','Open chest'));
   }
   function ornaments(root,tier){
     let preview=q('.bs-reward-types',root);
-    if(!preview){preview=make('div','bs-reward-types',root);preview.setAttribute('aria-hidden','true');for(const path of ['assets/items/equipments/weapons/royal_sword.png','assets/items/equipments/accessories/royal_ring.png','assets/ui/currency/medium/rift-essence.webp']){const frame=document.createElement('span'),img=document.createElement('img');img.src=path;img.alt='';img.draggable=false;frame.append(img);preview.append(frame);}make('small','bs-reward-caption',preview);}
+    if(!preview){preview=make('div','bs-reward-types',root);preview.setAttribute('aria-hidden','true');for(const path of ['assets/items/equipments/weapons/royal_sword.png','assets/items/equipments/accessories/royal_ring.png','assets/ui/currency/medium/rift-essence.webp']){const frame=document.createElement('span'),img=document.createElement('img');img.src=path;img.alt='';img.draggable=false;frame.append(img);preview.append(frame);} }
     const images=qa('img',preview);const weapon=tier==='common'?'steel_sword':tier==='rare'?'iron_sword':'royal_sword';const gear=`assets/items/equipments/weapons/${weapon}.png`;if(images[0].getAttribute('src')!==gear)images[0].src=gear;
     const skin=window.CHERRIFT_DATA?.skins?.find(s=>String(s.rarity||'Common').toLowerCase()===tier);const skinArt=skin&&(window.CHERRIFT_SKIN_UI?.assetsForSkin?.(skin)?.splash||skin.splash||skin.icon);if(skinArt&&images[1].getAttribute('src')!==skinArt)images[1].src=skinArt;
-    text(q('.bs-reward-caption',preview),copy('JUTALOMTÍPUSOK · ILLUSZTRÁCIÓ','REWARD TYPES · ILLUSTRATION'));
-    let note=q('.bs-note',root);if(!note)note=make('p','bs-note',root);
-    text(note,copy('A nyitás a saját ládáidból történik. A jutalmakat a játékszerver határozza meg.','Open chests from your collection. Rewards are determined by the game server.'));
+ 
   }
   function modal(root,tier){
     const opening=q('.gco-opening',root);if(!opening)return;

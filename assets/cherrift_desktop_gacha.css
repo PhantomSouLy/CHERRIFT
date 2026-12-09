@@ -14,12 +14,11 @@
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 :is(.gco-head,#gcoChestWallet,.gco-art){display:none!important}
  body.blossom-gacha #gachaChestOnlyV12 .bs-chrome{position:absolute;inset:0 0 auto;height:13%;z-index:5;pointer-events:none!important}
  body.blossom-gacha #gachaChestOnlyV12 .bs-chrome button{pointer-events:auto!important}
- body.blossom-gacha #gachaChestOnlyV12 .bs-logo{position:absolute;left:2.8%;top:1vh;width:22%;height:9vh;object-fit:contain;object-position:left;pointer-events:none!important;filter:drop-shadow(0 0 15px #da6bb55c)}
- body.blossom-gacha #gachaChestOnlyV12 .bs-heading{position:absolute;left:28%;top:2.5vh;color:#fff0fb;text-shadow:0 2px 10px #160b2c}
- body.blossom-gacha #gachaChestOnlyV12 .bs-heading small{font:clamp(8px,.7vw,15px)/1.5 Georgia,serif;letter-spacing:.25em;color:#e5b6d9}
- body.blossom-gacha #gachaChestOnlyV12 .bs-heading h1{font:500 clamp(28px,4vh,60px)/1 Georgia,serif;letter-spacing:.14em;margin:.5vh 0}
- html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 .bs-back{position:absolute;left:3.3%;top:11vh;border:0!important;border-image:none!important;border-radius:999px!important;box-shadow:none!important;background:var(--bs-secondary) center/100% 100% no-repeat!important;background-color:transparent!important;color:#fff0fa!important;padding:0 1.4em!important;min-height:24px!important;font:clamp(10px,.8vw,18px)/1.5 Georgia,serif!important;letter-spacing:.13em}
- body.blossom-gacha #gachaChestOnlyV12 .crystal-topbar{top:2vh!important;right:2.5%!important}
+ html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 .bs-back{position:absolute!important;left:3.3%!important;top:7vh!important;width:clamp(128px,14vw,250px)!important;height:clamp(42px,6.2vh,72px)!important;min-height:42px!important;box-sizing:border-box!important;border:0!important;border-image:none!important;border-radius:999px!important;box-shadow:none!important;background:var(--bs-secondary) center/100% 100% no-repeat!important;background-color:transparent!important;color:#fff0fa!important;padding:0 1.4em!important;font:500 clamp(15px,1.3vw,25px)/1.2 Georgia,serif!important;letter-spacing:.13em;white-space:nowrap;cursor:pointer}
+ /* The cloned topbar is nested in a short header, not a full-height viewport.
+    Use viewport-relative height instead of the lobby's percentage height. */
+ html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 .bs-chrome .crystal-topbar{top:1vh!important;right:2.5%!important;height:clamp(40px,6.1vh,70px)!important;min-height:40px!important;max-height:none!important;box-sizing:border-box!important}
+ html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 .bs-chrome .crystal-topbar .crystal-profile-art{width:clamp(23px,3.8vh,42px)!important;height:clamp(23px,3.8vh,42px)!important}
  body.blossom-gacha #gachaChestOnlyV12 .bs-stage{position:absolute;left:5%;top:11%;width:48%;height:64%;z-index:1;pointer-events:none!important}
  body.blossom-gacha #gachaChestOnlyV12 .bs-chest{position:absolute;left:50%;top:50%;width:min(100%,86vh);aspect-ratio:1;background-position:left center;background-size:200% 100%;background-repeat:no-repeat;transform:translate(-50%,-50%);filter:drop-shadow(0 10px 20px #190b3088) drop-shadow(0 0 24px color-mix(in srgb,var(--bs-glow) 35%,transparent));animation:bs-float 7s ease-in-out infinite;pointer-events:none!important}
  body.blossom-gacha #gachaChestOnlyV12 .bs-aura{position:absolute;left:2%;right:2%;bottom:2%;height:18%;border:1px solid color-mix(in srgb,var(--bs-glow) 60%,transparent);border-radius:50%;box-shadow:0 0 35px color-mix(in srgb,var(--bs-glow) 40%,transparent),inset 0 0 30px #f4a1dc29;transform:rotate(-7deg);pointer-events:none!important}
@@ -29,9 +28,8 @@
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 .gco-card::before{content:none!important;display:none!important}
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 .gco-rarity{font:clamp(9px,.7vw,15px)/1.2 system-ui!important;letter-spacing:.25em!important;text-transform:uppercase!important;color:var(--bs-glow)!important;margin:0!important}
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 .gco-card h3{font:italic 500 clamp(28px,4.4vh,64px)/1.1 Georgia,serif!important;letter-spacing:.01em!important;color:#ffebfa!important;margin:0!important;text-shadow:0 3px 16px #190b24}
- html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 .gco-copy{font:clamp(11px,1.5vh,21px)/1.4 system-ui!important;color:#d9bfdc!important;margin:0!important;min-height:0!important}
+ html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 .gco-copy{display:none!important}
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 .gco-empty-note{font:clamp(10px,1.3vh,18px)/1.3 system-ui!important;color:#f7b8d6!important;margin:0!important}
- html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 .bs-owned{order:-1;font:clamp(9px,.7vw,15px)/1.4 system-ui;color:#ebc2df;letter-spacing:.15em;margin:0}
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 .gco-pity{padding:1vh 0!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;font:clamp(10px,.8vw,18px)/1.4 system-ui!important}
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 .gco-pity header{display:flex!important;justify-content:space-between!important;color:#f0cbe5!important;font-size:inherit!important}
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 .gco-track{height:5px!important;margin:.7vh 0!important;border:0!important;border-image:none!important;border-radius:999px!important;overflow:hidden!important;background:var(--bs-track) center/100% 100% no-repeat!important}
@@ -53,13 +51,11 @@
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 .gco-arrow{position:absolute!important;top:auto!important;bottom:10%!important;width:3vw!important;min-width:30px!important;height:6vh!important;min-height:35px!important;border:0!important;border-image:none!important;border-radius:999px!important;box-shadow:none!important;background:var(--bs-pill) center/100% 100% no-repeat!important;background-color:transparent!important;color:#ffddf4!important;font:32px/1 Georgia,serif!important;z-index:4!important}
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 [data-gco-step="-1"]{left:12%!important}
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 [data-gco-step="1"]{right:12%!important}
- body.blossom-gacha #gachaChestOnlyV12 .bs-note{position:absolute;bottom:.6%;left:12%;right:12%;margin:0;text-align:center;font:clamp(9px,.7vw,15px)/1.5 system-ui;color:#c5accd;z-index:3;pointer-events:none!important}
  body.blossom-gacha #gachaChestOnlyV12 .bs-reward-types{position:absolute;top:14.5%;right:9%;width:33%;height:19%;display:flex;gap:1vw;align-items:center;justify-content:center;pointer-events:none!important;z-index:2}
  body.blossom-gacha #gachaChestOnlyV12 .bs-reward-types>span{display:grid;place-items:center;width:24%;height:100%;background:var(--bs-card) center/100% 100% no-repeat;filter:drop-shadow(0 0 12px #cfa2ff44);transform:rotate(-12deg) translateY(1vh);pointer-events:none!important}
  body.blossom-gacha #gachaChestOnlyV12 .bs-reward-types>span:nth-child(2){transform:translateY(-1vh)}
  body.blossom-gacha #gachaChestOnlyV12 .bs-reward-types>span:nth-child(3){transform:rotate(12deg) translateY(1vh)}
  body.blossom-gacha #gachaChestOnlyV12 .bs-reward-types img{width:64%;height:65%;object-fit:contain;filter:brightness(.75) drop-shadow(0 0 10px #c382df77);pointer-events:none!important}
- body.blossom-gacha #gachaChestOnlyV12 .bs-reward-caption{position:absolute;bottom:-2.7vh;left:-2vw;right:-2vw;text-align:center;font:clamp(8px,.6vw,13px)/1.3 Georgia,serif;letter-spacing:.16em;color:#ebc9e3;text-shadow:0 1px 8px #1a0c26;pointer-events:none!important}
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 #gcoModal:not(.hidden){position:fixed!important;inset:0!important;display:grid!important;place-items:center!important;padding:5vh 5vw!important;background:#140b27cc!important;backdrop-filter:blur(10px);z-index:100!important;overflow:auto!important}
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 #gcoModal .gco-modal-card{position:relative!important;width:min(1000px,78vw)!important;max-width:none!important;max-height:88vh!important;min-height:0!important;box-sizing:border-box!important;padding:5vh 4vw 3vh!important;border:0!important;border-image:none!important;border-radius:1vw!important;background:var(--bs-popup) center/100% 100% no-repeat!important;background-color:transparent!important;box-shadow:none!important;overflow:auto!important;text-align:center!important;animation:bs-reveal 280ms ease-out}
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 #gcoModal h3{font:italic 500 clamp(25px,4vh,56px)/1.15 Georgia,serif!important;color:#ffe3f6!important;margin:1vh 0 2vh!important}
@@ -93,10 +89,13 @@
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 [data-gco-step="-1"]{left:calc(50% - min(32vw,625px) - 5vw)!important}
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 [data-gco-step="1"]{right:calc(50% - min(32vw,625px) - 5vw)!important}
 
- /* The existing progression block retains its location and click handlers. */
- html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 #gcoProgression{background:var(--bs-panel) center/100% 100% no-repeat!important;border:0!important;border-image:none!important;border-radius:.7vw!important;box-shadow:none!important;background-color:transparent!important;color:#ffe7f6!important}
+ /* Hide the intrusive progression text, retaining the native upgrade action
+    only when available. Scope to the PC Gacha route; mobile stays native. */
+ html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 #gcoProgression{display:none!important}
+ html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 #gcoProgression:has([data-gco-upgrade]:not(:disabled)){display:flex!important;position:absolute!important;top:8vh!important;right:2.5%!important;left:auto!important;width:auto!important;height:auto!important;min-height:0!important;z-index:6!important;padding:0!important;margin:0!important}
+ html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 #gcoProgression>:is(b,span){display:none!important}
+ html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 #gcoProgression{background:none!important;border:0!important;border-image:none!important;border-radius:.7vw!important;box-shadow:none!important;background-color:transparent!important;color:#ffe7f6!important}
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 [data-gco-upgrade]{background:var(--bs-primary) center/100% 100% no-repeat!important;border:0!important;border-image:none!important;box-shadow:none!important;color:#fff0fa!important;padding:.5em 1.5em!important}
- html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 .bs-heading h1{background:var(--bs-divider) center bottom/100% 12% no-repeat}
  @supports selector(::-webkit-scrollbar){
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 :is(.gco-card,#gcoModal .gco-modal-card:not(.gco-opening),#gcoModal .gco-summary)::-webkit-scrollbar-track{background:var(--bs-scrollTrack) center/100% 100% no-repeat}
  html:root body.crystal-desktop.blossom-gacha #app>#gachaChestOnlyV12 :is(.gco-card,#gcoModal .gco-modal-card:not(.gco-opening),#gcoModal .gco-summary)::-webkit-scrollbar-thumb{background:var(--bs-scrollThumb) center/100% 100% no-repeat}
