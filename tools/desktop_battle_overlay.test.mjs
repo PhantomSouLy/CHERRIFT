@@ -61,3 +61,27 @@ test('battle blur isolates selector routes and preserves the actual canvas',()=>
  assert.match(css,/#game\{\s*display:block!important;visibility:visible!important;opacity:1!important/);
  assert.match(css,/backdrop-filter:blur\(/);
 });
+
+test('pause is undecorated at the corners and resume text has no icon in either language',async()=>{
+ const f=fixture();try{
+  await flush();assert.equal(f.q('#pauseModal .bo-flower'),null);assert.equal(f.q('#resume').textContent,'Continue');
+  f.save.settings.language='hu';f.w.CHERRIFT_BATTLE_OVERLAY.sync();await flush();
+  assert.equal(f.q('#resume').textContent,'Folytatás');assert.equal(f.q('#pauseSettings').textContent,'Beállítások');
+ }finally{await f.close();}
+});
+test('retry and lobby confirmation headings are outside the ornate panel',async()=>{
+ const f=fixture();try{
+  await flush();for(const [selector,title] of [['#pauseRetry','RETRY STAGE?'],['#quit','RETURN TO LOBBY?']]){
+   f.q(selector).click();const heading=f.q('#boConfirmTitle'),card=f.q('#boConfirm .bo-confirm-card');
+   assert.equal(heading.textContent,title);assert.equal(heading.nextElementSibling,card);assert.equal(card.contains(heading),false);
+   f.q('[data-bo-cancel]').click();assert.equal(f.game.mode,'paused');
+  }
+ }finally{await f.close();}
+});
+test('settings centers over the live backdrop instead of shifting pause left',()=>{
+ const css=readFileSync(new URL('../assets/cherrift_battle_overlay.css',import.meta.url),'utf8');
+ assert.match(css,/ingame-settings-open #app>#pauseModal\.battle-overlay>\.modal-card\{visibility:hidden!important/);
+ assert.doesNotMatch(css,/translate[XY]\(-(?:27|30|28)v[wh]/);
+ assert.match(css,/inset:0!important;width:min\(78vw,1100px\)!important;height:min\(84dvh,780px\)!important/);
+ assert.match(css,/\.cs-tab-label\{[\s\S]*?text-overflow:clip!important/);
+});

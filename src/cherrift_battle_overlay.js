@@ -18,7 +18,7 @@
     modal.classList.add('battle-overlay');
     const card=modal.querySelector('.modal-card');
     if(!card)return;
-    for(const side of ['left','right']){
+    for(const side of modal.id==='pauseModal'?[]:['left','right']){
       const img=el('img','bo-flower '+side,card);img.alt='';img.setAttribute('aria-hidden','true');img.src=art('icons/icon-round-blossom');
     }
     modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
@@ -28,7 +28,7 @@
     if(confirm)return;
     confirm=el('section','bo-confirm',id('app'));confirm.id='boConfirm';confirm.hidden=true;
     confirm.setAttribute('role','alertdialog');confirm.setAttribute('aria-modal','true');confirm.setAttribute('aria-labelledby','boConfirmTitle');
-    confirm.innerHTML='<div class="bo-confirm-card"><h2 id="boConfirmTitle"></h2><p></p><div class="bo-actions"><button type="button" data-bo-cancel></button><button type="button" data-bo-accept></button></div></div>';
+    confirm.innerHTML='<div class="bo-confirm-stack"><h2 id="boConfirmTitle"></h2><div class="bo-confirm-card"><p></p><div class="bo-actions"><button type="button" data-bo-cancel></button><button type="button" data-bo-accept></button></div></div></div>';
   }
   function closeConfirm(restore=true){
     if(!confirm)return;
@@ -71,7 +71,7 @@
   function labels(){
     const p=id('pauseModal'),v=id('stageClearModal'),d=id('gameOver');
     title(p,'PAUSE');title(v,'VICTORY');title(d,'DEFEAT');
-    for(const [name,hu,en] of [['resume','▶ Folytatás','▶ Continue'],['pauseSettings','⚙ Beállítások','⚙ Settings'],['pauseRetry','⟳ Újra','⟳ Retry'],['quit','Vissza a lobbyba','Return to Lobby'],['retry','⟳ Újra','⟳ Retry'],['toMenu','Vissza a lobbyba','Return to Lobby'],['replayStageBtn','⟳ Újra','⟳ Retry'],['nextStageBtn','Tovább ›','Continue ›'],['stageClearToMenuBtn','Vissza a lobbyba','Return to Lobby']])set(id(name),copy(hu,en));
+    for(const [name,hu,en] of [['resume','Folytatás','Continue'],['pauseSettings','Beállítások','Settings'],['pauseRetry','Újra','Retry'],['quit','Vissza a lobbyba','Return to Lobby'],['retry','⟳ Újra','⟳ Retry'],['toMenu','Vissza a lobbyba','Return to Lobby'],['replayStageBtn','⟳ Újra','⟳ Retry'],['nextStageBtn','Tovább ›','Continue ›'],['stageClearToMenuBtn','Vissza a lobbyba','Return to Lobby']])set(id(name),copy(hu,en));
   }
   function buildResult(modal,win){
     const card=modal.querySelector('.modal-card');

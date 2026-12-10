@@ -1,7 +1,7 @@
 /* Sakura Elegance battle-only overlay. No lobby scenery or combat simulation changes. */
-:root{--bo-panel:url('ui/sakura-elegance/high/popups/popup-large.webp');--bo-ornate:url('ui/sakura-elegance/high/popups/popup-ornate.webp');--bo-banner:url('ui/sakura-elegance/high/banners/banner-crystal.webp');--bo-darkbanner:url('ui/sakura-elegance/high/banners/banner-dark.webp');--bo-primary:url('ui/sakura-elegance/high/buttons/button-primary.webp');--bo-dark:url('ui/sakura-elegance/high/buttons/button-long-dark.webp');--bo-card:url('ui/sakura-elegance/high/panels/panel-card.webp');--bo-divider:url('ui/sakura-elegance/high/decorations/divider-crystal.webp');--bo-flower:url('ui/sakura-elegance/high/icons/icon-round-blossom.webp');--bo-star:url('ui/sakura-elegance/high/icons/icon-round-star.webp');--bo-track:url('ui/sakura-elegance/high/controls/slider-track.webp');--bo-thumb:url('ui/sakura-elegance/high/controls/slider-thumb.webp');--bo-check:url('ui/sakura-elegance/high/controls/checkbox-off.webp');--bo-checked:url('ui/sakura-elegance/high/controls/checkbox-on.webp');--bo-input:url('ui/sakura-elegance/high/controls/input-text.webp');}
-html[data-crystal-quality="medium"]{--bo-panel:url('ui/sakura-elegance/medium/popups/popup-large.webp');--bo-ornate:url('ui/sakura-elegance/medium/popups/popup-ornate.webp');--bo-banner:url('ui/sakura-elegance/medium/banners/banner-crystal.webp');--bo-darkbanner:url('ui/sakura-elegance/medium/banners/banner-dark.webp');--bo-primary:url('ui/sakura-elegance/medium/buttons/button-primary.webp');--bo-dark:url('ui/sakura-elegance/medium/buttons/button-long-dark.webp');--bo-card:url('ui/sakura-elegance/medium/panels/panel-card.webp');--bo-divider:url('ui/sakura-elegance/medium/decorations/divider-crystal.webp');--bo-flower:url('ui/sakura-elegance/medium/icons/icon-round-blossom.webp');--bo-star:url('ui/sakura-elegance/medium/icons/icon-round-star.webp');--bo-track:url('ui/sakura-elegance/medium/controls/slider-track.webp');--bo-thumb:url('ui/sakura-elegance/medium/controls/slider-thumb.webp');--bo-check:url('ui/sakura-elegance/medium/controls/checkbox-off.webp');--bo-checked:url('ui/sakura-elegance/medium/controls/checkbox-on.webp');--bo-input:url('ui/sakura-elegance/medium/controls/input-text.webp');}
-html[data-crystal-quality="low"]{--bo-panel:url('ui/sakura-elegance/low/popups/popup-large.webp');--bo-ornate:url('ui/sakura-elegance/low/popups/popup-ornate.webp');--bo-banner:url('ui/sakura-elegance/low/banners/banner-crystal.webp');--bo-darkbanner:url('ui/sakura-elegance/low/banners/banner-dark.webp');--bo-primary:url('ui/sakura-elegance/low/buttons/button-primary.webp');--bo-dark:url('ui/sakura-elegance/low/buttons/button-long-dark.webp');--bo-card:url('ui/sakura-elegance/low/panels/panel-card.webp');--bo-divider:url('ui/sakura-elegance/low/decorations/divider-crystal.webp');--bo-flower:url('ui/sakura-elegance/low/icons/icon-round-blossom.webp');--bo-star:url('ui/sakura-elegance/low/icons/icon-round-star.webp');--bo-track:url('ui/sakura-elegance/low/controls/slider-track.webp');--bo-thumb:url('ui/sakura-elegance/low/controls/slider-thumb.webp');--bo-check:url('ui/sakura-elegance/low/controls/checkbox-off.webp');--bo-checked:url('ui/sakura-elegance/low/controls/checkbox-on.webp');--bo-input:url('ui/sakura-elegance/low/controls/input-text.webp');}
+:root{--bo-panel:url('ui/sakura-elegance/high/popups/popup-large.webp');--bo-ornate:url('ui/sakura-elegance/high/popups/popup-ornate.webp');--bo-banner:url('ui/sakura-elegance/high/banners/banner-crystal.webp');--bo-darkbanner:url('ui/sakura-elegance/high/banners/banner-dark.webp');--bo-primary:url('ui/sakura-elegance/high/buttons/button-primary.webp');--bo-dark:url('ui/sakura-elegance/high/buttons/button-long-dark.webp');--bo-continue:url('ui/sakura-elegance/high/buttons/button-long-blossom.webp');--bo-card:url('ui/sakura-elegance/high/panels/panel-card.webp');--bo-divider:url('ui/sakura-elegance/high/decorations/divider-crystal.webp');--bo-flower:url('ui/sakura-elegance/high/icons/icon-round-blossom.webp');--bo-star:url('ui/sakura-elegance/high/icons/icon-round-star.webp');--bo-track:url('ui/sakura-elegance/high/controls/slider-track.webp');--bo-thumb:url('ui/sakura-elegance/high/controls/slider-thumb.webp');--bo-check:url('ui/sakura-elegance/high/controls/checkbox-off.webp');--bo-checked:url('ui/sakura-elegance/high/controls/checkbox-on.webp');--bo-input:url('ui/sakura-elegance/high/controls/input-text.webp');}
+html[data-crystal-quality="medium"]{--bo-panel:url('ui/sakura-elegance/medium/popups/popup-large.webp');--bo-ornate:url('ui/sakura-elegance/medium/popups/popup-ornate.webp');--bo-banner:url('ui/sakura-elegance/medium/banners/banner-crystal.webp');--bo-darkbanner:url('ui/sakura-elegance/medium/banners/banner-dark.webp');--bo-primary:url('ui/sakura-elegance/medium/buttons/button-primary.webp');--bo-dark:url('ui/sakura-elegance/medium/buttons/button-long-dark.webp');--bo-continue:url('ui/sakura-elegance/medium/buttons/button-long-blossom.webp');--bo-card:url('ui/sakura-elegance/medium/panels/panel-card.webp');--bo-divider:url('ui/sakura-elegance/medium/decorations/divider-crystal.webp');--bo-flower:url('ui/sakura-elegance/medium/icons/icon-round-blossom.webp');--bo-star:url('ui/sakura-elegance/medium/icons/icon-round-star.webp');--bo-track:url('ui/sakura-elegance/medium/controls/slider-track.webp');--bo-thumb:url('ui/sakura-elegance/medium/controls/slider-thumb.webp');--bo-check:url('ui/sakura-elegance/medium/controls/checkbox-off.webp');--bo-checked:url('ui/sakura-elegance/medium/controls/checkbox-on.webp');--bo-input:url('ui/sakura-elegance/medium/controls/input-text.webp');}
+html[data-crystal-quality="low"]{--bo-panel:url('ui/sakura-elegance/low/popups/popup-large.webp');--bo-ornate:url('ui/sakura-elegance/low/popups/popup-ornate.webp');--bo-banner:url('ui/sakura-elegance/low/banners/banner-crystal.webp');--bo-darkbanner:url('ui/sakura-elegance/low/banners/banner-dark.webp');--bo-primary:url('ui/sakura-elegance/low/buttons/button-primary.webp');--bo-dark:url('ui/sakura-elegance/low/buttons/button-long-dark.webp');--bo-continue:url('ui/sakura-elegance/low/buttons/button-long-blossom.webp');--bo-card:url('ui/sakura-elegance/low/panels/panel-card.webp');--bo-divider:url('ui/sakura-elegance/low/decorations/divider-crystal.webp');--bo-flower:url('ui/sakura-elegance/low/icons/icon-round-blossom.webp');--bo-star:url('ui/sakura-elegance/low/icons/icon-round-star.webp');--bo-track:url('ui/sakura-elegance/low/controls/slider-track.webp');--bo-thumb:url('ui/sakura-elegance/low/controls/slider-thumb.webp');--bo-check:url('ui/sakura-elegance/low/controls/checkbox-off.webp');--bo-checked:url('ui/sakura-elegance/low/controls/checkbox-on.webp');--bo-input:url('ui/sakura-elegance/low/controls/input-text.webp');}
 html body #app :is(#pauseModal,#gameOver,#stageClearModal).battle-overlay:not(.hidden){
  position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:clamp(12px,3vh,28px)!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:rgba(30,14,44,.48)!important;backdrop-filter:blur(7px)!important;-webkit-backdrop-filter:blur(7px)!important;z-index:214710!important;
 }
@@ -51,14 +51,14 @@ html body #app #stageClearModal #nextStageBtn{order:1;flex:1.3!important}
 html body #app #stageClearModal #stageClearToMenuBtn{order:2}
 html body #app #stageClearModal #stageClearWorldBtn{display:none!important}
 html body #app #boConfirm{position:fixed;inset:0;z-index:214740;display:grid;place-items:center;background:rgba(18,9,28,.53);padding:16px;box-sizing:border-box}
-html body #app #boConfirm>.bo-confirm-card{width:min(92vw,650px);box-sizing:border-box;padding:clamp(23px,5vh,48px) clamp(20px,3vw,45px);background:var(--bo-ornate) center/100% 100% no-repeat;text-align:center;color:#fff0fa}
-html body #app #boConfirm h2{font:600 italic clamp(22px,4vh,42px)/1.2 Georgia,serif;margin:0 0 14px;padding-bottom:12px;background:var(--bo-divider) center bottom/100% 6px no-repeat}
+html body #app #boConfirm .bo-confirm-card{width:min(92vw,650px);box-sizing:border-box;padding:clamp(23px,5vh,48px) clamp(20px,3vw,45px);background:var(--bo-ornate) center/100% 100% no-repeat;text-align:center;color:#fff0fa}
+html body #app #boConfirm h2{font:600 italic clamp(18px,3.8vh,42px)/1.2 Georgia,serif;margin:0;padding:0;color:#fff0fa;text-align:center;text-shadow:0 2px 6px #210c28;overflow-wrap:anywhere}
 html body #app #boConfirm p{font:clamp(14px,2.3vh,22px)/1.45 Georgia,serif;margin:0 0 20px}
 html body #app #boConfirm .bo-actions{display:flex;gap:10px}
 html body #app #boConfirm .bo-actions button{flex:1}
-html body.ingame-settings-open #app>#pauseModal.battle-overlay>.modal-card{transform:translateX(-27vw);width:min(27vw,420px)!important;min-width:0!important;pointer-events:none!important}
+html body.ingame-settings-open #app>#pauseModal.battle-overlay>.modal-card{visibility:hidden!important;pointer-events:none!important;transform:none!important}
 html:root body.ingame-settings-open #app>#settings.panel,html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings.panel{
- position:fixed!important;inset:8% 4% 8% 32%!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;min-height:0!important;margin:0!important;padding:clamp(12px,2vh,24px)!important;box-sizing:border-box!important;z-index:214720!important;background:var(--bo-panel) center/100% 100% no-repeat!important;border:0!important;border-image:none!important;box-shadow:none!important;overflow:hidden!important;
+ position:fixed!important;inset:0!important;width:min(78vw,1100px)!important;height:min(84dvh,780px)!important;max-width:none!important;max-height:none!important;min-height:0!important;margin:auto!important;padding:clamp(12px,2vh,24px)!important;box-sizing:border-box!important;z-index:214720!important;background:var(--bo-panel) center/100% 100% no-repeat!important;border:0!important;border-image:none!important;box-shadow:none!important;overflow:hidden!important;
 }
 html body.ingame-settings-open #app>#settings.hidden{display:none!important}
 html:root body.ingame-settings-open #app>#settings :is(.cs-scenery,.cs-ornament,.cs-logo,.crystal-topbar,.cs-footer>p,.cs-resume){display:none!important}
@@ -81,12 +81,10 @@ html:root body.ingame-settings-open #app>#settings .settings-quick-v060 #setting
  html body #app .battle-overlay button:not([hidden]){min-height:34px!important;padding:5px 8px!important;font-size:clamp(11px,2.8vh,18px)!important}
  html body #app .battle-overlay .bo-rewards>article{flex-basis:92px;padding:5px}
  html body #app .battle-overlay .bo-flower{width:30px;animation:none}
- html:root body.ingame-settings-open #app>#settings.panel,html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings.panel{inset:4% 3% 4% 20%!important;padding:12px!important}
- html body.ingame-settings-open #app>#pauseModal.battle-overlay>.modal-card{transform:translateX(-30vw) scale(.8);opacity:.7}
+ html:root body.ingame-settings-open #app>#settings.panel,html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings.panel{inset:0!important;width:min(92vw,1100px)!important;height:92dvh!important;padding:12px!important}
 }
 @media(max-width:600px) and (orientation:portrait){
- html:root body.ingame-settings-open #app>#settings.panel,html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings.panel{inset:12% 3% 4%!important}
- html body.ingame-settings-open #app>#pauseModal.battle-overlay>.modal-card{transform:translateY(-28vh) scale(.8);opacity:.75}
+ html:root body.ingame-settings-open #app>#settings.panel,html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings.panel{inset:0!important;width:94vw!important;height:90dvh!important}
  html body #app .battle-overlay>.modal-card{width:86vw!important}
 }
 @media(prefers-reduced-motion:reduce){html body #app :is(.battle-overlay,#boConfirm) *{animation:none!important;transition:none!important}}
@@ -110,4 +108,116 @@ html:root body:has(#pauseModal.battle-overlay:not(.hidden),#gameOver.battle-over
 }
 html:root body:has(#pauseModal.battle-overlay:not(.hidden),#gameOver.battle-overlay:not(.hidden),#stageClearModal.battle-overlay:not(.hidden)) #game{
   display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;inset:0!important;z-index:0!important;
+}
+
+/* Pause polish: a single rounded Sakura asset, not the global square frame. */
+html:root body #app #pauseModal.battle-overlay>.modal-card{
+ border:0!important;border-image:none!important;border-radius:20px!important;
+ background:var(--bo-panel) center/100% 100% no-repeat!important;
+ background-color:transparent!important;box-shadow:none!important;outline:none!important;
+}
+html:root body #app #pauseModal.battle-overlay .bo-flower{display:none!important}
+html:root body #app #pauseModal.battle-overlay #resume:not([hidden]){
+ background:var(--bo-continue) center/100% 100% no-repeat!important;
+ background-color:transparent!important;border:0!important;border-image:none!important;
+ padding:7px 17%!important;text-align:center!important;filter:brightness(1.19) saturate(1.12);
+}
+html:root body #app #pauseModal.battle-overlay #resume:not([hidden]):hover{filter:brightness(1.32) saturate(1.12)}
+/* The title is a sibling above the ornate card; its crown cannot overlap text. */
+html:root body #app #boConfirm .bo-confirm-stack{
+ width:min(92vw,650px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;
+ align-items:stretch;gap:clamp(8px,2vh,22px);min-height:0;
+}
+html:root body #app #boConfirm .bo-confirm-card{
+ width:100%;min-height:0;box-sizing:border-box;
+ padding:clamp(38px,9vh,88px) clamp(22px,4vw,48px) clamp(24px,5vh,48px);
+ overflow:auto;text-align:center;color:#fff0fa;
+}
+html:root body #app #boConfirm .bo-confirm-card p{
+ margin:0 0 clamp(12px,3vh,24px);line-height:1.4;overflow-wrap:anywhere;
+}
+html:root body #app #boConfirm .bo-actions button{
+ min-width:0;min-height:36px;padding:7px 12px!important;white-space:normal!important;
+}
+html:root body #app #boConfirm [data-bo-accept]{
+ background:var(--bo-continue) center/100% 100% no-repeat!important;
+ padding:7px 12px!important;filter:brightness(1.15);
+}
+/* Keep the actual pause backdrop but replace its visible card with centered Settings. */
+html:root body.ingame-settings-open #app>#settings.panel{
+ transform:none!important;border-radius:20px!important;background-color:transparent!important;
+}
+html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings .cs-heading{
+ top:1.5%!important;left:15%!important;width:70%!important;
+ background:var(--bo-continue) center/100% 100% no-repeat!important;padding:clamp(7px,1.3vh,14px) 13%!important;
+ box-sizing:border-box!important;
+}
+html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings .cs-heading h1{
+ line-height:1.15!important;white-space:nowrap!important;letter-spacing:.06em!important;
+}
+html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings .settings-tabs-v060{
+ inset:16% auto 13% 4%!important;width:27%!important;justify-content:flex-start!important;
+ gap:clamp(3px,.8vh,10px)!important;padding:4px 0!important;overflow-y:auto!important;
+}
+html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings .settings-tabs-v060 button{
+ flex:0 0 auto!important;min-height:clamp(30px,7vh,54px)!important;height:auto!important;max-height:none!important;
+ padding:5px 12px!important;gap:5px!important;justify-content:center!important;box-sizing:border-box!important;
+ background:var(--bo-dark) center/100% 100% no-repeat!important;
+}
+html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings .settings-tabs-v060 button:is(.active,[aria-selected="true"]){
+ background-image:var(--bo-continue)!important;padding-right:15%!important;
+}
+html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings .settings-tabs-v060 button>i{
+ font-size:clamp(11px,1.6vw,20px)!important;width:1.2em!important;flex:none!important;
+}
+html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings .cs-tab-label{
+ font-size:clamp(10px,1.5vw,19px)!important;letter-spacing:0!important;
+ white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+ line-height:1.15!important;overflow-wrap:normal!important;text-align:center!important;min-width:0!important;
+}
+html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings .settings-content-v060{
+ inset:15% 4% 14% 33%!important;background:var(--bo-panel) center/100% 100% no-repeat!important;
+}
+html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings .settings-page-v060{
+ inset:5% 4% 5%!important;padding:0 5px 8px!important;
+}
+html:root body.ingame-settings-open #app>#settings .settings-page-v060>header{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;
+ position:relative!important;padding:4px 0 10px!important;margin:0 0 4px!important;
+ background:none!important;border-bottom:1px solid #d5a5c746!important;
+}
+html:root body.ingame-settings-open #app>#settings .settings-page-v060>header :is(h3,p,small){
+ position:static!important;display:block!important;line-height:1.3!important;margin:0!important;overflow-wrap:anywhere!important;
+}
+html:root body.ingame-settings-open #app>#settings .settings-page-v060>header h3{
+ font-size:clamp(16px,3.1vh,30px)!important;
+}
+html:root body.ingame-settings-open #app>#settings .settings-page-v060>header p,
+html:root body.ingame-settings-open #app>#settings .setting-line-v060>span>small{
+ font-size:clamp(11px,1.8vh,15px)!important;line-height:1.35!important;
+}
+html:root body.ingame-settings-open #app>#settings .setting-line-v060>span>b{
+ font-size:clamp(12px,2.1vh,19px)!important;line-height:1.25!important;
+}
+html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings .setting-line-v060:is(:has(select),:has(button)){
+ grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;
+}
+html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings .setting-line-v060 select{
+ width:100%!important;min-width:0!important;max-width:100%!important;
+}
+html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings .cs-return{
+ left:auto!important;min-width:0!important;height:auto!important;min-height:30px!important;
+ background:var(--bo-dark) center/100% 100% no-repeat!important;
+}
+html:root body.ingame-settings-open:not(.crystal-settings) #app>#settings .settings-tabs-v060 button{
+ white-space:normal!important;overflow-wrap:normal!important;text-overflow:clip!important;
+ line-height:1.2!important;min-height:34px!important;
+}
+html:root body.ingame-settings-open:not(.crystal-settings) #app>#settings .settings-tabs-v060 button b{
+ white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:clamp(10px,2.6vh,14px)!important;
+}
+@media(max-height:550px) and (orientation:landscape){
+ html:root body.ingame-settings-open:not(.crystal-settings) #app>#settings .settings-tabs-v060{width:clamp(135px,26%,205px)!important}
+ html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings .settings-tabs-v060 button>i{display:none!important}
+ html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings .cs-tab-label{font-size:clamp(10px,2.9vh,15px)!important}
 }
