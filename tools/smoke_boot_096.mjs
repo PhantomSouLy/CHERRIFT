@@ -1446,11 +1446,25 @@ try {
     assert.equal(window.UI.save.coins,coinsBeforePreview,`${requested}: preview gate never changes progression`);
     window.UI.open("settings");
     const settingsRoot=document.getElementById("settings");
-    for(const tab of ["general","audio","display","controls","theme","account","general"]){
+    for(const tab of ["general","audio","display","controls","account","general"]){
       const button=settingsRoot.querySelector('[data-v060-settings="'+tab+'"]');
       assert.ok(button,"Settings tab "+tab+" exists");
+      assert.equal(button.hidden,false,"Settings tab "+tab+" remains available in the lobby");
       button.click();
       assert.equal(settingsRoot.querySelector('[data-v060-settings-page].active')?.dataset.v060SettingsPage,tab,"Settings tab changes synchronously: "+tab);
+    }
+    // Theme is intentionally retired from both Settings layouts. The legacy
+    // theme/save implementation may still mount hidden nodes during refresh.
+    const retiredThemeTab=settingsRoot.querySelector('[data-v060-settings="theme"]');
+    const retiredThemePage=settingsRoot.querySelector('[data-v060-settings-page="theme"]');
+    if(retiredThemeTab){
+      assert.ok(retiredThemeTab.hidden || window.getComputedStyle(retiredThemeTab).display==="none","Retired Theme tab is hidden");
+      retiredThemeTab.click();
+      assert.notEqual(settingsRoot.querySelector('[data-v060-settings-page].active')?.dataset.v060SettingsPage,"theme","Retired Theme cannot be selected");
+    }
+    if(retiredThemePage){
+      assert.ok(retiredThemePage.hidden || window.getComputedStyle(retiredThemePage).display==="none","Retired Theme page is hidden");
+      assert.equal(retiredThemePage.classList.contains("active"),false,"Retired Theme page never activates");
     }
     window.UI.open("menu");
     const canonicalNav = document.getElementById("globalMobileNavV052");
