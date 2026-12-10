@@ -1675,8 +1675,7 @@ window.UI = {
   quit() { this.game.mode = "menu"; document.body.classList.remove("is-playing"); ["hud", "skill", "pauseModal", "gameOver", "levelModal"].forEach(x => document.getElementById(x).classList.add("hidden")); this.open("menu"); },
 
   showGameOver(game) {
-    document.getElementById("gameOver").classList.remove("hidden");
-    document.getElementById("runResult").innerHTML = `<p>Time: <b>${this.fmt(game.time)}</b></p><p>Kills: <b>${game.kills}</b></p><p>Coins: <b>${game.runCoins}</b></p>`;
+    window.CHERRIFT_BATTLE_OVERLAY?.showResult(game, false);
     this.refreshMenu();
   },
 
@@ -1960,11 +1959,9 @@ window.UI = {
       bindClick(id("worldLaunchBtn"), () => this.launchSelectedWorld());
       bindClick(id("fullscreen"), () => this.fullscreen());
       bindClick(id("settingsFullscreen"), () => this.fullscreen());
-      bindClick(id("pauseFullscreen"), () => this.fullscreen());
       bindClick(id("pauseSettings"), () => { document.body.classList.add("settings-from-pause"); id("pauseModal")?.classList.add("hidden"); this.open("settings"); });
       bindClick(id("settingsBackAction"), () => { if(document.body.classList.contains("settings-from-pause")){ id("settings")?.classList.add("hidden"); id("pauseModal")?.classList.remove("hidden"); } else this.open("menu"); });
       bindClick(id("settingsResumeAction"), () => this.resume());
-      bindClick(id("nextStageBtn"), () => { this.hideStageClear(); this.game.start(); });
       bindClick(id("replayStageBtn"), () => { this.hideStageClear(); this.game.start(); });
       bindClick(id("stageClearToMenuBtn"), () => { this.hideStageClear(); this.quit(); });
 
@@ -2068,9 +2065,8 @@ window.UI = {
     UI.showStageClear = function(game,info={}){
       UI.hideLevelUp();
       document.body.classList.remove("is-levelup");
-      const stage=game.stage; setText("stageClearTitle","STAGE CLEAR!"); setText("stageClearSubtitle",`${stage.name} · ${stage.title} · ${this.fmt(game.time)} · ${game.kills}/${stage.goalKills} defeated`);
-      id("stageRewardsRepeat").innerHTML=rewardText(stage.repeatReward); id("stageRewardsFirst").innerHTML=info.firstClear?rewardText(stage.firstClearReward):"Claimed"; setText("stageUnlockText", info.nextStage?`${info.nextStage.name} unlocked`:"All current stages cleared"); id("stageClearModal")?.classList.remove("hidden");
-      const actions=q("#stageClearModal .stage-clear-actions"); if(actions&&!id("stageClearWorldBtn")){ const btn=document.createElement("button"); btn.id="stageClearWorldBtn"; btn.className="menu-btn center"; btn.textContent="WORLD SELECT"; bindClick(btn,()=>{this.hideStageClear();this.openWorldSelect();}); actions.insertBefore(btn,id("stageClearToMenuBtn")||null); }
+      window.CHERRIFT_BATTLE_OVERLAY?.showResult(game, true, info);
+      window.CHERRIFT_OBTAINED?.playSound?.();
     };
     UI.hideStageClear = function(){ id("stageClearModal")?.classList.add("hidden"); };
     UI.updateHUD = function(game){
@@ -3903,19 +3899,6 @@ window.UI = {
   // ------------------------------------------------------------
   // Victory delay before the Stage Cleared modal
   // ------------------------------------------------------------
-  function hideVictory() {
-    document.getElementById("victorySplash041e")?.remove();
-  }
-
-  function showVictory(game) {
-    hideVictory();
-    const wrap = document.createElement("div");
-    wrap.id = "victorySplash041e";
-    wrap.className = "victory-splash-v041e";
-    wrap.innerHTML = `<div class="victory-card-v041e"><h2>VICTORY!</h2><p>${game.stage?.name || "Stage"} cleared</p></div>`;
-    document.body.appendChild(wrap);
-  }
-
   const oldStageClear = proto.stageClear;
   proto.stageClear = function stageClearV041e(...args) {
     if (!this.stage || this.stageState?.cleared || this.stageState?.victoryPending) return;
@@ -3929,7 +3912,7 @@ window.UI = {
     this.enemies = [];
     this.bullets = [];
     this.effects = [];
-    showVictory(this);
+    window.CHERRIFT_BATTLE_OVERLAY?.showIntro(true);
 
     const stageId = this.stage.id;
     window.clearTimeout(state.victoryTimer);
@@ -3937,22 +3920,11 @@ window.UI = {
       // Identity protects a restarted run of the same chapter as well.
       if (this.stageState !== state || this.stage?.id !== stageId ||
           state.cleared || !state.victoryPending || this.mode !== "stageclear") return;
-      hideVictory();
       state.victoryTimer = null;
       state.victoryPending = false;
       oldStageClear.apply(this, args);
-    }, 3500);
+    }, 1200);
   };
-
-  const oldQuit = UI.quit?.bind(UI);
-  if (oldQuit && !UI.__v041eQuitVictory) {
-    UI.quit = function quitV041e(...args) {
-      hideVictory();
-      return oldQuit(...args);
-    };
-    UI.__v041eQuitVictory = true;
-  }
-
 
   console.info("[CHERRIFT v0.4.1e] loaded", { enemyReady });
 })();
@@ -4947,7 +4919,7 @@ console.info(`[CHERRIFT] ${VERSION} loaded. Mode: ${enabled ? "ON" : "OFF"}`);
 
     const xpBase = Number(stageBefore.accountXp || (stageBefore.world * 25 + stageBefore.index * 10 + 30));
     const xp = Math.max(1, Math.round(xpBase * (wasFirst ? 1 : 0.35)));
-    this.__v050AccountResult = grantAccountXp(this.save, xp);
+    grantAccountXp(this.save, xp);
 
     if (stageBefore.boss && !(this.__v050Drops || []).some(item => item.sourceWorld === stageBefore.world && rarityIndex(item.rarity) >= rarityIndex("Rare"))) {
       const guaranteed = createGear(stageBefore.world, stageBefore.world >= 3 ? "Epic" : "Rare");
@@ -4963,24 +4935,6 @@ console.info(`[CHERRIFT] ${VERSION} loaded. Mode: ${enabled ? "ON" : "OFF"}`);
     CherriftStorage.save(this.save);
     updateAccountUI(this.save);
     return result;
-  };
-
-  const oldShowStageClear = UI.showStageClear.bind(UI);
-  UI.showStageClear = function showStageClearV050(game, info = {}) {
-    oldShowStageClear(game, info);
-    let box = id("v050ClearRewards");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "v050ClearRewards";
-      box.className = "v050-clear-rewards glass";
-      q("#stageClearModal .stage-clear-summary")?.insertAdjacentElement("afterend", box);
-    }
-    const account = game.__v050AccountResult || { gained:0, levels:0 };
-    const drops = game.__v050Drops || [];
-    box.innerHTML = `
-      <div><span>Player XP</span><b>+${account.gained}${account.levels ? ` · Level up ×${account.levels}` : ""}</b></div>
-      <div><span>Gear drops</span><b>${drops.length ? drops.map(item => `${item.rarity} ${item.slot}`).join(" · ") : "No gear drop"}</b></div>`;
-    updateAccountUI(this.save);
   };
 
   const oldGenerateMap = gameProto.generateMap;
@@ -12041,8 +11995,7 @@ function improveAccessibility() {
     worldNextBtn: "Next stage",
     openChest: "Open the Bloom Chest",
     gachaSkipV060: "Skip animation",
-    fullscreen: "Toggle fullscreen",
-    pauseFullscreen: "Toggle fullscreen"
+    fullscreen: "Toggle fullscreen"
   };
   for (const [elementId, label] of Object.entries(labels)) {
     const element = id(elementId);
@@ -13309,7 +13262,6 @@ function grantStageMaterials(game) {
   save.bag.materials.stones[stone] += amount;
   if (isBoss) save.bag.materials.gearScrap += Math.max(2, world);
   CherriftStorage.save(save);
-  game.__v070MaterialReward = { stone, amount, scrap:isBoss ? Math.max(2, world) : 0 };
 }
 function patchStageRewards() {
   const proto = window.CherriftGame?.prototype;
@@ -13323,24 +13275,7 @@ function patchStageRewards() {
   };
   proto.__v070StageRewards = true;
 
-  const previousShow = UI.showStageClear?.bind(UI);
-  if (previousShow) {
-    UI.showStageClear = function showStageClearV070(game, info) {
-      const result = previousShow(game, info);
-      const reward = game.__v070MaterialReward;
-      if (reward) {
-        let box = id("v070StageMaterial");
-        if (!box) {
-          box = document.createElement("div");
-          box.id = "v070StageMaterial";
-          box.className = "v070-stage-material glass";
-          q("#stageClearModal .stage-clear-summary")?.insertAdjacentElement("afterend", box);
-        }
-        box.innerHTML = `<span>${escapeHtml(t("testerDrop"))}</span><b>+${reward.amount} ${escapeHtml(reward.stone)} stone${reward.scrap ? ` · +${reward.scrap} Gear Scrap` : ""}</b>`;
-      }
-      return result;
-    };
-  }
+
 }
 
 function ensureCss() {
@@ -13898,37 +13833,17 @@ function patchGameplayBuffs(){
     const baseXp=Math.max(0,(Number(save.account?.totalXp)||0)-xpBefore);
     const bonusXp=Math.floor(baseXp*(buffs.xp||0));
     if(bonusXp>0) grantBonusAccountXp(save,bonusXp);
-    const reward=grantStageChests(save,stage,buffs,wasFirst);
-    reward.bonusXp=bonusXp;
+    grantStageChests(save,stage,buffs,wasFirst);
     if(Math.random()<clamp(0.02+buffs.itemDrop,0,0.45)){
       const rarity=stage.world>=4&&Math.random()<0.18?"Epic":stage.world>=2?"Rare":"Common";
-      const extra=grantGear(save,rarity,stage.world);
-      reward.extraGear=extra.label;
+      grantGear(save,rarity,stage.world);
     }
-    this.__v080StageReward={...reward,bonusCoins};
     CherriftStorage.save(save);
     return result;
   };
   proto.__v080Buffs=true;
 
-  const previousShow=UI.showStageClear?.bind(UI);
-  if(previousShow){
-    UI.showStageClear=function showStageClearV080(game,info){
-      const result=previousShow(game,info); const reward=game.__v080StageReward;
-      if(reward){
-        let box=id("v080StageRewards");
-        if(!box){box=document.createElement("div");box.id="v080StageRewards";box.className="v080-stage-rewards glass";q("#stageClearModal .stage-clear-summary")?.insertAdjacentElement("afterend",box);}
-        const parts=[];
-        for(const type of ["common","rare","epic"]) if(reward[type]) parts.push(`${type} Chest ×${reward[type]}`);
-        if(reward.gems) parts.push(`Blossom Gem +${reward.gems}`);
-        if(reward.bonusCoins) parts.push(`Buff Coin +${reward.bonusCoins}`);
-        if(reward.bonusXp) parts.push(`Buff XP +${reward.bonusXp}`);
-        if(reward.extraGear) parts.push(reward.extraGear);
-        box.innerHTML=`<span>${escapeHtml(t("chestDrop"))}</span><b>${escapeHtml(parts.join(" · ")||"—")}</b>`;
-      }
-      return result;
-    };
-  }
+
 }
 
 function grantBonusAccountXp(save,amount){
@@ -16046,14 +15961,14 @@ function collectNewItems(before, after) {
   const heartTokenDelta = after.heartTokens - before.heartTokens;
   if (heartTokenDelta > 0) items.push(currencyReward("heartTokens", "Heart Token", heartTokenDelta, "", "♥", "Epic"));
 
-  const chestRarity = { common:"Common", rare:"Rare", epic:"Epic" };
-  for (const chest of ["common", "rare", "epic"]) {
+  const chestRarity = { common:"Common", rare:"Rare", epic:"Epic", legendary:"Legendary" };
+  for (const chest of Object.keys(chestRarity)) {
     const delta = count(after.chests[chest]) - count(before.chests[chest]);
     if (delta > 0) items.push(rewardItem({
       key:`chest:${chest}`,
       name:`${chest[0].toUpperCase()}${chest.slice(1)} Chest`,
       amount:delta,
-      asset:ITEM_ASSETS.chests[chest],
+      asset:ITEM_ASSETS.chests[chest] || "assets/items/chests/" + chest + "_chest.png",
       rarity:chestRarity[chest],
       kind:"chest",
       subtitle:language() === "hu" ? "Felszerelés láda" : "Equipment chest",
@@ -18394,42 +18309,8 @@ proto.drawPickup=function drawPickupV089(context,pickup){
   context.restore();
 };
 
-function summaryMarkup(game){
-  const stats=game.runStatsV089||{};
-  const reward=game.__v080StageReward||{};
-  const chests=["common","rare","epic"].reduce((sum,key)=>sum+(Number(reward[key])||0),0);
-  return `<section class="run-summary-v089">
-    <article><small>Damage</small><b>${Math.ceil(stats.damage||0).toLocaleString()}</b></article>
-    <article><small>Critical hits</small><b>${stats.criticals||0}</b></article>
-    <article><small>Elite / Boss</small><b>${stats.elites||0} / ${stats.bosses||0}</b></article>
-    <article><small>Keys / Chests</small><b>${stats.keys||0} / ${chests}</b></article>
-    <article><small>Peak level</small><b>${stats.peakLevel||game.player?.level||1}</b></article>
-  </section>`;
-}
-
-const previousShowStageClear=UI.showStageClear?.bind(UI);
-if(previousShowStageClear){
-  UI.showStageClear=function showStageClearV089(game,info){
-    const result=previousShowStageClear(game,info);
-    let holder=id("runSummaryV089");
-    if(!holder){holder=document.createElement("div");holder.id="runSummaryV089";id("v080StageRewards")?.insertAdjacentElement("afterend",holder)||document.querySelector("#stageClearModal .stage-clear-summary")?.insertAdjacentElement("afterend",holder);}
-    if(holder)holder.innerHTML=summaryMarkup(game);
-    window.CHERRIFT_OBTAINED?.playSound?.();
-    return result;
-  };
-}
-
-const previousShowGameOver=UI.showGameOver?.bind(UI);
-if(previousShowGameOver){
-  UI.showGameOver=function showGameOverV089(game){
-    const result=previousShowGameOver(game);
-    const holder=id("runResult");if(holder&&!id("failedRunSummaryV089"))holder.insertAdjacentHTML("beforeend",`<div id="failedRunSummaryV089">${summaryMarkup(game)}</div>`);
-    return result;
-  };
-}
-
 ensureCss();
-window.CHERRIFT_V089={version:VERSION,displayVersion:DISPLAY_VERSION,summaryMarkup};
+window.CHERRIFT_V089={version:VERSION,displayVersion:DISPLAY_VERSION};
 console.info("[CHERRIFT] v0.8.9 Run and Loot update loaded.");
 })();
 /* ===== END src/cherrift_v089.js ===== */

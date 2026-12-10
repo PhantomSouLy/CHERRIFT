@@ -5,15 +5,36 @@ import {JSDOM} from 'jsdom';
 const source=readFileSync(new URL('../src/cherrift_battle_overlay.js',import.meta.url),'utf8');
 const flush=()=>new Promise(resolve=>setTimeout(resolve,0));
 function fixture(){
- const dom=new JSDOM('<canvas id="game"></canvas><main id="app"><section id="worldSelectorV0942" class="panel"></section><section id="chapterSelectorV0942" class="panel"></section><section id="pauseModal" class="modal"><div class="modal-card"><h2>PAUSE</h2><button id="resume"></button><button id="pauseSettings"></button><button id="pauseRetry"></button><button id="quit"></button></div></section><section id="settings" class="hidden"></section><section id="gameOver" class="hidden"><div class="modal-card"><h2>RUN COMPLETE</h2><div id="runResult"></div><button id="retry"></button><button id="toMenu"></button></div></section><section id="stageClearModal" class="hidden"><div class="modal-card"><h2 id="stageClearTitle"></h2><div class="stage-clear-summary"></div><div class="stage-clear-actions"><button id="nextStageBtn"></button><button id="replayStageBtn"></button><button id="stageClearToMenuBtn"></button></div></div></section></main>',{runScripts:'outside-only'});
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const dom=new JSDOM(html,{runScripts:'outside-only'});
  const w=dom.window,d=w.document,q=s=>d.querySelector(s),calls=[];
  const save={settings:{language:'en'},selectedStageId:'world_1_2',energy:20,coins:100,blossomGems:10,chests:{common:1},bag:{materials:{gearScrap:1}}};
- const game={mode:'paused',stage:{id:'world_1_1'},stageState:{},save,time:40,runCoins:0,runStatsV089:{damage:100},__runEscrowV0931:{currentStar:0,committed:JSON.parse(JSON.stringify(save))},async start(){calls.push('start:'+save.selectedStageId);this.mode='playing';return true;}};
+ const game={mode:'paused',stage:{id:'world_1_1',world:1,index:1,title:'Blooming Meadow',firstClearReward:{coins:5}},stageState:{},save,time:40,runCoins:0,runStatsV089:{damage:100},__runEscrowV0931:{currentStar:0,committed:JSON.parse(JSON.stringify(save))},async start(){calls.push('start:'+save.selectedStageId);this.mode='playing';return true;}};
  w.UI={game,save,fmt:()=> '00:40',quit(){calls.push('quit');game.mode='menu';q('#pauseModal').classList.add('hidden')},hideStageClear(){q('#stageClearModal').classList.add('hidden')}};
+ for(const selector of ['worldSelectorV0942','chapterSelectorV0942']){
+  if(!q('#'+selector))q('#app').insertAdjacentHTML('beforeend','<section id="'+selector+'"></section>');
+ }
+ q('#pauseModal').classList.remove('hidden');
+ let clock=0;
+ Object.defineProperty(w.performance,'now',{value:()=>clock});
+ const advance=()=>{clock+=1200;};
+ const definitions=[
+  ['currency:coins','Coin','Common',s=>s.coins],
+  ['currency:bloomGems','Bloom Gem','Rare',s=>s.blossomGems],
+  ['chest:common','Common Chest','Common',s=>s.chests?.common],
+  ['chest:legendary','Legendary Chest','Legendary',s=>s.chests?.legendary]
+ ];
+ w.CHERRIFT_OBTAINED={
+  snapshot:save=>Object.fromEntries(definitions.map(([key,,,count])=>[key,count(save)||0])),
+  collect:(before,after)=>definitions.flatMap(([key,name,rarity])=>{
+   const amount=(after?.[key]||0)-(before?.[key]||0);
+   return amount>0?[{key,name,rarity,amount}]:[];
+  })
+ };
  w.CHERRIFT_V0931={rollbackUnsecured(){calls.push('rollback')}};
  w.eval(source);
  // Let JSDOM dispatch its real DOMContentLoaded event, exactly once.
- return {w,d,q,game,save,calls,close:async()=>{
+ return {w,d,q,game,save,calls,advance,close:async()=>{
    // Drain queued MutationObserver callbacks and the overlay's microtask sync
    // while the window and document are still alive.
    await flush();
@@ -29,11 +50,135 @@ test('settings leaves pause visible and does not change run state',async()=>{
 test('pause retry confirms, rolls back and restarts the same stage',async()=>{
  const f=fixture();try{await flush();f.q('#pauseRetry').click();assert.deepEqual(f.calls,[]);f.q('[data-bo-accept]').click();await flush();assert.deepEqual(f.calls,['rollback','start:world_1_1']);assert.equal(f.game.mode,'playing');}finally{await f.close();}
 });
-test('victory cards use current run deltas and never mutate save; no combo or loadout',async()=>{
- const f=fixture();try{await flush();f.w.dispatchEvent(new f.w.Event('cherrift:run-enter'));f.save.coins+=23;f.save.blossomGems+=2;f.save.chests.common++;f.game.mode='stageclear';f.q('#pauseModal').classList.add('hidden');f.q('#stageClearModal').classList.remove('hidden');const before=JSON.stringify(f.save);await flush();const cards=f.q('#stageClearModal .bo-rewards').textContent;assert.match(cards,/Coin× 23/);assert.match(cards,/Bloom Gem× 2/);assert.match(cards,/Common Chest× 1/);assert.doesNotMatch(f.q('#stageClearModal').textContent,/combo|loadout/i);assert.equal(JSON.stringify(f.save),before);f.q('#replayStageBtn').click();await flush();assert.deepEqual(f.calls,['start:world_1_1']);}finally{await f.close();}
+test('victory waits for the server receipt and splits first rewards without duplicating them',async()=>{
+ const f=fixture();try{
+  await flush();
+  const api=f.w.CHERRIFT_BATTLE_OVERLAY;
+  f.w.dispatchEvent(new f.w.Event('cherrift:run-enter'));
+  f.game.mode='stageclear';
+  f.q('#pauseModal').classList.add('hidden');
+  let settle;
+  f.game.__cherriftBattleReceipt={stageState:f.game.stageState,promise:new Promise(resolve=>{settle=resolve;})};
+  api.showIntro(true);
+  assert.equal(f.q('#battleResultIntro').textContent,'Victory');
+  assert.equal(f.q('#battleResultIntro').hidden,false);
+  f.advance();
+  api.showResult(f.game,true);
+  await flush();
+  assert.equal(f.q('#stageClearModal').classList.contains('hidden'),true);
+  const items=[
+   {key:'chest:common',name:'Common Chest',rarity:'Common',amount:1},
+   {key:'currency:coins',name:'Coin',rarity:'Common',amount:23},
+   {key:'chest:legendary',name:'Legendary Chest',rarity:'Legendary',amount:2},
+   {key:'currency:bloomGems',name:'Bloom Gem',rarity:'Rare',amount:2},
+   ...Array.from({length:7},(_,i)=>({key:'gear:'+i,name:'Gear '+i,rarity:'Epic',amount:1}))
+  ];
+  const before=JSON.stringify(f.save);
+  settle({items,xp:90,firstClear:true,stars:3,confirmed:true});
+  await flush();
+  const [main,first]=f.d.querySelectorAll('#stageClearModal .bo-rewards');
+  const names=[...main.querySelectorAll('.bo-reward-name')].map(n=>n.textContent);
+  assert.deepEqual(names.slice(0,3),['Coin','XP','Legendary Chest']);
+  assert.deepEqual(names.slice(-2),['Bloom Gem','Common Chest']);
+  assert.equal(main.dataset.density,'dense');
+  assert.deepEqual([...main.querySelectorAll('.bo-reward-count')].slice(0,2).map(n=>n.textContent),['× 18','× 90']);
+  assert.equal(first.textContent.replace('◇',''),'Coin× 5');
+  assert.equal(f.q('#battleResultIntro').hidden,true);
+  assert.equal(f.q('#stageClearModal .bo-result-meta').textContent,'Game ModeRift ExploreWorld / Chapter1 · 1 · Blooming Meadow');
+  assert.equal(f.q('#stageClearModal .bo-actions').children.length,2);
+  assert.equal(JSON.stringify(f.save),before);
+  f.q('#replayStageBtn').click();
+  await flush();
+  assert.deepEqual(f.calls,['start:world_1_1']);
+ }finally{await f.close();}
 });
-test('defeat uses committed rewards instead of uncommitted current save',async()=>{
- const f=fixture();try{await flush();f.w.dispatchEvent(new f.w.Event('cherrift:run-enter'));f.game.__runEscrowV0931.currentStar=1;f.game.__runEscrowV0931.committed.coins=112;f.save.coins=999;f.game.mode='gameover';f.q('#pauseModal').classList.add('hidden');f.q('#gameOver').classList.remove('hidden');await flush();assert.match(f.q('#gameOver .bo-rewards').textContent,/Coin× 12/);assert.match(f.q('#gameOver .bo-stars').textContent,/★☆☆/);assert.doesNotMatch(f.q('#gameOver').textContent,/combo|loadout/i);}finally{await f.close();}
+test('defeat shows confirmed checkpoint loot and numeric stats including zero',async()=>{
+ const f=fixture();try{
+  await flush();
+  const api=f.w.CHERRIFT_BATTLE_OVERLAY;
+  f.w.dispatchEvent(new f.w.Event('cherrift:run-enter'));
+  f.game.__runEscrowV0931.currentStar=1;
+  f.game.__runEscrowV0931.committed.coins=112;
+  f.save.coins=999;
+  f.game.mode='gameover';
+  f.q('#pauseModal').classList.add('hidden');
+  api.showResult(f.game,false);
+  assert.equal(f.q('#battleResultIntro').textContent,'Defeat');
+  f.advance();
+  await flush();
+  assert.match(f.q('#gameOver .bo-rewards').textContent,/Coin× 12/);
+  assert.equal(f.d.querySelectorAll('#gameOver .bo-rewards').length,1);
+  assert.equal(f.q('#gameOver .bo-stars').textContent,'★☆☆');
+  assert.match(f.q('#gameOver .bo-scroll').textContent,/Kills0Damage100Bosses Killed0/);
+ }finally{await f.close();}
+});
+test('online settlement sends the result panel server rewards and consumes the duplicate popup',async()=>{
+ const f=fixture();try{
+  await flush();
+  const api=f.w.CHERRIFT_BATTLE_OVERLAY;
+  const actions=[];
+  const ticket={id:'run-one',stageId:f.game.stage.id,star:0,ended:false};
+  const serverStart={coins:100,account:{totalXp:10},chests:{common:1},security:{online:{run:ticket}}};
+  const serverEnd={
+   ...serverStart,coins:140,account:{totalXp:35},chests:{common:2},
+   firstClearClaimed:{[f.game.stage.id]:true},
+   security:{online:{run:{...ticket,star:3,ended:true}}}
+  };
+  let settle;
+  f.w.CHERRIFT_AUTH={
+   getState:()=>({mode:'discord',cloudReady:true,onlinePolicy:true}),
+   captureAccount:()=>({userId:'player'}),
+   isCurrentAccount:context=>context?.userId==='player',
+   gameAction(operation){
+    actions.push(operation);
+    if(operation==='start_run')return {save_data:serverStart};
+    if(operation==='end_run')return new Promise(resolve=>{settle=()=>resolve({save_data:serverEnd});});
+    assert.fail(operation);
+   }
+  };
+  let popups=0;
+  f.w.CHERRIFT_OBTAINED.show=()=>{popups++;return true;};
+  f.w.CherriftStorage={save(){}};
+  f.w.CherriftGame=class {
+   async start(){this.mode='playing';return true;}
+   getSelectedStage(){return this.stage;}
+   stageClear(){this.mode='stageclear';api.showResult(this,true);}
+  };
+  delete f.game.start;
+  Object.setPrototypeOf(f.game,f.w.CherriftGame.prototype);
+  f.w.eval(readFileSync(new URL('../src/cherrift_online.js',import.meta.url),'utf8'));
+  f.w.dispatchEvent(new f.w.Event('cherrift:runtime-clean-ready'));
+  await f.game.start();
+  f.q('#pauseModal').classList.add('hidden');
+  f.save.coins=9999;
+  f.game.stageClear();
+  f.advance();
+  await flush();
+  assert.deepEqual(actions,['start_run','end_run']);
+  assert.equal(f.q('#stageClearModal').classList.contains('hidden'),true);
+  settle();
+  await flush();
+  assert.match(f.q('#stageClearModal .bo-rewards').textContent,/Coin× 35XP× 25/);
+  assert.match(f.d.querySelectorAll('#stageClearModal .bo-rewards')[1].textContent,/Coin× 5/);
+  assert.equal(popups,0);
+ }finally{await f.close();}
+});
+test('a late result cannot reopen the panel after the run exits',async()=>{
+ const f=fixture();try{
+  await flush();
+  const api=f.w.CHERRIFT_BATTLE_OVERLAY;
+  f.game.mode='gameover';
+  let settle;
+  f.game.__cherriftBattleReceipt={stageState:f.game.stageState,promise:new Promise(resolve=>{settle=resolve;})};
+  api.showResult(f.game,false);
+  await flush();
+  f.game.mode='menu';
+  f.w.dispatchEvent(new f.w.Event('cherrift:run-exit'));
+  settle({items:[],stars:0,xp:0,confirmed:true});
+  await flush();
+  assert.equal(f.q('#battleResultIntro').hidden,true);
+  assert.equal(f.q('#gameOver').classList.contains('hidden'),true);
+ }finally{await f.close();}
 });
 
 test('battle backdrop excludes stale world and chapter routes through pause, settings and results',async()=>{
@@ -64,9 +209,9 @@ test('battle blur isolates selector routes and preserves the actual canvas',()=>
 
 test('pause is undecorated at the corners and resume text has no icon in either language',async()=>{
  const f=fixture();try{
-  await flush();assert.equal(f.q('#pauseModal .bo-flower'),null);assert.equal(f.q('#resume').textContent,'Continue');
+  await flush();assert.equal(f.q('#pauseModal .bo-flower'),null);assert.equal(f.q('#resume').textContent,'Resume');
   f.save.settings.language='hu';f.w.CHERRIFT_BATTLE_OVERLAY.sync();await flush();
-  assert.equal(f.q('#resume').textContent,'Folytatás');assert.equal(f.q('#pauseSettings').textContent,'Beállítások');
+  assert.equal(f.q('#resume').textContent,'Vissza a játékba');assert.equal(f.q('#pauseSettings').textContent,'Beállítások');
  }finally{await f.close();}
 });
 test('retry and lobby confirmation headings are outside the ornate panel',async()=>{

@@ -12,13 +12,13 @@ function fixture() {
   const timers=[], events=[];
   const UI={showLevelUp(){events.push('level')},hideLevelUp(){events.push('hide-level')}};
   const document={body:{classList:{remove(c){events.push('remove:'+c)}}}};
-  const window={setTimeout(fn,ms){timers.push({fn,ms});return timers.length},clearTimeout(){}};
+  const window={setTimeout(fn,ms){timers.push({fn,ms});return timers.length},clearTimeout(){},CHERRIFT_BATTLE_OVERLAY:{showIntro(win){if(win)events.push('victory')}}};
   const proto={};
   const oldStageClear=function(){events.push('clear');this.stageState.cleared=true;this.mode='stageclear'};
-  const ctx={UI,document,window,proto,oldStageClear,showVictory(){events.push('victory')},hideVictory(){events.push('hide-victory')}};
+  const ctx={UI,document,window,proto,oldStageClear};
   vm.createContext(ctx);
   vm.runInContext('class Game {\n'+section('  gainXp(v) {','  skill() {')+'\n};Object.assign(proto,{gainXp:Game.prototype.gainXp,applyUpgrade:Game.prototype.applyUpgrade});',ctx);
-  vm.runInContext(section('  proto.stageClear = function stageClearV041e','  const oldQuit = UI.quit'),ctx);
+  vm.runInContext(section('  proto.stageClear = function stageClearV041e','  console.info("[CHERRIFT v0.4.1e]'),ctx);
   const game=Object.assign(Object.create(proto),{mode:'playing',stage:{id:'world_1_1',goalKills:10},stageState:{cleared:false},kills:9,player:{xp:17,xpNext:18,level:1},enemies:[{}],bullets:[{}],effects:[{}]});
   return {game,timers,events};
 }
@@ -29,7 +29,7 @@ test('ordinary level-up and claim remain usable',()=>{
 test('final kill and XP in the same frame preserve level without opening skill selection',()=>{
  const {game,events,timers}=fixture();game.kills=10;game.gainXp(1);
  assert.equal(game.player.level,2);assert.equal(game.mode,'playing');assert.ok(!events.includes('level'));
- game.stageClear();assert.equal(game.mode,'stageclear');assert.equal(timers[0].ms,3500);timers[0].fn();assert.equal(game.stageState.cleared,true);
+ game.stageClear();assert.equal(game.mode,'stageclear');assert.equal(timers[0].ms,1200);timers[0].fn();assert.equal(game.stageState.cleared,true);
 });
 test('XP during victory and stale claim cannot reopen combat; clear runs once',()=>{
  const {game,events,timers}=fixture();game.gainXp(1);game.stageClear();game.stageClear();

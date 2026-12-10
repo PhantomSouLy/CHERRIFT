@@ -15,6 +15,7 @@
     rewardContext:null,
     serverRunEnded:false,
     runRewardSnapshot:null,
+    battleReceipt:null,
   };
   const copy = (hu, en) =>
     window.UI?.save?.settings?.language === "en" ? en : hu;
@@ -82,25 +83,55 @@
   }
   function presentActionRewards(operation,result,context,before){
     const api=window.CHERRIFT_OBTAINED;
+    const save=result.save_data;
+    const serverRun=save?.security?.online?.run;
     if(operation==="start_run"){
-      state.runRewardSnapshot=api?.snapshot?.(result.save_data);
+      const snapshot=api?.snapshot?.(save);
+      state.runRewardSnapshot=snapshot;
       state.serverRunEnded=false;
+      state.battleReceipt={
+        before:snapshot,
+        after:snapshot,
+        xpBefore:Number(save?.account?.totalXp)||0,
+        xpAfter:Number(save?.account?.totalXp)||0,
+        firstBefore:!!save?.firstClearClaimed?.[serverRun?.stageId],
+        firstAfter:false,
+        stars:0
+      };
       return;
     }
-    if(!acquisitionOperation(operation) || result.replayed || !api)return;
     const run=operation==="checkpoint_run" || operation==="end_run";
+    if(!acquisitionOperation(operation) || !api || (result.replayed && !run))return;
     let items=Array.isArray(result.obtainedItems)?result.obtainedItems:null;
-    // Local preview uses the same server simulator but not the production
-    // auth bridge. Diff its authoritative run snapshot rather than local loot.
-    if(!items && api.snapshot && api.collect && result.save_data){
-      const after=api.snapshot(result.save_data);
+    const after=api.snapshot?.(save);
+    // The local preview lacks auth bridge receipts. Its simulator still
+    // returns authoritative saves, so diff those instead of combat's stash.
+    if(!items && !result.replayed && after){
       items=api.collect(run?state.runRewardSnapshot:before,after);
     }
     if(run){
-      state.runRewardSnapshot=api.snapshot?.(result.save_data);
-      state.serverRunEnded=result.save_data?.security?.online?.run?.ended===true;
+      state.runRewardSnapshot=after;
+      state.serverRunEnded=serverRun?.ended===true;
+      const receipt=state.battleReceipt;
+      if(receipt && serverRun?.id===state.runId){
+        receipt.after=after;
+        receipt.xpAfter=Number(save.account?.totalXp)||0;
+        receipt.firstAfter=!!save.firstClearClaimed?.[serverRun.stageId];
+        receipt.stars=Number(serverRun.star)||0;
+      }
       if(items?.length){state.runRewards.push(...items);state.rewardContext=context}
     }else if(items?.length)api.show(items,{source:"acquisition"});
+  }
+
+  function buildBattleReceipt(receipt, confirmed){
+    if(!receipt)return {items:[],xp:0,stars:0,confirmed:false};
+    return {
+      items:window.CHERRIFT_OBTAINED?.collect?.(receipt.before,receipt.after)||[],
+      xp:Math.max(0,receipt.xpAfter-receipt.xpBefore),
+      firstClear:!receipt.firstBefore && receipt.firstAfter,
+      stars:receipt.stars,
+      confirmed
+    };
   }
   async function perform(operation, params = {}) {
     const requestedBy = window.CHERRIFT_AUTH.captureAccount();
@@ -114,9 +145,9 @@
       const before=acquisitionOperation(operation) && operation!=="checkpoint_run" && operation!=="end_run" ? window.CHERRIFT_OBTAINED?.snapshot?.(window.UI?.save) : null;
       const result = await window.CHERRIFT_AUTH.gameAction(operation, params);
       refresh();
-      if (result && !result.replayed && window.CHERRIFT_AUTH.isCurrentAccount(context)) {
+      if (result && window.CHERRIFT_AUTH.isCurrentAccount(context)) {
         const nextBP=window.CHERRIFT_PREBETA?.calculatePower?.(window.UI?.save),delta=nextBP-previousBP;
-        if(Number.isFinite(delta)&&delta!==0)toast(`${Math.round(nextBP)} BP · ${delta>0?"+":""}${Math.round(delta)}`);
+        if(!result.replayed&&Number.isFinite(delta)&&delta!==0)toast(`${Math.round(nextBP)} BP · ${delta>0?"+":""}${Math.round(delta)}`);
         // Reward UI must not alter the success or failure of a server action.
         try{presentActionRewards(operation,result,context,before)}
         catch(error){console.warn("[CHERRIFT Obtained] presentation failed",error)}
@@ -371,13 +402,13 @@
     const clear = proto.stageClear;
     proto.stageClear = function (...args) {
       const result = clear.apply(this, args);
-      finish(this, 3);
+      if (this.mode === "stageclear") finishBattle(this, 3);
       return result;
     };
     const over = proto.gameOver;
     proto.gameOver = function (...args) {
       const result = over.apply(this, args);
-      finish(this);
+      if (this.mode === "gameover") finishBattle(this);
       return result;
     };
     window.CHERRIFT_UI_LIFECYCLE?.after?.(UI,"open","obtained-run-rewards",()=>flushRunRewards());
@@ -389,26 +420,45 @@
       return result;
     };
   }
-  async function finish(game, star = game?.__runEscrowV0931?.currentStar || 0) {
+  function finishBattle(game, star) {
+    if(!state.runId || state.ending)return;
+    const ownsRewards=!!window.CHERRIFT_BATTLE_OVERLAY;
+    const promise=finish(game,star,ownsRewards);
+    if(ownsRewards)game.__cherriftBattleReceipt={stageState:game.stageState,promise};
+  }
+
+  async function finish(game, star = game?.__runEscrowV0931?.currentStar || 0, ownsRewards = false) {
     if (!state.runId || state.ending) return;
     state.ending = true;
     const runId = state.runId,
-      context = state.context;
-    // Wait for any checkpoint before closing the run. Auth also serializes the
-    // actual API calls, including retries with the same idempotency key.
-    while (state.busy) await new Promise((resolve) => setTimeout(resolve, 30));
-    if (window.CHERRIFT_AUTH.isCurrentAccount(context) && !state.serverRunEnded)
-      await perform("end_run", {
-        run_id: runId,
-        star: game?.stage?.training ? 0 : star,
-        kills: game?.stage?.training ? 0 : Math.min(game?.kills || 0, game?.stage?.goalKills || 0),
-      });
-    if (state.runId === runId && state.context === context) {
-      state.runId = "";
-      state.ending = false;
-      state.runRewardSnapshot=null;
-      state.serverRunEnded=false;
-      flushRunRewards();
+      context = state.context,
+      receipt = state.battleReceipt;
+    let confirmed=false;
+    try {
+      // Serialize closing the run behind its last checkpoint.
+      while (state.busy && state.runId === runId) await new Promise(resolve => setTimeout(resolve,30));
+      if(state.runId!==runId || !window.CHERRIFT_AUTH.isCurrentAccount(context))return;
+      if (!state.serverRunEnded) {
+        const result=await perform("end_run", {
+          run_id: runId,
+          star: game?.stage?.training ? 0 : star,
+          kills: game?.stage?.training ? 0 : Math.min(game?.kills || 0, game?.stage?.goalKills || 0),
+        });
+        confirmed=!!result?.save_data?.security?.online?.run?.ended;
+      } else confirmed=true;
+      if(ownsRewards && window.CHERRIFT_AUTH.isCurrentAccount(context))return buildBattleReceipt(receipt,confirmed);
+    } finally {
+      if (state.runId === runId && state.context === context) {
+        state.runId = "";
+        state.ending = false;
+        state.runRewardSnapshot=null;
+        state.battleReceipt=null;
+        state.serverRunEnded=false;
+        if(ownsRewards){
+          state.runRewards=[];
+          state.rewardContext=null;
+        }else flushRunRewards();
+      }
     }
   }
   window.addEventListener("cherrift:runtime-clean-ready", install);
@@ -434,6 +484,7 @@
       state.runRewards=[];
       state.rewardContext=null;
       state.runRewardSnapshot=null;
+      state.battleReceipt=null;
       state.serverRunEnded=false;
       if (window.UI?.game) {
         window.UI.game.mode = "menu";

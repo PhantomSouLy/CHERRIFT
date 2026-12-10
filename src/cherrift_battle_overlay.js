@@ -5,12 +5,14 @@
   const id = name => document.getElementById(name);
   const el = (tag, cls, parent) => {const node=document.createElement(tag);node.className=cls;parent.append(node);return node;};
   const shown = node => !!node && !node.classList.contains('hidden') && !node.hidden;
+  const introDuration = 1200;
+  const rarityOrder = ['Common','Uncommon','Rare','Epic','Epic+','Legendary','Legendary+','Mythical','Extreme'];
   const copy = (hu,en) => window.UI?.save?.settings?.language === 'hu' ? hu : en;
   const num = n => Math.max(0,Math.floor(Number(n)||0));
   const quality = () => ['low','medium','high'].includes(document.documentElement.dataset.crystalQuality) ? document.documentElement.dataset.crystalQuality : 'high';
   const art = path => 'assets/ui/sakura-elegance/'+quality()+'/'+path+'.webp';
   const currency = name => 'assets/ui/currency/'+quality()+'/'+name+'.webp';
-  let confirm, pending, opener, busy=false, resultKey='', scheduled=false, baseline=null;
+  let confirm, pending, opener, busy=false, scheduled=false, baseline=null, result=null, introStarted=0;
   const set = (node,value) => {if(node && node.textContent!==value)node.textContent=value;};
   function title(modal,name){set(modal?.querySelector('h2'),name);}
   function decorate(modal) {
@@ -71,61 +73,190 @@
   function labels(){
     const p=id('pauseModal'),v=id('stageClearModal'),d=id('gameOver');
     title(p,'PAUSE');title(v,'VICTORY');title(d,'DEFEAT');
-    for(const [name,hu,en] of [['resume','Folytatás','Continue'],['pauseSettings','Beállítások','Settings'],['pauseRetry','Újra','Retry'],['quit','Vissza a lobbyba','Return to Lobby'],['retry','⟳ Újra','⟳ Retry'],['toMenu','Vissza a lobbyba','Return to Lobby'],['replayStageBtn','⟳ Újra','⟳ Retry'],['nextStageBtn','Tovább ›','Continue ›'],['stageClearToMenuBtn','Vissza a lobbyba','Return to Lobby']])set(id(name),copy(hu,en));
+    set(id('resume'),copy('Vissza a játékba','Resume'));
+    set(id('pauseSettings'),copy('Beállítások','Settings'));
+    for(const name of ['pauseRetry','retry','replayStageBtn'])set(id(name),copy('Újra','Retry'));
+    for(const name of ['quit','toMenu','stageClearToMenuBtn'])set(id(name),copy('Vissza a lobbyba','Return to Lobby'));
   }
-  function buildResult(modal,win){
-    const card=modal.querySelector('.modal-card');
-    if(card.querySelector('.bo-scroll'))return;
-    const scroll=el('div','bo-scroll',card),details=el('details','bo-details',scroll);
-    el('summary','',details).textContent=copy('Részletes eredmény','Detailed results');
-    const actions=win?card.querySelector('.stage-clear-actions'):el('div','bo-actions',card);
-    if(!win)for(const name of ['retry','toMenu'])if(id(name))actions.append(id(name));
-    for(const node of Array.from(card.children)){
-      if(node.matches('h2,.bo-flower,.bo-scroll,.stage-clear-actions,.bo-actions'))continue;
-      details.append(node);
+  function captureBaseline() {
+    const game = window.UI?.game;
+    baseline = game ? {
+      items:window.CHERRIFT_OBTAINED?.snapshot?.(game.save),
+      xp:num(game.save?.account?.totalXp)
+    } : null;
+  }
+
+  function localReceipt(game, win, info) {
+    const api = window.CHERRIFT_OBTAINED;
+    const save = win ? game.save : game.__runEscrowV0931?.committed || game.save;
+    return {
+      items:api?.collect?.(baseline?.items,api.snapshot?.(save)) || [],
+      xp:Math.max(0,num(save?.account?.totalXp)-num(baseline?.xp)),
+      firstClear:win && !!info.firstClear,
+      stars:win ? 3 : num(game.__runEscrowV0931?.currentStar),
+      confirmed:true
+    };
+  }
+
+  function splitFirstReward(items, first) {
+    const api = window.CHERRIFT_OBTAINED;
+    const firstItems = [];
+    if (!first || !api?.snapshot || !api.collect) return firstItems;
+    const grants = {
+      coins:first.coins,
+      bloomGems:first.bloomGems,
+      sakuraEssence:first.sakuraEssence,
+      keys:first.keys,
+      chests:first.chests,
+      energy:first.energy,
+      energyState:{drinks:first.drinks}
+    };
+    for (const grant of api.collect(api.snapshot({}),api.snapshot(grants))) {
+      const match = items.find(item => item.key === grant.key);
+      const amount = Math.min(num(match?.amount),num(grant.amount));
+      if (!amount) continue;
+      match.amount -= amount;
+      firstItems.push({...match,amount});
     }
-    card.insertBefore(scroll,actions);
+    return firstItems;
   }
-  function rewardTotals(save){
-    return {coins:num(save?.coins),gems:num(save?.blossomGems),scrap:num(save?.bag?.materials?.gearScrap),common:num(save?.chests?.common),rare:num(save?.chests?.rare),epic:num(save?.chests?.epic),legendary:num(save?.chests?.legendary)};
+
+  function rewardPriority(item) {
+    if (item.key === 'currency:coins') return 100;
+    if (item.key === 'xp') return 99;
+    return rarityOrder.indexOf(item.rarity);
   }
-  function captureBaseline(){
-    const game=window.UI?.game;
-    baseline=game?{stageState:game.stageState, totals:rewardTotals(game.__runEscrowV0931?.committed||game.save)}:null;
-    resultKey='';
+
+  function rewardAsset(item) {
+    if (item.asset) return item.asset;
+    if (!item.html) return '';
+    const template = document.createElement('template');
+    template.innerHTML = item.html;
+    return template.content.querySelector('img')?.getAttribute('src') || '';
   }
-  function resultRewards(game,win){
-    const secured=!win?game.__runEscrowV0931?.committed:null;
-    const final=rewardTotals(secured||game.save);
-    if(!baseline||baseline.stageState!==game.stageState)return {coins:num(game.runCoins)};
-    const out={};for(const k of Object.keys(final))out[k]=Math.max(0,final[k]-baseline.totals[k]);
-    return out;
-  }
-  function addReward(parent,name,count,src){
-    if(num(count)<=0)return;
-    const card=el('article','',parent);const img=el('img','',card);img.src=src;img.alt='';el('span','',card).textContent=name;el('b','',card).textContent='× '+num(count).toLocaleString();
-  }
-  function renderResult(modal,win,game){
-    buildResult(modal,win);
-    const scroll=modal.querySelector('.bo-scroll'), details=scroll.querySelector('.bo-details');
-    const r=resultRewards(game,win);
-    const key=[modal.id,game.stage?.id,game.time,game.kills,game.runCoins,game.runStatsV089?.damage,game.__runEscrowV0931?.currentStar,JSON.stringify(r),quality(),window.UI?.save?.settings?.language].join('|');
-    if(key===resultKey)return;resultKey=key;
-    for(const child of Array.from(scroll.children))if(child!==details)child.remove();
-    // Read-only deltas from the native reward ledger; never grant rewards here.
-    const wrap=el('div','bo-overview',scroll);scroll.insertBefore(wrap,details);
-    el('h3','bo-label',wrap).textContent=copy('Megszerzett jutalmak','Rewards Obtained');
-    const rewards=el('div','bo-rewards',wrap);
-    addReward(rewards,'Coin',r.coins,currency('ccoin'));
-    addReward(rewards,'Scrap',r.scrap,currency('scrap'));
-    addReward(rewards,'Bloom Gem',r.gems,currency('bloom-shard'));
-    for(const type of ['common','rare','epic','legendary'])addReward(rewards,type[0].toUpperCase()+type.slice(1)+' Chest',r[type],'assets/items/chests/'+type+'_chest.png');
-    if(!rewards.children.length)el('p','',rewards).textContent=copy('Nincs megjeleníthető biztosított jutalom.','No secured reward to display.');
-    el('h3','bo-label',wrap).textContent=copy('Teljesítmény','Performance');
-    const stats=el('div','bo-stats',wrap), stars=win?3:Math.min(3,num(game.__runEscrowV0931?.currentStar));
-    for(const [label,value] of [[copy('Idő','Stage Time'),window.UI?.fmt?.(game.time)||'00:00'],[copy('Sebzés','Damage'),num(game.runStatsV089?.damage).toLocaleString()],[copy('Csillagok','Stars'),'★'.repeat(stars)+'☆'.repeat(3-stars)]]){
-      const cell=el('div','',stats);el('small','',cell).textContent=label;el('b',label===copy('Csillagok','Stars')?'bo-stars':'',cell).textContent=value;
+
+  function addRewardGrid(parent, label, items) {
+    el('h3','bo-label',parent).textContent = label;
+    const grid = el('div','bo-rewards',parent);
+    grid.dataset.density = items.length > 10 ? 'dense' : items.length > 5 ? 'compact' : 'regular';
+    items.sort((a,b) => rewardPriority(b)-rewardPriority(a));
+    for (const item of items) {
+      const card = el('article','bo-reward',grid);
+      card.dataset.rarity = item.rarity || '';
+      const icon = el('div','bo-reward-icon',card);
+      const asset = rewardAsset(item);
+      if (/^(?:\.\/)?assets\//.test(asset)) {
+        const img = el('img','',icon);
+        img.src = asset;
+        img.alt = '';
+      } else {
+        icon.textContent = item.glyph || '◇';
+        icon.setAttribute('aria-hidden','true');
+      }
+      el('span','bo-reward-name',card).textContent = item.name;
+      el('b','bo-reward-count',card).textContent = '× ' + num(item.amount).toLocaleString();
     }
+  }
+
+  function stat(parent, label, value, className = '') {
+    const cell = el('div','',parent);
+    el('small','',cell).textContent = label;
+    el('b',className,cell).textContent = value;
+  }
+
+  function renderResult(modal, game, receipt) {
+    const scroll = modal.querySelector('.bo-scroll');
+    scroll.replaceChildren();
+    const counts = new Map();
+    for (const item of receipt.items) {
+      const entry = counts.get(item.key);
+      if (entry) entry.amount += num(item.amount);
+      else counts.set(item.key,{...item,amount:num(item.amount)});
+    }
+    const items = [...counts.values()];
+    const firstItems = splitFirstReward(items,receipt.firstClear && game.stage?.firstClearReward);
+    if (!counts.has('currency:coins')) {
+      items.unshift({key:'currency:coins',name:'Coin',amount:0,asset:currency('ccoin')});
+    }
+    items.push({key:'xp',name:'XP',amount:receipt.xp,asset:'assets/pickups/xp_big.png'});
+    addRewardGrid(scroll,copy('Megszerzett jutalmak','Rewards Obtained'),
+      items.filter(item => item.amount > 0 || item.key === 'currency:coins' || item.key === 'xp'));
+    if (firstItems.length) addRewardGrid(scroll,copy('Első teljesítés jutalma','First Clear Reward'),firstItems);
+    if (!receipt.confirmed) {
+      el('p','bo-result-status',scroll).textContent = copy(
+        'A szerver nem igazolta vissza a menet lezárását. A biztosított jutalmak láthatók.',
+        'The server did not confirm the end of the run. Showing secured rewards.');
+    }
+
+    el('h3','bo-label',scroll).textContent = copy('Teljesítmény','Performance');
+    const performance = el('div','bo-stats bo-performance',scroll);
+    const stars = Math.min(3,num(receipt.stars));
+    stat(performance,copy('Csillagok','Stars'),'★'.repeat(stars)+'☆'.repeat(3-stars),'bo-stars');
+    stat(performance,copy('Idő','Time'),window.UI?.fmt?.(game.time) || '00:00');
+
+    const combat = el('div','bo-stats',scroll);
+    stat(combat,copy('Megölt ellenfelek','Kills'),num(game.kills).toLocaleString());
+    stat(combat,copy('Sebzés','Damage'),num(game.runStatsV089?.damage).toLocaleString());
+    stat(combat,copy('Megölt bossok','Bosses Killed'),num(game.runStatsV089?.bosses).toLocaleString());
+
+    const stage = game.stage;
+    const meta = el('div','bo-stats bo-result-meta',scroll);
+    stat(meta,copy('Játékmód','Game Mode'),stage?.training ? copy('Teszt','Test') : 'Rift Explore');
+    if (!stage?.training) {
+      stat(meta,copy('Világ / Fejezet','World / Chapter'),
+        [num(stage?.world) || '–',num(stage?.index) || '–',stage?.title].filter(Boolean).join(' · '));
+    }
+  }
+
+  function showIntro(win) {
+    const intro = id('battleResultIntro');
+    if (!intro || !intro.hidden) return;
+    introStarted = performance.now();
+    intro.textContent = win ? 'Victory' : 'Defeat';
+    intro.hidden = false;
+  }
+
+  function clearResult() {
+    if (result?.timer) clearTimeout(result.timer);
+    result = null;
+    const intro = id('battleResultIntro');
+    if (intro) intro.hidden = true;
+  }
+
+  function showResult(game, win, info = {}) {
+    if (result && result.stageState === game.stageState) return;
+    showIntro(win);
+    const entry = result = {stageState:game.stageState, mode:win ? 'stageclear' : 'gameover', timer:0};
+    const modal = id(win ? 'stageClearModal' : 'gameOver');
+    window.UI?.hideLevelUp?.();
+    const reveal = receipt => {
+      if (result !== entry || game.stageState !== entry.stageState || game.mode !== entry.mode) return;
+      const paint = () => {
+        if (result !== entry || game.stageState !== entry.stageState || game.mode !== entry.mode) return;
+        renderResult(modal,game,receipt);
+        decorate(modal);
+        modal.classList.remove('hidden');
+        const intro = id('battleResultIntro');
+        if (intro) intro.hidden = true;
+        modal.querySelector('button')?.focus({preventScroll:true});
+      };
+      const remaining = introDuration - (performance.now() - introStarted);
+      if (remaining > 0) entry.timer = setTimeout(paint,remaining);
+      else paint();
+    };
+    // Finish handlers attach the server receipt after the native result hook.
+    queueMicrotask(() => {
+      const online = game.__cherriftBattleReceipt;
+      if (online?.stageState === entry.stageState) {
+        online.promise.then(receipt => reveal(receipt || emptyReceipt()),() => reveal(emptyReceipt()));
+      } else if (window.CHERRIFT_AUTH?.getState?.()?.onlinePolicy) {
+        reveal(emptyReceipt());
+      } else reveal(localReceipt(game,win,info));
+    });
+  }
+
+  function emptyReceipt() {
+    return {items:[],xp:0,stars:0,confirmed:false};
   }
   function sync(){
     scheduled=false;const game=window.UI?.game;if(!game)return;
@@ -145,9 +276,7 @@
     const settings=document.body.classList.contains('ingame-settings-open')&&game.mode==='paused';
     if(p){p.inert=!!settings||!!(confirm&&!confirm.hidden);if(settings&&p.classList.contains('hidden'))p.classList.remove('hidden');}
     if(!settings && game.mode!=='paused' && confirm&&!confirm.hidden && !shown(v)&&!shown(d))closeConfirm(false);
-    if(shown(v)&&game.mode==='stageclear')renderResult(v,true,game);
-    else if(shown(d)&&game.mode==='gameover')renderResult(d,false,game);
-    else resultKey='';
+    if (!['stageclear','gameover'].includes(game.mode)) clearResult();
     for(const modal of [p,v,d])for(const img of modal?.querySelectorAll('.bo-flower')||[]){const src=art('icons/icon-round-blossom');if(img.getAttribute('src')!==src)img.src=src;}
   }
   function schedule(){if(!scheduled){scheduled=true;queueMicrotask(sync);}}
@@ -157,7 +286,7 @@
     }
     new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['class']});
     new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-crystal-quality']});
-    for(const name of ['cherrift:run-enter','cherrift:run-exit','cherrift:languagechange'])window.addEventListener(name,()=>{if(name==='cherrift:run-enter')captureBaseline();if(name==='cherrift:run-exit')baseline=null;if(name!=='cherrift:languagechange')closeConfirm(false);schedule();});
+    for(const name of ['cherrift:run-enter','cherrift:run-exit','cherrift:languagechange'])window.addEventListener(name,()=>{if(name==='cherrift:run-enter')captureBaseline();if(name==='cherrift:run-exit')baseline=null;if(name!=='cherrift:languagechange'){clearResult();closeConfirm(false);}schedule();});
     window.addEventListener('click',event=>{
       const button=event.target?.closest?.('button');if(!button)return;
       const name=button.id;
@@ -181,5 +310,5 @@
     schedule();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
-  window.CHERRIFT_BATTLE_OVERLAY=Object.freeze({sync:schedule});
+  window.CHERRIFT_BATTLE_OVERLAY=Object.freeze({sync:schedule,showIntro,showResult});
 })();

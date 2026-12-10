@@ -20,7 +20,7 @@ html body #app #gameOver.battle-overlay>.modal-card>h2{background:var(--bo-darkb
 html body #app .battle-overlay button:not([hidden]),html body #app #boConfirm button,html body.ingame-settings-open #app>#settings .bo-settings-back{
  border:0!important;border-image:none!important;border-radius:999px!important;background:var(--bo-dark) center/100% 100% no-repeat!important;box-shadow:none!important;color:#fff0fa!important;font:600 clamp(12px,2.4vh,25px)/1.15 Georgia,serif!important;min-height:clamp(36px,6.6vh,68px)!important;height:auto!important;min-width:0!important;margin:0!important;padding:7px 12px!important;cursor:pointer;white-space:normal!important;clip-path:none!important;transition:filter .15s,transform .15s;
 }
-html body #app .battle-overlay button:is(#resume,#nextStageBtn,#retry):not([hidden]),html body #app #boConfirm [data-bo-accept]{background-image:var(--bo-primary)!important;padding-left:clamp(24px,4vw,70px)!important}
+html body #app .battle-overlay button:is(#resume,#replayStageBtn,#retry):not([hidden]),html body #app #boConfirm [data-bo-accept]{background-image:var(--bo-primary)!important;padding-left:clamp(24px,4vw,70px)!important}
 html body #app .battle-overlay button[hidden],html body #app #boConfirm[hidden]{display:none!important}
 html body #app .battle-overlay button:disabled{opacity:.45!important;cursor:default!important}
 html body #app .battle-overlay button:not(:disabled):hover,html body #app #boConfirm button:hover{filter:brightness(1.13)}
@@ -35,21 +35,48 @@ html body #app .battle-overlay .bo-stats>div{min-width:0;display:grid;gap:4px;al
 html body #app .battle-overlay .bo-stats small{color:#f4cde5;font:clamp(10px,1.6vh,17px)/1.2 Georgia,serif}
 html body #app .battle-overlay .bo-stats b{font:600 clamp(16px,3vh,32px)/1.2 Georgia,serif;color:#fff2ed;overflow-wrap:anywhere}
 html body #app .battle-overlay .bo-stars{color:#ffb2dc!important;letter-spacing:.08em}
-html body #app .battle-overlay .bo-rewards{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-html body #app .battle-overlay .bo-rewards>article{background:var(--bo-card) center/100% 100% no-repeat;flex:0 1 124px;min-width:75px;display:grid;justify-items:center;gap:3px;padding:8px 7px;color:#ffeaf7;font:clamp(11px,1.8vh,18px)/1.2 Georgia,serif}
-html body #app .battle-overlay .bo-rewards img{width:clamp(32px,7vh,65px);height:clamp(32px,7vh,65px);object-fit:contain}
-html body #app .battle-overlay .bo-rewards b{font-size:1.15em;color:#fff0df}
-html body #app .battle-overlay .bo-details{font:clamp(10px,1.5vh,16px)/1.3 Georgia,serif;color:#e4bed9;text-align:left}
-html body #app .battle-overlay .bo-details summary{cursor:pointer;text-align:center;padding:5px}
-html body #app .battle-overlay .bo-details :is(.stage-clear-summary,.run-summary-v089){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(100px,1fr))!important;gap:5px!important}
-html body #app .battle-overlay .bo-details :is(.glass,article){background:var(--bo-card) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;padding:8px!important;color:#ffeaf5!important}
-html body #app .battle-overlay .bo-details h3{font-size:1em!important;margin:0 0 4px!important}
-html body #app #stageClearSubtitle{font:clamp(10px,1.6vh,17px)/1.2 Georgia,serif!important;color:#e8c2df!important;margin:0!important}
-html body #app .battle-overlay .stage-clear-actions,html body #app #gameOver .bo-actions{display:flex!important;gap:8px!important;justify-content:center!important;align-items:stretch!important;flex:0 0 auto!important;margin:0!important}
-html body #app .battle-overlay :is(.stage-clear-actions,.bo-actions)>button{flex:1!important;width:auto!important;max-width:none!important}
-html body #app #stageClearModal #nextStageBtn{order:1;flex:1.3!important}
-html body #app #stageClearModal #stageClearToMenuBtn{order:2}
-html body #app #stageClearModal #stageClearWorldBtn{display:none!important}
+html body #app .battle-overlay .bo-performance,
+html body #app .battle-overlay .bo-result-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+html body #app .battle-overlay .bo-result-meta b{font-size:clamp(12px,1.9vh,20px)}
+html body #app .battle-overlay .bo-rewards{
+  --tile-size:clamp(108px,15vh,138px);--icon-size:clamp(30px,5vh,52px);
+  display:flex;flex-wrap:wrap;justify-content:center;gap:6px;
+}
+html body #app .battle-overlay .bo-rewards[data-density="compact"]{
+  --tile-size:clamp(86px,12vh,106px);--icon-size:clamp(26px,4.2vh,40px);
+}
+html body #app .battle-overlay .bo-rewards[data-density="dense"]{
+  --tile-size:clamp(70px,10vh,88px);--icon-size:clamp(22px,3.8vh,34px);gap:4px;
+}
+html body #app .battle-overlay .bo-reward{
+  box-sizing:border-box;flex:0 1 var(--tile-size);min-width:0;min-height:var(--tile-size);
+  display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;gap:3px;
+  padding:6px;color:#ffeaf7;font:clamp(10px,1.6vh,15px)/1.15 Georgia,serif;
+  border:1px solid var(--rarity-edge,#97819a);border-radius:8px;
+  background:var(--bo-card) center/100% 100% no-repeat,#301c38;
+}
+html body #app .battle-overlay .bo-reward[data-rarity="Common"]{--rarity-edge:#84c872}
+html body #app .battle-overlay .bo-reward[data-rarity="Rare"]{--rarity-edge:#71bafa}
+html body #app .battle-overlay .bo-reward[data-rarity^="Epic"]{--rarity-edge:#cd91fa}
+html body #app .battle-overlay .bo-reward[data-rarity^="Legendary"]{--rarity-edge:#ffc57c}
+html body #app .battle-overlay .bo-reward-icon{
+  width:var(--icon-size);height:var(--icon-size);display:grid;place-items:center;
+  font:700 clamp(15px,2.4vh,24px)/1 Georgia,serif;
+}
+html body #app .battle-overlay .bo-reward img{width:100%;height:100%;object-fit:contain}
+html body #app .battle-overlay .bo-reward-name{overflow-wrap:anywhere;max-width:100%}
+html body #app .battle-overlay .bo-reward-count{font-size:1.12em;color:#fff0df}
+html body #app .battle-overlay .bo-result-status{margin:0;color:#f1cee5;font-size:clamp(11px,1.6vh,15px)}
+html body #app :is(#stageClearModal,#gameOver) .bo-actions{
+  display:flex!important;gap:8px!important;justify-content:center!important;align-items:stretch!important;flex:0 0 auto!important;
+}
+html body #app .battle-overlay .bo-actions>button{flex:1!important;width:auto!important;max-width:none!important}
+html body #app #battleResultIntro:not([hidden]){
+  position:fixed;inset:0;z-index:214730;display:grid;place-items:center;
+  background:#100b19d9;color:#fff0fa;text-align:center;text-shadow:0 0 28px #bc579c;
+  font:600 italic clamp(52px,13vw,144px)/1 Georgia,serif;
+}
+html body #app #battleResultIntro[hidden]{display:none!important}
 html body #app #boConfirm{position:fixed;inset:0;z-index:214740;display:grid;place-items:center;background:rgba(18,9,28,.53);padding:16px;box-sizing:border-box}
 html body #app #boConfirm .bo-confirm-card{width:min(92vw,650px);box-sizing:border-box;padding:clamp(23px,5vh,48px) clamp(20px,3vw,45px);background:var(--bo-ornate) center/100% 100% no-repeat;text-align:center;color:#fff0fa}
 html body #app #boConfirm h2{font:600 italic clamp(18px,3.8vh,42px)/1.2 Georgia,serif;margin:0;padding:0;color:#fff0fa;text-align:center;text-shadow:0 2px 6px #210c28;overflow-wrap:anywhere}
@@ -79,7 +106,7 @@ html:root body.ingame-settings-open #app>#settings .settings-quick-v060 #setting
  html body #app :is(#stageClearModal,#gameOver).battle-overlay>.modal-card{width:min(92vw,670px)!important;padding:13px 20px!important;max-height:91dvh!important}
  html body #app .battle-overlay>.modal-card>h2{min-height:30px!important;padding:5px!important;font-size:clamp(20px,5vh,36px)!important}
  html body #app .battle-overlay button:not([hidden]){min-height:34px!important;padding:5px 8px!important;font-size:clamp(11px,2.8vh,18px)!important}
- html body #app .battle-overlay .bo-rewards>article{flex-basis:92px;padding:5px}
+ html body #app .battle-overlay .bo-reward{padding:5px}
  html body #app .battle-overlay .bo-flower{width:30px;animation:none}
  html:root body.ingame-settings-open #app>#settings.panel,html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings.panel{inset:0!important;width:min(92vw,1100px)!important;height:92dvh!important;padding:12px!important}
 }
@@ -103,10 +130,10 @@ html:root body.ingame-settings-open:not(.crystal-settings) #app>#settings .panel
 
 /* Defensive layer isolation: the live canvas, never a lobby route, is the
    backdrop for paused combat, its settings/confirmation and the result UI. */
-html:root body:has(#pauseModal.battle-overlay:not(.hidden),#gameOver.battle-overlay:not(.hidden),#stageClearModal.battle-overlay:not(.hidden)) #app > :is(#worldSelectorV0942,#chapterSelectorV0942,#worlds,#worldsV094){
+html:root body:has(#pauseModal.battle-overlay:not(.hidden),#gameOver.battle-overlay:not(.hidden),#stageClearModal.battle-overlay:not(.hidden),#battleResultIntro:not([hidden])) #app > :is(#worldSelectorV0942,#chapterSelectorV0942,#worlds,#worldsV094){
   display:none!important;visibility:hidden!important;pointer-events:none!important;
 }
-html:root body:has(#pauseModal.battle-overlay:not(.hidden),#gameOver.battle-overlay:not(.hidden),#stageClearModal.battle-overlay:not(.hidden)) #game{
+html:root body:has(#pauseModal.battle-overlay:not(.hidden),#gameOver.battle-overlay:not(.hidden),#stageClearModal.battle-overlay:not(.hidden),#battleResultIntro:not([hidden])) #game{
   display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;inset:0!important;z-index:0!important;
 }
 
