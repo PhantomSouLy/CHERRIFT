@@ -53,6 +53,7 @@
         <div class="crystal-wallet"><span title="Coin"><img data-menu-art="ccoin" alt="Coin"><b data-crystal-value="coins"></b></span><span title="Bloom Gem"><img data-menu-art="bloom-shard" alt="Bloom Gem"><b data-crystal-value="gems"></b></span><span title="Sakura Essence"><img data-menu-art="rift-essence" alt="Sakura Essence"><b data-crystal-value="essence"></b></span><span title="Gear Scrap"><img data-menu-art="scrap" alt="Gear Scrap"><b data-crystal-value="scrap"></b></span><button title="Energy" class="crystal-energy" data-crystal-energy><img data-menu-art="energy" alt=""><b data-crystal-value="energy"></b></button></div>
         <button class="crystal-tool" data-crystal-tool="mail" aria-label="Mail">✉<em class="mail-badge-v063" data-v063-mail-count></em></button>
         <button class="crystal-tool" data-crystal-route="settings" aria-label="Settings">⚙</button>
+        ${window.CHERRIFT_QUICK_MENU?.triggerMarkup() || ""}
       </header>
       <nav class="crystal-navigation" aria-label="Main menu">
         ${main.map(([route,label,art,hu,en])=>`<button class="crystal-button crystal-${art}" data-crystal-route="${route}"><span class="sakura-menu-icon" aria-hidden="true">${({play:'✿',cherry:'✿',gear:'⚔',collection:'◇',settings:'⚙'})[art]}</span><span class="crystal-button-copy"><b>${label}</b><small data-crystal-copy="${art}">${esc(copy(hu,en))}</small></span></button>`).join('')}

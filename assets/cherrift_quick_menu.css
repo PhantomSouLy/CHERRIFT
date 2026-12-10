@@ -1,0 +1,200 @@
+/* Quick Menu shares the Sakura Elegance UI materials with the rest of the lobby. */
+:root {
+  --qm-frame: url('ui/sakura-elegance/medium/panels/panel-plain.webp');
+  --qm-banner: url('ui/sakura-elegance/medium/banners/banner-dark.webp');
+  --qm-tile: url('ui/sakura-elegance/medium/panels/panel-card.webp');
+  --qm-divider: url('ui/sakura-elegance/medium/decorations/divider-blossom.webp');
+  --qm-duration: 180ms;
+}
+:root[data-crystal-quality="low"] {
+  --qm-frame: url('ui/sakura-elegance/low/panels/panel-plain.webp');
+  --qm-banner: url('ui/sakura-elegance/low/banners/banner-dark.webp');
+  --qm-tile: url('ui/sakura-elegance/low/panels/panel-card.webp');
+  --qm-divider: url('ui/sakura-elegance/low/decorations/divider-blossom.webp');
+}
+:root[data-crystal-quality="high"] {
+  --qm-frame: url('ui/sakura-elegance/high/panels/panel-plain.webp');
+  --qm-banner: url('ui/sakura-elegance/high/banners/banner-dark.webp');
+  --qm-tile: url('ui/sakura-elegance/high/panels/panel-card.webp');
+  --qm-divider: url('ui/sakura-elegance/high/decorations/divider-blossom.webp');
+}
+
+@layer cherrift-desktop-topbar {
+  html:not(.android-lobby-device) body.crystal-desktop .crystal-topbar:has(>[data-qm-trigger]) {
+    grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) repeat(3,auto)!important;
+  }
+}
+html body .qm-tool {
+  display:grid!important;
+  flex:0 0 auto!important;
+  place-items:center;
+  box-sizing:border-box;
+  width:clamp(28px,2.4vw,43px);
+  height:clamp(28px,2.4vw,43px);
+  min-height:0!important;
+  padding:2px!important;
+  border:1px solid #e3a8c6!important;
+  border-radius:7px!important;
+  background:var(--qm-tile) center/100% 100% no-repeat,#33203d!important;
+  color:#fff1f9;
+  cursor:pointer;
+}
+html body .qm-tool img {
+  display:block;
+  width:85%!important;
+  height:85%!important;
+  object-fit:contain;
+  pointer-events:none!important;
+}
+html body .qm-tool:is(:hover,[aria-expanded=true]) {border-color:#ffe0f4!important;box-shadow:0 0 11px #e77bbca0}
+html body #menu .android-tools>.qm-tool {width:clamp(33px,10vw,44px);height:clamp(33px,10vw,44px)}
+html body #menu .android-tools:has(>[data-qm-trigger])>[data-v082-toggle-mobile] {display:none!important}
+html body #resourceBarV082>.qm-tool {width:25px;height:27px}
+html body #resourceBarV082>.qm-tool img {width:21px!important;height:21px!important}
+
+#cherriftQuickMenu:not([open]) {display:none!important}
+html body #cherriftQuickMenu[open] {
+  --qm-top:0px;
+  position:fixed!important;
+  inset:0!important;
+  display:flex!important;
+  justify-content:flex-end;
+  align-items:stretch;
+  width:100%!important;
+  height:100dvh!important;
+  max-width:none!important;
+  max-height:none!important;
+  box-sizing:border-box;
+  margin:0!important;
+  padding:var(--qm-top) 0 0!important;
+  border:0!important;
+  background:transparent!important;
+  color:#fff0fa;
+  overflow:hidden!important;
+}
+#cherriftQuickMenu::backdrop {
+  background:rgba(15,8,21,.11);
+  animation:qm-dim-in var(--qm-duration) ease-out both;
+}
+#cherriftQuickMenu[data-closing]::backdrop {animation:qm-dim-out var(--qm-duration) ease-out both}
+#cherriftQuickMenu .qm-sheet {
+  display:flex;
+  flex-direction:column;
+  width:min(44vw,720px);
+  min-width:min(445px,100%);
+  min-height:0;
+  box-sizing:border-box;
+  border:1px solid #d598ce;
+  background:var(--qm-frame) center/100% 100% no-repeat,linear-gradient(145deg,#462747,#674568 80%,#37233f);
+  box-shadow:-8px 0 21px #190e2950;
+  animation:qm-slide-in 220ms cubic-bezier(.18,.7,.25,1) both;
+}
+#cherriftQuickMenu[data-closing] .qm-sheet {
+  pointer-events:none;
+  animation:qm-slide-out var(--qm-duration) cubic-bezier(.4,0,.8,.25) both;
+}
+@keyframes qm-slide-in {from {transform:translateX(100%)} to {transform:translateX(0)}}
+@keyframes qm-slide-out {to {transform:translateX(100%)}}
+@keyframes qm-dim-in {from {opacity:0} to {opacity:1}}
+@keyframes qm-dim-out {to {opacity:0}}
+
+#cherriftQuickMenu .qm-header {
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  gap:clamp(7px,1vw,17px);
+  padding:7px clamp(8px,1.3vw,20px);
+  border-bottom:1px solid #d89ac37c;
+  background:var(--qm-banner) center/100% 100% no-repeat,#3d2345;
+}
+#cherriftQuickMenu .qm-header img {width:clamp(36px,4vw,60px);height:auto;object-fit:contain}
+#cherriftQuickMenu .qm-header h2 {
+  flex:1;
+  margin:0;
+  font:500 clamp(23px,2.5vw,41px)/1.1 Georgia,serif;
+  color:#fff0fa;
+  text-shadow:0 2px 6px #1d1029;
+}
+#cherriftQuickMenu [data-qm-close] {
+  border:1px solid #e3a8c678;
+  border-radius:6px;
+  min-width:38px;
+  min-height:36px;
+  background:#2c1938b5;
+  color:#ffe7f5;
+  font:26px/1 system-ui,sans-serif;
+  cursor:pointer;
+}
+#cherriftQuickMenu .qm-sections {
+  min-height:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:4px clamp(10px,1.9vw,28px) max(13px,env(safe-area-inset-bottom));
+  scrollbar-width:thin;
+  scrollbar-color:#ca92c4 #362240;
+}
+#cherriftQuickMenu .qm-group+ .qm-group {margin-top:7px;border-top:1px solid #d492be55}
+#cherriftQuickMenu .qm-group h3 {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:4px 0 6px;
+  font:500 clamp(15px,1.6vw,25px)/1.1 Georgia,serif;
+  color:#ffeefa;
+}
+#cherriftQuickMenu .qm-group h3::before {
+  content:'❀';
+  color:#f6acda;
+  font-size:1.04em;
+}
+#cherriftQuickMenu .qm-group h3::after {
+  content:'';
+  flex:1;
+  height:6px;
+  min-width:10px;
+  background:var(--qm-divider) center/100% 100% no-repeat;
+}
+#cherriftQuickMenu .qm-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,.7vw,10px)}
+#cherriftQuickMenu .qm-tile {
+  display:grid;
+  grid-template-rows:minmax(0,1fr) auto;
+  justify-items:center;
+  align-items:center;
+  gap:1px;
+  width:100%;
+  aspect-ratio:1.05;
+  min-width:0;
+  min-height:65px;
+  max-height:112px;
+  box-sizing:border-box;
+  padding:5px 3px 7px;
+  border:1px solid #d49abfe0;
+  border-radius:7px;
+  background:linear-gradient(160deg,#2c163880,#1e122b92),var(--qm-tile) center/100% 100% no-repeat,#281934;
+  color:#fff1fa;
+  text-shadow:0 1px 3px #110a16;
+  font:500 clamp(11px,1.13vw,18px)/1.05 Georgia,serif;
+  text-align:center;
+  cursor:pointer;
+  transition:border-color 120ms ease,box-shadow 120ms ease,transform 120ms ease;
+}
+#cherriftQuickMenu .qm-tile img {width:min(72%,70px);height:100%;min-height:0;max-height:65px;object-fit:contain;pointer-events:none}
+#cherriftQuickMenu .qm-tile span {max-width:100%;overflow-wrap:anywhere}
+#cherriftQuickMenu :is(.qm-tile,[data-qm-close]):hover {border-color:#ffddf2;box-shadow:inset 0 0 10px #e88cc15c}
+#cherriftQuickMenu .qm-tile:active {transform:scale(.97)}
+#cherriftQuickMenu button:focus-visible {outline:2px solid #ffe5f6;outline-offset:1px}
+@media (max-width:700px) {
+  #cherriftQuickMenu .qm-sheet {width:min(91vw,445px);min-width:0}
+  #cherriftQuickMenu .qm-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+  #cherriftQuickMenu .qm-tile {min-height:58px}
+  #cherriftQuickMenu .qm-tile img {width:min(75%,54px)}
+}
+@media (max-width:345px) {
+  #cherriftQuickMenu .qm-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+#cherriftQuickMenu[data-qm-reduced]::backdrop,
+#cherriftQuickMenu[data-qm-reduced] .qm-sheet,
+#cherriftQuickMenu[data-qm-reduced] .qm-tile {animation:none!important;transition:none!important}
+@media (prefers-reduced-motion: reduce) {
+  #cherriftQuickMenu::backdrop,#cherriftQuickMenu .qm-sheet,#cherriftQuickMenu .qm-tile {animation:none!important;transition:none!important}
+}

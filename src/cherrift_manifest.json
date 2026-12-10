@@ -1,7 +1,7 @@
 {
   "runtimeVersion": "0.9.8.3-structured-runtime",
   "gameVersion": "0.9.5-prebeta.1",
-  "buildId": "1210-achievement-gallery1",
+  "buildId": "1210-quick-menu1",
   "entrypoints": {
     "layout": "src/cherrift_layout.js",
     "warriorCherry": "src/cherrift_warrior_cherry.js",
@@ -18,6 +18,7 @@
     "skinUi": "src/cherrift_skin_ui.js",
     "androidLobby": "src/cherrift_android_lobby.js",
     "androidSkins": "src/cherrift_android_skins.js",
+    "quickMenu": "src/cherrift_quick_menu.js",
     "desktopMenu": "src/cherrift_desktop_menu.js",
     "desktopSkins": "src/cherrift_desktop_skins.js",
     "desktopGear": "src/cherrift_desktop_gear.js",
@@ -88,6 +89,7 @@
     "skillBuilder": "assets/cherrift_skill_builder.css",
     "androidLobby": "assets/cherrift_android_lobby.css",
     "androidSkins": "assets/cherrift_android_skins.css",
+    "quickMenu": "assets/cherrift_quick_menu.css",
     "desktopMenu": "assets/cherrift_desktop_menu.css",
     "desktopSkins": "assets/cherrift_desktop_skins.css",
     "desktopGear": "assets/cherrift_desktop_gear.css",
