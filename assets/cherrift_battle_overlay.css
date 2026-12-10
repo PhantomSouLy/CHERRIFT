@@ -68,7 +68,7 @@ html:root body.ingame-settings-open #app>#settings .settings-tabs-v060{inset:17%
 html:root body.ingame-settings-open #app>#settings .settings-content-v060{inset:16% 4% 15% 30%!important;background:none!important}
 html:root body.ingame-settings-open #app>#settings .cs-footer{inset:auto 5% 3% 5%!important;justify-content:center!important}
 html:root body.ingame-settings-open #app>#settings .cs-return{position:static!important;width:40%!important;background:var(--bo-primary) center/100% 100% no-repeat!important}
-html:root body.ingame-settings-open #app>#settings [data-v060-settings="account"]{display:none!important}
+html:root body.ingame-settings-open #app>#settings :is([data-v060-settings="account"],[data-v060-settings-page="account"],[data-v060-settings="theme"],[data-v060-settings-page="theme"]){display:none!important}
 html:root body.ingame-settings-open #app>#settings .settings-quick-v060 #settingsResumeAction{display:none!important}
 html:root body.ingame-settings-open #app>#settings .settings-quick-v060>div{display:none!important}
 html:root body.ingame-settings-open #app>#settings .settings-quick-v060{justify-content:center!important}
@@ -221,3 +221,5 @@ html:root body.ingame-settings-open:not(.crystal-settings) #app>#settings .setti
  html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings .settings-tabs-v060 button>i{display:none!important}
  html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings .cs-tab-label{font-size:clamp(10px,2.9vh,15px)!important}
 }
+
+html:root body.crystal-desktop.crystal-settings.ingame-settings-open #app>#settings :is([data-v060-settings="theme"],[data-v060-settings-page="theme"],[data-v060-settings="account"],[data-v060-settings-page="account"]){display:none!important}

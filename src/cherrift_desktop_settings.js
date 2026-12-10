@@ -7,6 +7,9 @@
   const qa = (s, r = document) => Array.from(r?.querySelectorAll(s) || []);
   const desktop = () => window.CHERRIFT_DESKTOP_MENU?.isDesktop?.() ??
     (innerWidth >= 821 && !((navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches) && innerHeight <= 600));
+  const fromPause = () => window.UI?.game?.mode === 'paused' &&
+    (document.body.classList.contains('settings-from-pause') || document.body.classList.contains('ingame-settings-open'));
+  const allowedTab = name => name !== 'theme' && !(name === 'account' && fromPause());
   const copy = (hu, en) => window.UI?.save?.settings?.language === 'en' ? en : hu;
   const reduced = () => !!window.UI?.save?.settings?.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const visible = n => !!n && !n.hidden && !n.classList.contains('hidden') && getComputedStyle(n).display !== 'none' && getComputedStyle(n).visibility !== 'hidden';
@@ -72,7 +75,11 @@
   function decorate(root) {
     const tabs = q('.settings-tabs-v060', root), pages = qa('[data-v060-settings-page]', root);
     attr(tabs, 'role', 'tablist'); attr(tabs, 'aria-orientation', 'vertical');
-    const active = q('[data-v060-settings].active', tabs)?.dataset.v060Settings;
+    let active = q('[data-v060-settings].active', tabs)?.dataset.v060Settings;
+    if (active && !allowedTab(active)) {
+      q('[data-v060-settings="general"]', tabs)?.click();
+      active = q('[data-v060-settings].active', tabs)?.dataset.v060Settings;
+    }
     for (const button of qa('[data-v060-settings]', tabs)) {
       const name = button.dataset.v060Settings, page = pages.find(n => n.dataset.v060SettingsPage === name);
       if (!page) continue;
@@ -122,7 +129,8 @@
       if(window.CHERRIFT_LAYOUT?.isPhone)state.lastTab=state.originalTab;
       for (const n of qa('[data-v060-settings],[data-v060-settings-page]', root)) attr(n, 'class', n.getAttribute('class') || '');
       state.active = true;
-      state.changing = true; q(`[data-v060-settings="${state.lastTab}"]`, root)?.click(); state.changing = false;
+      const nextTab = allowedTab(state.lastTab) ? state.lastTab : 'general';
+      state.changing = true; q(`[data-v060-settings="${nextTab}"]`, root)?.click(); state.changing = false;
     }
     if(!document.body.classList.contains('crystal-settings'))document.body.classList.add('crystal-settings'); chrome(root); decorate(root);
   }
@@ -162,6 +170,7 @@
   document.addEventListener('click', event => {
     if (!state.active || !desktop() || state.changing) return;
     const b = event.target.closest('button'); if (!b || b.disabled) return;
+    if (b.matches('[data-v060-settings]') && !allowedTab(b.dataset.v060Settings)) { event.preventDefault(); event.stopImmediatePropagation(); return; }
     if (b.hasAttribute('data-cs-back')) back();
     else if (b.hasAttribute('data-cs-resume')) back(true);
     else if (b.closest('.cs-chrome')) {
@@ -176,7 +185,8 @@
     if (qa('[role=dialog][aria-modal=true],dialog[open],.v082-modal,.prebeta-frame-modal,.bf-modal:not(.hidden),.auth-modal-v064:not(.hidden)').some(visible)) return;
     if (event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); back(); return; }
     const b = event.target.closest('[data-v060-settings]'); if (!b) return;
-    const buttons = qa('[data-v060-settings]', q('#settings')); let index = buttons.indexOf(b);
+    const buttons = qa('[data-v060-settings]', q('#settings')).filter(n => allowedTab(n.dataset.v060Settings) && !n.disabled && !n.hidden); let index = buttons.indexOf(b);
+    if (!buttons.length) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowRight') index++; else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') index--; else if (event.key === 'Home') index = 0; else if (event.key === 'End') index = buttons.length - 1; else return;
     event.preventDefault(); const next = buttons[(index + buttons.length) % buttons.length]; next.focus({ preventScroll: true }); next.click(); sync();
   }, true);

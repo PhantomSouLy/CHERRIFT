@@ -23,7 +23,7 @@ test('mobile portrait, coarse landscape and tablet leave native settings and dat
 test('native inputs retain identity, listeners and values; read-only decoration never writes save',()=>{const f=fixture();try{assert.equal(f.q('#volume'),f.volume);assert.equal(f.q('#combatSoundsV085'),f.combat);assert.equal(f.q('#combatSoundsV085').closest('[data-v060-settings-page]').dataset.v060SettingsPage,'audio');assert.equal(JSON.stringify(f.w.UI.save),f.save);f.sync();assert.equal(f.root.querySelectorAll('.cs-chrome').length,1);assert.equal(f.root.querySelectorAll('.cs-range-value').length,3);}finally{f.close();}});
 test('original volume and combat change handlers perform the actual setting writes',()=>{const f=fixture();try{f.volume.value='27';f.volume.dispatchEvent(new f.w.Event('input',{bubbles:true}));f.combat.checked=false;f.combat.dispatchEvent(new f.w.Event('change',{bubbles:true}));f.sync();assert.equal(f.w.UI.save.settings.volume,27);assert.equal(f.w.UI.save.settings.combatSounds,false);assert.deepEqual(f.calls,['native-volume','native-combat']);assert.equal(f.volume.closest('label').querySelector('output').textContent,'27%');}finally{f.close();}});
 test('coming-soon controls stay disabled and no fake apply/cancel/reset action is introduced',()=>{const f=fixture();try{const locked=f.q('input[disabled]');assert(locked.disabled);assert.match(locked.closest('label').textContent,/COMING SOON/);assert.match(f.q('.cs-footer').textContent,/AUTOMATIC SAVE/);assert.equal(f.root.querySelectorAll('[data-cs-apply],[data-cs-reset]').length,0);}finally{f.close();}});
-test('all six native tabs remain accessible with keyboard and native theme/account actions',()=>{const f=fixture();try{const audio=f.q('[data-v060-settings="audio"]');audio.focus();audio.dispatchEvent(new f.w.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));assert.equal(f.w.document.activeElement.dataset.v060Settings,'display');assert.equal(f.q('[data-v060-settings="display"]').getAttribute('aria-selected'),'true');f.q('[data-theme-select]').click();f.q('[data-auth-action]').click();assert.deepEqual(f.calls,['native-theme','native-login']);}finally{f.close();}});
+test('lobby keyboard navigation skips Theme and retains native account actions',()=>{const f=fixture();try{const audio=f.q('[data-v060-settings="audio"]');audio.focus();audio.dispatchEvent(new f.w.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));assert.equal(f.w.document.activeElement.dataset.v060Settings,'display');assert.equal(f.q('[data-v060-settings="display"]').getAttribute('aria-selected'),'true');const controls=f.q('[data-v060-settings="controls"]');controls.focus();controls.dispatchEvent(new f.w.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));assert.equal(f.w.document.activeElement.dataset.v060Settings,'account');f.q('[data-auth-action]').click();assert.deepEqual(f.calls,['native-login']);}finally{f.close();}});
 test('desktop-to-mobile restores native markup, row position, selection and attributes exactly',()=>{const f=fixture();try{f.q('[data-v060-settings="display"]').click();f.sync();f.w.innerWidth=390;f.sync();assert.equal(f.root.innerHTML,f.before);assert.equal(f.q('#combatSoundsV085'),f.combat);assert.equal(JSON.stringify(f.w.UI.save),f.save);f.w.innerWidth=1920;f.sync();assert.equal(f.root.querySelectorAll('.cs-chrome').length,1);}finally{f.close();}});
 test('native page rerender is decorated without duplicate controls or losing login handler',()=>{const f=fixture();try{const page=f.q('[data-v060-settings-page="account"]');page.innerHTML='<header><h3>Updated account</h3></header><button data-auth-action="recovery">Recovery</button>';const button=f.q('[data-auth-action="recovery"]');button.onclick=()=>f.calls.push('recovery');f.sync();assert.equal(f.q('[data-auth-action="recovery"]'),button);button.click();assert.equal(f.calls.at(-1),'recovery');assert.equal(f.root.querySelectorAll('.cs-chrome').length,1);}finally{f.close();}});
 test('pause back and resume use original actions without quitting the run',async()=>{for(const resume of [false,true]){const f=fixture(1920,1080,false,true);try{assert(!f.q('[data-cs-resume]').hidden);f.q(resume?'[data-cs-resume]':'.cs-back').click();await new Promise(r=>setTimeout(r,10));assert.deepEqual(f.calls,[resume?'native-resume':'native-pause']);assert.equal(f.w.UI.game.mode,resume?'playing':'paused');}finally{f.close();}}});
@@ -36,3 +36,30 @@ test('range artwork tracks the actual native range, including nonzero minimum an
 test('Settings artwork is quality-aware and avoids CSS-drawn decoration',()=>{const css=readFileSync(new URL('../assets/cherrift_desktop_settings.css',import.meta.url),'utf8');for(const t of ['low','medium','high']){assert(css.includes('skin-selector-pc/'+t+'/room.webp'));assert(css.includes('sakura-elegance/'+t+'/controls/slider-thumb.webp'));assert(css.includes('sakura-elegance/'+t+'/controls/checkbox-on.webp'));}assert(!css.includes('crystal-settings-frame-pc.webp'));assert(!css.includes('linear-gradient('));assert(!css.includes('.cs-preview'));});
 
 test('Settings observer owns only its panel and direct app replacement',()=>{const f=fixture();try{assert.ok(f.observedTargets.some(x=>x.target==='settings'&&x.subtree));assert.ok(f.observedTargets.some(x=>x.target==='app'&&!x.subtree));assert.ok(!f.observedTargets.some(x=>x.target==='app'&&x.subtree));}finally{f.close();}});
+
+test('paused Settings skips both retired Theme and lobby-only Account',()=>{const f=fixture(1920,1080,false,true);try{
+ const controls=f.q('[data-v060-settings="controls"]');controls.focus();controls.dispatchEvent(new f.w.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
+ assert.equal(f.w.document.activeElement.dataset.v060Settings,'general');
+ f.q('[data-v060-settings="account"]').click();f.sync();assert.equal(f.q('[data-v060-settings].active').dataset.v060Settings,'general');
+ f.q('[data-v060-settings="theme"]').click();f.sync();assert.equal(f.q('[data-v060-settings].active').dataset.v060Settings,'general');
+ assert.equal(JSON.stringify(f.w.UI.save),f.save);
+}finally{f.close();}});
+test('native Settings selection rejects Theme everywhere and Account only during a paused run',()=>{
+ const app=readFileSync(new URL('../src/cherrift_app.js',import.meta.url),'utf8');
+ const start=app.indexOf('function selectSettingsTab(tab = "general")'),end=app.indexOf('\nfunction syncSettings()',start);
+ assert(start>=0&&end>start);
+ for(const paused of [false,true]){
+  const f=fixture(390,844,true,paused);try{
+   f.w.eval('const id = name => document.getElementById(name); const qa = (s,r) => Array.from(r.querySelectorAll(s)); '+app.slice(start,end)+';window.testSelectSettingsTab=selectSettingsTab;');
+   f.w.testSelectSettingsTab('theme');assert.equal(f.q('[data-v060-settings].active').dataset.v060Settings,'general');
+   f.w.testSelectSettingsTab('account');assert.equal(f.q('[data-v060-settings].active').dataset.v060Settings,paused?'general':'account');
+  }finally{f.close();}
+ }
+});
+test('Settings layouts hide the retired categories and allow full localized labels',()=>{
+ const css=readFileSync(new URL('../assets/cherrift_desktop_settings.css',import.meta.url),'utf8');
+ const battle=readFileSync(new URL('../assets/cherrift_battle_overlay.css',import.meta.url),'utf8');
+ assert.match(css,/\[data-v060-settings="theme"\].*\[data-v060-settings-page="theme"\]/);
+ assert.match(battle,/ingame-settings-open.*\[data-v060-settings="account"\].*\[data-v060-settings-page="account"\]/);
+ assert.match(css,/\.cs-tab-label\{[\s\S]*?text-overflow:clip/);
+});

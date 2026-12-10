@@ -10545,6 +10545,10 @@ function bindSettings() {
 
 function selectSettingsTab(tab = "general") {
   const settings=id("settings");if(!settings)return;
+  // Theme selection is retired from Settings. Account remains lobby-only.
+  const fromPause = UI.game?.mode === "paused" &&
+    (document.body.classList.contains("settings-from-pause") || document.body.classList.contains("ingame-settings-open"));
+  if(tab === "theme" || (tab === "account" && fromPause))tab = "general";
   for(const button of qa("[data-v060-settings]",settings)){
     const active=button.dataset.v060Settings===tab;
     if(button.classList.contains("active")!==active)button.classList.toggle("active",active);
@@ -24774,6 +24778,10 @@ function ensureV060SettingsPage(save = window.UI?.save) {
     const accountPage = content.querySelector('[data-v060-settings-page="account"]');
     content.insertBefore(page, accountPage || null);
   }
+  // Keep the existing theme/save implementation intact, but never expose its
+  // legacy tab or page through Settings, including after a native rerender.
+  tab.hidden = true;
+  page.hidden = true;
   return page;
 }
 
@@ -24834,6 +24842,7 @@ function renderSettingsCard() {
     card.dataset.i18nIgnore = "true";
     settingsGrid.appendChild(card);
   }
+  card.hidden = true;
   card.innerHTML = themePickerMarkup(save);
   bindThemeButtons(card, save);
 }
