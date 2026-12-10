@@ -646,7 +646,7 @@
     return true;
   }
 
-  function achievementIcon(tier){ return tier===1?"assets/ui/achivement_gold.png":tier===2?"assets/ui/achivement_silver.png":"assets/ui/achivement_bronze.png"; }
+  function achievementIcon(tier){ return tier==="unique"?"assets/ui/sakura-elegance/medium/icons/icon-round-crystal.webp":tier===1?"assets/ui/achivement_gold.png":tier===2?"assets/ui/achivement_silver.png":"assets/ui/achivement_bronze.png"; }
   function rewardText(reward={}){
     const parts=[];
     if(reward.coins)parts.push(`🪙 ${reward.coins}`);
@@ -669,7 +669,17 @@
     const claimed=new Set(save.fixAchievementsClaimed), filter=state.achievementFilter;
     const list=ACHIEVEMENTS.filter(item=>filter==="all"||String(item.tier)===filter);
     panel.dataset.crAchievements="1";
-    const markup=`<header class="cr-ach-head"><button class="cr-ach-back" type="button" data-cr-ach-back aria-label="Back">←</button><div><h1>${copy("Eredmények","Achievements")}</h1></div></header><nav class="cr-ach-filter">${[["all",copy("Mind","All")],["1","Tier 1 · Gold"],["2","Tier 2 · Silver"],["3","Tier 3 · Bronze"]].map(([key,label])=>`<button type="button" data-cr-ach-filter="${key}" class="${filter===key?"active":""}">${label}</button>`).join("")}</nav><div class="cr-ach-grid">${list.map(item=>{const unlocked=!!item.test(save),isClaimed=claimed.has(item.id),tierColor=item.tier===1?"#e8b84d":item.tier===2?"#9eb8cf":"#b97857";return `<article class="cr-ach-card ${unlocked?"":"locked"}" style="--tier-color:${tierColor}"><div class="cr-ach-tier"><img src="${achievementIcon(item.tier)}" alt=""></div><div class="cr-ach-copy"><h3>${esc(item.name)}</h3><p>${esc(item.desc)}</p><small>${esc(item.progress(save))}</small><small class="reward">${esc(rewardText(item.reward))}</small></div><button class="cr-ach-action" type="button" data-cr-ach-claim="${item.id}" ${!unlocked||isClaimed?"disabled":""}>${isClaimed?copy("ÁTVÉVE","CLAIMED"):unlocked?copy("ÁTVÉTEL","CLAIM"):copy("ZÁROLVA","LOCKED")}</button></article>`}).join("")}</div>`;
+    const tiers=[["all",copy("Mind","All")],["3","Bronze"],["2","Silver"],["1","Gold"],["unique","Unique"]];
+    const filters=tiers.map(([key,label])=>`<button type="button" data-cr-ach-filter="${key}" aria-pressed="${filter===key}" class="${filter===key?"active":""}">${label}</button>`).join("");
+    const cards=list.map(item=>{
+      const unlocked=!!item.test(save), isClaimed=claimed.has(item.id);
+      const tierColor=item.tier===1?"#e8b84d":item.tier===2?"#9eb8cf":item.tier==="unique"?"#a8c9ff":"#b97857";
+      const progress=item.progress(save);
+      const displayedProgress=isClaimed?progress.replace(/^([\d.,]+)\s*\/\s*([\d.,]+)/,(_,from,target)=>`${target}/${target}`):progress;
+      const label=isClaimed?copy("Átvéve","Claimed"):unlocked?copy("Átvétel","Claim"):copy("Folyamatban","In progress");
+      return `<article class="cr-ach-card ${unlocked?"":"locked"}" style="--tier-color:${tierColor}"><div class="cr-ach-tier"><img src="${achievementIcon(item.tier)}" alt=""></div><div class="cr-ach-copy"><h3>${esc(item.name)}</h3><p>${esc(item.desc)}</p><small>${esc(displayedProgress)}</small><small class="reward">${esc(rewardText(item.reward))}</small></div><button class="cr-ach-action" type="button" data-cr-ach-claim="${item.id}" ${!unlocked||isClaimed?"disabled":""}>${label}</button></article>`;
+    }).join("");
+    const markup=`<header class="cr-ach-head"><button class="cr-ach-back" type="button" data-cr-ach-back aria-label="${copy("Vissza","Back")}">←</button><div><h1>${copy("Eredmények","Achievements")}</h1></div></header><nav class="cr-ach-filter" aria-label="${copy("Eredmények kategóriái","Achievement tiers")}">${filters}</nav><div class="cr-ach-grid">${cards}</div>`;
     let shell=q('.cr-ach-shell',panel);
     if(!shell){shell=document.createElement('div');shell.className='cr-ach-shell';panel.replaceChildren(shell);}
     // Preserve the PC chrome, scroll position and focused controls on unchanged
