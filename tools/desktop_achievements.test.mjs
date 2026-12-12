@@ -48,7 +48,7 @@ test('score counts known claimed achievements and configurable Unique points exa
   assert.equal(card.dataset.tgTier,'unique');
   assert.equal(card.querySelector('.tg-points').textContent,'+27');
   assert.equal(f.q('.cr-ach-grid').children.length,1);
-  assert.equal(f.q('.tg-rank-levels').children.length,3);
+  assert.equal(f.q('.tg-rank-levels').children.length,4);
   assert.equal(JSON.stringify(f.w.UI.save),f.save);
  }finally{f.close()}
 });
@@ -93,6 +93,23 @@ test('card progress is a full-width grid child without replacing native claim co
   assert.equal(meter.firstElementChild.style.width,'100%');
   f.sync();assert.equal(card.querySelector('.tg-progress'),meter);
   assert.equal(card.querySelector('[data-cr-ach-claim]'),f.native);
+  assert.equal(JSON.stringify(f.w.UI.save),f.save);
+ }finally{f.close()}
+});
+
+test('all rank medals are real assets and replace the text badge without changing the achievement icon',()=>{
+ const f=fixture(1920,1080,false,true);try{
+  const names={bronze:'bronze',silver:'silver',gold:'gold',unique:'platinum'};
+  for(const [tier,name] of Object.entries(names)){
+   const src='assets/ui/achievements/rank-medals/'+name+'.svg';
+   assert.match(readFileSync(new URL('../'+src,import.meta.url),'utf8'),/<svg\b/);
+   const card=f.q('.cr-ach-card[data-tg-tier='+tier+']');
+   assert.equal(card.querySelector('.tg-tier-medal').getAttribute('src'),src);
+   assert(card.querySelector('.tg-tier-medal').alt);
+   assert.equal(card.querySelector('.tg-tier-label'),null);
+   assert.match(card.querySelector('.cr-ach-tier .tg-medal').getAttribute('src'),/sakura-elegance/);
+   assert.equal(f.q('[data-tg-count='+tier+'] img').getAttribute('src'),src);
+  }
   assert.equal(JSON.stringify(f.w.UI.save),f.save);
  }finally{f.close()}
 });
