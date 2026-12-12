@@ -52,7 +52,7 @@
   function chrome(root){
     if(!q('.tg-chrome',root)){
       const header=own('header','tg-chrome',root);
-      header.innerHTML='<button type="button" data-tg-back><img alt=""><span></span></button><h1></h1><img class="tg-logo" src="assets/ui/cherrift_logo.png" alt="CHERRIFT">';
+      header.innerHTML='<button type="button" data-tg-back><img alt=""><span></span></button><h1></h1>';
       const summary=own('section','tg-summary',root);
       summary.innerHTML='<div class="tg-score"><span></span><b></b></div><div class="tg-overall"><span></span><b></b></div>';
       const rank=own('aside','tg-rank',root);

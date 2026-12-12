@@ -114,7 +114,7 @@ body.sakura-achievements :is(.topnav-v0933,.desktop-subnav-v0933,#desktopResourc
   grid-area:heading;
   position:relative;
   display:grid;
-  grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-columns:auto minmax(0,1fr);
   align-items:center;
   gap:12px;
   padding:0 6px 6px;
@@ -139,7 +139,6 @@ body.sakura-achievements :is(.topnav-v0933,.desktop-subnav-v0933,#desktopResourc
   cursor:pointer;
 }
 #achievements .tg-chrome>button img {width:clamp(28px,2.4vw,40px);height:clamp(28px,2.4vw,40px);object-fit:contain}
-#achievements .tg-logo {width:clamp(110px,15vw,230px);max-height:60px;object-fit:contain}
 
 #achievements .tg-summary {
   grid-area:summary;
@@ -384,8 +383,6 @@ html body.sakura-achievements #app #achievements .cr-ach-action:disabled {
   #achievements .tg-empty {position:static;padding:8px;text-align:center}
 }
 @media(max-width:590px) {
-  #achievements .tg-logo {display:none}
-  #achievements .tg-chrome {grid-template-columns:auto minmax(0,1fr)}
   #achievements .tg-summary {padding-inline:6px}
   #achievements .tg-rules>span {display:none}
   html body.sakura-achievements #app #achievements .cr-ach-grid {grid-template-columns:minmax(0,1fr)}
