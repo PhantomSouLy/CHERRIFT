@@ -8515,16 +8515,37 @@ function renderInventory() {
     return;
   }
 
-  const fragment=document.createDocumentFragment();
-  inventory.forEach(item => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = `gear-item-v0560 ${rarityClass(item)}`;
-    button.innerHTML = itemCardMarkup(item);
-    bindItemElement(button, item, "inventory");
-    fragment.appendChild(button);
-  });
-  grid.replaceChildren(fragment);
+  // Keep unchanged item DOM nodes alive across authoritative equip/unequip saves.
+  // Handlers already resolve the current item by ID, so no stale item data is used.
+  hideTooltip();
+  const existing = new Map(Array.from(grid.children)
+    .filter(node => node.dataset.v0560ItemId)
+    .map(node => [node.dataset.v0560ItemId, node]));
+  const wanted = new Set(inventory.map(item => String(item.id)));
+  for (const node of Array.from(grid.children)) {
+    if (!wanted.has(node.dataset.v0560ItemId)) node.remove();
+  }
+  let cursor = grid.firstElementChild;
+  for (const item of inventory) {
+    const key = String(item.id);
+    const itemSignature = JSON.stringify(item);
+    let button = existing.get(key);
+    if (!button || button.__cherriftItemSignature !== itemSignature) {
+      const replacement = document.createElement("button");
+      replacement.type = "button";
+      replacement.className = `gear-item-v0560 ${rarityClass(item)}`;
+      replacement.innerHTML = itemCardMarkup(item);
+      replacement.__cherriftItemSignature = itemSignature;
+      bindItemElement(replacement, item, "inventory");
+      if (button === cursor) {
+        button.replaceWith(replacement);
+        cursor = replacement;
+      } else if (button) button.remove();
+      button = replacement;
+    }
+    if (button !== cursor) grid.insertBefore(button, cursor);
+    cursor = button.nextElementSibling;
+  }
 }
 
 function renderSummary() {
@@ -8658,8 +8679,10 @@ function positionTooltip(x, y) {
   if (left + width + margin > innerWidth) left = x - width - 20;
   if (top + height + margin > innerHeight) top = innerHeight - height - margin;
 
-  tooltip.style.left = `${Math.max(margin, left)}px`;
-  tooltip.style.top = `${Math.max(margin, top)}px`;
+  const nextLeft = `${Math.max(margin, Math.min(left, innerWidth - width - margin))}px`;
+  const nextTop = `${Math.max(margin, Math.min(top, innerHeight - height - margin))}px`;
+  if (tooltip.style.left !== nextLeft) tooltip.style.left = nextLeft;
+  if (tooltip.style.top !== nextTop) tooltip.style.top = nextTop;
 }
 
 function hideTooltip() {
@@ -8834,14 +8857,18 @@ function handlePointerUp(event) {
       slot &&
       slot.dataset.v0560Slot === activeDrag.item.slot
     ) {
-      UI.equipGear(activeDrag.item.id);
-      UI.toast?.(`${activeDrag.item.slot} equipped`);
+      const item = activeDrag.item;
+      Promise.resolve(UI.equipGear(item.id)).then(result => {
+        if (result) UI.toast?.(`${item.slot} equipped`);
+      });
     } else if (
       activeDrag.source === "equipped" &&
       inventoryZone
     ) {
-      UI.unequipGear(activeDrag.item.slot);
-      UI.toast?.(`${activeDrag.item.slot} moved to inventory`);
+      const item = activeDrag.item;
+      Promise.resolve(UI.unequipGear(item.slot)).then(result => {
+        if (result) UI.toast?.(`${item.slot} moved to inventory`);
+      });
     } else if (slot) {
       UI.toast?.(
         `${activeDrag.item.slot} item nem rakható ${slot.dataset.v0560Slot} slotra`

@@ -865,3 +865,18 @@ test("Sakura Dance canonicalizes owned online skins without creating a duplicate
   assert.deepEqual(migrated.unlockedSkins,["cherry_default","sakura_dance_cherry"]);
   assert.equal(catalog.skins.find(skin => skin.id === migrated.selectedSkin).rarity,"Legendary");
 });
+
+ test("Gear actions keep the authoritative save path and avoid a second global refresh",async()=>{
+ const {window,current,requests}=onlineHarness();current.onlinePolicy=true;
+ let refreshes=0;window.UI.refreshMenu=()=>refreshes++;
+ // A hidden or absent Gear view retains the ordinary global refresh behavior.
+ assert.ok(await window.CHERRIFT_ONLINE.perform("equip",{item_id:"test-item"}));
+ assert.deepEqual(requests[0],{operation:"equip",params:{item_id:"test-item"}});
+ assert.equal(refreshes,1);
+ const source=readFileSync("src/cherrift_online.js","utf8");
+ assert.match(source,/gearChange && result && gear && !gear.hidden/);
+ const app=readFileSync("src/cherrift_app.js","utf8");
+ assert.match(app,/button\.__cherriftItemSignature !== itemSignature/);
+ const css=readFileSync("assets/cherrift_desktop_gear.css","utf8");
+ for(const q of ["low","medium","high"])assert(css.includes("sakura-elegance/"+q+"/panels/panel-plain.webp"));
+ });

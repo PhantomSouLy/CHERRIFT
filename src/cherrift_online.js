@@ -137,15 +137,25 @@
     const requestedBy = window.CHERRIFT_AUTH.captureAccount();
     if (!await ensureOnline()) return null;
     if (!window.CHERRIFT_AUTH.isCurrentAccount(requestedBy)) return null;
-    if (state.busy) return null;
+    const gearChange = operation === "equip" || operation === "unequip";
+    if (state.busy) {
+      if (gearChange) toast(copy("Felszerelés mentése folyamatban. Próbáld újra.", "An action is saving. Please retry."));
+      return null;
+    }
     state.busy = true;
     const context = window.CHERRIFT_AUTH.captureAccount();
+    const gear = gearChange ? document.getElementById("gear") : null;
+    if (gear) { gear.setAttribute("data-gear-pending", operation); gear.setAttribute("aria-busy", "true"); }
     try {
       const previousBP=window.CHERRIFT_PREBETA?.calculatePower?.(window.UI?.save);
       const before=acquisitionOperation(operation) && operation!=="checkpoint_run" && operation!=="end_run" ? window.CHERRIFT_OBTAINED?.snapshot?.(window.UI?.save) : null;
       const result = await window.CHERRIFT_AUTH.gameAction(operation, params);
-      refresh();
-      if (result && window.CHERRIFT_AUTH.isCurrentAccount(context)) {
+      if (!window.CHERRIFT_AUTH.isCurrentAccount(context)) return null;
+      // gameAction already hydrates the authoritative save, refreshes the menu
+      // and emits savechange. Gear's lifecycle schedules its own render.
+      // Avoid repainting unrelated Arsenal/shop/event/mission screens a second time.
+      if (!(gearChange && result && gear && !gear.hidden && !gear.classList.contains("hidden"))) refresh();
+      if (result) {
         const nextBP=window.CHERRIFT_PREBETA?.calculatePower?.(window.UI?.save),delta=nextBP-previousBP;
         if(!result.replayed&&Number.isFinite(delta)&&delta!==0)toast(`${Math.round(nextBP)} BP · ${delta>0?"+":""}${Math.round(delta)}`);
         // Reward UI must not alter the success or failure of a server action.
@@ -213,6 +223,9 @@
       }
       return null;
     } finally {
+      if (gear && gear.getAttribute("data-gear-pending") === operation) {
+        gear.removeAttribute("data-gear-pending"); gear.removeAttribute("aria-busy");
+      }
       if (window.CHERRIFT_AUTH.isCurrentAccount(context)) state.busy = false;
     }
   }

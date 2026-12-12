@@ -549,9 +549,6 @@
   html:root[data-crystal-quality]:not(.android-lobby-device) body :is(#app,#crystalDesktopMenu) :is(hr,.cc-divider) {
     border:0; background:var(--cc-divider-crystal) center/100% 100% no-repeat; min-height:8px;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #gearTooltipV0560 {
-    background:var(--cc-tooltip) center/100% 100% no-repeat!important; border:0!important; box-shadow:none!important; color:#fff1fa!important;
-  }
   html:root[data-crystal-quality]:not(.android-lobby-device) body #toast {
     background:var(--cc-tooltip) center/100% 100% no-repeat!important; border:0!important; color:#fff1fa!important;
   }
