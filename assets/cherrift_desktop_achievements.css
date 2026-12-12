@@ -100,7 +100,7 @@ body.sakura-achievements :is(.topnav-v0933,.desktop-subnav-v0933,#desktopResourc
   align-items:center;
   gap:8px;
   padding:8px 18px;
-  background:var(--tg-banner) center/100% 100% no-repeat,#26152dde;
+  background:var(--tg-banner) center/100% 100% no-repeat transparent;
   font:clamp(14px,1.35vw,22px)/1.2 Georgia,serif;
 }
 #achievements .tg-summary>div {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;text-align:center}
@@ -124,7 +124,7 @@ body.sakura-achievements :is(.topnav-v0933,.desktop-subnav-v0933,#desktopResourc
   padding:clamp(14px,2vw,30px);
   overflow:auto;
   overscroll-behavior:contain;
-  background:var(--tg-panel) center/100% 100% no-repeat,#24142c;
+  background:var(--tg-panel) center/100% 100% no-repeat transparent;
 }
 #achievements .tg-rank h2 {margin:0;color:#ffedf7;font:500 clamp(22px,3vw,37px)/1.16 Georgia,serif;text-align:center}
 #achievements .tg-trophy {display:block;width:min(36%,125px);max-height:15vh;min-height:44px;object-fit:contain;align-self:center}
@@ -333,4 +333,71 @@ html body.sakura-achievements #app #achievements .cr-ach-action:disabled {
   #achievements .tg-summary {padding-inline:6px}
   #achievements .tg-rules>span {display:none}
   html body.sakura-achievements #app #achievements .cr-ach-grid {grid-template-columns:minmax(0,1fr)}
+}
+
+/* Achievement menu polish: scoped above the shared generic button adapter.
+   Transparent art edges must reveal the menu landscape, not a rectangular fill. */
+html body.sakura-achievements #app #achievements :is(.tg-summary,.tg-rank) {
+  background-color:transparent!important;
+  box-shadow:none!important;
+}
+html body.sakura-achievements #app #achievements [data-tg-back] {
+  background:var(--cc-button-long-dark,var(--tg-pill)) center/100% 100% no-repeat transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  justify-content:center;
+  white-space:nowrap;
+}
+html body.sakura-achievements #app #achievements [data-tg-claim-all] {
+  background:var(--cc-button-long-crystal,var(--tg-button)) center/100% 100% no-repeat transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  min-width:clamp(150px,13vw,230px);
+  max-width:100%;
+  padding-inline:20px;
+  white-space:normal;
+  text-align:center;
+}
+html body.sakura-achievements #app #achievements [data-tg-claim-all]:disabled {
+  background-image:var(--cc-button-long-dark,var(--tg-pill))!important;
+  color:#dcc1da!important;
+  cursor:default;
+}
+/* Keep the points legend and native status selector in the same grid slot.
+   The compact card art and tier-tinted typography replace the plain toolbar. */
+html body.sakura-achievements #app #achievements .tg-tools {
+  background:var(--tg-card) center/100% 100% no-repeat transparent!important;
+  border:0!important;
+  border-radius:0;
+  padding:4px 10px;
+  gap:4px 10px;
+}
+#achievements .tg-rules {
+  gap:5px;
+  color:#f8e4f4;
+}
+#achievements .tg-rules b {
+  border:0;
+  border-radius:0;
+  background:var(--cc-pill-inactive,var(--tg-pill)) center/100% 100% no-repeat transparent;
+  padding:4px 9px;
+  color:var(--tg-tier-color,#f8e4f4);
+  text-shadow:0 1px 2px #200b23;
+}
+#achievements .tg-tools label {
+  color:#f8e4f4;
+}
+html body.sakura-achievements #app #achievements [data-tg-status] {
+  background:var(--cc-button-long-dark,var(--tg-pill)) center/100% 100% no-repeat transparent!important;
+  border:0!important;
+  border-radius:0;
+  padding:4px 12px;
+  color:#fff0fa!important;
+  cursor:pointer;
+}
+#achievements [data-tg-status] option {
+  background:#2c1935;
+  color:#fff0fa;
 }
