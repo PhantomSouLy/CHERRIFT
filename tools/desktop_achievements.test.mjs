@@ -97,17 +97,21 @@ test('card progress is a full-width grid child without replacing native claim co
  }finally{f.close()}
 });
 
-test('all rank medals are real assets and replace the text badge without changing the achievement icon',()=>{
+test('generated rank medals occupy the left achievement icon slot, without a second rank badge',()=>{
  const f=fixture(1920,1080,false,true);try{
   const names={bronze:'bronze',silver:'silver',gold:'gold',unique:'platinum'};
   for(const [tier,name] of Object.entries(names)){
-   const src='assets/ui/achievements/rank-medals/'+name+'.svg';
-   assert.match(readFileSync(new URL('../'+src,import.meta.url),'utf8'),/<svg\b/);
+   const src='assets/ui/achievements/rank-medals/'+name+'.webp';
+   const asset=readFileSync(new URL('../'+src,import.meta.url));
+   assert.equal(asset.toString('ascii',0,4),'RIFF');
+   assert.equal(asset.toString('ascii',8,12),'WEBP');
    const card=f.q('.cr-ach-card[data-tg-tier='+tier+']');
-   assert.equal(card.querySelector('.tg-tier-medal').getAttribute('src'),src);
-   assert(card.querySelector('.tg-tier-medal').alt);
+   const image=card.querySelector('.cr-ach-tier .tg-medal');
+   assert.equal(image.getAttribute('src'),src);
+   assert(image.alt);
+   assert.equal(card.querySelector('.tg-tier-medal'),null);
    assert.equal(card.querySelector('.tg-tier-label'),null);
-   assert.match(card.querySelector('.cr-ach-tier .tg-medal').getAttribute('src'),/sakura-elegance/);
+   assert.equal(card.querySelectorAll('.tg-medal').length,1);
    assert.equal(f.q('[data-tg-count='+tier+'] img').getAttribute('src'),src);
   }
   assert.equal(JSON.stringify(f.w.UI.save),f.save);

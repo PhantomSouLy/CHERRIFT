@@ -36,16 +36,7 @@
     }
     return summary;
   }
-  const medal=tier=>`assets/ui/achievements/rank-medals/${tier==='unique'?'platinum':tier}.svg`;
-  const achievementIcons={
-    first_bloom:'round-blossom',growing_bunny:'square-bunny',petal_hunter:'square-sword',pocket_bloom:'round-crystal',
-    chest_peek:'round-gift',gear_up:'square-shield',star_seed:'round-star',meadow_path:'square-events',
-    pathfinder:'square-events',bloom_veteran:'round-blossom',rift_hunter:'square-sword',rare_find:'square-shield',
-    star_gazer:'round-star',chest_hunter:'round-gift',collector:'square-grid',night_survivor:'square-events',
-    powerful_bloom:'round-crystal',golden_miracle:'square-crown',star_collector:'round-star',savannah_hero:'square-events',
-    arsenal_in_bloom:'square-shield',chest_master:'round-gift',cherry_garden:'round-blossom',power_overflow:'round-crystal',
-    perfect_meadow:'square-events',veteran_bunny:'square-bunny'
-  };
+  const medal=tier=>`assets/ui/achievements/rank-medals/${tier==='unique'?'platinum':tier}.webp`;
   function sharedArt(path){
     const quality=document.documentElement.dataset.crystalQuality;
     return `assets/ui/sakura-elegance/${['low','medium','high'].includes(quality)?quality:'medium'}/${path}.webp`;
@@ -123,19 +114,15 @@
       const icon=q('.cr-ach-tier',card);
       let image=q('.tg-medal',icon);
       if(!image){image=own('img','tg-medal',icon);image.alt='';image.draggable=false;}
-      const artwork=sharedArt('icons/icon-'+(achievementIcons[id]||'square-trophy'));
+      const artwork=medal(tier);
       if(image.getAttribute('src')!==artwork)image.src=artwork;
+      const rankName=tier==='unique'?'Unique (Platinum)':tiers[tier].label;
+      if(image.alt!==rankName)image.alt=rankName;
+      if(image.title!==rankName)image.title=rankName;
       let points=q('.tg-points',card);
       if(!points)points=own('span','tg-points',card);
       text(points,`+${pointsOf(def)}`);
       points.title=copy('Achievement-pontok','Achievement Points');
-      let rankMedal=q('.tg-tier-medal',card);
-      if(!rankMedal){rankMedal=own('img','tg-tier-medal',card);rankMedal.draggable=false;}
-      const rankArt=medal(tier);
-      if(rankMedal.getAttribute('src')!==rankArt)rankMedal.src=rankArt;
-      const rankName=tier==='unique'?'Unique (Platinum)':tiers[tier].label;
-      if(rankMedal.alt!==rankName)rankMedal.alt=rankName;
-      if(rankMedal.title!==rankName)rankMedal.title=rankName;
       let meter=q('.tg-progress',card);
       if(!meter){meter=own('div','tg-progress',card);meter.append(document.createElement('i'));}
       const current=done?max:value;

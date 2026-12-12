@@ -272,8 +272,8 @@ html body.sakura-achievements #app #achievements .cr-ach-card {
   position:relative;
   display:grid!important;
   grid-template-columns:clamp(42px,4vw,62px) minmax(0,1fr) minmax(84px,auto);
-  grid-template-rows:auto auto 9px auto;
-  grid-template-areas:"medal copy tier" "medal copy points" "progress progress progress" "rewards rewards action";
+  grid-template-rows:minmax(62px,auto) 9px auto;
+  grid-template-areas:"medal copy points" "progress progress progress" "rewards rewards action";
   align-items:center;
   gap:5px 12px;
   min-width:0;
@@ -293,7 +293,7 @@ html body.sakura-achievements #app #achievements .cr-ach-card[data-tg-tier=uniqu
 html body.sakura-achievements #app #achievements .cr-ach-card[data-tg-filtered=true] {display:none!important}
 #achievements .cr-ach-tier {grid-area:medal;width:100%;height:auto;align-self:center;justify-self:center}
 #achievements .cr-ach-tier>img:not(.tg-medal) {display:none}
-#achievements .cr-ach-tier>img.tg-medal {width:100%;height:auto;max-height:67px;object-fit:contain}
+#achievements .cr-ach-tier>img.tg-medal {display:block;width:100%;height:auto;max-height:67px;object-fit:contain;user-select:none}
 #achievements [data-tg-state=locked] .tg-medal {filter:saturate(.6)}
 #achievements .cr-ach-copy {grid-area:copy;display:grid;gap:4px;min-width:0;align-self:center;overflow-wrap:anywhere}
 #achievements .cr-ach-copy h3 {margin:0;font:600 clamp(15px,1.3vw,20px)/1.18 Georgia,serif;color:#fff0f8}
@@ -302,23 +302,13 @@ html body.sakura-achievements #app #achievements .cr-ach-card[data-tg-filtered=t
 #achievements .cr-ach-copy>.reward {display:none}
 #achievements .tg-points {
   grid-area:points;
-  align-self:start;
+  align-self:end;
   justify-self:end;
   padding:0 4px;
   color:var(--tg-tier-color);
   font:700 12px Georgia,serif;
   font-variant-numeric:tabular-nums;
   white-space:nowrap;
-}
-#achievements .tg-tier-medal {
-  grid-area:tier;
-  display:block;
-  width:clamp(38px,3.2vw,50px);
-  height:clamp(38px,3.2vw,50px);
-  object-fit:contain;
-  justify-self:end;
-  align-self:center;
-  user-select:none;
 }
 #achievements .tg-progress {grid-area:progress;min-width:0;width:100%;height:9px;overflow:hidden;border-radius:5px;background:var(--tg-track) center/100% 100% no-repeat transparent}
 #achievements .tg-progress>i {display:block;height:100%;border-radius:5px;background:var(--tg-fill) center/100% 100% no-repeat transparent}
