@@ -1,5 +1,5 @@
 /* PC Crystal Settings: native controls and their handlers retain ownership.
-   The presentation adds artwork, navigation semantics and automatic-save feedback. */
+   The presentation adds artwork and navigation semantics without changing native saves. */
 (() => {
   'use strict';
   if (window.CHERRIFT_DESKTOP_SETTINGS) return;
@@ -50,24 +50,15 @@
     let bar = q('.cs-chrome', root);
     if (!bar) {
       bar = make('header', 'cs-chrome', root);
-      bar.innerHTML = '<img class="cs-logo" src="assets/ui/cherrift_logo.png" alt="CHERRIFT"><div class="cs-heading"><h1>SETTINGS</h1></div><button type="button" class="cs-back" data-cs-back hidden></button>';
+      bar.innerHTML = '<div class="cs-heading" hidden><h1>SETTINGS</h1></div><button type="button" class="cs-back" data-cs-back hidden></button>';
       const scenery = make('div', 'cs-scenery', root); scenery.setAttribute('aria-hidden', 'true');
       const ornament = make('div', 'cs-ornament', root); ornament.setAttribute('aria-hidden', 'true');
     }
     const paused = document.body.classList.contains('settings-from-pause') && window.UI?.game?.mode === 'paused';
     text(q('.cs-back', bar), paused ? copy('‹ SZÜNET MENÜ', '‹ PAUSE MENU') : copy('‹ FŐMENÜ', '‹ LOBBY'));
-    // Keep pause settings focused on the run; account/resource shortcuts belong to the lobby.
-    const source = paused ? null : q('#crystalDesktopMenu>.crystal-topbar');
-    if (!source) { q('.crystal-topbar', bar)?.remove(); delete bar.dataset.header; }
-    else if (bar.dataset.header !== source.innerHTML) {
-      const focused = q('.crystal-topbar :focus', bar), key = focused?.dataset.crystalRoute || focused?.dataset.crystalTool;
-      q('.crystal-topbar', bar)?.remove(); const clone = source.cloneNode(true); qa('[id]', clone).forEach(n => n.removeAttribute('id')); bar.append(clone); bar.dataset.header = source.innerHTML;
-      if (key) q(`[data-crystal-route="${key}"],[data-crystal-tool="${key}"]`, clone)?.focus({ preventScroll: true });
-    }
+    q('.cs-heading', bar).hidden = !paused;
     let footer = q('.cs-footer', root);
-    if (!footer) { footer = make('footer', 'cs-footer', root); footer.innerHTML = '<p><span aria-hidden="true">✦</span><b></b><small></small></p><button type="button" data-cs-back class="cs-return"></button><button type="button" data-cs-back class="cs-done"></button><button type="button" data-cs-resume class="cs-done cs-resume"></button>'; }
-    text(q('.cs-footer p b', root), copy('AUTOMATIKUS MENTÉS', 'AUTOMATIC SAVE'));
-    text(q('.cs-footer p small', root), copy('A módosítások azonnal érvényesek.', 'Changes take effect immediately.'));
+    if (!footer) { footer = make('footer', 'cs-footer', root); footer.innerHTML = '<button type="button" data-cs-back class="cs-return"></button><button type="button" data-cs-back class="cs-done"></button><button type="button" data-cs-resume class="cs-done cs-resume"></button>'; }
     text(q('.cs-footer .cs-return', root), copy('VISSZA', 'BACK'));
     text(q('.cs-footer .cs-done', root), copy('KÉSZ', 'DONE'));
     const resume = q('[data-cs-resume]', footer); resume.hidden = !paused; text(resume, copy('FOLYTATÁS', 'RESUME'));
@@ -173,11 +164,6 @@
     if (b.matches('[data-v060-settings]') && !allowedTab(b.dataset.v060Settings)) { event.preventDefault(); event.stopImmediatePropagation(); return; }
     if (b.hasAttribute('data-cs-back')) back();
     else if (b.hasAttribute('data-cs-resume')) back(true);
-    else if (b.closest('.cs-chrome')) {
-      if (b.dataset.crystalRoute) window.UI?.open?.(b.dataset.crystalRoute);
-      else if (b.dataset.crystalTool) window.CHERRIFT_V082?.openMenuTool?.(b.dataset.crystalTool);
-      else if (b.hasAttribute('data-crystal-energy')) window.CHERRIFT_PREBETA?.showEnergyModal?.();
-    }
   }, true);
   for (const type of ['input', 'change']) document.addEventListener(type, event => { if (state.active && event.target.closest('#settings')) schedule(); }, { passive: true });
   document.addEventListener('keydown', event => {

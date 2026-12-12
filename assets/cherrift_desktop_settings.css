@@ -13,15 +13,9 @@
  html:root body.crystal-desktop.crystal-settings #app>#settings .cs-ornament{position:absolute;inset:0;z-index:1;background:var(--cs-room) center/100% 100% no-repeat;pointer-events:none!important}
  html:root body.crystal-desktop.crystal-settings #app>#settings .cs-chrome{position:absolute;inset:0 0 auto;height:13%;z-index:5;pointer-events:none!important}
  html:root body.crystal-desktop.crystal-settings #app>#settings .cs-chrome :is(button,.crystal-topbar,.crystal-topbar *){pointer-events:auto!important}
- html:root body.crystal-desktop.crystal-settings #app>#settings .cs-logo{position:absolute;left:2.5%;top:1.2%;width:17%;height:8vh;object-fit:contain;object-position:left}
  html:root body.crystal-desktop.crystal-settings #app>#settings .cs-heading{position:absolute;left:27%;width:35%;top:1.7vh;text-align:center;padding:0 0 1.1vh;background:var(--cs-divider) center bottom/100% auto no-repeat}
  html:root body.crystal-desktop.crystal-settings #app>#settings .cs-heading h1{font:500 clamp(22px,3.8vh,52px)/1.1 var(--cs-font);letter-spacing:.08em;margin:0;color:#fff0fa;text-shadow:0 2px 6px #240e2f}
  html:root body.crystal-desktop.crystal-settings #app>#settings .cs-back[hidden]{display:none!important}
- html:root body.crystal-desktop.crystal-settings #app>#settings .crystal-topbar{position:absolute!important;top:1.5vh!important;right:2%!important;width:37%!important;height:6vh!important;display:flex;align-items:center;gap:.35vw}
- html:root body.crystal-desktop.crystal-settings #app>#settings .crystal-topbar .crystal-wallet{flex:2;min-width:0;gap:.3vw}
- html:root body.crystal-desktop.crystal-settings #app>#settings .crystal-topbar .crystal-profile{flex:1;min-width:0}
- html:root body.crystal-desktop.crystal-settings #app>#settings .crystal-topbar .crystal-wallet img{width:1.2vw;height:1.2vw}
- html:root body.crystal-desktop.crystal-settings #app>#settings .crystal-topbar .crystal-wallet b{font-size:clamp(8px,.72vw,14px)}
  html:root body.crystal-desktop.crystal-settings #app>#settings #settingsShellV060{display:contents!important}
  html:root body.crystal-desktop.crystal-settings #app>#settings .settings-tabs-v060{position:absolute!important;inset:15% auto 16% 2.8%!important;width:21%!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:1vh!important;margin:0!important;padding:1vh .3vw!important;background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;overflow:auto!important;scrollbar-width:thin;z-index:4;box-sizing:border-box!important}
  html:root body.crystal-desktop.crystal-settings #app>#settings .settings-tabs-v060 button{position:relative!important;flex:1 0 0!important;max-height:9vh!important;min-height:32px!important;min-width:0!important;width:100%!important;margin:0!important;padding:0 1.5vw!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:.85vw!important;border:0!important;border-image:none!important;border-radius:.7vw!important;background:var(--cs-tab) center/100% 100% no-repeat!important;background-color:transparent!important;box-shadow:none!important;color:#fff0fa!important;transform:none!important;transition:filter 140ms!important;overflow:hidden!important;text-shadow:0 1px 3px #210e20!important}
@@ -73,10 +67,6 @@
  html:root body.crystal-desktop.crystal-settings #app>#settings .theme-settings-head-v1{flex-wrap:wrap;gap:1vh}
  html:root body.crystal-desktop.crystal-settings #app>#settings .cs-footer{position:absolute;inset:auto 3.2% 3% 2.8%;height:8%;display:flex;align-items:center;justify-content:flex-end;gap:1vw;z-index:5;pointer-events:none}
  html:root body.crystal-desktop.crystal-settings #app>#settings .cs-footer button{pointer-events:auto}
- html:root body.crystal-desktop.crystal-settings #app>#settings .cs-footer>p{margin:0 auto 0 24%;display:grid;grid-template-columns:auto 1fr;column-gap:.6vw;color:#f5d1e9;text-shadow:0 1px 4px #180c24}
- html:root body.crystal-desktop.crystal-settings #app>#settings .cs-footer>p>span{grid-row:1/3;color:#ef9dcd;font-size:clamp(15px,1.5vw,32px);align-self:center}
- html:root body.crystal-desktop.crystal-settings #app>#settings .cs-footer p b{font:500 clamp(9px,.85vw,17px)/1.2 var(--cs-font)}
- html:root body.crystal-desktop.crystal-settings #app>#settings .cs-footer p small{margin-top:.2vh;font:clamp(8px,.7vw,14px)/1.2 var(--cs-font);color:#e2c7df}
  html:root body.crystal-desktop.crystal-settings #app>#settings .cs-return{position:absolute;left:0;width:13vw;height:6vh;min-width:85px}
  html:root body.crystal-desktop.crystal-settings #app>#settings .cs-footer>.cs-done:not(.cs-resume){display:none!important}
  html:root body.crystal-desktop.crystal-settings #app>#settings .cs-resume{min-width:13vw;background-image:var(--cs-primary)!important}
@@ -94,7 +84,6 @@
  html:root body.crystal-desktop.crystal-settings #app>#settings .setting-line-v060{padding:.8vh .25vw!important;min-height:7vh!important}
  html:root body.crystal-desktop.crystal-settings #app>#settings .settings-page-v060>header h3{font-size:18px}
  html:root body.crystal-desktop.crystal-settings #app>#settings .settings-page-v060>header p{font-size:10px}
- html:root body.crystal-desktop.crystal-settings #app>#settings .cs-footer p small{font-size:8px}
  }
  @media(prefers-reduced-motion:reduce){html:root body.crystal-desktop.crystal-settings #app>#settings *,html:root body.crystal-desktop.crystal-settings #app>#settings *::before,html:root body.crystal-desktop.crystal-settings #app>#settings *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
  body.crystal-settings.v060-reduced-motion #settings *,body.crystal-settings.v060-reduced-motion #settings *::before,body.crystal-settings.v060-reduced-motion #settings *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -117,14 +106,14 @@ html:root body.ingame-settings-open #app #settings :is([data-v060-settings="acco
   flex:0 0 auto!important;min-height:clamp(32px,8vh,64px)!important;height:auto!important;max-height:none!important;
   padding:6px 12px!important;gap:7px!important;justify-content:center!important;box-sizing:border-box!important;
  }
- html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .settings-tabs-v060 button:is(.active,[aria-selected="true"]){padding-right:17%!important}
+ html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .settings-tabs-v060 button:is(.active,[aria-selected="true"]){background:var(--cs-lobby-active) center/100% 100% no-repeat transparent!important;padding:6px 12px!important;filter:none}
  html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .settings-tabs-v060 button>i{width:1.2em!important;font-size:clamp(11px,1.4vw,24px)!important}
  html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .cs-tab-label{
   font-size:clamp(11px,1.35vw,22px)!important;letter-spacing:0!important;white-space:normal!important;
   overflow:visible!important;text-overflow:clip!important;line-height:1.2!important;text-align:center!important;
  }
  html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .settings-content-v060{inset:13% 3.2% 14% 29%!important}
- html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .settings-page-v060{inset:5% 4% 5%!important;padding:0 5px 8px!important}
+ html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .settings-page-v060{inset:10% 8% 10%!important;padding:0 8px 10px!important}
  html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .settings-page-v060>header{
   display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;
   position:relative!important;padding:4px 0 10px!important;margin:0 0 4px!important;
@@ -133,12 +122,12 @@ html:root body.ingame-settings-open #app #settings :is([data-v060-settings="acco
  html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .settings-page-v060>header :is(h3,p,small){
   position:static!important;display:block!important;line-height:1.3!important;margin:0!important;overflow-wrap:anywhere!important;
  }
- html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .settings-page-v060>header h3{font-size:clamp(16px,3.1vh,36px)!important}
+ html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .settings-page-v060>header h3{font-size:clamp(20px,3.8vh,40px)!important}
  html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings :is(.settings-page-v060>header p,.setting-line-v060>span>small,.setting-info-v060 p,.auth-account-copy-v064 p,.settings-account-bf p){
-  font-size:clamp(11px,1.8vh,17px)!important;line-height:1.35!important;white-space:normal!important;overflow-wrap:anywhere!important;
+  font-size:clamp(12px,2.1vh,21px)!important;line-height:1.4!important;white-space:normal!important;overflow-wrap:anywhere!important;
  }
  html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .setting-line-v060>span>b{
-  font-size:clamp(12px,2.1vh,23px)!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:anywhere!important;
+  font-size:clamp(14px,2.5vh,26px)!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:anywhere!important;
  }
  html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .setting-line-v060:is(:has(select),:has(button)){
   grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;
@@ -170,4 +159,31 @@ html:root body #app>#settings #settingsShellV060 :is([data-v060-settings="theme"
 html:root body.ingame-settings-open #app>#settings #settingsShellV060 :is([data-v060-settings="account"],[data-v060-settings-page="account"]),
 html:root body.settings-from-pause:has(#pauseModal:not(.hidden)) #app>#settings #settingsShellV060 :is([data-v060-settings="account"],[data-v060-settings-page="account"]){
  display:none!important;
+}
+
+/* Lobby Settings polish: keep the original two scene layers and native controls.
+   Explicit pseudo-element styling prevents the old global scroll artwork from
+   replacing the dedicated Sakura Elegance range artwork. */
+@media(min-width:821px){
+ html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings{--cs-lobby-active:url('ui/sakura-elegance/high/buttons/pill-active.webp');--cs-lobby-badge:url('ui/sakura-elegance/high/badges/badge-counter.webp')}
+ html:root[data-crystal-quality="low"] body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings{--cs-lobby-active:url('ui/sakura-elegance/low/buttons/pill-active.webp');--cs-lobby-badge:url('ui/sakura-elegance/low/badges/badge-counter.webp')}
+ html:root[data-crystal-quality="medium"] body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings{--cs-lobby-active:url('ui/sakura-elegance/medium/buttons/pill-active.webp');--cs-lobby-badge:url('ui/sakura-elegance/medium/badges/badge-counter.webp')}
+ html:root[data-crystal-quality="high"] body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings{--cs-lobby-active:url('ui/sakura-elegance/high/buttons/pill-active.webp');--cs-lobby-badge:url('ui/sakura-elegance/high/badges/badge-counter.webp')}
+ html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .cs-heading[hidden]{display:none!important}
+ html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .settings-tabs-v060 button{border-radius:0!important;clip-path:none!important}
+ html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .settings-tabs-v060 button:not(.active):not([aria-selected="true"]){background:var(--cs-tab) center/100% 100% no-repeat transparent!important}
+ html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .settings-tabs-v060 button:is(.active,[aria-selected="true"]):hover{filter:brightness(1.1)}
+ html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .settings-page-v060>header>small{font-size:clamp(10px,1.45vh,15px)!important}
+ html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .setting-line-v060{column-gap:clamp(8px,1.2vw,24px)!important}
+ html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .setting-line-v060:has(input[type=range]){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(54px,auto)!important}
+ html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .cs-range-value{background:var(--cs-lobby-badge) center/100% 100% no-repeat transparent!important;font-size:clamp(12px,2vh,20px)!important;font-variant-numeric:tabular-nums;min-width:3.4em;box-sizing:border-box}
+ html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings input[type=range]{--cs-slider-size:clamp(24px,3.2vh,36px);height:var(--cs-slider-size)!important;background:var(--cs-fill) left center/var(--cs-range-percent,0%) 12px no-repeat,var(--cs-track) center/100% 12px no-repeat transparent!important}
+ html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings input[type=range]::-webkit-slider-runnable-track{height:var(--cs-slider-size)!important;background:transparent!important;border:0!important;box-shadow:none!important}
+ html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings input[type=range]::-webkit-slider-thumb{appearance:none!important;-webkit-appearance:none!important;width:var(--cs-slider-size)!important;height:var(--cs-slider-size)!important;margin:0!important;border:0!important;border-radius:0!important;background:var(--cs-thumb) center/contain no-repeat transparent!important;box-shadow:none!important;clip-path:none!important;filter:none!important;transform:none!important}
+ html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings input[type=range]::-moz-range-track{height:var(--cs-slider-size)!important;background:transparent!important;border:0!important;box-shadow:none!important}
+ html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings input[type=range]::-moz-range-progress{background:transparent!important}
+ html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings input[type=range]::-moz-range-thumb{width:var(--cs-slider-size)!important;height:var(--cs-slider-size)!important;border:0!important;border-radius:0!important;background:var(--cs-thumb) center/contain no-repeat transparent!important;box-shadow:none!important;transform:none!important}
+ @media(max-height:620px){
+  html:root body.crystal-desktop.crystal-settings:not(.ingame-settings-open) #app>#settings .settings-page-v060{inset:7% 6% 7%!important}
+ }
 }
