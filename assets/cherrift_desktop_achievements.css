@@ -1,39 +1,87 @@
-/* Sakura Trophy Gallery uses the shared main-menu chrome and Skin Selector landscape. */
+/* Achievements UI chrome exclusively uses Sakura Elegance; scenery and reward art remain game content. */
 :root {
   --tg-landscape:url('ui/skin-selector-pc/medium/landscape.webp');
-  --tg-panel:url('ui/sakura-elegance/medium/popups/popup-large.webp');
+  --tg-panel:url('ui/sakura-elegance/medium/panels/panel-tall.webp');
   --tg-card:url('ui/sakura-elegance/medium/panels/panel-card.webp');
+  --tg-plain:url('ui/sakura-elegance/medium/panels/panel-plain.webp');
   --tg-banner:url('ui/sakura-elegance/medium/banners/banner-crystal.webp');
   --tg-pill:url('ui/sakura-elegance/medium/buttons/pill-inactive.webp');
   --tg-selected:url('ui/sakura-elegance/medium/buttons/pill-active.webp');
+  --tg-confirm:url('ui/sakura-elegance/medium/buttons/button-confirm.webp');
+  --tg-cancel:url('ui/sakura-elegance/medium/buttons/button-cancel.webp');
   --tg-button:url('ui/sakura-elegance/medium/buttons/button-long-blossom.webp');
+  --tg-dark:url('ui/sakura-elegance/medium/buttons/button-long-dark.webp');
+  --tg-tab:url('ui/sakura-elegance/medium/tabs/tab-inactive.webp');
+  --tg-active-tab:url('ui/sakura-elegance/medium/tabs/tab-active.webp');
+  --tg-badge:url('ui/sakura-elegance/medium/badges/badge-counter.webp');
+  --tg-input:url('ui/sakura-elegance/medium/controls/input-text.webp');
+  --tg-down:url('ui/sakura-elegance/medium/navigation/nav-down.webp');
   --tg-track:url('ui/sakura-elegance/medium/controls/progress-track.webp');
   --tg-fill:url('ui/sakura-elegance/medium/controls/progress-fill.webp');
-  --tg-divider:url('ui/sakura-elegance/medium/decorations/divider-blossom.webp');
+  --tg-divider:url('ui/sakura-elegance/medium/decorations/divider-crystal.webp');
+  --tg-scroll-track:url('ui/sakura-elegance/medium/scroll/scroll-track.webp');
+  --tg-scroll-thumb:url('ui/sakura-elegance/medium/scroll/scroll-thumb.webp');
+  --tg-scroll-track-v:url('ui/sakura-elegance/medium/scroll/scroll-track-vertical.webp');
+  --tg-scroll-thumb-v:url('ui/sakura-elegance/medium/scroll/scroll-thumb-vertical.webp');
+  --tg-panel-slice:25;
+  --tg-card-slice:25;
+  --tg-plain-slice:25;
 }
 :root[data-crystal-quality="low"] {
   --tg-landscape:url('ui/skin-selector-pc/low/landscape.webp');
-  --tg-panel:url('ui/sakura-elegance/low/popups/popup-large.webp');
+  --tg-panel:url('ui/sakura-elegance/low/panels/panel-tall.webp');
   --tg-card:url('ui/sakura-elegance/low/panels/panel-card.webp');
+  --tg-plain:url('ui/sakura-elegance/low/panels/panel-plain.webp');
   --tg-banner:url('ui/sakura-elegance/low/banners/banner-crystal.webp');
   --tg-pill:url('ui/sakura-elegance/low/buttons/pill-inactive.webp');
   --tg-selected:url('ui/sakura-elegance/low/buttons/pill-active.webp');
+  --tg-confirm:url('ui/sakura-elegance/low/buttons/button-confirm.webp');
+  --tg-cancel:url('ui/sakura-elegance/low/buttons/button-cancel.webp');
   --tg-button:url('ui/sakura-elegance/low/buttons/button-long-blossom.webp');
+  --tg-dark:url('ui/sakura-elegance/low/buttons/button-long-dark.webp');
+  --tg-tab:url('ui/sakura-elegance/low/tabs/tab-inactive.webp');
+  --tg-active-tab:url('ui/sakura-elegance/low/tabs/tab-active.webp');
+  --tg-badge:url('ui/sakura-elegance/low/badges/badge-counter.webp');
+  --tg-input:url('ui/sakura-elegance/low/controls/input-text.webp');
+  --tg-down:url('ui/sakura-elegance/low/navigation/nav-down.webp');
   --tg-track:url('ui/sakura-elegance/low/controls/progress-track.webp');
   --tg-fill:url('ui/sakura-elegance/low/controls/progress-fill.webp');
-  --tg-divider:url('ui/sakura-elegance/low/decorations/divider-blossom.webp');
+  --tg-divider:url('ui/sakura-elegance/low/decorations/divider-crystal.webp');
+  --tg-scroll-track:url('ui/sakura-elegance/low/scroll/scroll-track.webp');
+  --tg-scroll-thumb:url('ui/sakura-elegance/low/scroll/scroll-thumb.webp');
+  --tg-scroll-track-v:url('ui/sakura-elegance/low/scroll/scroll-track-vertical.webp');
+  --tg-scroll-thumb-v:url('ui/sakura-elegance/low/scroll/scroll-thumb-vertical.webp');
+  --tg-panel-slice:15;
+  --tg-card-slice:15;
+  --tg-plain-slice:15;
 }
 :root[data-crystal-quality="high"] {
   --tg-landscape:url('ui/skin-selector-pc/high/landscape.webp');
-  --tg-panel:url('ui/sakura-elegance/high/popups/popup-large.webp');
+  --tg-panel:url('ui/sakura-elegance/high/panels/panel-tall.webp');
   --tg-card:url('ui/sakura-elegance/high/panels/panel-card.webp');
+  --tg-plain:url('ui/sakura-elegance/high/panels/panel-plain.webp');
   --tg-banner:url('ui/sakura-elegance/high/banners/banner-crystal.webp');
   --tg-pill:url('ui/sakura-elegance/high/buttons/pill-inactive.webp');
   --tg-selected:url('ui/sakura-elegance/high/buttons/pill-active.webp');
+  --tg-confirm:url('ui/sakura-elegance/high/buttons/button-confirm.webp');
+  --tg-cancel:url('ui/sakura-elegance/high/buttons/button-cancel.webp');
   --tg-button:url('ui/sakura-elegance/high/buttons/button-long-blossom.webp');
+  --tg-dark:url('ui/sakura-elegance/high/buttons/button-long-dark.webp');
+  --tg-tab:url('ui/sakura-elegance/high/tabs/tab-inactive.webp');
+  --tg-active-tab:url('ui/sakura-elegance/high/tabs/tab-active.webp');
+  --tg-badge:url('ui/sakura-elegance/high/badges/badge-counter.webp');
+  --tg-input:url('ui/sakura-elegance/high/controls/input-text.webp');
+  --tg-down:url('ui/sakura-elegance/high/navigation/nav-down.webp');
   --tg-track:url('ui/sakura-elegance/high/controls/progress-track.webp');
   --tg-fill:url('ui/sakura-elegance/high/controls/progress-fill.webp');
-  --tg-divider:url('ui/sakura-elegance/high/decorations/divider-blossom.webp');
+  --tg-divider:url('ui/sakura-elegance/high/decorations/divider-crystal.webp');
+  --tg-scroll-track:url('ui/sakura-elegance/high/scroll/scroll-track.webp');
+  --tg-scroll-thumb:url('ui/sakura-elegance/high/scroll/scroll-thumb.webp');
+  --tg-scroll-track-v:url('ui/sakura-elegance/high/scroll/scroll-track-vertical.webp');
+  --tg-scroll-thumb-v:url('ui/sakura-elegance/high/scroll/scroll-thumb-vertical.webp');
+  --tg-panel-slice:38;
+  --tg-card-slice:38;
+  --tg-plain-slice:38;
 }
 
 html body.sakura-achievements:not(.is-playing) #app > #achievements.panel:not(.hidden) {
@@ -70,7 +118,8 @@ body.sakura-achievements :is(.topnav-v0933,.desktop-subnav-v0933,#desktopResourc
   align-items:center;
   gap:12px;
   padding:0 6px 6px;
-  border-bottom:1px solid #e1a3cd80;
+  border-bottom:0;
+  background:var(--tg-divider) center bottom/100% 5px no-repeat;
 }
 #achievements .tg-chrome h1 {
   margin:0!important;
@@ -79,17 +128,17 @@ body.sakura-achievements :is(.topnav-v0933,.desktop-subnav-v0933,#desktopResourc
   text-shadow:0 2px 8px #2b0d27;
 }
 #achievements .tg-chrome>button {
-  background:var(--tg-pill) center/100% 100% no-repeat!important;
+  background:none!important;
   border:0!important;
   display:flex;
   align-items:center;
   gap:6px;
   min-height:40px;
-  padding:5px 14px;
+  padding:5px 8px;
   color:#fff0fa;
   cursor:pointer;
 }
-#achievements .tg-chrome>button img {width:23px;height:23px;object-fit:contain}
+#achievements .tg-chrome>button img {width:clamp(28px,2.4vw,40px);height:clamp(28px,2.4vw,40px);object-fit:contain}
 #achievements .tg-logo {width:clamp(110px,15vw,230px);max-height:60px;object-fit:contain}
 
 #achievements .tg-summary {
@@ -104,10 +153,10 @@ body.sakura-achievements :is(.topnav-v0933,.desktop-subnav-v0933,#desktopResourc
   font:clamp(14px,1.35vw,22px)/1.2 Georgia,serif;
 }
 #achievements .tg-summary>div {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;text-align:center}
-#achievements .tg-summary>div+div {border-inline-start:1px solid #dda7c864}
+#achievements .tg-summary>div+div {border-inline-start:0}
 #achievements .tg-summary b {
   padding:4px 14px;
-  background:var(--tg-selected) center/100% 100% no-repeat;
+  background:var(--tg-badge) center/100% 100% no-repeat;
   color:#fff5fb;
   font-size:clamp(18px,2.1vw,29px);
   white-space:nowrap;
@@ -124,7 +173,9 @@ body.sakura-achievements :is(.topnav-v0933,.desktop-subnav-v0933,#desktopResourc
   padding:clamp(14px,2vw,30px);
   overflow:auto;
   overscroll-behavior:contain;
-  background:var(--tg-panel) center/100% 100% no-repeat transparent;
+  background:none;
+  border:0 solid transparent;
+  border-image:var(--tg-panel) var(--tg-panel-slice) fill / 16px / 0 stretch;
 }
 #achievements .tg-rank h2 {margin:0;color:#ffedf7;font:500 clamp(22px,3vw,37px)/1.16 Georgia,serif;text-align:center}
 #achievements .tg-trophy {display:block;width:min(36%,125px);max-height:15vh;min-height:44px;object-fit:contain;align-self:center}
@@ -145,12 +196,12 @@ body.sakura-achievements :is(.topnav-v0933,.desktop-subnav-v0933,#desktopResourc
   height:12px;
   border:0;
   border-radius:8px;
-  background:var(--tg-track) center/100% 100% no-repeat,#160c20;
+  background:var(--tg-track) center/100% 100% no-repeat transparent;
   accent-color:#e486bc;
 }
 #achievements .tg-rank-completion progress::-webkit-progress-bar {background:transparent}
-#achievements .tg-rank-completion progress::-webkit-progress-value {border-radius:8px;background:var(--tg-fill) center/100% 100% no-repeat,#e486bc}
-#achievements .tg-rank-completion progress::-moz-progress-bar {border-radius:8px;background:var(--tg-fill) center/100% 100% no-repeat,#e486bc}
+#achievements .tg-rank-completion progress::-webkit-progress-value {border-radius:8px;background:var(--tg-fill) center/100% 100% no-repeat transparent}
+#achievements .tg-rank-completion progress::-moz-progress-bar {border-radius:8px;background:var(--tg-fill) center/100% 100% no-repeat transparent}
 #achievements .tg-counts {display:grid;gap:5px;margin:0;font:clamp(13px,1.25vw,19px)/1.15 Georgia,serif}
 #achievements .tg-counts>div {
   display:flex;
@@ -160,9 +211,9 @@ body.sakura-achievements :is(.topnav-v0933,.desktop-subnav-v0933,#desktopResourc
   gap:3px 6px;
   min-width:0;
   padding:5px 10px;
-  border:1px solid #be83ac70;
-  border-radius:6px;
-  background:#211328cf;
+  border:0 solid transparent;
+  border-image:var(--tg-plain) var(--tg-plain-slice) fill / 8px / 0 stretch;
+  background:none;
 }
 #achievements .tg-counts dt {display:flex;align-items:center;gap:4px}
 #achievements .tg-counts dd {margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -175,27 +226,28 @@ body.sakura-achievements :is(.topnav-v0933,.desktop-subnav-v0933,#desktopResourc
   min-width:0;
   margin:0;
   padding:4px;
-  border:1px solid #bf8eb77a;
-  border-radius:5px;
-  background:#211329e8;
+  border:0 solid transparent;
+  border-image:var(--tg-plain) var(--tg-plain-slice) fill / 9px / 0 stretch;
+  background:none;
 }
-#achievements .tg-tools {grid-area:tools;justify-content:space-between;flex-wrap:wrap}
+#achievements .tg-tools {grid-area:tools;justify-content:space-between;flex-wrap:wrap;padding:4px 10px}
 #achievements .tg-rules {display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:12px}
-#achievements .tg-rules b {padding:4px 7px;border:1px solid var(--tg-tier-color,#bf8eb7);border-radius:5px;white-space:nowrap}
+#achievements .tg-rules b {padding:4px 9px;border:0;background:var(--tg-badge) center/100% 100% no-repeat;color:var(--tg-tier-color,#f8e4f4);white-space:nowrap}
 #achievements .tg-tools label {display:flex;align-items:center;gap:4px;font-size:11px}
-#achievements .tg-tools select {max-width:145px;padding:4px;background:#2c1935;color:#fbe5f5;border:1px solid #bc86b0;border-radius:4px}
+#achievements .tg-tools select {appearance:none;max-width:100%;width:clamp(130px,11vw,190px);padding:6px 26px 6px 10px;background:var(--tg-down) right 5px center/18px 18px no-repeat,var(--tg-input) center/100% 100% no-repeat transparent;color:#fbe5f5;border:0;border-radius:0;cursor:pointer}
+#achievements .tg-tools select option {background:#2c1935;color:#fff0fa}
 html body.sakura-achievements #app #achievements .cr-ach-filter {grid-area:filters;justify-content:flex-start;overflow:auto;scrollbar-width:thin}
 html body.sakura-achievements #app #achievements .cr-ach-filter button {
   min-height:34px;
   flex:1 0 auto;
   padding:4px 10px;
   border:0!important;
-  background:var(--tg-pill) center/100% 100% no-repeat!important;
+  background:var(--tg-tab) center/100% 100% no-repeat transparent!important;
   color:#f7d8ed!important;
   font:14px Georgia,serif;
   cursor:pointer;
 }
-html body.sakura-achievements #app #achievements .cr-ach-filter button.active {background-image:var(--tg-selected)!important;color:#fff4fb!important}
+html body.sakura-achievements #app #achievements .cr-ach-filter button.active {background-image:var(--tg-active-tab)!important;color:#fff4fb!important}
 
 #achievements [data-tg-tier=bronze] {--tg-tier-color:#e5a078}
 #achievements [data-tg-tier=silver] {--tg-tier-color:#c5c6e7}
@@ -227,14 +279,16 @@ html body.sakura-achievements #app #achievements .cr-ach-card {
   min-width:0;
   min-height:116px;
   padding:9px;
-  border:1px solid var(--tg-tier-color,#bd83ac)!important;
-  border-radius:7px;
-  background:var(--tg-card) center/100% 100% no-repeat,#29182f!important;
+  border:0 solid transparent!important;
+  border-image:var(--tg-card) var(--tg-card-slice) fill / 12px / 0 stretch!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:none!important;
   opacity:1!important;
 }
 html body.sakura-achievements #app #achievements .cr-ach-card[data-tg-tier=unique] {
-  border:2px solid #a7dfff!important;
-  box-shadow:inset 0 0 0 2px #a785f4, inset 0 0 18px #9562d43d;
+  /* Unique is identified by its tier badge and text, not an extra CSS frame. */
+  --tg-tier-color:#9bd5ff;
 }
 html body.sakura-achievements #app #achievements .cr-ach-card[data-tg-filtered=true] {display:none!important}
 #achievements .cr-ach-tier {grid-area:medal;width:100%;height:auto;align-self:center}
@@ -248,19 +302,19 @@ html body.sakura-achievements #app #achievements .cr-ach-card[data-tg-filtered=t
 #achievements :is(.tg-points,.tg-tier-label) {
   padding:2px 5px;
   justify-self:end;
-  border:1px solid var(--tg-tier-color);
-  border-radius:4px;
-  background:#241229d9;
+  border:0;
+  border-radius:0;
+  background:var(--tg-badge) center/100% 100% no-repeat;
   color:var(--tg-tier-color);
   font:12px Georgia,serif;
   white-space:nowrap;
 }
 #achievements .tg-points {grid-area:points;align-self:end;font-weight:700}
 #achievements .tg-tier-label {grid-area:tier}
-#achievements .tg-progress {height:7px;overflow:hidden;border-radius:5px;background:var(--tg-track) center/100% 100% no-repeat,#150c1b}
-#achievements .tg-progress>i {display:block;height:100%;border-radius:5px;background:var(--tg-fill) center/100% 100% no-repeat,#e486bc}
+#achievements .tg-progress {height:7px;overflow:hidden;border-radius:5px;background:var(--tg-track) center/100% 100% no-repeat transparent}
+#achievements .tg-progress>i {display:block;height:100%;border-radius:5px;background:var(--tg-fill) center/100% 100% no-repeat transparent}
 #achievements .tg-rewards {grid-area:rewards;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-#achievements .tg-rewards>span {display:flex;align-items:center;gap:3px;padding:0 3px;border-radius:4px;background:#201127cc;color:#fff2fb;font-size:11px}
+#achievements .tg-rewards>span {display:flex;align-items:center;gap:3px;padding:0 3px;border-radius:0;background:var(--tg-badge) center/100% 100% no-repeat;color:#fff2fb;font-size:11px}
 #achievements .tg-rewards img {width:18px;height:18px;object-fit:contain}
 html body.sakura-achievements #app #achievements .cr-ach-action {
   grid-area:action;
@@ -269,21 +323,21 @@ html body.sakura-achievements #app #achievements .cr-ach-action {
   max-width:110px;
   padding:3px 8px;
   border:0!important;
-  background:var(--tg-button) center/100% 100% no-repeat!important;
+  background:var(--tg-confirm) center/100% 100% no-repeat transparent!important;
   color:#fff2fc!important;
   font-size:11px;
   cursor:pointer;
 }
 html body.sakura-achievements #app #achievements .cr-ach-action:disabled {
-  background:var(--tg-pill) center/100% 100% no-repeat!important;
+  background:var(--tg-cancel) center/100% 100% no-repeat transparent!important;
   color:#dcc1da!important;
   opacity:1!important;
   cursor:default;
 }
 #achievements [data-tg-state=claimed] .cr-ach-action::before {content:'✓ ';color:#fbd2ec}
 #achievements .tg-footer {grid-area:footer;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}
-#achievements .tg-footer>button {min-height:36px;padding:6px 16px;border:0;background:var(--tg-button) center/100% 100% no-repeat;color:#fff3fc;cursor:pointer}
-#achievements .tg-footer>button:disabled {background-image:var(--tg-pill);color:#e0c3dc;cursor:default}
+#achievements .tg-footer>button {min-height:36px;min-width:clamp(150px,13vw,230px);max-width:100%;padding:6px 20px;border:0;background:var(--tg-confirm) center/100% 100% no-repeat transparent;color:#fff3fc;cursor:pointer}
+#achievements .tg-footer>button:disabled {background-image:var(--tg-cancel);color:#e0c3dc;cursor:default}
 #achievements .tg-batch-status {color:#ebcfe7;font-size:12px}
 #achievements .tg-empty {grid-area:cards;align-self:start;justify-self:center;pointer-events:none;color:#f1d9ed}
 #achievements .tg-empty[hidden] {display:none!important}
@@ -335,69 +389,46 @@ html body.sakura-achievements #app #achievements .cr-ach-action:disabled {
   html body.sakura-achievements #app #achievements .cr-ach-grid {grid-template-columns:minmax(0,1fr)}
 }
 
-/* Achievement menu polish: scoped above the shared generic button adapter.
-   Transparent art edges must reveal the menu landscape, not a rectangular fill. */
-html body.sakura-achievements #app #achievements :is(.tg-summary,.tg-rank) {
-  background-color:transparent!important;
-  box-shadow:none!important;
-}
-html body.sakura-achievements #app #achievements [data-tg-back] {
-  background:var(--cc-button-long-dark,var(--tg-pill)) center/100% 100% no-repeat transparent!important;
-  border:0!important;
+
+/* Native controls remain interactive; only the artwork is replaced. */
+html body.sakura-achievements #app #achievements :is([data-tg-back],[data-tg-claim-all],.cr-ach-filter button,.cr-ach-action,[data-tg-status]) {
   border-radius:0!important;
   box-shadow:none!important;
+  clip-path:none!important;
+  background-color:transparent!important;
+}
+html body.sakura-achievements #app #achievements [data-tg-back] {
+  background:none!important;
+  border:0!important;
   justify-content:center;
   white-space:nowrap;
 }
 html body.sakura-achievements #app #achievements [data-tg-claim-all] {
-  background:var(--cc-button-long-crystal,var(--tg-button)) center/100% 100% no-repeat transparent!important;
+  background:var(--tg-confirm) center/100% 100% no-repeat transparent!important;
   border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  min-width:clamp(150px,13vw,230px);
-  max-width:100%;
-  padding-inline:20px;
-  white-space:normal;
   text-align:center;
 }
 html body.sakura-achievements #app #achievements [data-tg-claim-all]:disabled {
-  background-image:var(--cc-button-long-dark,var(--tg-pill))!important;
+  background-image:var(--tg-cancel)!important;
   color:#dcc1da!important;
-  cursor:default;
-}
-/* Keep the points legend and native status selector in the same grid slot.
-   The compact card art and tier-tinted typography replace the plain toolbar. */
-html body.sakura-achievements #app #achievements .tg-tools {
-  background:var(--tg-card) center/100% 100% no-repeat transparent!important;
-  border:0!important;
-  border-radius:0;
-  padding:4px 10px;
-  gap:4px 10px;
-}
-#achievements .tg-rules {
-  gap:5px;
-  color:#f8e4f4;
-}
-#achievements .tg-rules b {
-  border:0;
-  border-radius:0;
-  background:var(--cc-pill-inactive,var(--tg-pill)) center/100% 100% no-repeat transparent;
-  padding:4px 9px;
-  color:var(--tg-tier-color,#f8e4f4);
-  text-shadow:0 1px 2px #200b23;
-}
-#achievements .tg-tools label {
-  color:#f8e4f4;
 }
 html body.sakura-achievements #app #achievements [data-tg-status] {
-  background:var(--cc-button-long-dark,var(--tg-pill)) center/100% 100% no-repeat transparent!important;
+  background:var(--tg-down) right 5px center/18px 18px no-repeat,var(--tg-input) center/100% 100% no-repeat transparent!important;
   border:0!important;
-  border-radius:0;
-  padding:4px 12px;
-  color:#fff0fa!important;
-  cursor:pointer;
 }
-#achievements [data-tg-status] option {
-  background:#2c1935;
-  color:#fff0fa;
+@supports selector(::-webkit-scrollbar) {
+  html body.sakura-achievements #app #achievements,
+  html body.sakura-achievements #app #achievements :is(.cr-ach-grid,.cr-ach-filter,.tg-rank) {
+    scrollbar-width:auto!important;
+    scrollbar-color:auto!important;
+  }
+  html body.sakura-achievements #app #achievements::-webkit-scrollbar,
+  html body.sakura-achievements #app #achievements ::-webkit-scrollbar {width:12px;height:12px}
+  html body.sakura-achievements #app #achievements::-webkit-scrollbar-track,
+  html body.sakura-achievements #app #achievements ::-webkit-scrollbar-track {background:var(--tg-scroll-track-v) center/100% 100% no-repeat transparent!important;border:0!important;border-radius:0!important}
+  html body.sakura-achievements #app #achievements::-webkit-scrollbar-thumb,
+  html body.sakura-achievements #app #achievements ::-webkit-scrollbar-thumb {background:var(--tg-scroll-thumb-v) center/100% 100% no-repeat transparent!important;border:0!important;border-radius:0!important;min-height:28px}
+  html body.sakura-achievements #app #achievements ::-webkit-scrollbar-track:horizontal {background-image:var(--tg-scroll-track)!important}
+  html body.sakura-achievements #app #achievements ::-webkit-scrollbar-thumb:horizontal {background-image:var(--tg-scroll-thumb)!important;min-width:28px}
+  html body.sakura-achievements #app #achievements ::-webkit-scrollbar-corner {background:transparent}
 }

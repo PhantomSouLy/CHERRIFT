@@ -72,3 +72,15 @@ test('resizing keeps the gallery and leaving the route restores native markup',(
  }finally{f.close()}
 });
 test('keyboard navigation expands with native categories and Escape respects modal ownership',()=>{const f=fixture();try{const first=f.q('[data-cr-ach-filter=all]');first.focus();first.dispatchEvent(new f.w.KeyboardEvent('keydown',{key:'End',bubbles:true}));assert.equal(f.w.document.activeElement.dataset.crAchFilter,'unique');const popup=f.w.document.createElement('div');popup.setAttribute('role','dialog');popup.setAttribute('aria-modal','true');f.w.document.body.append(popup);f.w.document.activeElement.dispatchEvent(new f.w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));assert.deepEqual(f.calls,[]);popup.remove();f.w.document.activeElement.dispatchEvent(new f.w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));assert.deepEqual(f.calls,[['back']]);assert.equal(f.q('[data-tg-owned]'),null)}finally{f.close()}});
+
+test('Achievements chrome uses only manifest-listed Sakura Elegance artwork for each quality',()=>{
+ const css=readFileSync(new URL('../assets/cherrift_desktop_achievements.css',import.meta.url),'utf8');
+ const shared=readFileSync(new URL('../assets/cherrift_cherry_crystal.css',import.meta.url),'utf8');
+ const pack=JSON.parse(readFileSync(new URL('../assets/ui/sakura-elegance/manifest.json',import.meta.url),'utf8')).assets;
+ const allowed=new Set(Object.values(pack).flatMap(a=>Object.values(a.files).map(f=>f.path)));
+ const urls=[...css.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)].map(m=>'assets/'+m[1]);
+ for(const url of urls)if(!url.includes('/skin-selector-pc/'))assert(allowed.has(url),url);
+ assert(!css.includes('--cc-'),'no legacy pack variables in achievement styles');
+ assert(!/\.tg-chrome>button|\[data-tg-claim-all\]|\.cr-ach-action|\.cr-ach-filter/.test(shared),'no generic legacy art assignments to achievement controls');
+ for(const quality of ['low','medium','high'])for(const asset of ['panel-tall','panel-card','panel-plain','button-confirm','button-cancel','input-text','tab-active','tab-inactive','badge-counter','scroll-thumb-vertical'])assert(urls.includes(pack[asset].files[quality].path),quality+' '+asset);
+});
