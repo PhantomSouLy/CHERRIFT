@@ -271,14 +271,14 @@ html body.sakura-achievements #app #achievements .cr-ach-grid {
 html body.sakura-achievements #app #achievements .cr-ach-card {
   position:relative;
   display:grid!important;
-  grid-template-columns:clamp(40px,4vw,65px) minmax(0,1fr) auto;
-  grid-template-rows:auto 1fr auto;
-  grid-template-areas:"medal copy tier" "medal copy points" "rewards rewards action";
-  align-items:start;
-  gap:5px 7px;
+  grid-template-columns:clamp(42px,4vw,62px) minmax(0,1fr) minmax(84px,auto);
+  grid-template-rows:auto auto 9px auto;
+  grid-template-areas:"medal copy tier" "medal copy points" "progress progress progress" "rewards rewards action";
+  align-items:center;
+  gap:5px 12px;
   min-width:0;
-  min-height:116px;
-  padding:9px;
+  min-height:146px;
+  padding:12px 14px;
   border:0 solid transparent!important;
   border-image:var(--tg-card) var(--tg-card-slice) fill / 12px / 0 stretch!important;
   border-radius:0!important;
@@ -291,13 +291,14 @@ html body.sakura-achievements #app #achievements .cr-ach-card[data-tg-tier=uniqu
   --tg-tier-color:#9bd5ff;
 }
 html body.sakura-achievements #app #achievements .cr-ach-card[data-tg-filtered=true] {display:none!important}
-#achievements .cr-ach-tier {grid-area:medal;width:100%;height:auto;align-self:center}
+#achievements .cr-ach-tier {grid-area:medal;width:100%;height:auto;align-self:center;justify-self:center}
 #achievements .cr-ach-tier>img:not(.tg-medal) {display:none}
 #achievements .cr-ach-tier>img.tg-medal {width:100%;height:auto;max-height:67px;object-fit:contain}
 #achievements [data-tg-state=locked] .tg-medal {filter:saturate(.6)}
-#achievements .cr-ach-copy {grid-area:copy;display:grid;gap:3px;min-width:0;align-self:center;overflow-wrap:anywhere}
-#achievements .cr-ach-copy h3 {margin:0;font:600 clamp(14px,1.3vw,20px)/1.13 Georgia,serif;color:#fff0f8}
-#achievements .cr-ach-copy :is(p,small) {margin:0;color:#ebd3e7;font-size:11px;line-height:1.26}
+#achievements .cr-ach-copy {grid-area:copy;display:grid;gap:4px;min-width:0;align-self:center;overflow-wrap:anywhere}
+#achievements .cr-ach-copy h3 {margin:0;font:600 clamp(15px,1.3vw,20px)/1.18 Georgia,serif;color:#fff0f8}
+#achievements .cr-ach-copy p {margin:0;color:#f0ddeb;font-size:12px;line-height:1.35}
+#achievements .cr-ach-copy small:not(.reward) {margin:0;color:#e5c4db;font-size:11px;line-height:1.3;font-variant-numeric:tabular-nums}
 #achievements .cr-ach-copy>.reward {display:none}
 #achievements :is(.tg-points,.tg-tier-label) {
   padding:2px 5px;
@@ -309,23 +310,26 @@ html body.sakura-achievements #app #achievements .cr-ach-card[data-tg-filtered=t
   font:12px Georgia,serif;
   white-space:nowrap;
 }
-#achievements .tg-points {grid-area:points;align-self:end;font-weight:700}
-#achievements .tg-tier-label {grid-area:tier}
-#achievements .tg-progress {height:7px;overflow:hidden;border-radius:5px;background:var(--tg-track) center/100% 100% no-repeat transparent}
+#achievements .tg-points {grid-area:points;align-self:start;font-weight:700;background:none;padding:0 4px;font-variant-numeric:tabular-nums}
+#achievements .tg-tier-label {grid-area:tier;align-self:end;min-width:62px;padding:4px 10px;text-align:center}
+#achievements .tg-progress {grid-area:progress;min-width:0;width:100%;height:9px;overflow:hidden;border-radius:5px;background:var(--tg-track) center/100% 100% no-repeat transparent}
 #achievements .tg-progress>i {display:block;height:100%;border-radius:5px;background:var(--tg-fill) center/100% 100% no-repeat transparent}
-#achievements .tg-rewards {grid-area:rewards;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-#achievements .tg-rewards>span {display:flex;align-items:center;gap:3px;padding:0 3px;border-radius:0;background:var(--tg-badge) center/100% 100% no-repeat;color:#fff2fb;font-size:11px}
-#achievements .tg-rewards img {width:18px;height:18px;object-fit:contain}
+#achievements .tg-rewards {grid-area:rewards;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-width:0}
+#achievements .tg-rewards>span {display:flex;align-items:center;gap:5px;padding:2px 0;color:#fff2fb;font-size:12px;font-variant-numeric:tabular-nums}
+#achievements .tg-rewards img {width:22px;height:22px;object-fit:contain}
 html body.sakura-achievements #app #achievements .cr-ach-action {
   grid-area:action;
   min-width:0;
-  min-height:27px;
-  max-width:110px;
-  padding:3px 8px;
+  min-height:32px;
+  width:100%;
+  max-width:120px;
+  justify-self:end;
+  padding:5px 10px;
   border:0!important;
   background:var(--tg-confirm) center/100% 100% no-repeat transparent!important;
   color:#fff2fc!important;
-  font-size:11px;
+  font-size:12px;
+  line-height:1.2;
   cursor:pointer;
 }
 html body.sakura-achievements #app #achievements .cr-ach-action:disabled {
@@ -387,6 +391,12 @@ html body.sakura-achievements #app #achievements .cr-ach-action:disabled {
   #achievements .tg-summary {padding-inline:6px}
   #achievements .tg-rules>span {display:none}
   html body.sakura-achievements #app #achievements .cr-ach-grid {grid-template-columns:minmax(0,1fr)}
+  html body.sakura-achievements #app #achievements .cr-ach-card {
+    grid-template-columns:46px minmax(0,1fr) minmax(76px,auto);
+    gap:5px 8px;
+    min-height:136px;
+    padding:11px 12px;
+  }
 }
 
 

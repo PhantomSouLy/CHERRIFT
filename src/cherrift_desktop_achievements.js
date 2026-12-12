@@ -135,7 +135,7 @@
       if(!tierLabel)tierLabel=own('span','tg-tier-label',card);
       text(tierLabel,tiers[tier].label);
       let meter=q('.tg-progress',card);
-      if(!meter){meter=own('div','tg-progress',q('.cr-ach-copy',card));meter.append(document.createElement('i'));}
+      if(!meter){meter=own('div','tg-progress',card);meter.append(document.createElement('i'));}
       const current=done?max:value;
       attr(meter,'role','progressbar');attr(meter,'aria-label',def.name);attr(meter,'aria-valuemin','0');attr(meter,'aria-valuemax',String(max));attr(meter,'aria-valuenow',String(current));
       const width=`${max?Math.min(100,current/max*100):0}%`;

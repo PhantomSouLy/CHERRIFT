@@ -84,3 +84,15 @@ test('Achievements chrome uses only manifest-listed Sakura Elegance artwork for 
  assert(!/\.tg-chrome>button|\[data-tg-claim-all\]|\.cr-ach-action|\.cr-ach-filter/.test(shared),'no generic legacy art assignments to achievement controls');
  for(const quality of ['low','medium','high'])for(const asset of ['panel-tall','panel-card','panel-plain','button-confirm','button-cancel','input-text','tab-active','tab-inactive','badge-counter','scroll-thumb-vertical'])assert(urls.includes(pack[asset].files[quality].path),quality+' '+asset);
 });
+
+test('card progress is a full-width grid child without replacing native claim controls',()=>{
+ const f=fixture();try{
+  const card=f.native.closest('article'),meter=card.querySelector('.tg-progress');
+  assert.equal(meter.parentElement,card);
+  assert.equal(meter.getAttribute('aria-valuenow'),'10');
+  assert.equal(meter.firstElementChild.style.width,'100%');
+  f.sync();assert.equal(card.querySelector('.tg-progress'),meter);
+  assert.equal(card.querySelector('[data-cr-ach-claim]'),f.native);
+  assert.equal(JSON.stringify(f.w.UI.save),f.save);
+ }finally{f.close()}
+});
