@@ -69,7 +69,14 @@
     text(q('h2',detail),copy('Tárgyinformációk','Item details'));text(q('p',detail),copy('Válassz egy ajánlatot a részletekhez.','Select an offer to see its details.'));
     for (const card of qa('.shop-item-v098', catalogue)) {
       const info=q('[data-v098-shop-info]',card);if(info)remember(card,'data-be-selected',String(!!selectedItem&&identity(info)===selectedItem));
-      const rarity=Array.from(card.classList).find(c=>c.startsWith('rarity-'))?.slice(7);if(rarity&&info){let tag=q('.be-rarity',info);if(!tag)tag=add('small','be-rarity',info);text(tag,rarity[0].toUpperCase()+rarity.slice(1).replace('-plus','+'));}
+      const rarity=String(card.dataset.rarity||card.dataset.crItemRarity||Array.from(card.classList).find(c=>c.startsWith('rarity-'))?.slice(7)||Array.from(card.classList).find(c=>c.startsWith('cr-rarity-'))?.slice(10)||'').toLowerCase();
+      const art=q('.shop-item-art-v098',info);
+      if(art)remember(art,'data-be-rarity-icon',rarity||'neutral');
+      if(info){
+        let tag=q('.be-rarity',info);
+        if(rarity){if(!tag)tag=add('small','be-rarity',info);text(tag,rarity[0].toUpperCase()+rarity.slice(1).replace('-plus','+'));}
+        else if(tag)tag.remove();
+      }
     }
     const modal = q('#shopInfoModalV098');
     const opened = visible(modal);

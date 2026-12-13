@@ -87,32 +87,44 @@ html:root body.crystal-desktop.blossom-shop #app>#chests .be-section-title{margi
 html:root body.crystal-desktop.blossom-shop #app>#chests .shop-categories-v096 button[data-v080-shop-category]{background:var(--be-tab) center/100% 100% no-repeat!important;border:0!important;border-image:none!important;box-shadow:none!important}
 html:root body.crystal-desktop.blossom-shop #app>#chests .shop-categories-v096 button[data-v080-shop-category]:is(.active,[aria-pressed="true"]){background-image:var(--be-active)!important;filter:none}
 html:root body.crystal-desktop.blossom-shop #app>#chests .shop-grid-v098{gap:1vh .65vw!important}
-html:root body.crystal-desktop.blossom-shop #app>#chests .shop-grid-v098 .shop-item-v098[data-be-selected]{
+/* Square Sakura Rarity tile belongs to the icon, not the entire offer. */
+html:root body.crystal-desktop.blossom-shop #app>#chests #economyBodyV080 .shop-grid-v098 .shop-item-v098[data-be-selected]{
  --be-buy-height:clamp(25px,3.8vh,40px);--be-buy-gap:.5vh;
  aspect-ratio:auto!important;display:grid!important;grid-template-rows:auto var(--be-buy-height);gap:var(--be-buy-gap)!important;
- background:none!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important;
+ background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;padding:.5vh .2vw!important;overflow:visible!important;
 }
-html:root body.crystal-desktop.blossom-shop #app>#chests .shop-grid-v098 .shop-item-v098[data-be-selected]::after{
- bottom:calc(var(--be-buy-height) + var(--be-buy-gap))!important;height:auto!important;pointer-events:none!important;
+html:root body.crystal-desktop.blossom-shop #app>#chests #economyBodyV080 .shop-grid-v098 .shop-item-v098[data-be-selected]::before,
+html:root body.crystal-desktop.blossom-shop #app>#chests #economyBodyV080 .shop-grid-v098 .shop-item-v098[data-be-selected]::after{
+ content:none!important;display:none!important;
 }
-html:root body.crystal-desktop.blossom-shop #app>#chests .shop-grid-v098 .shop-item-v098 .shop-item-info-hit-v098{
- aspect-ratio:.86;box-sizing:border-box!important;min-height:0!important;height:auto!important;
- grid-template-rows:minmax(0,1fr) auto auto!important;align-content:stretch;align-items:center;
- padding:clamp(20px,3.4vh,36px) 8% 8%!important;gap:.45vh!important;
- background:var(--be-card) center/100% 100% no-repeat!important;
+html:root body.crystal-desktop.blossom-shop #app>#chests #economyBodyV080 .shop-grid-v098 .shop-item-v098[data-be-selected="true"]{outline:none!important;filter:none!important}
+html:root body.crystal-desktop.blossom-shop #app>#chests #economyBodyV080 .shop-grid-v098 .shop-item-v098 .shop-item-info-hit-v098{
+ aspect-ratio:auto!important;box-sizing:border-box!important;min-height:0!important;height:auto!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+ padding:.5vh .25vw!important;gap:.65vh!important;overflow:visible!important;background:none!important;
 }
-html:root body.crystal-desktop.blossom-shop #app>#chests .shop-grid-v098 .shop-item-v098 .be-rarity{
- top:5%;left:9%;right:9%;font:700 clamp(10px,1vw,18px)/1.2 Georgia,serif!important;
- color:var(--rarity,#ffe1f5)!important;text-shadow:0 1px 3px #160e20,0 0 5px #160e20;letter-spacing:.035em;text-align:center;z-index:4;
+html:root body.crystal-desktop.blossom-shop #app>#chests #economyBodyV080 .shop-grid-v098 .shop-item-v098 .be-rarity{
+ position:static!important;order:-2;width:100%;font:700 clamp(10px,1vw,18px)/1.2 Georgia,serif!important;
+ color:var(--rarity,#ffe1f5)!important;text-shadow:0 1px 3px #160e20,0 0 5px #160e20;letter-spacing:.035em;text-align:center;
 }
-html:root body.crystal-desktop.blossom-shop #app>#chests .shop-grid-v098 .shop-item-v098 .shop-item-art-v098{
- width:100%!important;height:100%!important;min-height:0!important;overflow:visible!important;align-self:stretch;
+html:root body.crystal-desktop.blossom-shop #app>#chests #economyBodyV080 .shop-grid-v098 .shop-item-v098 .shop-item-art-v098[data-be-rarity-icon]{
+ --be-rarity-x:0%;order:-1;flex:none!important;width:min(78%,14vh)!important;height:auto!important;aspect-ratio:1/1!important;
+ min-height:0!important;min-width:0!important;max-width:100%!important;max-height:none!important;
+ padding:0!important;box-sizing:border-box!important;overflow:hidden!important;align-self:center;display:grid!important;place-items:center!important;
+ background:var(--sr-square) var(--be-rarity-x) bottom/500% 200% no-repeat!important;
 }
-html:root body.crystal-desktop.blossom-shop #app>#chests .shop-grid-v098 .shop-item-v098 .shop-item-art-v098 img{
- display:block!important;width:54%!important;height:auto!important;max-width:54%!important;max-height:9vh!important;
+html:root body.crystal-desktop.blossom-shop #app>#chests #economyBodyV080 .shop-grid-v098 .shop-item-v098 .shop-item-art-v098[data-be-rarity-icon="common"]{--be-rarity-x:25%}
+html:root body.crystal-desktop.blossom-shop #app>#chests #economyBodyV080 .shop-grid-v098 .shop-item-v098 .shop-item-art-v098[data-be-rarity-icon="rare"]{--be-rarity-x:50%}
+html:root body.crystal-desktop.blossom-shop #app>#chests #economyBodyV080 .shop-grid-v098 .shop-item-v098 .shop-item-art-v098[data-be-rarity-icon="epic"]{--be-rarity-x:75%}
+html:root body.crystal-desktop.blossom-shop #app>#chests #economyBodyV080 .shop-grid-v098 .shop-item-v098 .shop-item-art-v098[data-be-rarity-icon="legendary"]{--be-rarity-x:100%}
+html:root body.crystal-desktop.blossom-shop #app>#chests #economyBodyV080 .shop-grid-v098 .shop-item-v098[data-be-selected="true"] .shop-item-art-v098[data-be-rarity-icon]{outline:2px solid #ffc9ea;outline-offset:2px;border-radius:12%}
+html:root body.crystal-desktop.blossom-shop #app>#chests #economyBodyV080 .shop-grid-v098 .shop-item-v098 .shop-item-art-v098 img{
+ display:block!important;width:62%!important;height:62%!important;max-width:62%!important;max-height:62%!important;
  min-width:0!important;min-height:0!important;object-fit:contain!important;object-position:center!important;aspect-ratio:auto!important;transform:none!important;
 }
-html:root body.crystal-desktop.blossom-shop #app>#chests .shop-grid-v098 .shop-item-v098 .shop-item-art-v098 i{font-size:clamp(16px,1.8vw,32px)!important}
+html:root body.crystal-desktop.blossom-shop #app>#chests #economyBodyV080 .shop-grid-v098 .shop-item-v098 .shop-item-art-v098 i{font-size:clamp(16px,1.8vw,32px)!important}
+html:root body.crystal-desktop.blossom-shop #app>#chests #economyBodyV080 .shop-grid-v098 .shop-item-v098 .shop-item-info-hit-v098 h3{order:0}
+html:root body.crystal-desktop.blossom-shop #app>#chests #economyBodyV080 .shop-grid-v098 .shop-item-v098 .shop-item-info-hit-v098 .shop-price-v098{order:1}
 html:root body.crystal-desktop.blossom-shop #app>#chests .shop-grid-v098 .shop-item-v098 .shop-buy-v098{
  position:relative!important;inset:auto!important;width:90%!important;height:var(--be-buy-height)!important;min-height:0!important;margin:0 auto!important;
  background:var(--be-active) center/100% 100% no-repeat!important;border:0!important;border-image:none!important;box-shadow:none!important;z-index:4;
