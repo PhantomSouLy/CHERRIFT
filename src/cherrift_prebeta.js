@@ -422,7 +422,37 @@
     {id:"pve",hu:"PvE",en:"PvE",metric:"score"}
   ]);
   const RANKING_PAGE_SIZE=7;
-  let rankingGeneration=0;
+  let rankingGeneration=0, rankingOrigin="menu";
+  function rankingIsOpen(){
+    const panel=id("rankingPrebeta");
+    return !!panel&&!panel.classList.contains("hidden");
+  }
+  function rememberRankingOrigin(){
+    if(rankingIsOpen())return;
+    const social=id("socialV082");
+    rankingOrigin=social&&!social.classList.contains("hidden")?"socialV082":"menu";
+  }
+  function closeRanking(){
+    if(!rankingIsOpen())return;
+    ++rankingGeneration;
+    id("rankingPrebeta").classList.add("hidden");
+    state.ranking=[];
+  }
+  function returnFromRanking(){
+    if(!rankingIsOpen())return;
+    const target=rankingOrigin;
+    closeRanking();
+    UI.open(target);
+    window.CHERRIFT_DESKTOP_MENU?.sync?.();
+  }
+  function rankingEscape(event){
+    if(event.key!=="Escape"||event.defaultPrevented||!rankingIsOpen())return;
+    if(document.body.classList.contains("is-playing"))return;
+    if(qa('dialog[open],[aria-modal="true"],.prebeta-frame-modal,.v082-modal,.modal,#mobileMenuV082,#obtainedOverlayV098.open').some(node=>!node.closest(".hidden,[hidden]")&&getComputedStyle(node).display!=="none"))return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if(!event.repeat)returnFromRanking();
+  }
   const rankCopy=(hu,en)=>UI.save?.settings?.language==="en"?en:hu;
   const rankNumber=value=>n(value).toLocaleString(UI.save?.settings?.language==="en"?"en-US":"hu-HU");
   function rankDeadline(weekStart,now=Date.now()){
@@ -436,6 +466,7 @@
     return {pages,current,rows:rows.slice(current*RANKING_PAGE_SIZE,(current+1)*RANKING_PAGE_SIZE)};
   }
   async function renderRanking(boardId="power"){
+    rememberRankingOrigin();
     const panel=ensurePanel("rankingPrebeta");
     const board=RANKING_BOARDS.find(b=>b.id===boardId)||RANKING_BOARDS[0];
     const generation=++rankingGeneration;
@@ -446,13 +477,14 @@
     const tr=rankCopy;
     showCustom("rankingPrebeta");
     panel.innerHTML=`<div class="rk-shell" data-i18n-ignore="true">
-      <header class="rk-header"><button type="button" class="rk-back" data-prebeta-open="menu" aria-label="${tr("Vissza","Back")}" title="${tr("Vissza","Back")}"></button><h2>${tr("RANGLISTA","RANKINGS")}</h2><span class="rk-period" role="status"></span></header>
+      <header class="rk-header"><button type="button" class="rk-back" aria-label="${tr("Vissza","Back")}" title="${tr("Vissza","Back")}"></button><h2>${tr("RANGLISTA","RANKINGS")}</h2><span class="rk-period" role="status"></span></header>
       <nav class="rk-tabs" aria-label="${tr("Ranglista kategóriák","Ranking categories")}">${RANKING_BOARDS.map(b=>`<button type="button" data-rk-board="${b.id}" aria-pressed="${b.id===board.id}">${label(b)}</button>`).join("")}</nav>
       <div class="rk-layout"><section class="rk-list-panel"><div class="rk-column-head"><span>${tr("Helyezés","Rank")}</span><span>${tr("Játékos","Player")}</span><span>${tr("Szint","Level")}</span><span>${label(board)}</span></div>
       <div id="prebetaRanking" class="rk-list" aria-live="polite"></div><div class="rk-own"></div>
       <footer class="rk-pager"><button type="button" data-rk-page="-1" aria-label="${tr("Előző oldal","Previous page")}" disabled></button><span>1 / 1</span><button type="button" data-rk-page="1" aria-label="${tr("Következő oldal","Next page")}" disabled></button></footer></section>
       <aside class="rk-summary"><div class="rk-emblem" aria-hidden="true"></div><h3>${tr("Jelenlegi helyezésed","Your current rank")}</h3><strong class="rk-position">—</strong><p class="rk-detail"></p><div class="rk-rewards" hidden><h3>${tr("Heti ranglistajutalmak","Weekly ranking rewards")}</h3><div class="rk-reward-grid"></div><p class="rk-gate"></p><button class="rk-reward-button" type="button" aria-expanded="false">${tr("Ranglista jutalmak","Ranking rewards")}</button><div class="rk-reward-details" hidden></div></div></aside></div>
     </div>`;
+    q(".rk-back",panel).addEventListener("click",returnFromRanking);
     const list=q(".rk-list",panel),own=q(".rk-own",panel),position=q(".rk-position",panel),detail=q(".rk-detail",panel),period=q(".rk-period",panel),pager=q(".rk-pager",panel);
     const message=value=>{list.textContent="";const p=document.createElement("p");p.className="rk-message";p.textContent=value;list.append(p);};
     let rows=[],page=0;
@@ -502,7 +534,7 @@
     }
     drawPage();
   }
-  function openPrebetaPanel(panel){if(panel==="socialV082"){renderSocial();return true;}if(panel==="rankingPrebeta"){renderRanking();return true;}return false;}
+  function openPrebetaPanel(panel){if(panel==="socialV082"){closeRanking();renderSocial();return true;}if(panel==="rankingPrebeta"){renderRanking();return true;}return false;}
 
   function addNavigation(){const drawer=q("#mobileMenuV082 .mobile-menu-grid-v082");if(drawer&&!q('[data-prebeta-open="rankingPrebeta"]',drawer))drawer.insertAdjacentHTML("beforeend",'<button type="button" data-prebeta-open="rankingPrebeta"><i><img src="assets/player/frames/frame_rank1.png" alt=""></i><b>Ranking</b></button>');}
   function updateEnergyUi(){
@@ -519,11 +551,11 @@
     const mobile=id("mobileEnergyValue");if(mobile&&mobile.textContent!==value)mobile.textContent=value;
   }
 
-  function patchUi(){if(!window.UI||state.patched)return;state.patched=true;window.CHERRIFT_TITLES=B.titles;const open=UI.open?.bind(UI);UI.open=function(panel,...args){if(panel==="socialV082"){renderSocial();return;}if(panel==="rankingPrebeta"){renderRanking();return;}const result=open?.(panel,...args);setTimeout(()=>{decorateProfile();addNavigation();updateEnergyUi();},0);return result;};const refresh=UI.refreshMenu?.bind(UI);if(refresh)UI.refreshMenu=function(...args){normalizeSave(this.save);const result=refresh(...args);setTimeout(()=>{updateEnergyUi();addNavigation();decorateProfile();},0);return result;};}
+  function patchUi(){if(!window.UI||state.patched)return;state.patched=true;window.CHERRIFT_TITLES=B.titles;const open=UI.open?.bind(UI);UI.open=function(panel,...args){if(panel!=="rankingPrebeta")closeRanking();if(panel==="socialV082"){renderSocial();return;}if(panel==="rankingPrebeta"){renderRanking();return;}const result=open?.(panel,...args);setTimeout(()=>{decorateProfile();addNavigation();updateEnergyUi();},0);return result;};const refresh=UI.refreshMenu?.bind(UI);if(refresh)UI.refreshMenu=function(...args){normalizeSave(this.save);const result=refresh(...args);setTimeout(()=>{updateEnergyUi();addNavigation();decorateProfile();},0);return result;};}
 
   async function bootstrapOnline(){if(!window.CHERRIFT_LIVE_SERVICES?.session?.user)return;const data=await api("bootstrap_profile",{version:VERSION});if(data.entitlements){state.entitlements=data.entitlements;UI.save.prebeta.entitlements={...data.entitlements};}if(data.profile){UI.save.profile.publicCode=data.profile.public_code;UI.save.profile.frameId=data.profile.frame_id||UI.save.profile.frameId;UI.save.economy.bestWeeklyRank=n(data.profile.best_weekly_rank);}normalizeSave(UI.save);UI.save.power=calculatePower(UI.save);CherriftStorage.save(UI.save);installPlaceholderStages();UI.refreshMenu?.();const rank=await api("ranking_submit",{power:UI.save.power,level:UI.save.account.level,frame_id:UI.save.profile.frameId});if(rank.best_weekly_rank)UI.save.economy.bestWeeklyRank=n(rank.best_weekly_rank);UI.save.economy.activePlayers=n(rank.active_players);evaluateTitles(UI.save);CherriftStorage.save(UI.save);}
 
-  function bindCapture(){window.addEventListener("click",async event=>{const target=event.target?.closest?.("[data-prebeta-open],[data-prebeta-close],[data-prebeta-refill],[data-prebeta-drink],[data-prebeta-frame],[data-prebeta-frame-equip],[data-prebeta-social-tab],[data-prebeta-search],[data-prebeta-friend-add],[data-prebeta-friend-accept],[data-prebeta-friend-delete],[data-prebeta-block],[data-prebeta-unblock],[data-prebeta-view-player]");if(!target)return;event.preventDefault();event.stopImmediatePropagation();if(target.dataset.prebetaOpen){id("mobileMenuV082")?.classList.add("hidden");return UI.open(target.dataset.prebetaOpen);}if(target.dataset.prebetaClose!==undefined)return target.closest(".prebeta-frame-modal")?.classList.add("hidden");if(target.dataset.prebetaRefill)return refillEnergy(target.dataset.prebetaRefill);if(target.dataset.prebetaDrink)return useEnergyDrink(target.dataset.prebetaDrink);if(target.dataset.prebetaFrame)return showFrameModal(target.dataset.prebetaFrame);if(target.dataset.prebetaFrameEquip!==undefined){if(ownedFrames(UI.save).includes(state.frameSelection)){UI.save.profile.frameId=state.frameSelection;CherriftStorage.save(UI.save);await api("sync_profile",{frame_id:state.frameSelection});q("#prebetaFrameModal")?.classList.add("hidden");decorateProfile();refreshFrameImages();}return;}if(target.dataset.prebetaSocialTab)return renderSocial(target.dataset.prebetaSocialTab);if(target.dataset.prebetaSearch!==undefined){const query=String(id("prebetaSocialSearch")?.value||"").trim();if(query.length<2)return UI.toast?.("Írj be legalább 2 karaktert.");const data=await api("social_search",{query});state.socialTab="search";state.socialRows=data.players||[];return renderSocialRows();}const actions=[["prebetaFriendAdd","friend_request","target_user_id"],["prebetaFriendAccept","friend_accept","request_id"],["prebetaFriendDelete","friend_delete","target_user_id"],["prebetaBlock","block_player","target_user_id"],["prebetaUnblock","unblock_player","target_user_id"]];for(const [key,action,param]of actions)if(target.dataset[key]){await api(action,{[param]:target.dataset[key]});return renderSocial(state.socialTab);}if(target.dataset.prebetaViewPlayer){const data=await api("player_profile",{target_user_id:target.dataset.prebetaViewPlayer});if(data.profile)showPlayerProfile(data.profile);else UI.toast?.("Profil nem érhető el.");}},true);
+  function bindCapture(){window.addEventListener("keydown",rankingEscape,true);window.addEventListener("click",async event=>{const target=event.target?.closest?.("[data-prebeta-open],[data-prebeta-close],[data-prebeta-refill],[data-prebeta-drink],[data-prebeta-frame],[data-prebeta-frame-equip],[data-prebeta-social-tab],[data-prebeta-search],[data-prebeta-friend-add],[data-prebeta-friend-accept],[data-prebeta-friend-delete],[data-prebeta-block],[data-prebeta-unblock],[data-prebeta-view-player]");if(!target)return;event.preventDefault();event.stopImmediatePropagation();if(target.dataset.prebetaOpen){id("mobileMenuV082")?.classList.add("hidden");return UI.open(target.dataset.prebetaOpen);}if(target.dataset.prebetaClose!==undefined)return target.closest(".prebeta-frame-modal")?.classList.add("hidden");if(target.dataset.prebetaRefill)return refillEnergy(target.dataset.prebetaRefill);if(target.dataset.prebetaDrink)return useEnergyDrink(target.dataset.prebetaDrink);if(target.dataset.prebetaFrame)return showFrameModal(target.dataset.prebetaFrame);if(target.dataset.prebetaFrameEquip!==undefined){if(ownedFrames(UI.save).includes(state.frameSelection)){UI.save.profile.frameId=state.frameSelection;CherriftStorage.save(UI.save);await api("sync_profile",{frame_id:state.frameSelection});q("#prebetaFrameModal")?.classList.add("hidden");decorateProfile();refreshFrameImages();}return;}if(target.dataset.prebetaSocialTab)return renderSocial(target.dataset.prebetaSocialTab);if(target.dataset.prebetaSearch!==undefined){const query=String(id("prebetaSocialSearch")?.value||"").trim();if(query.length<2)return UI.toast?.("Írj be legalább 2 karaktert.");const data=await api("social_search",{query});state.socialTab="search";state.socialRows=data.players||[];return renderSocialRows();}const actions=[["prebetaFriendAdd","friend_request","target_user_id"],["prebetaFriendAccept","friend_accept","request_id"],["prebetaFriendDelete","friend_delete","target_user_id"],["prebetaBlock","block_player","target_user_id"],["prebetaUnblock","unblock_player","target_user_id"]];for(const [key,action,param]of actions)if(target.dataset[key]){await api(action,{[param]:target.dataset[key]});return renderSocial(state.socialTab);}if(target.dataset.prebetaViewPlayer){const data=await api("player_profile",{target_user_id:target.dataset.prebetaViewPlayer});if(data.profile)showPlayerProfile(data.profile);else UI.toast?.("Profil nem érhető el.");}},true);
     window.addEventListener("click",event=>{const button=event.target?.closest?.("[data-v082-bulk-sell],[data-v070-salvage]");if(!button)return;const ids=qa("[data-v0560-item-id].selected,[data-v0560-item-id][aria-selected=true]").map(card=>card.dataset.v0560ItemId);if(ids.length&&dismantleSelected(ids)){event.preventDefault();event.stopImmediatePropagation();}},true);
   }
 
