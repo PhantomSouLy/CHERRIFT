@@ -126,11 +126,10 @@
     text-align:center; overflow:hidden!important; cursor:pointer;
   }
   html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .sakura-shortcut-copy {min-width:0; overflow:hidden; display:block;}
-  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .sakura-shortcut-copy b, html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .sakura-shortcut-copy small {
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .sakura-shortcut-copy b {
     display:block; min-width:0; max-width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
   }
   html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .sakura-shortcut-copy b {font:500 clamp(8px,min(.88vw,1.65vh),16px)/1.15 Georgia,serif; color:#fff1f9;}
-  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .sakura-shortcut-copy small {font:clamp(7px,min(.55vw,1.18vh),11px)/1.35 system-ui,sans-serif; color:#efcfe2; margin-top:3px;}
   html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news {
     position:absolute; left:3%; right:3%; bottom:13.1%; height:12.2%;
     display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1.46fr) minmax(0,1fr); gap:1.2%; transform:none;
@@ -175,7 +174,6 @@
 @media(min-width:821px) and (max-width:1199px) {
   html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-navigation {width:46%; right:2.6%;}
   html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-secondary {grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;}
-  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .sakura-shortcut-copy small {display:none;}
   html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news>.crystal-news-update {grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);}
   html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-news-update p {display:none;}
 }
@@ -222,6 +220,10 @@
   }
   html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-navigation>.crystal-button {background:var(--se-menu-long) center/100% 100% no-repeat!important; border:0!important; box-shadow:none!important;}
   html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-navigation>.crystal-play {background:var(--se-menu-primary) center/100% 100% no-repeat!important; border:0!important; box-shadow:none!important;}
+  /* The primary asset has a flower at the left and a lower, inset text panel. */
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-play .crystal-button-copy {
+    position:absolute!important; inset:15% 5% 0 25%; display:grid; place-items:center; text-align:center;
+  }
   html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-secondary button {background:var(--se-menu-shortcut) center/100% 100% no-repeat!important; border:0!important; box-shadow:none!important;}
   html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-news>button {background:var(--se-menu-card) center/100% 100% no-repeat!important; border:0!important; box-shadow:none!important;}
   html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"] .crystal-news>.crystal-news-update {background-image:var(--se-menu-plain)!important;}

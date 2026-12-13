@@ -57,7 +57,7 @@
       </header>
       <nav class="crystal-navigation" aria-label="Main menu">
         ${main.map(([route,label,art,hu,en])=>`<button class="crystal-button crystal-${art}" data-crystal-route="${route}"><span class="crystal-button-copy"><b>${label}</b><small data-crystal-copy="${art}">${esc(copy(hu,en))}</small></span></button>`).join('')}
-        <div class="crystal-secondary">${[['shopV082','SHOP'],['dailyQuests','MISSIONS'],['eventHubPrebeta','EVENTS'],['achievements','ACHIEVEMENTS']].map(([route,label])=>`<button data-crystal-route="${route}"><span class="sakura-shortcut-copy"><b>${label}</b><small data-crystal-status="${route}"></small></span></button>`).join('')}</div>
+        <div class="crystal-secondary">${[['shopV082','SHOP'],['dailyQuests','MISSIONS'],['eventHubPrebeta','EVENTS'],['achievements','ACHIEVEMENTS']].map(([route,label])=>`<button data-crystal-route="${route}"><span class="sakura-shortcut-copy"><b>${label}</b></span></button>`).join('')}</div>
       </nav>
       <section class="crystal-news" aria-label="News and updates">
         <button class="crystal-news-event" data-crystal-route="eventHubPrebeta"><small data-crystal-value="eventLabel"></small><b data-crystal-value="eventTitle"></b><span data-crystal-value="eventProgress"></span><i aria-hidden="true">›</i></button>
@@ -176,10 +176,6 @@
       const node=root.querySelector(`[data-crystal-copy="${art}"]`);const value=copy(hu,en);if(node.textContent!==value)node.textContent=value;
     }
     for (const button of root.querySelectorAll('[data-crystal-route="eventHubPrebeta"]')) button.disabled=!event;
-    for (const node of root.querySelectorAll('[data-crystal-status]')) {
-      const enabled=node.dataset.crystalStatus!=='eventHubPrebeta' || !!event;
-      const text=enabled?copy('MEGNYITÁS','EXPLORE'):copy('HAMAROSAN','COMING SOON');if(node.textContent!==text)node.textContent=text;
-    }
   }
   function queue() { if (!frame && desktop()) frame=requestAnimationFrame(()=>{frame=0;sync();}); }
   function sync() {
