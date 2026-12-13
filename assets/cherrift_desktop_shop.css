@@ -87,12 +87,12 @@ html:root body.crystal-desktop.blossom-shop #app>#chests .be-section-title{margi
 html:root body.crystal-desktop.blossom-shop #app>#chests .shop-categories-v096 button[data-v080-shop-category]{background:var(--be-tab) center/100% 100% no-repeat!important;border:0!important;border-image:none!important;box-shadow:none!important}
 html:root body.crystal-desktop.blossom-shop #app>#chests .shop-categories-v096 button[data-v080-shop-category]:is(.active,[aria-pressed="true"]){background-image:var(--be-active)!important;filter:none}
 html:root body.crystal-desktop.blossom-shop #app>#chests .shop-grid-v098{gap:1vh .65vw!important}
-html:root body.crystal-desktop.blossom-shop #app>#chests .shop-grid-v098 .shop-item-v098{
+html:root body.crystal-desktop.blossom-shop #app>#chests .shop-grid-v098 .shop-item-v098[data-be-selected]{
  --be-buy-height:clamp(25px,3.8vh,40px);--be-buy-gap:.5vh;
  aspect-ratio:auto!important;display:grid!important;grid-template-rows:auto var(--be-buy-height);gap:var(--be-buy-gap)!important;
  background:none!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important;
 }
-html:root body.crystal-desktop.blossom-shop #app>#chests .shop-grid-v098 .shop-item-v098::after{
+html:root body.crystal-desktop.blossom-shop #app>#chests .shop-grid-v098 .shop-item-v098[data-be-selected]::after{
  bottom:calc(var(--be-buy-height) + var(--be-buy-gap))!important;height:auto!important;pointer-events:none!important;
 }
 html:root body.crystal-desktop.blossom-shop #app>#chests .shop-grid-v098 .shop-item-v098 .shop-item-info-hit-v098{
@@ -109,7 +109,7 @@ html:root body.crystal-desktop.blossom-shop #app>#chests .shop-grid-v098 .shop-i
  width:100%!important;height:100%!important;min-height:0!important;overflow:visible!important;align-self:stretch;
 }
 html:root body.crystal-desktop.blossom-shop #app>#chests .shop-grid-v098 .shop-item-v098 .shop-item-art-v098 img{
- display:block!important;width:54%!important;height:auto!important;max-width:54%!important;max-height:min(65%,9vh)!important;
+ display:block!important;width:54%!important;height:auto!important;max-width:54%!important;max-height:9vh!important;
  min-width:0!important;min-height:0!important;object-fit:contain!important;object-position:center!important;aspect-ratio:auto!important;transform:none!important;
 }
 html:root body.crystal-desktop.blossom-shop #app>#chests .shop-grid-v098 .shop-item-v098 .shop-item-art-v098 i{font-size:clamp(16px,1.8vw,32px)!important}
