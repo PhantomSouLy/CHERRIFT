@@ -393,13 +393,13 @@
   html:root[data-crystal-quality]:not(.android-lobby-device) body :is(#app,#crystalDesktopMenu,#v082Modal,#bagPopoverV0932,.bf-modal,.prebeta-frame-modal) :is(.menu-btn.primary,.selector-actions-v0942 button.primary,.gco-actions button,.cc-upgrade,.wg-action,.cs-done,.cs-return,.shop-buy-v098,[data-daily-claim],#dailyClaimAllV055,#dailyBonusClaimV055,[data-v082-claim-weekly],.lr-action>[data-login-day],[data-prebeta-search],[data-prebeta-view-player],[data-rg-preview],[data-cg-change],.skin-equip-v093,#v082ConfirmYes,[data-mail-claim],[data-mail-claim-all],#redeemBugfixConfirm,#profileNameSave,[data-v0932-bag-use],[data-v0932-bag-gacha],.bf-button:not(.secondary):not(.danger),[data-v0560-action="equip"],[data-v0560-action="unequip"]) {
     background:var(--cc-button-confirm) center/100% 100% no-repeat!important; border:0!important; border-radius:0!important; box-shadow:none!important; color:#fff1fa!important; text-shadow:0 1px 3px #210e20!important; clip-path:none!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body :is(#app,#crystalDesktopMenu) :is(.settings-tabs-v060,.skin-view-tabs-v093,#gearFiltersV0560,.cc-branches,.cp-navigation,.cm-filters,.rg-filters,.shop-categories-v096,.prebeta-social-tabs,.rail-nav-v060,.v0551-library-tabs,.hub-detail>nav) button {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body :is(#app,#crystalDesktopMenu) :is(.settings-tabs-v060,.skin-view-tabs-v093,#gearFiltersV0560,.cc-branches,.cp-navigation,.cm-filters,.rg-filters,.prebeta-social-tabs,.rail-nav-v060,.v0551-library-tabs,.hub-detail>nav) button {
     background:var(--cc-tab-inactive) center/100% 100% no-repeat!important; border:0!important; border-radius:0!important; box-shadow:none!important; color:#fff1fa!important; text-shadow:0 1px 3px #210e20!important; clip-path:none!important;
   }
   html:root[data-crystal-quality]:not(.android-lobby-device) body :is(#app) [data-library-tab] {
     background:var(--cc-tab-inactive) center/100% 100% no-repeat!important; border:0!important; border-radius:0!important; box-shadow:none!important; color:#fff1fa!important; text-shadow:0 1px 3px #210e20!important; clip-path:none!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body :is(#app,#crystalDesktopMenu) :is(.settings-tabs-v060,.skin-view-tabs-v093,#gearFiltersV0560,.cc-branches,.cp-navigation,.cm-filters,.rg-filters,.shop-categories-v096,.prebeta-social-tabs,.rail-nav-v060,.v0551-library-tabs,.hub-detail>nav) :is(button.active,button[aria-selected="true"],button[aria-pressed="true"],button[aria-current]:not([aria-current="false"])) {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body :is(#app,#crystalDesktopMenu) :is(.settings-tabs-v060,.skin-view-tabs-v093,#gearFiltersV0560,.cc-branches,.cp-navigation,.cm-filters,.rg-filters,.prebeta-social-tabs,.rail-nav-v060,.v0551-library-tabs,.hub-detail>nav) :is(button.active,button[aria-selected="true"],button[aria-pressed="true"],button[aria-current]:not([aria-current="false"])) {
     background:var(--cc-tab-active) center/100% 100% no-repeat!important; border:0!important; border-radius:0!important; box-shadow:none!important; color:#fff1fa!important; text-shadow:0 1px 3px #210e20!important; clip-path:none!important;
   }
   html:root[data-crystal-quality]:not(.android-lobby-device) body #app [data-library-tab][aria-current="page"] {
@@ -456,7 +456,7 @@
   html:root[data-crystal-quality]:not(.android-lobby-device) body #app #libraryV0551 :is(.rg-information,.rg-showcase) {
     border:1px solid transparent!important; border-image:var(--cc-frame-square) 22% / 12px / 0 stretch!important; border-radius:0!important; background-color:#24102f!important; background-clip:padding-box!important; box-shadow:none!important;
   }
-  html:root[data-crystal-quality]:not(.android-lobby-device) body #app #chests :is(.shop-window-v0991,.shop-fixed-v0991) {
+  html:root[data-crystal-quality]:not(.android-lobby-device) body:not(.blossom-shop) #app #chests :is(.shop-window-v0991,.shop-fixed-v0991) {
     border:1px solid transparent!important; border-image:var(--cc-frame-square) 22% / 12px / 0 stretch!important; border-radius:0!important; background-color:#24102f!important; background-clip:padding-box!important; box-shadow:none!important;
   }
   html:root[data-crystal-quality]:not(.android-lobby-device) body #app #dailyQuests #dailyBonusV055 {

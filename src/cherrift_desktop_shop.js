@@ -9,7 +9,7 @@
   const copy = (hu, en) => window.UI?.save?.settings?.language === 'en' ? en : hu;
   const visible = n => !!n && !n.hidden && !n.classList.contains('hidden') && getComputedStyle(n).display !== 'none' && getComputedStyle(n).visibility !== 'hidden';
   const modified = new Map();
-  let active = false, queued = false, started = false, returnFocus = null, modalOpen = false, categoryFocus = '', promoIndex = 0, promoCategory = '', selectedItem = null;
+  let active = false, queued = false, started = false, returnFocus = null, modalOpen = false, categoryFocus = '', selectedItem = null;
   function remember(n, key, value) {
     if (!n) return;
     if (!modified.has(n)) modified.set(n, new Map());
@@ -25,18 +25,21 @@
     for (const [n, attrs] of modified) if (n.isConnected) for (const [key, value] of attrs) {
       if (value === null) n.removeAttribute(key); else n.setAttribute(key, value);
     }
-    modified.clear(); document.body.classList.remove('blossom-shop'); active = false; modalOpen = false; returnFocus = null; categoryFocus = ''; promoIndex=0;promoCategory='';selectedItem=null;
+    modified.clear(); document.body.classList.remove('blossom-shop'); active = false; modalOpen = false; returnFocus = null; categoryFocus = ''; selectedItem=null;
   }
   function cards(catalogue){return qa('[data-v098-shop-info]',catalogue);}
   function identity(n){return n&&[n.dataset.v098ShopInfo,n.dataset.v098ShopKey].join(':');}
   function purchaseNode(root){const info=cards(root).find(n=>identity(n)===selectedItem);const card=info?.closest('.shop-item-v098');return card?q('button.shop-buy-v098,button[data-v080-buy-chest],button[data-v080-buy-skin],button[data-v080-buy-food]',card):null;}
-  function renderPromo(catalogue,category){
-    const items=cards(catalogue);if(promoCategory!==category){promoIndex=0;promoCategory=category;}
-    promoIndex=items.length?((promoIndex%items.length)+items.length)%items.length:0;
-    let banner=q('.be-promo',catalogue);if(!banner){banner=add('section','be-promo',catalogue);banner.setAttribute('aria-label','Featured offers');banner.innerHTML='<div class="be-promo-copy"><small></small><h2></h2><button type="button" data-be-promo-view></button></div><div class="be-promo-art" aria-hidden="true"></div><button type="button" class="be-promo-prev" data-be-promo-step="-1" aria-label="Previous offer">‹</button><button type="button" class="be-promo-next" data-be-promo-step="1" aria-label="Next offer">›</button><div class="be-promo-dots"></div>';}
-    const item=items[promoIndex],art=q('.shop-item-art-v098',item),name=q('h3',item)?.textContent||'';const signature=JSON.stringify([identity(item),name,art?.innerHTML,items.map(identity)]);
-    if(banner.dataset.signature!==signature){banner.dataset.signature=signature;const target=q('.be-promo-art',banner);target.replaceChildren();if(art){const clone=art.cloneNode(true);qa('[id]',clone).forEach(n=>n.removeAttribute('id'));target.append(clone);}const dots=q('.be-promo-dots',banner);dots.replaceChildren();for(let i=0;i<items.length;i++){const dot=document.createElement('button');dot.type='button';dot.dataset.bePromoIndex=String(i);dot.setAttribute('aria-label',`Offer ${i+1}`);dots.append(dot);}}
-    text(q('small',banner),copy('KIEMELT AJÁNLAT','FEATURED OFFER'));text(q('h2',banner),name||copy('Ajánlatok','Offers'));text(q('[data-be-promo-view]',banner),copy('Részletek','View offer'));q('[data-be-promo-view]',banner).disabled=!item;for(const btn of qa('[data-be-promo-step]',banner))btn.hidden=items.length<2;for(const dot of qa('[data-be-promo-index]',banner)){const v=String(Number(dot.dataset.bePromoIndex)===promoIndex);if(dot.getAttribute('aria-pressed')!==v)dot.setAttribute('aria-pressed',v);}
+  function renderPromo(catalogue){
+    if (!q('.be-promo',catalogue)) {const banner=add('section','be-promo',catalogue);banner.setAttribute('aria-hidden','true');}
+  }
+  function syncTopbar(chrome) {
+    const source=q('#crystalDesktopMenu>.crystal-topbar');
+    if (!source) return;
+    const existing=q('.crystal-topbar',chrome);
+    if (!existing) {
+      const clone=source.cloneNode(true);qa('[id]',clone).forEach(n=>n.removeAttribute('id'));chrome.append(clone);
+    }
   }
   function sync() {
     const root = q('#chests'), catalogue = q('.shop-catalog-v098', root);
@@ -49,10 +52,11 @@
     let chrome = q('.be-chrome', root);
     if (!chrome) {
       chrome = add('header', 'be-chrome', root);
-      chrome.innerHTML = '<img class="be-logo" src="assets/ui/cherrift_logo.png" alt="CHERRIFT"><div><h1></h1></div><button type="button" data-be-back></button>'; const scene=add('div','be-scenery',root);scene.setAttribute('aria-hidden','true');const room=add('div','be-room',root);room.setAttribute('aria-hidden','true');
+      chrome.innerHTML = '<div><h1></h1></div><button type="button" data-be-back></button>'; const scene=add('div','be-scenery',root);scene.setAttribute('aria-hidden','true');const room=add('div','be-room',root);room.setAttribute('aria-hidden','true');
     }
     text(q('[data-be-back]', chrome), copy('‹ Vissza', '‹ Back'));
     text(q('h1', chrome), copy('BOLT', 'SHOP'));
+    syncTopbar(chrome);
 
     let title = q('.be-section-title', catalogue);
     if (!title) title = add('div', 'be-section-title', catalogue);
@@ -60,7 +64,7 @@
     text(title, selected?.textContent || copy('Ajánlatok', 'Offers'));
     const nav = q('.shop-categories-v096', catalogue);
     if (nav) remember(nav, 'aria-label', copy('Görgethető boltkategóriák', 'Scrollable shop categories'));
-    renderPromo(catalogue,selected?.dataset.v080ShopCategory||'');
+    renderPromo(catalogue);
     let detail=q('.be-detail-empty',root);if(!detail){detail=add('aside','be-detail-empty',root);detail.innerHTML='<h2></h2><p></p>';}
     text(q('h2',detail),copy('Tárgyinformációk','Item details'));text(q('p',detail),copy('Válassz egy ajánlatot a részletekhez.','Select an offer to see its details.'));
     for (const card of qa('.shop-item-v098', catalogue)) {
@@ -89,9 +93,11 @@
     const root=q('#chests');
     if (b.hasAttribute('data-v098-shop-info')) {returnFocus=b;selectedItem=identity(b);modalOpen=false;}
     if (b.hasAttribute('data-v080-shop-category')) {categoryFocus=b.dataset.v080ShopCategory;selectedItem=null;q('#shopInfoModalV098')?.classList.add('hidden');}
-    if(b.hasAttribute('data-be-promo-step')){promoIndex+=Number(b.dataset.bePromoStep);sync();}
-    if(b.hasAttribute('data-be-promo-index')){promoIndex=Number(b.dataset.bePromoIndex);sync();}
-    if(b.hasAttribute('data-be-promo-view'))cards(root)[promoIndex]?.click();
+    if(b.closest('.be-chrome .crystal-topbar')&&!b.disabled){
+      if(b.dataset.crystalRoute)window.UI?.open?.(b.dataset.crystalRoute);
+      else if(b.dataset.crystalTool)window.CHERRIFT_V082?.openMenuTool?.(b.dataset.crystalTool);
+      else if(b.hasAttribute('data-crystal-energy'))window.CHERRIFT_PREBETA?.showEnergyModal?.();
+    }
     if(b.hasAttribute('data-be-purchase')){const native=purchaseNode(root);if(native&&!native.disabled){native.click();q('#shopInfoModalV098')?.classList.add('hidden');schedule();}}
   }, true);
   document.addEventListener('keydown', event => {
