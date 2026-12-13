@@ -60,12 +60,14 @@
     let bar = q('.bx-chrome', root);
     if (!bar) {
       bar = own('header', 'bx-chrome', root);
-      bar.innerHTML = '<button type="button" data-bx-back></button><div><small>BLOSSOM EXPEDITION</small><h1></h1></div><div class="bx-wallet"></div>';
+      bar.innerHTML = '<button type="button" data-bx-back></button><div><h1></h1></div><div class="bx-wallet"></div>';
       const tabs = own('nav', 'bx-tabs', root); tabs.setAttribute('role', 'tablist');
       for (const route of ['dailyQuests', 'weeklyV082']) { const b = document.createElement('button'); b.type = 'button'; b.dataset.bxRoute = route; b.setAttribute('role', 'tab'); tabs.append(b); }
     }
     text(q('h1', bar), copy('KÜLDETÉSEK', 'MISSIONS'));
-    text(q('[data-bx-back]', bar), copy('‹ FŐMENÜ', '‹ LOBBY'));
+    const backButton = q('[data-bx-back]', bar), backLabel = copy('VISSZA', 'BACK');
+    text(backButton, backLabel);
+    attr(backButton, 'aria-label', backLabel); attr(backButton, 'title', backLabel);
     text(q('[data-bx-route=dailyQuests]', root), copy('❀  NAPI', '❀  DAILY'));
     text(q('[data-bx-route=weeklyV082]', root), copy('❀  HETI', '❀  WEEKLY'));
     for (const b of qa('[data-bx-route]', root)) attr(b, 'aria-selected', String(b.dataset.bxRoute === active));
