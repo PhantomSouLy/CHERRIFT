@@ -179,8 +179,26 @@
     }
   }, true);
   function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;
-    if (started || !q('#app')) return; started = true;
-    new MutationObserver(records => { if (records.some(r => !r.target.closest?.('[data-bx-owned]'))) schedule(); }).observe(q('#app'), {subtree:true,childList:true,attributes:true,attributeFilter:['class','disabled']});
+    const app = q('#app');
+    if (started || !app) return;
+    started = true;
+    const observer = new MutationObserver(records => {
+      if (records.some(r => !r.target.closest?.('[data-bx-owned]'))) schedule();
+    });
+    let daily, weekly;
+    function observePanels() {
+      const nextDaily = q('#dailyQuests', app), nextWeekly = q('#weeklyV082', app);
+      if (nextDaily === daily && nextWeekly === weekly) return;
+      observer.disconnect();
+      daily = nextDaily;
+      weekly = nextWeekly;
+      for (const panel of [daily, weekly]) {
+        if (panel) observer.observe(panel, {subtree:true,childList:true,attributes:true,attributeFilter:['class','disabled','hidden']});
+      }
+      schedule();
+    }
+    new MutationObserver(observePanels).observe(app, {childList:true});
+    observePanels();
     sync();
   }
   window.addEventListener('resize', schedule, {passive:true});

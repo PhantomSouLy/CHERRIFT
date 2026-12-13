@@ -3,10 +3,18 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - 'index.html'
+      - 'src/**'
+      - 'assets/**/*.css'
+      - 'supabase/functions/_shared/game*'
       - 'tools/browser_stress.mjs'
       - '.github/workflows/stress.yml'
   pull_request:
     paths:
+      - 'index.html'
+      - 'src/**'
+      - 'assets/**/*.css'
+      - 'supabase/functions/_shared/game*'
       - 'tools/browser_stress.mjs'
       - '.github/workflows/stress.yml'
 permissions:

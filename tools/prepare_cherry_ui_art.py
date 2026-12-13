@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build UI-only WebP art from original Cherry PNGs; requires Pillow.
-Run: python tools/prepare_cherry_ui_art.py [--root /path/to/CHERRIFT]
+Run: python tools/prepare_cherry_ui_art.py --source-dir /path/to/masters
 Originals and gameplay sprite sheets are never modified.
 """
 import argparse
@@ -17,8 +17,7 @@ FACES = {
     'succubus': (.49, .24, .44), 'warrior': (.56, .33, .28),
 }
 
-def build(root):
-    source = root / 'unused/assets/ui/skins/cherry_ui_skins'
+def build(root, source):
     output = root / 'assets/ui/skins/cherry_ui_skins/optimized'
     output.mkdir(parents=True, exist_ok=True)
     records = []
@@ -74,4 +73,7 @@ def build(root):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
-    build(parser.parse_args().root)
+    parser.add_argument('--source-dir', type=Path, required=True,
+                        help='Directory containing the original Cherry PNG masters')
+    args = parser.parse_args()
+    build(args.root, args.source_dir)

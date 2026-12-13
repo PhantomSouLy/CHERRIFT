@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { createHash } from "node:crypto";
 import vm from "node:vm";
 const code=readFileSync(new URL("../src/cherrift_performance.js",import.meta.url),"utf8");
 const app=readFileSync(new URL("../src/cherrift_app.js",import.meta.url),"utf8");
@@ -71,19 +70,47 @@ test("Inactive declared skin sprites release image and source references without
  await assets.prepareSkin({id:"old",rarity:"Rare"});assert.equal(loads,4);
  assert.ok(assets.get("player_old_idle_down"));
 });
-test("Original skin PNG masters remain byte-identical in unused and optimized outputs stay available",()=>{
+test("Optimized skin art is complete without the original PNG masters",()=>{
  const root=new URL("../",import.meta.url),dir="assets/ui/skins/cherry_ui_skins/";
  const manifest=JSON.parse(readFileSync(new URL(dir+"optimized/manifest.json",root),"utf8"));
  const seen=new Set();
  for(const entry of manifest.assets){
-  assert.ok(existsSync(new URL(dir+"optimized/"+entry.file,root)));
+  const bytes=readFileSync(new URL(dir+"optimized/"+entry.file,root));
+  assert.equal(bytes.length,entry.bytes);
+  assert.equal(bytes.toString("ascii",8,12),"WEBP");
   assert.equal(existsSync(new URL(dir+entry.source,root)),false);
-  if(seen.has(entry.source))continue;seen.add(entry.source);
-  const bytes=readFileSync(new URL("unused/"+dir+entry.source,root));
-  assert.equal(bytes.length,entry.sourceBytes);
-  assert.equal(createHash("sha256").update(bytes).digest("hex"),entry.sourceSha256);
+  assert.equal(existsSync(new URL("unused/"+dir+entry.source,root)),false);
+  assert.match(entry.sourceSha256,/^[a-f0-9]{64}$/);
+  seen.add(entry.source);
  }
  assert.equal(seen.size,40);
+});
+
+test("Gear hover positions once per frame using the latest pointer and cancels on hide",()=>{
+ const from=app.indexOf("let tooltipFrame ="),to=app.indexOf("function openModal(",from);
+ assert.ok(from>=0&&to>from);
+ const frames=new Map(),view={tooltipItemId:"gear-1"};
+ let frameId=0,readCount=0;
+ const tooltip={style:{},classList:{contains:()=>false,add:()=>{}},
+  get offsetWidth(){readCount++;return 320;},offsetHeight:340};
+ const {queueTooltipPosition,hideTooltip}=vm.runInNewContext(app.slice(from,to)+"\n({queueTooltipPosition,hideTooltip})",{
+  view,id:()=>tooltip,innerWidth:1000,innerHeight:900,
+  requestAnimationFrame:fn=>{frames.set(++frameId,fn);return frameId;},
+  cancelAnimationFrame:id=>frames.delete(id)
+ });
+ queueTooltipPosition(40,40);
+ queueTooltipPosition(90,80);
+ assert.equal(frames.size,1);
+ assert.equal(readCount,0);
+ const [id,position]=frames.entries().next().value;
+ frames.delete(id);position();
+ assert.equal(readCount,1);
+ assert.equal(tooltip.style.left,"110px");
+ assert.equal(tooltip.style.top,"98px");
+ queueTooltipPosition(150,160);
+ hideTooltip();
+ assert.equal(frames.size,0);
+ assert.equal(view.tooltipItemId,null);
 });
 test("Reward catalog refreshes coalesce by account generation, but a completed call can refresh again",async()=>{
  const code=readFileSync(new URL("../src/cherrift_live_services.js",import.meta.url),"utf8");

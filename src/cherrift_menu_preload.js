@@ -69,7 +69,7 @@
   function schedule() {
     if (queued || loading || !canWarm()) return;
     queued = true;
-    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(warmNext, {timeout:800});
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(warmNext);
     else window.setTimeout(warmNext, 250);
   }
 

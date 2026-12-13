@@ -95,8 +95,9 @@ try{
  const selectedWorld=await worldSelect.locator('[data-wg-pick][aria-pressed="true"]').getAttribute("data-wg-pick");
  await worldSelect.locator("[data-wg-action]").click();
  await page.waitForFunction(()=>{
-  const opening=document.querySelector(".rg-hero-opening");
-  const effects=document.querySelector(".rg-hero-effects");
+  const activeRift=document.querySelector(".rg-screen .rg-active");
+  const opening=activeRift?.querySelector(".rg-hero-opening");
+  const effects=activeRift?.querySelector(".rg-hero-effects");
   return opening && getComputedStyle(opening).maskImage.includes("hero-opening.webp") && effects?.width>300;
  });
  await chapterSelect.locator(".rg-play").click({trial:true});
@@ -126,7 +127,7 @@ try{
   // simulating a user selecting a different, now-interactive tab.
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   const times=[];
-  for(let i=0;i<3;i++)for(const tab of ["general","audio","display","controls","theme","account"]){
+  for(let i=0;i<3;i++)for(const tab of ["general","audio","display","controls","account"]){
    const button=document.querySelector('#settings [data-v060-settings="'+tab+'"]');if(!button)throw Error("missing Settings tab "+tab);
    const start=performance.now();button.click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
    if(document.querySelector("#settings [data-v060-settings-page].active")?.dataset.v060SettingsPage!==tab)throw Error("wrong Settings tab "+tab);

@@ -8387,7 +8387,7 @@ function bindItemElement(element, item, source) {
   });
 
   element.addEventListener("mousemove", event => {
-    if (hasHover()) positionTooltip(event.clientX, event.clientY);
+    if (hasHover()) queueTooltipPosition(event.clientX, event.clientY);
   });
 
   element.addEventListener("mouseleave", () => {
@@ -8665,6 +8665,18 @@ function showTooltip(item, source, x, y) {
   positionTooltip(x, y);
 }
 
+let tooltipFrame = null, tooltipX = 0, tooltipY = 0;
+function queueTooltipPosition(x, y) {
+  if (view.tooltipItemId === null) return;
+  tooltipX = x;
+  tooltipY = y;
+  if (tooltipFrame !== null) return;
+  tooltipFrame = requestAnimationFrame(() => {
+    tooltipFrame = null;
+    positionTooltip(tooltipX, tooltipY);
+  });
+}
+
 function positionTooltip(x, y) {
   const tooltip = id("gearTooltipV0560");
   if (!tooltip || tooltip.classList.contains("hidden")) return;
@@ -8686,6 +8698,10 @@ function positionTooltip(x, y) {
 }
 
 function hideTooltip() {
+  if (tooltipFrame !== null) {
+    cancelAnimationFrame(tooltipFrame);
+    tooltipFrame = null;
+  }
   const tooltip = id("gearTooltipV0560");
   view.tooltipItemId = null;
   tooltip?.classList.add("hidden");

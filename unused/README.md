@@ -13,7 +13,7 @@ Historical animation previews and check images. These are not published as part 
 
 ## Original UI artwork
 
-`assets/ui/skins/cherry_ui_skins/` under this archive holds 40 full-size PNG masters (92165292 bytes) replaced at runtime by the existing 60 budgeted WebP outputs. Preserve these masters for regeneration with `tools/prepare_cherry_ui_art.py`. No active sprite sheets moved.
+The [historical PNG masters](https://github.com/PhantomSouLy/CHERRIFT/tree/7bce6611fa078abd23e570696fc402b5b3fe5f57/unused/assets/ui/skins/cherry_ui_skins) are available in Git. Extract that directory from the pinned commit when regenerating the 60 runtime WebP files with `python tools/prepare_cherry_ui_art.py --source-dir <masters-directory>`. The optimized manifest records the original SHA-256 values.
 
 ## Phase 4 follow-up
 

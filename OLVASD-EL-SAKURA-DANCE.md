@@ -28,7 +28,7 @@ Twin Sakura Jian közelharci támadás, Blossom Spin körsebzés, +5% mozgási �
 
 ## Előnézet és ellenőrzés
 
-Az asset mappában található `preview.html` ugyanazt a lábkezelést használja, mint a játék. Mind a nyolc irány és hét animáció választható, szüneteltethető és képkockánként léptethető. A `preview.gif` négy irányt mutat, a `approved-concept-2.png` a választott koncepció.
+Az asset mappában található `preview.html` ugyanazt a lábkezelést használja, mint a játék. Mind a nyolc irány és hét animáció választható, szüneteltethető és képkockánként léptethető. A négyirányú [GIF-előnézet](https://github.com/PhantomSouLy/CHERRIFT/blob/7bce6611fa078abd23e570696fc402b5b3fe5f57/assets/player/cherry_skins/sakura_dance_cherry/preview.gif) a Git-előzményből érhető el. A `approved-concept-2.png` a választott koncepció.
 
 `npm run test:sakura-dance`: 11 sikeres ellenőrzés. Az eredeti harci kód és a kozmetikai javítás összevetése kiterjed a sebzésre, a területre, a passzívra, a gyorsításokra, a cast-időkre, a szünetre és az idle-megszakításokra. Külön renderellenőrzés: mind a 336 járás/támadási felsőtest/lábfázis kombinációban egyező felsőtest és levágás nélküli támaszláb.
 

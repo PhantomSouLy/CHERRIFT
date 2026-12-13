@@ -27,8 +27,8 @@ Ha az a bekötés már telepítve van, az új sheetek a régiek helyére másolh
 feltöltés után Ctrl+F5 szükséges a gyorsítótárazott képek frissítéséhez.
 Ebben a csomagban nincs módosított játékkód vagy megváltoztatott statisztika.
 
-A külön 256-os frame-ek a `frames256/` mappában találhatók. A játék a
-`sheets192/` mappából tölti a 192-es csíkokat.
+A játék a `sheets192/` mappából tölti a 192-es csíkokat. A generált
+[256-os képkockák](https://github.com/PhantomSouLy/CHERRIFT/tree/7bce6611fa078abd23e570696fc402b5b3fe5f57/assets/player/cherry_skins/base_cherry/frames256) a Git-előzményből érhetők el.
 
 ## Animációk
 

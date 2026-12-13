@@ -18,6 +18,7 @@
   };
   const modified = new Map();
   let started = false, active = false, queued = false, moved = null, calendarDay = '', firstDay = '', actionFocus = false;
+  let countdownTimer;
   function text(node, value) { if (node && node.textContent !== String(value)) node.textContent = String(value); }
   function attr(node, key, value) {
     if (!modified.has(node)) modified.set(node, new Map());
@@ -36,6 +37,8 @@
     moved = null;
   }
   function restore() {
+    clearInterval(countdownTimer);
+    countdownTimer = undefined;
     returnButton();
     qa('[data-lr-owned]').forEach(node => node.remove());
     for (const [node, attributes] of modified) if (node.isConnected) for (const [key, value] of attributes) {
@@ -133,6 +136,7 @@
     text(q('[data-lr-note]', root), copy('Hétnapos, ismétlődő jutalomsorozat.', 'A seven-day repeating reward track.'));
     text(q('.lr-progress', root), today < 0 ? '— / 7' : `${today + 1} / 7`);
     countdown();
+    countdownTimer ??= setInterval(countdown, 1000);
     if (actionFocus && currentButton) { currentButton.focus({preventScroll:true}); actionFocus = false; }
   }
   function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (!queued) { queued = true; queueMicrotask(() => { queued = false; sync(); }); } }
@@ -152,10 +156,24 @@
     // Android has its own presentation; no PC-only DOM observer on phones.
     if (document.documentElement.classList.contains('android-lobby-device')) return;
     
-    if (started || !q('#app')) return; started = true;
-    new MutationObserver(records => { if (records.some(r => r.target.matches?.('[data-login-day]') || !r.target.closest?.('[data-lr-owned]'))) schedule(); })
-      .observe(q('#app'), {subtree:true,childList:true,attributes:true,attributeFilter:['class','disabled']});
-    setInterval(countdown, 1000); sync();
+    const app = q('#app');
+    if (started || !app) return;
+    started = true;
+    const observer = new MutationObserver(records => {
+      if (records.some(r => r.target.matches?.('[data-login-day]') || !r.target.closest?.('[data-lr-owned]'))) schedule();
+    });
+    let panel;
+    function observePanel() {
+      const current = q('#loginRewards', app);
+      if (current === panel) return;
+      observer.disconnect();
+      panel = current;
+      if (panel) observer.observe(panel, {subtree:true,childList:true,attributes:true,attributeFilter:['class','disabled','hidden']});
+      schedule();
+    }
+    new MutationObserver(observePanel).observe(app, {childList:true});
+    observePanel();
+    sync();
   }
   for (const name of ['resize','cherrift:savechange','cherrift:languagechange','cherrift:economychange']) window.addEventListener(name, schedule);
   window.addEventListener('focus', () => { if (active) countdown(); });
