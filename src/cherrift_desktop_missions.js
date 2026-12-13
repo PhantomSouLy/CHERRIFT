@@ -56,7 +56,7 @@
       const amount = document.createElement('b'); amount.textContent = value.toLocaleString(window.UI?.save?.settings?.language === 'en' ? 'en-US' : 'hu-HU'); token.append(amount); parent.append(token);
     }
   }
-  function chrome(root, weekly) {
+  function chrome(root) {
     let bar = q('.bx-chrome', root);
     if (!bar) {
       bar = own('header', 'bx-chrome', root);
@@ -73,8 +73,6 @@
     for (const b of qa('[data-bx-route]', root)) attr(b, 'aria-selected', String(b.dataset.bxRoute === active));
     const s = window.UI?.save || {};
     rewards(q('.bx-wallet', bar), [[number(s.coins),'assets/ui/currency/medium/ccoin.webp','Coin'],[number(s.bloomGems ?? s.blossomGems),'assets/ui/currency/medium/bloom-shard.webp','Bloom Gem'],[number(s.energy),'assets/ui/currency/medium/energy.webp',copy('Energia','Energy')]]);
-    let foot = q('.bx-footer-note', root); if (!foot) foot = own('p', 'bx-footer-note', root);
-    text(foot, weekly ? copy('Három heti cél · Egy közös jutalom', 'Three weekly goals · One shared reward') : copy('Öt napi cél · Külön átvétel és teljesítési bónusz', 'Five daily goals · Individual rewards and completion bonus'));
   }
   function decorateRow(row, current, target, label) {
     const max = number(target), value = Math.min(max, number(current));
@@ -109,7 +107,7 @@
     active = root.id;
     if (!document.body.classList.contains('blossom-missions')) document.body.classList.add('blossom-missions');
     for (const n of modified.keys()) if (!n.isConnected) modified.delete(n);
-    const weekly = active === 'weeklyV082'; attr(root, 'role', 'tabpanel'); chrome(root, weekly);
+    const weekly = active === 'weeklyV082'; attr(root, 'role', 'tabpanel'); chrome(root);
     attr(q('.bx-tabs', root), 'aria-label', copy('Küldetéscsoportok', 'Mission groups'));
     for (const b of qa('[data-bx-route]', root)) attr(b, 'aria-controls', b.dataset.bxRoute);
     if (weekly) {

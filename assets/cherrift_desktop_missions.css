@@ -31,8 +31,8 @@
  body.blossom-missions #dailyClaimAllV055 {min-width:250px!important;border:1px solid #ffb2dc!important;background:linear-gradient(#bd6297,#78365f)!important;box-shadow:inset 0 0 25px #f9a0cf44,0 0 25px #f291ce33!important;clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%);font-size:0!important;color:#fff3fc!important}
  body.blossom-missions #dailyClaimAllV055::after {font-size:18px}
  body.blossom-missions #dailyRerollV055 {align-self:center;min-height:38px!important;background:#21162bb5!important;border:1px solid var(--bx-line)!important;border-radius:5px!important;font-size:0!important;color:#cdb1ce!important;padding:8px 12px!important}
- .bx-footer-note {position:absolute;left:48px;bottom:102px;margin:0;color:#c8a9ca;font:11px/1.4 system-ui}
- body.blossom-missions #weeklyV082 .bx-footer-note {bottom:60px;left:48px;font-size:13px}
+ 
+ 
  body.blossom-missions #dailyBonusV055,body.blossom-missions #weeklyV082 .weekly-reward-v082 {position:absolute!important;top:var(--bx-top)!important;right:30px!important;bottom:30px!important;width:var(--bx-right)!important;height:auto!important;min-height:0!important;margin:0!important;max-width:none!important;padding:30px 22px 22px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;border:1px solid #d2a0be99!important;border-radius:90px 90px 12px 12px!important;background:linear-gradient(#25172cba,#150f24e8)!important;box-shadow:inset 0 0 35px #ec91c318,0 12px 35px #10082077!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin;scrollbar-color:#bb85ad #20152b;z-index:2}
  body.blossom-missions #dailyBonusV055>h3,body.blossom-missions #dailyBonusV055>p,body.blossom-missions .weekly-reward-v082>small,body.blossom-missions .weekly-reward-v082>h2 {display:none!important}
  .bx-bonus-display {display:flex;flex:1;flex-direction:column;align-items:center;order:0;min-height:0;text-align:center;gap:15px}
@@ -56,15 +56,15 @@
  body.blossom-missions button:focus-visible {outline:2px solid #ffdcf4!important;outline-offset:4px!important}
  body.blossom-missions [tabindex='-1']:focus {outline:1px solid #e3a5d6!important;outline-offset:-3px}
  body.blossom-missions [data-bx-label]:not(:disabled):hover,.bx-chrome>button:hover,.bx-tabs button:hover {filter:brightness(1.16)}
- @media(max-width:1200px) {body.blossom-missions {--bx-right:30%;--bx-gap:16px}.bx-chrome {padding:0 20px;gap:15px}.bx-wallet {gap:6px}.bx-wallet>span {padding:6px 9px}.bx-tabs {left:20px;right:calc(var(--bx-right) + var(--bx-gap) + 20px)}body.blossom-missions #dailyListV055,body.blossom-missions #weeklyV082 .weekly-goals-v082 {left:20px!important;right:calc(var(--bx-right) + var(--bx-gap) + 20px)!important;padding:12px!important;gap:10px!important}body.blossom-missions #dailyListV055>.v055-card {grid-template-columns:40px minmax(0,1fr) auto 95px!important;gap:8px!important;padding:12px!important}body.blossom-missions #dailyListV055>.v055-card>span {width:40px!important;height:40px!important;font-size:21px!important}body.blossom-missions #dailyListV055 [data-daily-claim] {width:95px!important}.bx-row-rewards>span {min-width:38px;padding:5px}.bx-row-rewards img {width:25px;height:25px}.bx-row-rewards b {font-size:12px}body.blossom-missions #dailyBonusV055,body.blossom-missions #weeklyV082 .weekly-reward-v082 {right:20px!important;padding:28px 14px 16px!important}.bx-ring {width:110px;height:110px}.bx-bonus-rewards {gap:5px}.bx-bonus-rewards>span {min-width:48px;padding:6px}.bx-bonus-rewards img {width:30px;height:30px}.bx-bonus-display>p {font-size:12px}body.blossom-missions #dailyQuests>.v055-toolbar {left:20px!important;right:calc(var(--bx-right) + var(--bx-gap) + 20px)!important;gap:8px!important}body.blossom-missions #dailyClaimAllV055 {min-width:190px!important}body.blossom-missions #dailyClaimAllV055::after {font-size:15px}.bx-footer-note {left:32px;font-size:10px}}
- @media(max-height:800px) {body.blossom-missions {--bx-top:88px}.bx-chrome {height:76px}.bx-chrome h1 {font-size:29px!important}.bx-tabs {height:48px;padding:5px 12px}.bx-tabs button {font-size:14px}body.blossom-missions #dailyListV055,body.blossom-missions #weeklyV082 .weekly-goals-v082 {top:calc(var(--bx-top) + 48px)!important;bottom:98px!important}body.blossom-missions #dailyListV055>.v055-card {min-height:100px!important;flex-basis:100px!important}.bx-bonus-display {gap:10px}.bx-bonus-display>h2 {font-size:17px!important}.bx-ring {width:95px;height:95px}.bx-ring b {font-size:25px}.bx-ring small {font-size:8px}.bx-chest {min-height:105px;max-height:24dvh;flex-basis:130px}.bx-bonus-display>p {font-size:12px}.bx-bonus-rewards img {width:27px;height:27px}.bx-bonus-rewards>span {min-width:45px;padding:5px}.bx-bonus-rewards b {font-size:13px}body.blossom-missions #dailyBonusV055,body.blossom-missions #weeklyV082 .weekly-reward-v082 {bottom:20px!important;padding-top:24px!important}body.blossom-missions #dailyQuests>.v055-toolbar {bottom:22px!important;height:54px!important}.bx-footer-note {bottom:88px}body.blossom-missions #dailyBonusClaimV055,body.blossom-missions [data-v082-claim-weekly] {min-height:40px!important;margin-top:12px!important}body.blossom-missions #weeklyV082 .weekly-goals-v082>article {min-height:125px!important;flex-basis:125px!important}}
+ @media(max-width:1200px) {body.blossom-missions {--bx-right:30%;--bx-gap:16px}.bx-chrome {padding:0 20px;gap:15px}.bx-wallet {gap:6px}.bx-wallet>span {padding:6px 9px}.bx-tabs {left:20px;right:calc(var(--bx-right) + var(--bx-gap) + 20px)}body.blossom-missions #dailyListV055,body.blossom-missions #weeklyV082 .weekly-goals-v082 {left:20px!important;right:calc(var(--bx-right) + var(--bx-gap) + 20px)!important;padding:12px!important;gap:10px!important}body.blossom-missions #dailyListV055>.v055-card {grid-template-columns:40px minmax(0,1fr) auto 95px!important;gap:8px!important;padding:12px!important}body.blossom-missions #dailyListV055>.v055-card>span {width:40px!important;height:40px!important;font-size:21px!important}body.blossom-missions #dailyListV055 [data-daily-claim] {width:95px!important}.bx-row-rewards>span {min-width:38px;padding:5px}.bx-row-rewards img {width:25px;height:25px}.bx-row-rewards b {font-size:12px}body.blossom-missions #dailyBonusV055,body.blossom-missions #weeklyV082 .weekly-reward-v082 {right:20px!important;padding:28px 14px 16px!important}.bx-ring {width:110px;height:110px}.bx-bonus-rewards {gap:5px}.bx-bonus-rewards>span {min-width:48px;padding:6px}.bx-bonus-rewards img {width:30px;height:30px}.bx-bonus-display>p {font-size:12px}body.blossom-missions #dailyQuests>.v055-toolbar {left:20px!important;right:calc(var(--bx-right) + var(--bx-gap) + 20px)!important;gap:8px!important}body.blossom-missions #dailyClaimAllV055 {min-width:190px!important}body.blossom-missions #dailyClaimAllV055::after {font-size:15px}}
+ @media(max-height:800px) {body.blossom-missions {--bx-top:88px}.bx-chrome {height:76px}.bx-chrome h1 {font-size:29px!important}.bx-tabs {height:48px;padding:5px 12px}.bx-tabs button {font-size:14px}body.blossom-missions #dailyListV055,body.blossom-missions #weeklyV082 .weekly-goals-v082 {top:calc(var(--bx-top) + 48px)!important;bottom:98px!important}body.blossom-missions #dailyListV055>.v055-card {min-height:100px!important;flex-basis:100px!important}.bx-bonus-display {gap:10px}.bx-bonus-display>h2 {font-size:17px!important}.bx-ring {width:95px;height:95px}.bx-ring b {font-size:25px}.bx-ring small {font-size:8px}.bx-chest {min-height:105px;max-height:24dvh;flex-basis:130px}.bx-bonus-display>p {font-size:12px}.bx-bonus-rewards img {width:27px;height:27px}.bx-bonus-rewards>span {min-width:45px;padding:5px}.bx-bonus-rewards b {font-size:13px}body.blossom-missions #dailyBonusV055,body.blossom-missions #weeklyV082 .weekly-reward-v082 {bottom:20px!important;padding-top:24px!important}body.blossom-missions #dailyQuests>.v055-toolbar {bottom:22px!important;height:54px!important}body.blossom-missions #dailyBonusClaimV055,body.blossom-missions [data-v082-claim-weekly] {min-height:40px!important;margin-top:12px!important}body.blossom-missions #weeklyV082 .weekly-goals-v082>article {min-height:125px!important;flex-basis:125px!important}}
  @media(max-width:950px) {.bx-chrome h1 {font-size:23px!important}.bx-wallet>span {padding:5px 8px}.bx-wallet img {width:20px;height:20px}.bx-wallet b {font-size:14px}body.blossom-missions #dailyListV055>.v055-card {grid-template-columns:32px minmax(0,1fr) 82px!important}.bx-row-rewards {grid-column:2;grid-row:2;justify-content:flex-start}.bx-row-rewards>span {flex-direction:row;min-width:0;gap:4px;padding:3px 6px}.bx-row-rewards img {width:18px;height:18px}body.blossom-missions #dailyListV055 [data-daily-claim] {width:82px!important;grid-column:3;grid-row:1/3}body.blossom-missions #dailyListV055>.v055-card>span {width:32px!important;height:32px!important;font-size:17px!important}body.blossom-missions #dailyRerollV055::after {font-size:10px}body.blossom-missions #dailyClaimAllV055 {min-width:155px!important}body.blossom-missions #dailyClaimAllV055::after {font-size:13px}body.blossom-missions #weeklyV082 .weekly-goals-v082>article {grid-template-columns:40px minmax(0,1fr)!important}.bx-week-status {grid-column:2;text-align:left}.bx-bonus-display>h2 {font-size:15px!important}}
  @media(prefers-reduced-motion:reduce) {body.blossom-missions *,body.blossom-missions *::before,body.blossom-missions *::after {animation:none!important;transition:none!important}}
 }
 @media(min-width:821px) {
- .bx-footer-note {bottom:94px}
+ 
  .bx-chest {flex:0 0 auto;width:min(100%,28dvh);height:auto;min-height:0;max-height:none;aspect-ratio:1}
- @media(max-height:800px) {.bx-footer-note {bottom:82px}.bx-chest {width:min(100%,20dvh)}}
+ @media(max-height:800px) {.bx-chest {width:min(100%,20dvh)}}
 }
 @media(min-width:821px) {
  html body.crystal-desktop.blossom-missions #app :is(#dailyQuests,#weeklyV082) :is(.bx-chrome h1,.bx-bonus-display>h2,#dailyListV055 h3,.weekly-goals-v082 article>div>small,.bx-tabs button) {font-family:Georgia,'Times New Roman',serif!important;font-weight:500!important}
@@ -108,5 +108,52 @@
  }
  @media(max-width:950px) {
   html:root body.crystal-desktop.blossom-missions #app :is(#dailyQuests,#weeklyV082) .bx-chrome>[data-bx-back] {flex-basis:64px;width:64px!important;height:44px!important}
+ }
+}
+
+/* Mission controls use Sakura Elegance, not the global Cherry Crystal skin.
+   Nine-slice artwork preserves the rounded ends even on wide controls. */
+@media(min-width:821px) {
+ body.blossom-missions {
+  --bx-tab-on:url('ui/sakura-elegance/high/tabs/tab-active.webp');
+  --bx-tab-off:url('ui/sakura-elegance/high/tabs/tab-inactive.webp');
+  --bx-action-on:url('ui/sakura-elegance/high/buttons/button-confirm.webp');
+  --bx-action-off:url('ui/sakura-elegance/high/buttons/button-cancel.webp');
+ }
+ html[data-crystal-quality="medium"] body.blossom-missions {
+  --bx-tab-on:url('ui/sakura-elegance/medium/tabs/tab-active.webp');
+  --bx-tab-off:url('ui/sakura-elegance/medium/tabs/tab-inactive.webp');
+  --bx-action-on:url('ui/sakura-elegance/medium/buttons/button-confirm.webp');
+  --bx-action-off:url('ui/sakura-elegance/medium/buttons/button-cancel.webp');
+ }
+ html[data-crystal-quality="low"] body.blossom-missions {
+  --bx-tab-on:url('ui/sakura-elegance/low/tabs/tab-active.webp');
+  --bx-tab-off:url('ui/sakura-elegance/low/tabs/tab-inactive.webp');
+  --bx-action-on:url('ui/sakura-elegance/low/buttons/button-confirm.webp');
+  --bx-action-off:url('ui/sakura-elegance/low/buttons/button-cancel.webp');
+ }
+ html:root body.crystal-desktop.blossom-missions #app :is(#dailyQuests,#weeklyV082) .bx-tabs button {
+  background:none!important; border:1px solid transparent!important; border-radius:0!important;
+  border-image:var(--bx-tab-off) 23% 22% fill / 9px 22px / 0 stretch!important;
+  clip-path:none!important; box-shadow:none!important; color:#fce5f7!important;
+  text-shadow:0 1px 3px #210e20!important; min-width:0!important;
+ }
+ html:root body.crystal-desktop.blossom-missions #app :is(#dailyQuests,#weeklyV082) .bx-tabs button[aria-selected="true"] {
+  border-image-source:var(--bx-tab-on)!important; color:#fff4fc!important;
+ }
+ html:root body.crystal-desktop.blossom-missions #app :is(#dailyQuests,#weeklyV082) :is([data-daily-claim],#dailyClaimAllV055,#dailyRerollV055,#dailyBonusClaimV055,[data-v082-claim-weekly]) {
+  background:none!important; border:1px solid transparent!important; border-radius:0!important;
+  border-image:var(--bx-action-on) 46% 15% fill / 17px 18px / 0 stretch!important;
+  box-shadow:none!important; clip-path:none!important; color:#fff3fc!important;
+  text-shadow:0 1px 3px #210e20!important; font-size:0!important;
+ }
+ html:root body.crystal-desktop.blossom-missions #app :is(#dailyQuests,#weeklyV082) :is(#dailyRerollV055,[data-daily-claim]:disabled,#dailyClaimAllV055:disabled,#dailyBonusClaimV055:disabled,[data-v082-claim-weekly]:disabled) {
+  border-image-source:var(--bx-action-off)!important;
+ }
+ html:root body.crystal-desktop.blossom-missions #app :is(#dailyQuests,#weeklyV082) :is([data-daily-claim],#dailyClaimAllV055,#dailyRerollV055,#dailyBonusClaimV055,[data-v082-claim-weekly]):disabled {
+  opacity:1!important; filter:none!important; color:#d5bbd6!important; cursor:default;
+ }
+ html:root body.crystal-desktop.blossom-missions #app :is(#dailyQuests,#weeklyV082) [data-daily-claim]::after {
+  font-size:clamp(10px,.72vw,13px); letter-spacing:0;
  }
 }
