@@ -104,3 +104,5 @@ test('tiles delegate once to the proper native routes after closing the drawer',
     assert.deepEqual(f.calls, ['gear','native:worlds','native:events','native:mail','native:rankingPrebeta','settings']);
   } finally {f.close();}
 });
+
+test('glass drawer uses CSS surfaces and retains all native icon images and route tiles',()=>{const css=readFileSync(new URL('../assets/cherrift_quick_menu.css',import.meta.url),'utf8');assert(!css.includes('--qm-frame'));assert(!css.includes('--qm-banner'));assert(!css.includes('--qm-tile'));assert.match(css,/\.qm-sheet\s*\{[\s\S]*?border-radius:24px/);assert.match(css,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);const f=fixture();try{f.launcher.click();const tiles=[...f.dialog().querySelectorAll('.qm-tile')];assert.equal(tiles.length,22);for(const tile of tiles)assert(tile.querySelector('img')?.getAttribute('src')?.endsWith('.webp'));assert.deepEqual(f.calls,[])}finally{f.close()}});
