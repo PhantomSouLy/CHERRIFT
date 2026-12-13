@@ -1,7 +1,7 @@
 {
   "runtimeVersion": "0.9.8.3-structured-runtime",
   "gameVersion": "0.9.5-prebeta.1",
-  "buildId": "1213-social-sakura",
+  "buildId": "1213-ranking-sakura",
   "entrypoints": {
     "layout": "src/cherrift_layout.js",
     "warriorCherry": "src/cherrift_warrior_cherry.js",
@@ -109,7 +109,8 @@
     "frameGeometry": "assets/cherrift_frame_geometry.css",
     "desktopPolish": "assets/cherrift_desktop_polish.css",
     "eventHub": "assets/cherrift_event_hub.css",
-    "battleOverlay": "assets/cherrift_battle_overlay.css"
+    "battleOverlay": "assets/cherrift_battle_overlay.css",
+    "ranking": "assets/cherrift_ranking.css"
   },
   "externalConfiguration": [
     "src/config.js",

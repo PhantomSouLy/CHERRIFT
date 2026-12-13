@@ -412,7 +412,96 @@
     const action=tab==="search"?null:"friend_list";if(action){const data=await api(action,{view:tab});state.socialRows=data.players||data.friends||data.requests||data.blocked||[];renderSocialRows();}else renderSocialRows();}
   function renderSocialRows(){const root=id("prebetaSocialList");if(!root)return;root.innerHTML=state.socialRows.length?state.socialRows.map(player=>`<article class="prebeta-player-row prebeta-card">${avatarMarkup(player)}<div><h3>${escapeHtml(player.display_name||player.discord_name||"Cherry Player")}</h3><p>Lv.${n(player.level)||1} · Power ${n(player.power)} · ${escapeHtml(player.public_code||"")}</p></div><div class="prebeta-player-actions"><button class="prebeta-button" data-prebeta-view-player="${escapeHtml(player.user_id||player.id)}">Profile</button>${state.socialTab==="search"?`<button class="prebeta-button primary" data-prebeta-friend-add="${escapeHtml(player.user_id||player.id)}">Add</button>`:""}${state.socialTab==="requests"?`<button class="prebeta-button primary" data-prebeta-friend-accept="${escapeHtml(player.request_id)}">Accept</button>`:""}${state.socialTab==="friends"?`<button class="prebeta-button danger" data-prebeta-friend-delete="${escapeHtml(player.user_id||player.id)}">Delete</button>`:""}${state.socialTab==="blocked"?`<button class="prebeta-button" data-prebeta-unblock="${escapeHtml(player.user_id||player.id)}">Unblock</button>`:`<button class="prebeta-button" data-prebeta-block="${escapeHtml(player.user_id||player.id)}">Block</button>`}</div></article>`).join(""):`<p class="prebeta-empty prebeta-card">Nincs megjeleníthető játékos.</p>`;}
 
-  async function renderRanking(){const panel=ensurePanel("rankingPrebeta");showCustom("rankingPrebeta");panel.innerHTML=`${head("Weekly Power Rank")}<p class="prebeta-ranking-note prebeta-card">A címjutalmak 100 aktív játékostól nyílnak meg. A lista hetente újraindul.</p><div id="prebetaRanking" class="prebeta-ranking-table"><p class="prebeta-empty prebeta-card">Loading…</p></div></div>`;const data=await api("ranking_list",{limit:50});state.ranking=data.ranking||[];const active=n(data.active_players);if(UI.save?.economy){UI.save.economy.activePlayers=active;evaluateTitles(UI.save);CherriftStorage.save(UI.save);}const note=q(".prebeta-ranking-note",panel);if(note)note.textContent=`Heti aktív játékosok: ${active}/100 · A ranking title-ok 100 játékostól nyílnak meg.`;const root=id("prebetaRanking");root.innerHTML=state.ranking.length?state.ranking.map((row,index)=>`<button class="prebeta-ranking-row prebeta-card" data-prebeta-view-player="${escapeHtml(row.user_id)}"><strong>#${index+1}</strong><span>${escapeHtml(row.display_name||"Cherry Player")}</span><em>${n(row.power)} POWER</em></button>`).join(""):`<p class="prebeta-empty prebeta-card">A heti ranglista még üres.</p>`;}
+  // A category owns its API action, period, metric and optional rewards.
+  // New boards only need a definition and an authoritative server endpoint.
+  const RANKING_BOARDS=Object.freeze([
+    {id:"power",hu:"Harci erő",en:"Power",metric:"power",action:"ranking_list",period:"weekly",rewards:true},
+    {id:"level",hu:"Szint",en:"Level",metric:"level"},
+    {id:"adventure",hu:"Kalandpontok",en:"Adventure points",metric:"adventure_points"},
+    {id:"pvp",hu:"PvP",en:"PvP",metric:"rating"},
+    {id:"pve",hu:"PvE",en:"PvE",metric:"score"}
+  ]);
+  const RANKING_PAGE_SIZE=7;
+  let rankingGeneration=0;
+  const rankCopy=(hu,en)=>UI.save?.settings?.language==="en"?en:hu;
+  const rankNumber=value=>n(value).toLocaleString(UI.save?.settings?.language==="en"?"en-US":"hu-HU");
+  function rankDeadline(weekStart,now=Date.now()){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(weekStart||"")))return null;
+    const end=Date.parse(weekStart+"T00:00:00Z")+7*86400000;
+    return Number.isFinite(end)?Math.max(0,Math.ceil((end-now)/3600000)):null;
+  }
+  function rankPage(rows,page){
+    const pages=Math.max(1,Math.ceil(rows.length/RANKING_PAGE_SIZE));
+    const current=Math.max(0,Math.min(pages-1,page));
+    return {pages,current,rows:rows.slice(current*RANKING_PAGE_SIZE,(current+1)*RANKING_PAGE_SIZE)};
+  }
+  async function renderRanking(boardId="power"){
+    const panel=ensurePanel("rankingPrebeta");
+    const board=RANKING_BOARDS.find(b=>b.id===boardId)||RANKING_BOARDS[0];
+    const generation=++rankingGeneration;
+    const account=window.CHERRIFT_LIVE_SERVICES?.session?.user?.id;
+    const accountContext=window.CHERRIFT_AUTH?.captureAccount?.();
+    const current=()=>generation===rankingGeneration&&!panel.classList.contains("hidden")&&account===window.CHERRIFT_LIVE_SERVICES?.session?.user?.id&&(!accountContext||window.CHERRIFT_AUTH?.isCurrentAccount?.(accountContext));
+    const label=b=>rankCopy(b.hu,b.en);
+    const tr=rankCopy;
+    showCustom("rankingPrebeta");
+    panel.innerHTML=`<div class="rk-shell" data-i18n-ignore="true">
+      <header class="rk-header"><button type="button" class="rk-back" data-prebeta-open="menu" aria-label="${tr("Vissza","Back")}" title="${tr("Vissza","Back")}"></button><h2>${tr("RANGLISTA","RANKINGS")}</h2><span class="rk-period" role="status"></span></header>
+      <nav class="rk-tabs" aria-label="${tr("Ranglista kategóriák","Ranking categories")}">${RANKING_BOARDS.map(b=>`<button type="button" data-rk-board="${b.id}" aria-pressed="${b.id===board.id}">${label(b)}</button>`).join("")}</nav>
+      <div class="rk-layout"><section class="rk-list-panel"><div class="rk-column-head"><span>${tr("Helyezés","Rank")}</span><span>${tr("Játékos","Player")}</span><span>${tr("Szint","Level")}</span><span>${label(board)}</span></div>
+      <div id="prebetaRanking" class="rk-list" aria-live="polite"></div><div class="rk-own"></div>
+      <footer class="rk-pager"><button type="button" data-rk-page="-1" aria-label="${tr("Előző oldal","Previous page")}" disabled></button><span>1 / 1</span><button type="button" data-rk-page="1" aria-label="${tr("Következő oldal","Next page")}" disabled></button></footer></section>
+      <aside class="rk-summary"><div class="rk-emblem" aria-hidden="true"></div><h3>${tr("Jelenlegi helyezésed","Your current rank")}</h3><strong class="rk-position">—</strong><p class="rk-detail"></p><div class="rk-rewards" hidden><h3>${tr("Heti ranglistajutalmak","Weekly ranking rewards")}</h3><div class="rk-reward-grid"></div><p class="rk-gate"></p><button class="rk-reward-button" type="button" aria-expanded="false">${tr("Ranglista jutalmak","Ranking rewards")}</button><div class="rk-reward-details" hidden></div></div></aside></div>
+    </div>`;
+    const list=q(".rk-list",panel),own=q(".rk-own",panel),position=q(".rk-position",panel),detail=q(".rk-detail",panel),period=q(".rk-period",panel),pager=q(".rk-pager",panel);
+    const message=value=>{list.textContent="";const p=document.createElement("p");p.className="rk-message";p.textContent=value;list.append(p);};
+    let rows=[],page=0;
+    function drawRow(row,isOwn=false){
+      const rank=n(row.rank);
+      const name=escapeHtml(row.display_name||"Cherry Player");
+      const metric=row[board.metric]==null?"—":rankNumber(row[board.metric]);
+      const content=`<strong class="rk-rank" data-rk-medal="${rank>=1&&rank<=3?rank:0}">${rank?"#"+rank:"—"}</strong><span class="rk-player">${avatarMarkup(row)}<span><b>${name}</b>${isOwn?`<small>${tr("Saját helyezés","Your position")}</small>`:""}</span></span><span class="rk-level">Lv. ${n(row.level)||1}</span><em>${metric}</em>`;
+      return `<button type="button" class="rk-row${isOwn?" rk-me":""}" data-prebeta-view-player="${escapeHtml(row.user_id)}">${content}</button>`;
+    }
+    function drawPage(){
+      const result=rankPage(rows,page);page=result.current;
+      if(rows.length)list.innerHTML=result.rows.map(row=>drawRow(row,row.user_id===account)).join("");
+      else message(tr("A ranglista még üres.","No ranked players yet."));
+      q("span",pager).textContent=(page+1)+" / "+result.pages;
+      q('[data-rk-page="-1"]',pager).disabled=page===0;
+      q('[data-rk-page="1"]',pager).disabled=page+1>=result.pages;
+      list.scrollTop=0;
+    }
+    for(const button of qa("[data-rk-board]",panel))button.addEventListener("click",()=>{if(button.dataset.rkBoard!==board.id)renderRanking(button.dataset.rkBoard);});
+    for(const button of qa("[data-rk-page]",panel))button.addEventListener("click",()=>{page+=Number(button.dataset.rkPage);drawPage();});
+    if(!board.action){message(tr("Ez a ranglista egy későbbi frissítésben nyílik meg.","This ranking opens in a future update."));detail.textContent=tr("Hamarosan","Coming soon");return;}
+    message(tr("Betöltés…","Loading…"));
+    const data=await api(board.action,{limit:50});
+    if(!current())return;
+    if(data.error||!Array.isArray(data.ranking)){
+      message(tr("A ranglista jelenleg nem érhető el.","Ranking is currently unavailable."));
+      const retry=document.createElement("button");retry.className="rk-reward-button";retry.textContent=tr("Újrapróbálás","Retry");retry.addEventListener("click",()=>renderRanking(board.id));list.append(retry);return;
+    }
+    rows=data.ranking.map((row,i)=>({...row,rank:n(row.rank)||i+1}));
+    state.ranking=rows;
+    const active=n(data.active_players);
+    if(board.rewards&&UI.save?.economy){UI.save.economy.activePlayers=active;evaluateTitles(UI.save);CherriftStorage.save(UI.save);}
+    const hours=board.period==="weekly"?rankDeadline(data.week_start):null;
+    if(hours!==null)period.textContent=tr("Heti zárás: ","Weekly reset: ")+(hours===0?tr("Lezárult","Ended"):Math.floor(hours/24)+tr(" nap ","d ")+(hours%24)+tr(" óra","h"));
+    const me=rows.find(row=>account&&row.user_id===account);
+    if(me){position.textContent="#"+me.rank;detail.textContent=label(board)+": "+rankNumber(me[board.metric]);own.innerHTML=drawRow(me,true);}
+    else {detail.textContent=tr("Nem szerepelsz a betöltött Top 50-ben.","You are not in the loaded Top 50.");own.textContent=tr("Saját helyezés: nem elérhető","Your position: unavailable");}
+    if(board.rewards){
+      const rewards=q(".rk-rewards",panel),grid=q(".rk-reward-grid",panel),info=q(".rk-reward-details",panel),toggle=q(".rk-reward-button",rewards);
+      rewards.hidden=false;
+      const tiers=[1,2,3,50].map(rank=>({rank,frame:B.frames.find(f=>f.id==="frame_rank"+rank),title:B.titles.find(t=>t.requirement?.type==="bestWeeklyRank"&&t.requirement.value===rank)}));
+      grid.innerHTML=tiers.map(t=>`<div class="rk-reward-tile" title="${escapeHtml(t.title?.name||"")}">${t.frame?`<img src="${escapeHtml(t.frame.asset)}" alt="">`:""}<small>Top ${t.rank}</small></div>`).join("");
+      q(".rk-gate",panel).textContent=tr("Heti aktív játékosok: ","Weekly active players: ")+active+"/100 · "+(active>=100?tr("Címjutalmak elérhetők","Title rewards unlocked"):tr("Címjutalmak zárolva","Title rewards locked"));
+      info.innerHTML=tiers.map(t=>`<p><b>Top ${t.rank}</b> · ${escapeHtml(t.title?.name||"")} · ${escapeHtml(t.frame?.name||"")}</p>`).join("");
+      toggle.addEventListener("click",()=>{info.hidden=!info.hidden;toggle.setAttribute("aria-expanded",String(!info.hidden));});
+    }
+    drawPage();
+  }
   function openPrebetaPanel(panel){if(panel==="socialV082"){renderSocial();return true;}if(panel==="rankingPrebeta"){renderRanking();return true;}return false;}
 
   function addNavigation(){const drawer=q("#mobileMenuV082 .mobile-menu-grid-v082");if(drawer&&!q('[data-prebeta-open="rankingPrebeta"]',drawer))drawer.insertAdjacentHTML("beforeend",'<button type="button" data-prebeta-open="rankingPrebeta"><i><img src="assets/player/frames/frame_rank1.png" alt=""></i><b>Ranking</b></button>');}
