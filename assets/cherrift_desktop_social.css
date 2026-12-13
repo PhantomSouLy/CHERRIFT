@@ -1,43 +1,139 @@
-/* Crystal Connections: existing CHERRIFT crystal artwork, PC only. */
+/* Social rework: three-column Sakura Elegance layout. Native social routes remain intact. */
 @media(min-width:821px){
  body.crystal-desktop #app>#socialV082.panel:not(:has(.cs-chrome))>*{visibility:hidden!important}
- html body.crystal-desktop.crystal-social:not(.is-playing) #app>#socialV082.panel{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#180d27 url('ui/backgrounds/crystal-realm-pc.webp') center/cover!important;isolation:isolate;color:#ffe5f4!important;opacity:1!important;transform:none!important}
- body.crystal-social :is(.topnav-v0933,.desktop-subnav-v0933,#desktopResourceBarV0933,#desktopResourceBarV094,.global-rail-v060){display:none!important}
- body.crystal-social #socialV082>.prebeta-shell{display:contents!important}
- body.crystal-social #socialV082 .prebeta-head{display:none!important}
- body.crystal-social #socialV082::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#1d102911,#170a26a6 35%,#180c29db 70%);pointer-events:none}
- .cs-chrome{position:absolute;inset:0 0 auto;height:20%;z-index:4;pointer-events:none}.cs-chrome>img{position:absolute;left:2.5%;top:1.6vh;width:16%;height:12vh;object-fit:contain;object-position:left}.cs-chrome>div{position:absolute;left:21%;top:9vh}.cs-chrome small{font:10px Georgia;letter-spacing:.2em;color:#f0bedc}.cs-chrome h1{font:500 clamp(28px,4.5vh,58px)/1.2 Georgia!important;letter-spacing:.1em;margin:8px 0!important;color:#ffe9f7!important}.cs-chrome>button{position:absolute;right:3%;top:5vh;pointer-events:auto;min-height:40px;padding:10px 24px;background:#26142fd9;color:#ffe8f4;border:1px solid #cb9abc80;border-radius:0;font:16px Georgia;cursor:pointer}
- body.crystal-social #socialV082 .prebeta-social-tabs{position:absolute!important;left:2%!important;top:29%!important;bottom:9%!important;width:16%!important;display:flex!important;flex-direction:column!important;gap:14px!important;overflow-y:auto!important;overflow-x:hidden!important;padding:8px!important;margin:0!important;background:none!important;border:0!important;border-radius:0!important;scrollbar-width:thin;scrollbar-color:#e2a7cf #20132d}
- body.crystal-social #socialV082 .prebeta-social-tabs button{flex:0 0 76px!important;width:100%!important;min-height:76px!important;border:0!important;border-radius:0!important;background:transparent url('ui/buttons/crystal-collection-pc.webp') center/100% 100% no-repeat!important;color:#ffe5f6!important;padding:12px 20px!important;font:clamp(12px,1.1vw,20px)/1.2 Georgia!important;text-shadow:0 2px 9px #14051a;cursor:pointer}
- body.crystal-social #socialV082 .prebeta-social-tabs [aria-current=page]{background-image:url('ui/buttons/crystal-play-pc.webp')!important;color:#371027!important;text-shadow:none!important;filter:drop-shadow(0 0 12px #ef99c455)}
- body.crystal-social #socialV082 .prebeta-social-toolbar{position:absolute!important;left:21%!important;top:24%!important;right:37%!important;margin:0!important;padding:8px!important;display:flex!important;gap:8px!important;background:#20112cdd!important;border:1px solid #dba2c0a6!important;border-radius:0!important}
- body.crystal-social #prebetaSocialSearch{flex:1;min-width:0!important;height:42px!important;border:0!important;border-bottom:1px solid #ac759850!important;border-radius:0!important;background:#1c102a!important;color:#ffe6f6!important;padding:8px 12px!important;font:14px system-ui!important}
- body.crystal-social #socialV082 [data-prebeta-search]{border:0!important;border-radius:0!important;background:transparent url('ui/buttons/crystal-play-pc.webp') center/100% 100% no-repeat!important;color:#361027!important;font:14px Georgia!important;padding:10px 23px!important;min-width:105px!important}
- body.crystal-social #prebetaSocialList{position:absolute!important;left:20%!important;right:36%!important;top:33%!important;bottom:5%!important;padding:32px 24px!important;display:flex!important;flex-direction:column!important;gap:12px!important;overflow-y:auto!important;overflow-x:hidden!important;background:linear-gradient(#1c102bd9,#1c102be8)!important;border:1px solid #e1b4d180!important;border-radius:4px!important;scrollbar-width:thin;scrollbar-color:#dda1cc #20112c}
- body.crystal-social #prebetaSocialList::before{content:'';position:sticky;top:-32px;height:0;flex:0 0 0;z-index:2;pointer-events:none;box-shadow:0 0 25px #efb9dc20}
- body.crystal-social #socialV082 .prebeta-player-row{position:relative!important;flex:0 0 auto!important;display:grid!important;grid-template-columns:62px minmax(0,1fr)!important;gap:8px 14px!important;min-height:140px!important;padding:16px 16px 20px 32px!important;background:#25132fbd!important;border:1px solid #bc82ab70!important;border-radius:0!important;color:#ffe6f4!important;align-items:center!important}
- body.crystal-social #socialV082 .prebeta-player-row[data-cs-selected=true]{background:linear-gradient(110deg,#9b3c7380,#512344c9)!important;border-color:#ffc5e5!important;box-shadow:inset 0 0 18px #eaadd626,0 0 12px #ed96c63b}
- body.crystal-social #socialV082 .prebeta-player-row>.prebeta-avatar{width:62px!important;height:62px!important;grid-row:1/3!important}
- body.crystal-social #socialV082 .prebeta-player-row h3{font:500 clamp(18px,1.6vw,28px)/1.2 Georgia!important;margin:0 0 5px!important;color:#ffe8f6!important;overflow-wrap:anywhere}
- body.crystal-social #socialV082 .prebeta-player-row p{font:12px/1.5 system-ui!important;color:#dcbcd8!important;margin:0!important;overflow-wrap:anywhere}
- body.crystal-social #socialV082 .prebeta-player-actions{grid-column:2;display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:8px!important}
- body.crystal-social #socialV082 .prebeta-player-actions button{min-height:32px!important;padding:7px 14px!important;border:1px solid #d4a0bd99!important;border-radius:0!important;background:#2c1837!important;color:#ffe0f3!important;font:12px Georgia!important;cursor:pointer}
- body.crystal-social #socialV082 .prebeta-player-actions [data-prebeta-view-player]{min-width:115px!important;border:0!important;background:transparent url('ui/buttons/crystal-play-pc.webp') center/100% 100% no-repeat!important;color:#361027!important}
- .cs-select{position:absolute;left:4px;top:12px;min-width:22px;min-height:35px;padding:0;border:0;background:none;color:#ffe0f3;font:21px Georgia;cursor:pointer}
- .cs-preview{position:absolute;left:66%;right:1%;top:16%;bottom:1%;padding:13vh 3vw 6vh;display:flex;align-items:center;flex-direction:column;gap:14px;background:url('ui/profile/crystal-identity-pc.webp') left top/215% 100% no-repeat;z-index:2;overflow-y:auto;scrollbar-width:thin;color:#ffe4f5}
- .cs-preview::before{content:'';position:absolute;inset:13% 11% 8%;background:#20102b8c;z-index:-1;border-radius:10px}
- .cs-avatar{width:clamp(105px,13vw,250px);height:clamp(105px,13vw,250px);flex:0 0 auto;display:grid;place-items:center;border-radius:50%;background:#271433;border:2px solid #e7b6d3;box-shadow:0 0 24px #ea96d040}.cs-avatar>.prebeta-avatar{width:100%!important;height:100%!important}.cs-preview h2{font:500 clamp(23px,2.7vw,42px)/1.2 Georgia!important;margin:0!important;text-align:center;overflow-wrap:anywhere;color:#ffe8f7!important}.cs-code{font:12px system-ui;margin:0;color:#dcb6d2;overflow-wrap:anywhere;text-align:center}.cs-preview dl{align-self:stretch;margin:10px 0;padding:0 8px}.cs-preview dl>div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #b07c9e50;padding:12px 0;font:16px Georgia}.cs-preview dt{color:#cda1c1}.cs-preview dd{margin:0;color:#ffe7f5}.cs-status{font:12px/1.4 system-ui;margin:0;text-align:center;color:#d8b7d0;min-height:2.8em}.cs-view{width:100%;min-height:55px;flex:0 0 auto;border:0;border-radius:0;background:transparent url('ui/buttons/crystal-play-pc.webp') center/100% 100% no-repeat;color:#361027;font:clamp(12px,1.1vw,19px) Georgia;cursor:pointer;padding:12px 20px}.cs-view:disabled{filter:grayscale(.7);opacity:.65;cursor:default}
- body.crystal-social #socialV082 :is(button,input):focus-visible{outline:2px solid #ffd6ee!important;outline-offset:2px!important}
- @media(max-width:1199px){.cs-preview{left:67%;padding:12vh 2.6vw 5vh;gap:10px}.cs-preview dl>div{font-size:13px;padding:10px 0}.cs-chrome small{font-size:8px}body.crystal-social #socialV082 .prebeta-player-row{grid-template-columns:48px minmax(0,1fr)!important;padding:12px 10px 15px 27px!important;gap:8px!important}body.crystal-social #socialV082 .prebeta-player-row>.prebeta-avatar{width:48px!important;height:48px!important}body.crystal-social #socialV082 .prebeta-social-tabs{left:1%!important;width:17%!important}body.crystal-social #prebetaSocialList{padding:24px 14px!important}.cs-preview .cs-code{font-size:10px}body.crystal-social #socialV082 .prebeta-social-toolbar{right:36%!important}body.crystal-social #socialV082 [data-prebeta-search]{min-width:75px!important;padding:8px 12px!important}.cs-preview h2{font-size:24px!important}}
- @media(max-height:750px){.cs-preview{padding-top:10vh;gap:8px}.cs-avatar{width:110px;height:110px}.cs-preview dl{margin:0}.cs-preview dl>div{padding:8px 0}.cs-preview h2{font-size:27px!important}.cs-status{font-size:10px}.cs-chrome>div{top:7vh}body.crystal-social #socialV082 .prebeta-social-tabs button{flex-basis:62px!important;min-height:62px!important}body.crystal-social #socialV082 .prebeta-player-row{min-height:130px!important}}
- @media(prefers-reduced-motion:reduce){body.crystal-social #socialV082 *{animation:none!important;transition:none!important}}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel{
+  --cs-back:url('ui/sakura-elegance/medium/navigation/nav-back.webp');
+  --cs-panel:url('ui/sakura-elegance/medium/panels/panel-plain.webp');
+  --cs-tall:url('ui/sakura-elegance/medium/panels/panel-tall.webp');
+  --cs-row:url('ui/sakura-elegance/medium/panels/panel-card.webp');
+  --cs-on:url('ui/sakura-elegance/medium/buttons/pill-active.webp');
+  --cs-off:url('ui/sakura-elegance/medium/buttons/pill-inactive.webp');
+  --cs-confirm:url('ui/sakura-elegance/medium/buttons/button-confirm.webp');
+  --cs-cancel:url('ui/sakura-elegance/medium/buttons/button-cancel.webp');
+  --cs-input:url('ui/sakura-elegance/medium/controls/input-text.webp');
+  --cs-friends:url('ui/sakura-elegance/medium/icons/icon-round-heart.webp');
+  --cs-requests:url('ui/sakura-elegance/medium/icons/icon-round-mail.webp');
+  --cs-search:url('ui/sakura-elegance/medium/icons/icon-square-search.webp');
+  --cs-blocked:url('ui/sakura-elegance/medium/icons/icon-square-shield.webp');
+  --cs-ranking:url('ui/sakura-elegance/medium/icons/icon-square-trophy.webp');
+  --cs-divider:url('ui/sakura-elegance/medium/decorations/divider-blossom.webp');
+  --cs-track:url('ui/sakura-elegance/medium/scroll/scroll-track-vertical.webp');
+  --cs-thumb:url('ui/sakura-elegance/medium/scroll/scroll-thumb-vertical.webp');
+  --cs-left:17%;--cs-right:29%;--cs-gap:1.2vw;--cs-top:19%;
+  position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;background:#180d27 url('ui/backgrounds/crystal-realm-pc.webp') center/cover!important;
+  isolation:isolate;color:#ffe5f4!important;opacity:1!important;transform:none!important;box-sizing:border-box!important;
+ }
+ html:root[data-crystal-quality="low"] body.crystal-desktop.crystal-social #app>#socialV082.panel{
+  --cs-back:url('ui/sakura-elegance/low/navigation/nav-back.webp');
+  --cs-panel:url('ui/sakura-elegance/low/panels/panel-plain.webp');
+  --cs-tall:url('ui/sakura-elegance/low/panels/panel-tall.webp');
+  --cs-row:url('ui/sakura-elegance/low/panels/panel-card.webp');
+  --cs-on:url('ui/sakura-elegance/low/buttons/pill-active.webp');
+  --cs-off:url('ui/sakura-elegance/low/buttons/pill-inactive.webp');
+  --cs-confirm:url('ui/sakura-elegance/low/buttons/button-confirm.webp');
+  --cs-cancel:url('ui/sakura-elegance/low/buttons/button-cancel.webp');
+  --cs-input:url('ui/sakura-elegance/low/controls/input-text.webp');
+  --cs-friends:url('ui/sakura-elegance/low/icons/icon-round-heart.webp');
+  --cs-requests:url('ui/sakura-elegance/low/icons/icon-round-mail.webp');
+  --cs-search:url('ui/sakura-elegance/low/icons/icon-square-search.webp');
+  --cs-blocked:url('ui/sakura-elegance/low/icons/icon-square-shield.webp');
+  --cs-ranking:url('ui/sakura-elegance/low/icons/icon-square-trophy.webp');
+  --cs-divider:url('ui/sakura-elegance/low/decorations/divider-blossom.webp');
+  --cs-track:url('ui/sakura-elegance/low/scroll/scroll-track-vertical.webp');
+  --cs-thumb:url('ui/sakura-elegance/low/scroll/scroll-thumb-vertical.webp');
+ }
+ html:root[data-crystal-quality="high"] body.crystal-desktop.crystal-social #app>#socialV082.panel{
+  --cs-back:url('ui/sakura-elegance/high/navigation/nav-back.webp');
+  --cs-panel:url('ui/sakura-elegance/high/panels/panel-plain.webp');
+  --cs-tall:url('ui/sakura-elegance/high/panels/panel-tall.webp');
+  --cs-row:url('ui/sakura-elegance/high/panels/panel-card.webp');
+  --cs-on:url('ui/sakura-elegance/high/buttons/pill-active.webp');
+  --cs-off:url('ui/sakura-elegance/high/buttons/pill-inactive.webp');
+  --cs-confirm:url('ui/sakura-elegance/high/buttons/button-confirm.webp');
+  --cs-cancel:url('ui/sakura-elegance/high/buttons/button-cancel.webp');
+  --cs-input:url('ui/sakura-elegance/high/controls/input-text.webp');
+  --cs-friends:url('ui/sakura-elegance/high/icons/icon-round-heart.webp');
+  --cs-requests:url('ui/sakura-elegance/high/icons/icon-round-mail.webp');
+  --cs-search:url('ui/sakura-elegance/high/icons/icon-square-search.webp');
+  --cs-blocked:url('ui/sakura-elegance/high/icons/icon-square-shield.webp');
+  --cs-ranking:url('ui/sakura-elegance/high/icons/icon-square-trophy.webp');
+  --cs-divider:url('ui/sakura-elegance/high/decorations/divider-blossom.webp');
+  --cs-track:url('ui/sakura-elegance/high/scroll/scroll-track-vertical.webp');
+  --cs-thumb:url('ui/sakura-elegance/high/scroll/scroll-thumb-vertical.webp');
+ }
+ body.crystal-social :is(.topnav-v0933,.desktop-subnav-v0933,#desktopResourceBarV0933,#desktopResourceBarV094,.global-rail-v060,#globalRailV060,#resourceBarV082,#desktopSubnavV0933,#globalMobileNavV052){display:none!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel>.prebeta-shell{display:contents!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-head{display:none!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#1d10290a,#170a2640 45%,#180c29b0 100%);pointer-events:none}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-chrome{position:absolute;inset:0 0 auto;height:17%;z-index:4;pointer-events:none!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-chrome>*{pointer-events:none!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-chrome>img{position:absolute;left:2%;top:1.8vh;width:13%;height:13vh;object-fit:contain;object-position:center}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-chrome>div{position:absolute;left:calc(var(--cs-left) + var(--cs-gap));top:4.7vh}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-chrome h1{font:500 clamp(26px,4.7vh,54px)/1.2 Georgia!important;letter-spacing:.07em;margin:0!important;color:#ffe9f7!important;text-shadow:0 2px 8px #170e29}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-chrome>button{position:absolute;right:2%;top:2.5vh;width:clamp(38px,4.6vw,78px)!important;height:clamp(38px,6vh,60px)!important;min-height:0!important;padding:0!important;background:var(--cs-back) center/contain no-repeat!important;border:0!important;border-image:none!important;box-shadow:none!important;font-size:0!important;pointer-events:auto!important;cursor:pointer}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-social-tabs{position:absolute!important;left:1.7%!important;top:28%!important;bottom:12%!important;width:calc(var(--cs-left) - 2.4%)!important;display:flex!important;flex-direction:column!important;gap:clamp(6px,1.3vh,14px)!important;overflow-y:auto!important;overflow-x:hidden!important;padding:3px!important;margin:0!important;background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;scrollbar-width:thin;z-index:2;box-sizing:border-box!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-social-tabs button{position:relative;flex:0 0 clamp(44px,7.2vh,72px)!important;width:100%!important;min-height:0!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;background:var(--cs-off) center/100% 100% no-repeat!important;color:#ffe5f6!important;padding:5px 8px 5px 24%!important;font:500 clamp(11px,1.2vw,21px)/1.15 Georgia!important;text-align:left;white-space:normal!important;text-shadow:0 2px 4px #14051a;cursor:pointer}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-social-tabs button[data-cs-label]{font-size:0!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-social-tabs button[data-cs-label]::after{content:attr(data-cs-label);font:500 clamp(11px,1.2vw,21px)/1.15 Georgia}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-social-tabs button[aria-current="page"]{background:var(--cs-on) center/100% 100% no-repeat!important;color:#fff4fb!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-social-tabs button::before{content:'';position:absolute;left:6%;top:50%;transform:translateY(-50%);width:15%;height:62%;background:var(--cs-nav-icon,var(--cs-ranking)) center/contain no-repeat;pointer-events:none}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel [data-prebeta-social-tab="friends"]{--cs-nav-icon:var(--cs-friends)}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel [data-prebeta-social-tab="requests"]{--cs-nav-icon:var(--cs-requests)}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel [data-prebeta-social-tab="search"]{--cs-nav-icon:var(--cs-search)}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel [data-prebeta-social-tab="blocked"]{--cs-nav-icon:var(--cs-blocked)}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-list-frame{position:absolute;left:var(--cs-left);right:calc(var(--cs-right) + var(--cs-gap));top:var(--cs-top);bottom:5%;background:var(--cs-panel) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;pointer-events:none!important;z-index:0}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-social-toolbar{position:absolute!important;left:calc(var(--cs-left) + 1.3%);right:calc(var(--cs-right) + var(--cs-gap) + 1.3%);top:calc(var(--cs-top) + 2.2%);height:7%;margin:0!important;padding:0!important;display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr) minmax(68px,.65fr);align-items:center;gap:.55vw!important;background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;z-index:2}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-count{grid-column:1;grid-row:1;min-width:0;font:500 clamp(12px,1.15vw,21px)/1.2 Georgia;color:#fff0fa;overflow-wrap:anywhere}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel #prebetaSocialSearch{grid-column:2;grid-row:1;min-width:0!important;width:100%!important;height:clamp(32px,5.3vh,52px)!important;min-height:0!important;box-sizing:border-box!important;border:0!important;border-image:none!important;box-shadow:none!important;background:var(--cs-input) center/100% 100% no-repeat!important;color:#ffe6f6!important;padding:0 12px!important;font:clamp(10px,.85vw,15px) system-ui!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel [data-prebeta-search]{grid-column:3;grid-row:1}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel :is([data-prebeta-search],.cs-add,.cs-view,.prebeta-player-actions button){min-width:0!important;min-height:0!important;border:0!important;border-image:none!important;border-radius:0!important;background:var(--cs-confirm) center/100% 100% no-repeat!important;box-shadow:none!important;color:#fff0fa!important;text-shadow:0 1px 3px #201026!important;font:500 clamp(10px,.95vw,17px)/1.15 Georgia!important;cursor:pointer;padding:7px 10px!important;white-space:normal!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel [data-prebeta-search]{height:clamp(32px,5.3vh,52px)!important;font-size:0!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel :is([data-prebeta-search],.prebeta-player-actions button)[data-cs-label]::after{content:attr(data-cs-label);font:500 clamp(10px,.83vw,15px)/1.15 Georgia}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel #prebetaSocialList{position:absolute!important;left:calc(var(--cs-left) + 1.3%)!important;right:calc(var(--cs-right) + var(--cs-gap) + 1.3%)!important;top:calc(var(--cs-top) + 10%)!important;bottom:13%!important;box-sizing:border-box!important;margin:0!important;padding:3px 6px 3px 2px!important;display:flex!important;flex-direction:column!important;gap:clamp(5px,.8vh,9px)!important;overflow-y:auto!important;overflow-x:hidden!important;background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;scrollbar-width:thin;scrollbar-color:#d299c5 transparent;z-index:1}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-player-row{position:relative!important;flex:0 0 auto!important;display:grid!important;grid-template-columns:clamp(44px,5.4vw,82px) minmax(0,1fr) minmax(0,auto)!important;gap:clamp(5px,.8vw,14px)!important;min-height:clamp(70px,9.2vh,104px)!important;padding:6px clamp(8px,1vw,18px)!important;background:var(--cs-row) center/100% 100% no-repeat!important;border:1px solid transparent!important;border-image:none!important;border-radius:12px!important;box-shadow:none!important;color:#ffe6f4!important;align-items:center!important;box-sizing:border-box!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-player-row[data-cs-selected="true"]{border-color:#ffc5e5!important;box-shadow:0 0 0 1px #e598c94d!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-player-row>.prebeta-avatar{width:clamp(44px,5.2vw,80px)!important;height:clamp(44px,5.2vw,80px)!important;grid-row:auto!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-player-row h3{font:500 clamp(14px,1.35vw,25px)/1.15 Georgia!important;margin:0 0 3px!important;color:#ffe8f6!important;overflow-wrap:anywhere}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-player-row p{font:clamp(9px,.73vw,13px)/1.3 system-ui!important;color:#e4c4dc!important;margin:0!important;overflow-wrap:anywhere}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-player-actions{grid-column:3;display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;gap:4px!important;max-width:16vw}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-player-actions button{height:clamp(28px,4.1vh,40px)!important;min-width:clamp(38px,3.8vw,70px)!important;font-size:0!important;padding:4px 7px!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-player-actions :is([data-prebeta-block],[data-prebeta-friend-delete],[data-prebeta-unblock]){background:var(--cs-cancel) center/100% 100% no-repeat!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-select{position:absolute;left:clamp(8px,1vw,18px);top:50%;transform:translateY(-50%);width:clamp(44px,5.2vw,80px);height:clamp(44px,5.2vw,80px);padding:0!important;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;font-size:0!important;border-radius:50%!important;cursor:pointer;z-index:2}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-footer{position:absolute;left:calc(var(--cs-left) + 1.3%);right:calc(var(--cs-right) + var(--cs-gap) + 1.3%);bottom:6.7%;height:5.5%;display:flex;justify-content:flex-end;align-items:center;z-index:2;pointer-events:none!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-add{width:min(42%,240px);height:100%;pointer-events:auto!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-add[hidden]{display:none!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-preview{position:absolute;left:calc(100% - var(--cs-right));right:1.7%;top:12%;bottom:5%;padding:clamp(12px,3vh,32px) clamp(12px,2.1vw,42px);display:flex;align-items:center;flex-direction:column;gap:clamp(6px,1.35vh,15px);background:var(--cs-tall) center/100% 100% no-repeat!important;background-color:transparent!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;z-index:2;overflow:auto;scrollbar-width:thin;color:#ffe4f5;box-sizing:border-box!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-preview::before{content:none!important;display:none!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-avatar{width:clamp(90px,14vh,165px);height:clamp(90px,14vh,165px);flex:0 0 auto;display:grid;place-items:center;border-radius:50%;background:none!important;border:0!important;box-shadow:none!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-avatar>.prebeta-avatar{width:100%!important;height:100%!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-preview h2{max-width:100%;font:500 clamp(21px,2.1vw,39px)/1.2 Georgia!important;margin:0!important;text-align:center;overflow-wrap:anywhere;color:#ffe8f7!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-code{font:clamp(10px,.8vw,15px) system-ui;margin:0;color:#e0bbd4;overflow-wrap:anywhere;text-align:center}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-preview dl{align-self:stretch;width:100%;min-width:0;margin:3px 0;padding:16px 3px 0;position:relative;box-sizing:border-box}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-preview dl::before{content:'';position:absolute;top:0;left:0;right:0;height:12px;background:var(--cs-divider) center/100% 100% no-repeat}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-preview dl>div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid #d3a0c03d;padding:clamp(6px,1.25vh,14px) 0;font:clamp(12px,1.05vw,19px) Georgia}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-preview dt{color:#e2b9d5}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-preview dd{margin:0;color:#ffe7f5;overflow-wrap:anywhere;max-width:100%}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-status{font:clamp(10px,.75vw,13px)/1.4 system-ui;margin:0;text-align:center;color:#e1c0d8}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-status:empty{display:none}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-view{width:100%;height:clamp(34px,6vh,60px)!important;flex:0 0 auto;margin-top:auto}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel button:disabled{opacity:.55!important;cursor:default!important}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel :is(button,input):focus-visible{outline:2px solid #ffd6ee!important;outline-offset:1px!important}
+ @media(hover:hover){html:root body.crystal-desktop.crystal-social #app>#socialV082.panel button:hover:not(:disabled){filter:brightness(1.13)}}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel :is(#prebetaSocialList,.prebeta-social-tabs,.cs-preview)::-webkit-scrollbar{width:7px}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel :is(#prebetaSocialList,.prebeta-social-tabs,.cs-preview)::-webkit-scrollbar-track{background:var(--cs-track) center/100% 100% no-repeat}
+ html:root body.crystal-desktop.crystal-social #app>#socialV082.panel :is(#prebetaSocialList,.prebeta-social-tabs,.cs-preview)::-webkit-scrollbar-thumb{background:var(--cs-thumb) center/100% 100% no-repeat;min-height:22px}
+ @media(max-width:1199px){
+  html:root body.crystal-desktop.crystal-social #app>#socialV082.panel{--cs-left:18%;--cs-right:28%}
+  html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-player-row{grid-template-columns:44px minmax(0,1fr)!important;gap:4px 8px!important;min-height:0!important}
+  html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-player-row>.prebeta-avatar{grid-row:1/3!important;width:44px!important;height:44px!important}
+  html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-player-actions{grid-column:2;justify-content:flex-start;max-width:none}
+  html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-select{width:44px;height:44px}
+  html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .prebeta-social-toolbar{grid-template-columns:minmax(0,1fr) minmax(62px,.42fr);grid-template-rows:auto minmax(0,1fr);height:8%}
+  html:root body.crystal-desktop.crystal-social #app>#socialV082.panel .cs-count{grid-column:1/-1;grid-row:1}
+  html:root body.crystal-desktop.crystal-social #app>#socialV082.panel #prebetaSocialSearch{grid-column:1;grid-row:2;height:100%!important}
+  html:root body.crystal-desktop.crystal-social #app>#socialV082.panel [data-prebeta-search]{grid-column:2;grid-row:2;height:100%!important}
+  html:root body.crystal-desktop.crystal-social #app>#socialV082.panel #prebetaSocialList{top:calc(var(--cs-top) + 11.5%)!important}
+ }
+ @media(prefers-reduced-motion:reduce){html:root body.crystal-desktop.crystal-social #app>#socialV082.panel *{animation:none!important;transition:none!important}}
 }
-@media(min-width:821px){
- .cs-list-frame{position:absolute;left:18.8%;right:34.9%;top:30%;bottom:1%;background:url('ui/profile/crystal-identity-pc.webp') right 63%/205% 175% no-repeat;pointer-events:none;z-index:3}
- body.crystal-social #prebetaSocialList{left:21%!important;right:37%!important;top:36%!important;bottom:8%!important;padding:12px!important;border:0!important;background:#1b102bd9!important}
- .cs-preview{background-size:227% 100%;padding-left:3.5vw;padding-right:4.5vw}
- .cs-preview h2{max-width:100%}.cs-preview dl{width:100%;min-width:0}
- .cs-select:hover{color:#80e8ff;filter:drop-shadow(0 0 5px #ffbde8)}
-}
-@media(min-width:821px){.cs-preview{padding-left:5.5vw;padding-right:6.5vw}.cs-preview dl>div{flex-wrap:wrap}.cs-preview dd{overflow-wrap:anywhere;max-width:100%}}
-@media(min-width:821px){body.crystal-social #socialV082 .cs-list-frame{pointer-events:none!important}}
