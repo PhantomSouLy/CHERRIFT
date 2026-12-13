@@ -156,3 +156,14 @@
   font-size:clamp(10px,.72vw,13px); letter-spacing:0;
  }
 }
+
+/* Only collected daily rewards get the completed, desaturated card treatment. */
+@media(min-width:821px) {
+ body.blossom-missions #dailyListV055>.v055-card[data-bx-claimed="true"] {
+  filter:grayscale(1)!important;
+  opacity:.86!important;
+ }
+ body.blossom-missions #dailyListV055>.v055-card[data-bx-claimed="true"]>span[data-bx-icon]::before {
+  color:#fff!important; text-shadow:none!important;
+ }
+}

@@ -129,7 +129,8 @@
       const rows = qa('#dailyListV055>.v055-card', root);
       for (const row of rows) {
         const button = q('[data-daily-claim]', row), quest = quests.find(item => item.id === button?.dataset.dailyClaim);
-        if (quest) attr(q(':scope>span', row), 'data-bx-icon', ({kills:'⚔',runs:'▶',clears:'⌖',coins:'◉',chests:'◇',gear:'✥',bosses:'♛'})[quest.type] || '◇');
+        attr(row, 'data-bx-claimed', String(!!quest?.claimed));
+        if (quest) attr(q(':scope>span', row), 'data-bx-icon', quest.claimed ? '✓' : (({kills:'⚔',runs:'▶',clears:'⌖',coins:'◉',chests:'◇',gear:'✥',bosses:'♛'})[quest.type] || '◇'));
         const values = q('p', row)?.textContent.match(/\d+/g) || []; decorateRow(row, values[0], values[1], q('h3', row)?.textContent || '');
         if (quest) { let tiles = q('.bx-row-rewards', row); if (!tiles) tiles = own('div', 'bx-row-rewards', row); rewards(tiles, rewardList(quest.reward)); }
         attr(button, 'data-bx-label', quest?.claimed ? copy('✓ ÁTVÉVE', '✓ CLAIMED') : button?.disabled ? copy('FOLYAMATBAN', 'IN PROGRESS') : copy('ÁTVÉTEL', 'CLAIM'));
