@@ -25,7 +25,7 @@
   // The prepared Sakura pack is optional until its binary files reach Pages.
   // Never request every image from a missing pack on each navigation.
   let sakuraPackReady = false, sakuraPackCheck;
-  const sakuraNames = ['button-primary','button-long-blossom','button-long-dark','button-shortcut','panel-blossom','panel-plain','icon-round-mail','icon-round-settings','icon-round-blossom','icon-square-sword','icon-square-gacha','icon-square-shop','icon-square-missions','icon-square-events','icon-square-trophy','popup-large','nav-close'];
+  const sakuraNames = ['button-primary','button-long-blossom','button-long-dark','button-shortcut','panel-blossom','panel-plain','icon-round-mail','icon-round-settings','popup-large','nav-close'];
   function checkSakuraPack() {
     if (sakuraPackCheck || typeof window.fetch !== 'function') return;
     sakuraPackCheck = window.fetch('assets/ui/sakura-elegance/manifest.json', {cache:'no-cache'})
@@ -56,8 +56,8 @@
         ${window.CHERRIFT_QUICK_MENU?.triggerMarkup() || ""}
       </header>
       <nav class="crystal-navigation" aria-label="Main menu">
-        ${main.map(([route,label,art,hu,en])=>`<button class="crystal-button crystal-${art}" data-crystal-route="${route}"><span class="sakura-menu-icon" aria-hidden="true">${({play:'✿',cherry:'✿',gear:'⚔',collection:'◇',settings:'⚙'})[art]}</span><span class="crystal-button-copy"><b>${label}</b><small data-crystal-copy="${art}">${esc(copy(hu,en))}</small></span></button>`).join('')}
-        <div class="crystal-secondary">${[['shopV082','SHOP','◇'],['dailyQuests','MISSIONS','✧'],['eventHubPrebeta','EVENTS','❀'],['achievements','ACHIEVEMENTS','♛']].map(([route,label,icon])=>`<button data-crystal-route="${route}"><i class="sakura-shortcut-icon" aria-hidden="true">${icon}</i><span class="sakura-shortcut-copy"><b>${label}</b><small data-crystal-status="${route}"></small></span></button>`).join('')}</div>
+        ${main.map(([route,label,art,hu,en])=>`<button class="crystal-button crystal-${art}" data-crystal-route="${route}"><span class="crystal-button-copy"><b>${label}</b><small data-crystal-copy="${art}">${esc(copy(hu,en))}</small></span></button>`).join('')}
+        <div class="crystal-secondary">${[['shopV082','SHOP'],['dailyQuests','MISSIONS'],['eventHubPrebeta','EVENTS'],['achievements','ACHIEVEMENTS']].map(([route,label])=>`<button data-crystal-route="${route}"><span class="sakura-shortcut-copy"><b>${label}</b><small data-crystal-status="${route}"></small></span></button>`).join('')}</div>
       </nav>
       <section class="crystal-news" aria-label="News and updates">
         <button class="crystal-news-event" data-crystal-route="eventHubPrebeta"><small data-crystal-value="eventLabel"></small><b data-crystal-value="eventTitle"></b><span data-crystal-value="eventProgress"></span><i aria-hidden="true">›</i></button>
