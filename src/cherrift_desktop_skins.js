@@ -3,6 +3,7 @@
 (() => {
   'use strict';
   if (window.CHERRIFT_DESKTOP_SKINS) return;
+  const localPreview = Boolean(window.CHERRIFT_PREVIEW && location.hostname === '127.0.0.1');
   const $ = id => document.getElementById(id);
   const q = (s,r=document) => r?.querySelector(s);
   const qa = (s,r=document) => Array.from(r?.querySelectorAll(s)||[]);
@@ -62,7 +63,7 @@
     q('.skin-view-tabs-v093',root)?.removeAttribute('aria-label');
     qa('[data-v093-skin-view]',root).forEach(n=>{n.removeAttribute('role');n.removeAttribute('aria-selected');});
     if(root){root.removeAttribute('data-sp-exiting');root.style.removeProperty('--sp-drift-x');root.style.removeProperty('--sp-drift-y');}
-    if(root){delete root.dataset.spQuality;delete root.dataset.spZoom;q('.skin-details-v093',root)?.removeAttribute('data-sp-tab');}
+    if(root){delete root.dataset.spQuality;delete root.dataset.spZoom;delete root.dataset.spLocal;q('.skin-details-v093',root)?.removeAttribute('data-sp-tab');}
     qa('[data-sp-filtered]',root).forEach(n=>n.removeAttribute('data-sp-filtered'));
     if(driftFrame)cancelAnimationFrame(driftFrame);driftFrame=0;
     filter='all';tab='skin';
@@ -81,7 +82,13 @@
       for(const value of ['all',...rarities]){const name=value==='all'?'All':value[0].toUpperCase()+value.slice(1);const o=document.createElement('option');o.value=value;o.textContent=value==='all'?'Rarity: All':name;select.append(o);button(bar,'sp-pill',name,'spFilter',value);}
       const empty=make('p','sp-empty',chrome);empty.hidden=true;empty.textContent=copy('Nincs ilyen skin.','No skins in this rarity.');
       const tabs=make('nav','sp-bottom-tabs',chrome);tabs.setAttribute('aria-label','Skin details');
-      for(const [key,label] of [['skin','Skin'],['weapon','Weapon'],['skill','Skill'],['effect','Effect']])button(tabs,'sp-tab',label,'spTabButton',key);
+      const entries = localPreview
+        ? [['skin','Skin'],['dye','Skin Dye'],['upgrade','Skin Upgrade'],['soon','Coming Soon...']]
+        : [['skin','Skin'],['weapon','Weapon'],['skill','Skill'],['effect','Effect']];
+      for (const [key,label] of entries) {
+        const control = button(tabs,'sp-tab',label,'spTabButton',key);
+        control.disabled = localPreview && key !== 'skin';
+      }
       const tools=make('div','sp-preview-tools',chrome);button(tools,'sp-round','＋','spZoom');button(tools,'sp-round','↗','spExpand');
       q('[data-sp-zoom]',tools).setAttribute('aria-label','Zoom');q('[data-sp-expand]',tools).setAttribute('aria-label','Expand artwork');
       const dialog=make('dialog','sp-list-dialog',root);dialog.setAttribute('aria-label','Skin List');const title=make('h2','sp-dialog-title',dialog);title.textContent='Skin List';button(dialog,'sp-dialog-close','×','spListClose');const dialogFilter=select.cloneNode(true);dialogFilter.classList.add('sp-dialog-filter');dialogFilter.setAttribute('data-sp-owned','');dialog.append(dialogFilter);make('div','sp-dialog-grid',dialog);
@@ -183,20 +190,28 @@
     if(!summary){summary=make('section','sp-summary',details);make('p','sp-combat-style',summary);make('h4','sp-description-title',summary);make('p','sp-description',summary);const data=make('div','sp-summary-data',summary);make('h4','sp-summary-title',data);make('p','sp-summary-value',data);}
     const desc=q(':scope > p:not([data-sp-owned]):not(.skin-locked-hint-v093)',details);
     const description=desc?.textContent?.trim()||skin.desc||'';
-    const style=config?.attackType==='melee'?copy('Közelharc','Melee'):config?.attackType==='ranged'?copy('Távolsági harc','Ranged combat'):'';
-    text(q('.sp-combat-style',summary),style);
-    text(q('.sp-description-title',summary),copy('Leírás','Description'));
-    text(q('.sp-description',summary),description);
-    q('.sp-combat-style',summary).hidden=!style;
-    q('.sp-description-title',summary).hidden=!description;
-    q('.sp-description',summary).hidden=!description;
+    const hybrid = config?.hybridAttack || config?.attackType === 'hybrid' ||
+      (config?.attackType === 'ranged' && config.meleeTriggerRange > 0);
+    const style = localPreview
+      ? hybrid ? 'Hybrid' : config?.attackType === 'melee' ? 'Melee' : config?.attackType === 'ranged' ? 'Ranged' : ''
+      : config?.attackType==='melee'?copy('Közelharc','Melee'):config?.attackType==='ranged'?copy('Távolsági harc','Ranged combat'):'';
     const passive=q('.cr-desktop-passive-card p',details)?.textContent||skin.passive||'—';
     const skillName=q('.cr-desktop-skill-title b',details)?.textContent||skin.skill||'Skill';
     const skillDesc=q('.cr-desktop-skill-card p',details)?.textContent||skin.skillDesc||'';
-    const summaryTitle=tab==='skin'?copy('Skin információk','Skin information'):tab==='weapon'?copy('Fegyver','Weapon'):tab==='skill'?skillName:copy('Elementális affinitás és passzív','Elemental affinity and passive');
-    const summaryValue=tab==='skin'?passive:tab==='weapon'?(skin.weapon||'—'):tab==='skill'?(skillDesc||skillName):[element?.name,passive].filter(Boolean).join(' · ');
+    const firstTitle = localPreview ? copy('Passzív','Passive') : copy('Leírás','Description');
+    const firstValue = localPreview ? passive : description;
+    text(q('.sp-combat-style',summary),style);
+    text(q('.sp-description-title',summary),firstTitle);
+    text(q('.sp-description',summary),firstValue);
+    q('.sp-combat-style',summary).hidden=!style;
+    q('.sp-description-title',summary).hidden=!firstValue;
+    q('.sp-description',summary).hidden=!firstValue;
+    const summaryTitle=localPreview ? (skillName === 'Skill' ? skillName : `Skill · ${skillName}`)
+      : tab==='skin'?copy('Skin információk','Skin information'):tab==='weapon'?copy('Fegyver','Weapon'):tab==='skill'?skillName:copy('Elementális affinitás és passzív','Elemental affinity and passive');
+    const summaryValue=localPreview ? (skillDesc || '—')
+      : tab==='skin'?passive:tab==='weapon'?(skin.weapon||'—'):tab==='skill'?(skillDesc||skillName):[element?.name,passive].filter(Boolean).join(' · ');
     text(q('.sp-summary-title',summary),summaryTitle);
-    text(q('.sp-summary-value',summary),tab==='skin'&&summaryValue!=='—'?copy('Passzív: ','Passive: ')+summaryValue:summaryValue);
+    text(q('.sp-summary-value',summary),!localPreview&&tab==='skin'&&summaryValue!=='—'?copy('Passzív: ','Passive: ')+summaryValue:summaryValue);
     if(!q('.sp-details-list',details))button(details,'sp-details-list','☷  Skin List','spList');
     setTab(root,tab);
     const tabs=q('.skin-view-tabs-v093',root);if(tabs){tabs.setAttribute('aria-label',copy('Karakter előnézet','Character preview'));qa('button',tabs).forEach(button=>{button.setAttribute('role','tab');button.setAttribute('aria-selected',String(button.classList.contains('active')));});}
@@ -205,6 +220,7 @@
     const root=$('skins');const active=desktop() && visible(root) && !document.body.classList.contains('is-playing');
     if(!active){if(state.visible || document.body.classList.contains('sakura-skins'))restore();return;}
     if(!document.body.classList.contains('sakura-skins'))document.body.classList.add('sakura-skins');
+    if(localPreview)root.toggleAttribute('data-sp-local',true);
     const skin=window.CHERRIFT_SKIN_UI?.selectedSkin?.();if(!skin)return;
     const currentView=q('[data-v093-skin-view].active',root)?.dataset.v093SkinView || 'splash';
     if(currentView==='game'){q('[data-v093-skin-view="splash"]',root)?.click();return;}
@@ -222,7 +238,17 @@
     if (document.documentElement.classList.contains('android-lobby-device')) return;
     
     if(state.started)return;state.started=true;
-    new MutationObserver(records=>{if(records.some(r=>r.target===$('skins') || r.target===$('app') || r.target.parentElement===$('app')))schedule();}).observe($('app'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+    const app = $('app');
+    new MutationObserver(records => {
+      const skins = $('skins');
+      const needsSync = records.some(({target,type,addedNodes}) => {
+        if (target === skins || target === app || target.parentElement === app) return true;
+        if (!localPreview || type !== 'childList') return false;
+        const infoCard = '.cr-desktop-skin-info';
+        return target.matches?.(infoCard) || Array.from(addedNodes).some(node => node.matches?.(infoCard));
+      });
+      if (needsSync) schedule();
+    }).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
     const top=q('#crystalDesktopMenu>.crystal-topbar');if(top)new MutationObserver(schedule).observe(top,{childList:true,characterData:true,subtree:true});
     sync();
   }
@@ -246,7 +272,7 @@
     else if(target.hasAttribute('data-sp-list'))openList($('skins'));
     else if(target.hasAttribute('data-sp-list-close'))closeList($('skins'));
     else if(target.hasAttribute('data-sp-pick')){const root=$('skins');const native=qa('[data-v093-skin]',root).find(b=>b.dataset.v093Skin===target.dataset.spPick);closeList(root);native?.click();}
-    else if(target.hasAttribute('data-sp-tab-button')){setTab($('skins'),target.dataset.spTabButton);sync();}
+    else if(target.hasAttribute('data-sp-tab-button')&&!target.disabled){setTab($('skins'),target.dataset.spTabButton);sync();}
     else if(target.hasAttribute('data-sp-zoom')){const root=$('skins');root.toggleAttribute('data-sp-zoom');target.setAttribute('aria-pressed',String(root.hasAttribute('data-sp-zoom')));}
     else if(target.hasAttribute('data-sp-expand')){const root=$('skins');const native=q('.skin-splash-expand-v5',root);if(native)native.click();else root.toggleAttribute('data-sp-zoom');}
     else if(target.closest('.sp-chrome')){

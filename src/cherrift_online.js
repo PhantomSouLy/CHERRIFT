@@ -440,7 +440,7 @@
     if(ownsRewards)game.__cherriftBattleReceipt={stageState:game.stageState,promise};
   }
 
-  async function finish(game, star = game?.__runEscrowV0931?.currentStar || 0, ownsRewards = false) {
+  async function finish(game, star = game?.__runEscrowV0931?.currentStar || 0, ownsRewards = false, simulate = false) {
     if (!state.runId || state.ending) return;
     state.ending = true;
     const runId = state.runId,
@@ -452,7 +452,7 @@
       while (state.busy && state.runId === runId) await new Promise(resolve => setTimeout(resolve,30));
       if(state.runId!==runId || !window.CHERRIFT_AUTH.isCurrentAccount(context))return;
       if (!state.serverRunEnded) {
-        const result=await perform("end_run", {
+        const result = simulate ? await perform("abandon_run", {run_id:runId}) : await perform("end_run", {
           run_id: runId,
           star: game?.stage?.training ? 0 : star,
           kills: game?.stage?.training ? 0 : Math.min(game?.kills || 0, game?.stage?.goalKills || 0),
@@ -520,5 +520,11 @@
       }
     }
   });
-  window.CHERRIFT_ONLINE = Object.freeze({ perform, online });
+  window.CHERRIFT_ONLINE = Object.freeze({
+    perform,
+    online,
+    ...(window.CHERRIFT_PREVIEW && location.hostname === "127.0.0.1" ? {
+      finishPreviewRun: (game) => finish(game, 0, true, true),
+    } : {}),
+  });
 })();

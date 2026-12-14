@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   if (window.CHERRIFT_DESKTOP_LOGIN) return;
+  const localPreview = Boolean(window.CHERRIFT_PREVIEW && location.hostname === '127.0.0.1');
   const q = (selector, root = document) => root?.querySelector(selector);
   const qa = (selector, root = document) => Array.from(root?.querySelectorAll(selector) || []);
   const desktop = () => window.CHERRIFT_DESKTOP_MENU?.isDesktop?.() ??
@@ -44,7 +45,7 @@
     for (const [node, attributes] of modified) if (node.isConnected) for (const [key, value] of attributes) {
       if (value === null) node.removeAttribute(key); else node.setAttribute(key, value);
     }
-    modified.clear(); document.body.classList.remove('crystal-login');
+    modified.clear(); document.body.classList.remove('crystal-login', 'lr-local');
     active = false; calendarDay = ''; firstDay = ''; actionFocus = false;
   }
   function chrome(root) {
@@ -56,7 +57,7 @@
     footer.innerHTML = '<div><small data-lr-current></small><p data-lr-note></p></div><div class="lr-action"></div>';
     const reset = own('p', 'lr-reset', root);
     reset.innerHTML = '<span></span> <time></time>';
-    own('p', 'lr-progress', root);
+    own('p', 'lr-progress', localPreview ? header : root);
   }
   // Illustrations follow the native reward label; quantities are never duplicated.
   function artwork(card) {
@@ -65,11 +66,20 @@
     const assets = Array.from(reward?.querySelectorAll('img[src*="/currency/"]') || [], img => img.getAttribute('src'));
     const names = {'ccoin.webp':copy('érme','CCoin'),'bloom-shard.webp':'Bloom Shard','energy-drink-small.webp':copy('Kis energiaital','Small Energy Drink'),'energy-drink-medium.webp':copy('Normál energiaital','Medium Energy Drink'),'energy-drink-large.webp':copy('Nagy energiaital','Large Energy Drink')};
     const display = reward?.cloneNode(true);
-    for(const img of display?.querySelectorAll('img') || []) img.replaceWith(document.createTextNode(' '+(names[img.getAttribute('src').split('/').pop()] || img.alt || '')+' '));
+    for (const img of display?.querySelectorAll('img') || []) {
+      const file = img.getAttribute('src').split('/').pop();
+      const separator = localPreview && ['ccoin.webp','bloom-shard.webp'].includes(file) ? ' · ' : ' ';
+      img.replaceWith(document.createTextNode(' ' + (names[file] || img.alt || '') + separator));
+    }
     let art = q('.lr-art', card);
     if (!art) { art = own('div', 'lr-art', card); art.setAttribute('aria-hidden', 'true'); }
     let label = q('.lr-reward-label', card); if (!label) label = own('p', 'lr-reward-label', card);
-    const description = (display?.textContent || value).replaceAll('🪙', copy('érme', 'CCoin')).replaceAll('💎', 'Bloom Shard').replaceAll('🟢 Chest', 'Common Chest').replaceAll('🔵 Chest', 'Rare Chest').replaceAll('🧪 small', copy('· Kis energiaital', '· Small Energy Drink')).replaceAll('🧪 standard', copy('· Normál energiaital', '· Medium Energy Drink')).replace(/\s+(small|standard|large)\b/g,'').replace(/\s+/g,' ').trim();
+    const coin = copy('érme', 'CCoin');
+    const description = (display?.textContent || value).replaceAll('🪙', localPreview ? coin + ' ·' : coin)
+      .replaceAll('💎', localPreview ? 'Bloom Shard ·' : 'Bloom Shard')
+      .replaceAll('🟢 Chest', 'Common Chest').replaceAll('🔵 Chest', 'Rare Chest')
+      .replaceAll('🧪 small', copy('· Kis energiaital', '· Small Energy Drink')).replaceAll('🧪 standard', copy('· Normál energiaital', '· Medium Energy Drink'))
+      .replace(/\s+(small|standard|large)\b/g,'').replace(/(?:\s*·\s*){2,}/g,' · ').replace(/\s*·\s*$/,'').replace(/\s+/g,' ').trim();
     text(label, description);
     if (value.includes('🪙')) assets.push('assets/ui/currency/medium/ccoin.webp');
     if (value.includes('💎')) assets.push('assets/ui/currency/medium/bloom-shard.webp');
@@ -100,7 +110,9 @@
     if (active && calendarDay && calendarDay !== dayKey()) { calendarDay = dayKey(); window.UI?.open?.('loginRewards'); schedule(); return; }
     if (active && firstDay !== currentFirst) { firstDay = currentFirst; window.UI?.open?.('loginRewards'); schedule(); return; }
     firstDay = currentFirst; calendarDay = dayKey(); active = true;
-    if(!document.body.classList.contains('crystal-login'))document.body.classList.add('crystal-login'); window.CHERRIFT_DESKTOP_MENU?.sync?.();
+    if(!document.body.classList.contains('crystal-login'))document.body.classList.add('crystal-login');
+    if(localPreview)document.body.classList.add('lr-local');
+    window.CHERRIFT_DESKTOP_MENU?.sync?.();
     for (const node of modified.keys()) if (!node.isConnected) modified.delete(node);
     if (moved && !moved.parent.isConnected) returnButton();
     chrome(root);

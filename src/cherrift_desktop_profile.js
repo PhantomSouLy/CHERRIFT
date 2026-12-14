@@ -3,6 +3,7 @@
 (() => {
   'use strict';
   if (window.CHERRIFT_DESKTOP_PROFILE) return;
+  const localPreview = Boolean(window.CHERRIFT_PREVIEW && location.hostname === '127.0.0.1');
   const q = (s, r = document) => r?.querySelector(s);
   const qa = (s, r = document) => Array.from(r?.querySelectorAll(s) || []);
   const desktop = () => window.CHERRIFT_DESKTOP_MENU?.isDesktop?.() ??
@@ -30,18 +31,22 @@
     qa('[data-cp-owned]').forEach(n => n.remove());
     for (const [n, values] of state.attrs) for (const [key, value] of values) { if (value === null) n.removeAttribute(key); else n.setAttribute(key, value); }
     state.attrs.clear(); state.active = false; state.modal = null; state.painted = null; state.banner = null;
-    document.body.classList.remove('crystal-profile');
+    document.body.classList.remove('crystal-profile', 'cp-local');
   }
   function chrome(root) {
     let bar = q('.cp-chrome', root);
     if (!bar) {
       const scene = make('div', 'cp-landscape', root); scene.setAttribute('aria-hidden', 'true');
       const ornament = make('div', 'cp-room', root); ornament.setAttribute('aria-hidden', 'true');
-      const banner = make('div', 'cp-banner', root); banner.setAttribute('aria-hidden', 'true');
-      bar = make('header', 'cp-chrome', root); bar.innerHTML = '<img class="cp-logo" src="assets/ui/cherrift_logo.png" alt="CHERRIFT"><div class="cp-heading"><h1>PROFILE</h1></div><button type="button" class="cp-back" data-cp-action="back"></button>';
-
+      const banner = make('div', 'cp-banner', localPreview ? q('.profile-hero-bf', root) : root);
+      banner.setAttribute('aria-hidden', 'true');
+      bar = make('header', 'cp-chrome', root);
+      bar.innerHTML = '<img class="cp-logo" src="assets/ui/cherrift_logo.png" alt="CHERRIFT"><div class="cp-heading"><h1>PROFILE</h1></div>';
+      const back = make('button', 'cp-back', localPreview ? root : bar);
+      back.type = 'button'; back.dataset.cpAction = 'back';
     }
-    text(q('.cp-back', bar), copy('‹ Vissza', '‹ Back'));
+    text(q('.cp-back', root), copy('‹ Vissza', '‹ Back'));
+    if (localPreview) text(q('h1', bar), copy('PROFIL', 'PROFILE'));
     let nav = q('.cp-navigation', root);
     if (!nav) { nav = make('nav', 'cp-navigation', root); nav.innerHTML = '<button type="button" aria-current="page" disabled></button><button type="button" data-cp-action="identity"></button><button type="button" data-cp-action="frames"></button><button type="button" data-cp-action="titles"></button><button type="button" data-cp-action="banner"></button><button type="button" data-cp-action="account"></button>'; }
     nav.setAttribute('aria-label', copy('Profilnézetek', 'Profile views'));
@@ -50,14 +55,20 @@
     q('[data-cp-action=titles]', nav).disabled = !q('[data-profile-title-edit]', root);
     q('[data-cp-action=frames]', nav).disabled = typeof q('.profile-avatar-bf', root)?.onclick !== 'function';
     let ribbon = q('.cp-title-ribbon', root);
-    if (!ribbon) { ribbon = make('button', 'cp-title-ribbon', root); ribbon.type = 'button'; ribbon.dataset.cpAction = 'titles'; }
+    if (!ribbon) { ribbon = make('button', 'cp-title-ribbon', localPreview ? q('.profile-info-bf', root) || root : root); ribbon.type = 'button'; ribbon.dataset.cpAction = 'titles'; }
     text(ribbon, q('.profile-title-row-bf>span', root)?.textContent || copy('Nincs aktív cím', 'No active title'));
     ribbon.disabled = !q('[data-profile-title-edit]', root);
     ribbon.setAttribute('aria-label', `${copy('Cím kiválasztása', 'Choose title')}: ${ribbon.textContent}`);
     const source = q('#crystalDesktopMenu>.crystal-topbar');
     if (source && bar.dataset.header !== source.innerHTML) {
       const focused = q('.crystal-topbar :focus', bar), key = focused?.dataset.crystalRoute || focused?.dataset.crystalTool;
-      q('.crystal-topbar', bar)?.remove(); const clone = source.cloneNode(true); qa('[id]', clone).forEach(n => n.removeAttribute('id')); bar.append(clone); bar.dataset.header = source.innerHTML;
+      q('.crystal-topbar', bar)?.remove(); const clone = source.cloneNode(true); qa('[id]', clone).forEach(n => n.removeAttribute('id'));
+      if (localPreview) {
+        const profile = q('.crystal-profile', clone);
+        const label = qa('b,small', profile).map(node => node.textContent.trim()).filter(Boolean).join(', ');
+        if (label) profile.setAttribute('aria-label', label);
+      }
+      bar.append(clone); bar.dataset.header = source.innerHTML;
       if (key) q(`[data-crystal-route="${key}"],[data-crystal-tool="${key}"]`, clone)?.focus({ preventScroll: true });
     }
   }
@@ -73,7 +84,7 @@
       attr(avatar, 'role', 'button'); attr(avatar, 'tabindex', '0'); attr(avatar, 'aria-label', copy('Profilkeret kiválasztása', 'Choose profile frame'));
     }
     let xp = q('.cp-xp', root);
-    if (!xp) { xp = make('section', 'cp-xp', root); xp.innerHTML = '<div><small></small><b></b></div><progress max="1" value="0"></progress>'; }
+    if (!xp) { xp = make('section', 'cp-xp', localPreview ? q('.profile-info-bf', root) || root : root); xp.innerHTML = '<div><small></small><b></b></div><progress max="1" value="0"></progress>'; }
     const account = window.UI?.save?.account || {}, current = Math.max(0, Number(account.xp) || 0);
     const nativeNeed = Number(account.xpNext || window.CHERRIFT_BALANCE?.xpToNext?.(account.level));
     const valid = Number.isFinite(nativeNeed) && nativeNeed > 0; xp.hidden = !valid;
@@ -87,6 +98,10 @@
     q('[data-cp-action=redeem]', actions).disabled = !q('#redeemBugfixModalV0941');
     const grid = q('.profile-stats-bf', root);
     if(grid){
+      if (localPreview) {
+        const heading = q('.cp-overview-heading', grid) || make('h2', 'cp-overview-heading', grid);
+        text(heading, copy('Profilösszesítő', 'Profile overview'));
+      }
       let skin= q('.cp-skins-row',grid);if(!skin){skin=make('button','cp-skins-row',grid);skin.type='button';skin.dataset.cpAction='skins';skin.innerHTML='<span></span><b></b>';}
       const catalogue=window.CHERRIFT_DATA?.skins||[],owned=window.UI?.save?.unlockedSkins;
       const count=Array.isArray(owned)?new Set(owned).size:null;
@@ -130,7 +145,10 @@
     const root = q('#profileBugfixV0941');
     if (!desktop() || !visible(root)) { if (state.active) restore(); return; }
     if (!q('.profile-hero-bf', root)) return;
-    state.active = true; if(!document.body.classList.contains('crystal-profile'))document.body.classList.add('crystal-profile'); chrome(root); details(root); modalState(root);
+    state.active = true;
+    if(!document.body.classList.contains('crystal-profile'))document.body.classList.add('crystal-profile');
+    if(localPreview)document.body.classList.add('cp-local');
+    chrome(root); details(root); modalState(root);
   }
   function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (state.queued) return; state.queued = true; queueMicrotask(() => { state.queued = false; if(!window.document?.body)return; sync(); }); }
   function back() {

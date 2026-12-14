@@ -54,13 +54,13 @@
     storage.save=s=>localSave(s);
   }
   function currentSave() {return copy(window.UI?.save || localLoad() || freshSave());}
-  function applyServerSave(next) {
+  function applyServerSave(next, persist = true) {
     if (!window.UI?.save) return;
     const s=window.UI.save;
     for(const key of Object.keys(s)) delete s[key];
     Object.assign(s,copy(next));
     if(window.UI.game) window.UI.game.save=s;
-    localSave(s);
+    if (persist) localSave(s);
     window.dispatchEvent(new CustomEvent('cherrift:server-save-applied',{detail:{source:'local-preview'}}));
     window.dispatchEvent(new CustomEvent('cherrift:savechange',{detail:{source:'local-preview'}}));
   }
@@ -82,6 +82,19 @@
       return result;
     });
     busy=transaction;
+    return transaction;
+  }
+
+  function editDebugSave(edit) {
+    const transaction = busy.catch(() => {}).then(() => {
+      if (window.UI?.game?.mode !== 'menu') throw new Error('Ez a művelet a menüben érhető el.');
+      const next = currentSave();
+      const message = edit(next);
+      if (!localSave(next)) throw new Error('A tesztmentés írása sikertelen.');
+      applyServerSave(next, false);
+      return message;
+    });
+    busy = transaction;
     return transaction;
   }
   const auth = {
@@ -110,6 +123,7 @@
   };
   window.__CHERRIFT_AUTH_V3__=true;
   window.CHERRIFT_AUTH=auth;
+  window.CHERRIFT_PREVIEW_EDIT_SAVE=editDebugSave;
   window.CHERRIFT_PREVIEW_RESET=()=>{saveGeneration++;localStorage.removeItem(KEY);location.reload();};
   console.info('[CHERRIFT Preview] Isolated local save + local gameplay API. Live Supabase login disabled.');
 })();

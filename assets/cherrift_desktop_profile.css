@@ -86,3 +86,271 @@ html:root body.crystal-desktop.crystal-profile #app>#profileBugfixV0941 :is(.cp-
 @media(max-height:620px){html:root body.crystal-desktop.crystal-profile #app>#profileBugfixV0941 .cp-navigation{gap:.4vh;padding:1vh .65vw}html:root body.crystal-desktop.crystal-profile #app>#profileBugfixV0941 .profile-avatar-bf{width:min(17vw,28vh)!important;height:min(17vw,28vh)!important}html:root body.crystal-desktop.crystal-profile #app>#profileBugfixV0941 .cp-combat,html:root body.crystal-desktop.crystal-profile #app>#profileBugfixV0941 .profile-stats-bf{padding:1.2vh .9vw!important}html:root body.crystal-desktop.crystal-profile #app>#profileBugfixV0941 .profile-stat-bf,html:root body.crystal-desktop.crystal-profile #app>#profileBugfixV0941 .cp-skins-row{min-height:24px!important}}
 @media(prefers-reduced-motion:reduce){html:root body.crystal-desktop.crystal-profile #app>#profileBugfixV0941 *,html:root body.crystal-desktop.crystal-profile .cp-stats-modal *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 }
+
+/* PC Local aligns the native hero, navigation and both statistics panels. */
+@media(min-width:821px) {
+ body.crystal-profile.cp-local {
+   --cp-local-slice:38;
+   --cp-local-active:url('ui/sakura-elegance/high/buttons/pill-active.webp');
+ }
+ html[data-crystal-quality="medium"] body.crystal-profile.cp-local {
+   --cp-local-slice:25;
+   --cp-local-active:url('ui/sakura-elegance/medium/buttons/pill-active.webp');
+ }
+ html[data-crystal-quality="low"] body.crystal-profile.cp-local {
+   --cp-local-slice:15;
+   --cp-local-active:url('ui/sakura-elegance/low/buttons/pill-active.webp');
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941.panel:not(.hidden) {
+   --cp-local-nav:clamp(120px,14vw,248px);
+   --cp-local-gap:clamp(9px,1.3vw,26px);
+   --cp-local-inset:clamp(5px,.9vw,16px);
+   --cp-local-avatar:clamp(66px,min(13vw,20dvh),174px);
+   display:grid!important;
+   grid-template-columns:var(--cp-local-nav) minmax(0,1fr) minmax(0,1.15fr);
+   grid-template-rows:clamp(62px,11dvh,102px) auto minmax(0,1fr) auto;
+   gap:clamp(8px,1.55dvh,16px) var(--cp-local-gap);
+   padding:0 clamp(16px,2.4vw,46px) clamp(13px,3dvh,30px)!important;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-chrome {
+   position:static;
+   grid-area:1 / 1 / 2 / -1;
+   display:grid;
+   grid-template-columns:var(--cp-local-nav) auto minmax(0,1fr);
+   column-gap:var(--cp-local-gap);
+   align-items:center;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 :is(.cp-landscape,.cp-room,.cp-banner,.cp-chrome,.cp-logo,.cp-heading,.cp-heading *) {pointer-events:none!important}
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-logo {
+   position:static;
+   width:min(80%,155px);
+   height:clamp(43px,8.5dvh,83px);
+   justify-self:center;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-heading {
+   position:static;
+   width:auto;
+   height:auto;
+   padding:0 6px 6px;
+   background-size:85% 6px;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-heading h1 {
+   font-size:clamp(22px,min(2.6vw,4.2dvh),44px);
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-chrome .crystal-topbar {
+   position:static!important;
+   width:min(100%,850px)!important;
+   height:auto!important;
+   min-width:0!important;
+   justify-self:end;
+   box-sizing:border-box!important;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-navigation {
+   grid-area:2 / 1 / 4 / 2;
+   width:auto;
+   gap:clamp(5px,.95dvh,10px);
+   padding:clamp(4px,1dvh,10px) var(--cp-local-inset);
+   overflow:auto;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-navigation button {
+   height:clamp(33px,5.6dvh,53px);
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-navigation button[aria-current] {
+   background-image:var(--cp-local-active)!important;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 :is(.profile-hero-bf,.cp-navigation,.cp-combat,.profile-stats-bf) {
+   position:static!important;
+   box-sizing:border-box!important;
+   width:auto!important;
+   height:auto!important;
+   min-width:0!important;
+   min-height:0!important;
+   max-height:none!important;
+   margin:0!important;
+   border:clamp(8px,1vw,19px) solid transparent!important;
+   border-image:var(--cp-tall) var(--cp-local-slice) fill stretch!important;
+   border-radius:0!important;
+   background:none!important;
+   box-shadow:none!important;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .profile-hero-bf {
+   grid-area:2 / 2 / 3 / 4;
+   position:relative!important;
+   display:grid!important;
+   grid-template-columns:var(--cp-local-avatar) minmax(0,1fr);
+   align-items:center;
+   isolation:isolate;
+   z-index:2;
+   gap:clamp(12px,2.1vw,38px);
+   padding:clamp(5px,1.1dvh,12px) var(--cp-local-inset)!important;
+   border-image-source:var(--cp-panel)!important;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-banner {
+   inset:0;
+   background:var(--cp-dark) center/cover no-repeat;
+   border-radius:0;
+   opacity:.40;
+   z-index:-1;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941[data-cp-banner="light"] .cp-banner {
+   background-image:var(--cp-light);
+   opacity:.22;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .profile-avatar-bf {
+   position:relative!important;
+   inset:auto!important;
+   width:var(--cp-local-avatar)!important;
+   height:var(--cp-local-avatar)!important;
+   z-index:auto;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .profile-info-bf {
+   display:flex!important;
+   flex-direction:column;
+   gap:clamp(4px,.9dvh,9px);
+   min-width:0;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 :is(.profile-name-row-bf,.profile-lines-bf,.profile-discord-bf,.cp-title-ribbon,.cp-xp) {
+   position:static!important;
+   width:auto!important;
+   min-width:0;
+   max-width:100%;
+   margin:0!important;
+   z-index:auto;
+   color:#ffeaf7!important;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .profile-name-row-bf h3 {
+   min-width:0;
+   font:600 clamp(21px,min(2.2vw,5dvh),46px)/1.1 Georgia,serif!important;
+   color:#ffeaf7!important;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .profile-lines-bf {
+   order:1;
+   gap:3px clamp(8px,1.05vw,20px);
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .profile-discord-bf {order:2;align-self:start}
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-xp {order:3;width:min(100%,865px)!important}
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-xp>div {
+   gap:8px;
+   flex-wrap:wrap;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-xp progress {
+   height:clamp(8px,1.35dvh,14px);
+   border-radius:999px;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-xp progress::-webkit-progress-value {
+   background:var(--cp-fill) center/100% 100% no-repeat;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-xp progress::-moz-progress-bar {
+   background:var(--cp-fill) center/100% 100% no-repeat;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-title-ribbon {
+   order:4;
+   align-self:start;
+   width:min(72%,260px)!important;
+   height:clamp(26px,4.5dvh,42px)!important;
+   padding-inline:10px!important;
+ }
+
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 :is(.cp-combat,.profile-stats-bf) {
+   padding:clamp(1px,.72dvh,8px) var(--cp-local-inset)!important;
+   border-image-source:var(--cp-panel)!important;
+   z-index:3;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-combat {
+   grid-area:3 / 2 / 4 / 3;
+   gap:clamp(3px,.85dvh,9px);
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .profile-stats-bf {
+   grid-area:3 / 3 / 4 / 4;
+   gap:0!important;
+   overscroll-behavior:contain;
+   align-items:stretch;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 :is(.cp-combat h2,.cp-overview-heading) {
+   color:#ffe6f4;
+   order:-4;
+   flex:none;
+   margin:0 0 3px!important;
+   padding:0 0 clamp(4px,.85dvh,8px);
+   border-bottom:1px solid #e6bed849;
+   font:600 clamp(15px,1.38vw,26px)/1.16 Georgia,serif;
+   overflow-wrap:anywhere;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .profile-stats-bf .profile-stat-bf {
+   background:none!important;
+   border:0!important;
+   border-bottom:1px solid #e6bed838!important;
+   border-radius:0!important;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 :is(.profile-stats-bf .profile-stat-bf,.cp-skins-row) {
+   min-height:clamp(25px,3.8dvh,37px)!important;
+   padding:3px clamp(4px,.55vw,10px)!important;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-skins-row {
+   background:none!important;
+   border-bottom:1px solid #e6bed849!important;
+   border-radius:0!important;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-skins-row::after {
+   content:'›';
+   margin-left:.15em;
+   font-size:1.15em;
+   color:#ffd0ea;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-skins-row b {margin-left:auto!important}
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .profile-stat-bf b {white-space:normal;overflow-wrap:anywhere;text-align:right}
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-stat-line {
+   min-height:clamp(19px,2.8dvh,28px);
+   border-bottom:1px solid #e6bed830;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-stat-line::before {border:0}
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-stat-line span {min-width:0;overflow-wrap:anywhere}
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-combat .cp-detail-button {
+   align-self:center;
+   width:min(100%,360px);
+   min-height:clamp(28px,4.6dvh,43px)!important;
+   height:auto;
+   padding:4px 8px!important;
+   white-space:normal;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-back {
+   grid-area:4 / 1 / 5 / 2;
+   position:static;
+   width:100%;
+   height:clamp(33px,5.5dvh,49px);
+   z-index:5;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-account {
+   grid-area:4 / 3 / 5 / 4;
+   position:static;
+   height:auto;
+ }
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-account>div {justify-content:flex-start}
+ html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-account button {
+   height:clamp(33px,5.5dvh,49px);
+   padding:3px clamp(12px,1.3vw,24px)!important;
+ }
+ @media(max-width:1150px) {
+   html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-chrome .crystal-topbar {
+     grid-template-columns:auto minmax(0,1fr) repeat(3,auto)!important;
+   }
+   html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-chrome .crystal-profile :is(b,small) {display:none!important}
+   html:root body.crystal-desktop.crystal-profile.cp-local #app>#profileBugfixV0941 .cp-chrome .crystal-profile {flex:none}
+ }
+ @supports selector(::-webkit-scrollbar) {
+   html:root body.crystal-desktop.crystal-profile.cp-local :is(#profileBugfixV0941,.cp-stat-dialog) :is(.cp-combat-scroll,.profile-stats-bf,.cp-navigation,.cp-stat-list) {
+     scrollbar-width:auto!important;
+     scrollbar-color:auto!important;
+   }
+   html:root body.crystal-desktop.crystal-profile.cp-local :is(#profileBugfixV0941,.cp-stat-dialog) :is(.cp-combat-scroll,.profile-stats-bf,.cp-navigation,.cp-stat-list)::-webkit-scrollbar {width:9px}
+   html:root body.crystal-desktop.crystal-profile.cp-local :is(#profileBugfixV0941,.cp-stat-dialog) :is(.cp-combat-scroll,.profile-stats-bf,.cp-navigation,.cp-stat-list)::-webkit-scrollbar-track {
+     background:var(--cp-scrollTrack) center/72% 100% no-repeat transparent!important;
+   }
+   html:root body.crystal-desktop.crystal-profile.cp-local :is(#profileBugfixV0941,.cp-stat-dialog) :is(.cp-combat-scroll,.profile-stats-bf,.cp-navigation,.cp-stat-list)::-webkit-scrollbar-thumb {
+     background:var(--cp-scrollThumb) center/95% 100% no-repeat transparent!important;
+   }
+   html:root body.crystal-desktop.crystal-profile.cp-local :is(#profileBugfixV0941,.cp-stat-dialog) :is(.cp-combat-scroll,.profile-stats-bf,.cp-navigation,.cp-stat-list)::-webkit-scrollbar-button {
+     display:none!important;
+   }
+ }
+}

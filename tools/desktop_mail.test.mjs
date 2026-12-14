@@ -4,9 +4,10 @@ import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 const code=readFileSync(new URL('../src/cherrift_desktop_mail.js',import.meta.url),'utf8');
 const row=(id,unread,mark)=>`<article class="mail-row-bf ${unread?'unread':''}"><input type="checkbox" data-mail-select="${id}"><button data-mail-id="${id}"><b>${id}</b><span class="mail-reward-mark-bf">${mark}</span></button></article>`;
-function fixture(width=1920,height=1080,touch=false){
- const dom=new JSDOM(`<style>.hidden{display:none}</style><body><main id="app"><section id="mailBugfixV0941"><div id="mailBugfixBody"><div class="mail-list-bf">${row('a',true,'✦')}${row('b',false,'›')}${row('c',false,'✓')}</div><button data-mail-claim-all>Claim all</button><button disabled data-mail-delete-selected>Delete</button></div></section></main><section id="mailDetailModalV096" class="hidden" role="dialog" aria-modal="true"><button data-mail-detail-close>Close</button><div id="mailDetailModalBody"><div class="mail-detail-card-bf"><div class="mail-reward-bf"><p>🪙 30 Coin · 💎 2 Blossom Gem</p></div><button data-mail-claim>Claim</button><button disabled data-mail-delete>Delete</button></div></div></section></body>`,{runScripts:'outside-only',pretendToBeVisual:true});
+function fixture(width=1920,height=1080,touch=false,localPreview=false){
+ const dom=new JSDOM(`<style>.hidden{display:none}</style><body><main id="app"><section id="mailBugfixV0941"><div id="mailBugfixBody"><div class="mail-list-bf">${row('a',true,'✦')}${row('b',false,'›')}${row('c',false,'✓')}</div><button data-mail-claim-all>Claim all</button><button disabled data-mail-delete-selected>Delete</button></div></section></main><section id="mailDetailModalV096" class="hidden" role="dialog" aria-modal="true"><button data-mail-detail-close>Close</button><div id="mailDetailModalBody"><div class="mail-detail-card-bf"><div class="mail-reward-bf"><p>🪙 30 Coin · 💎 2 Blossom Gem</p></div><button data-mail-claim>Claim</button><button disabled data-mail-delete>Delete</button></div></div></section></body>`,{runScripts:'outside-only',pretendToBeVisual:true,url:localPreview?'http://127.0.0.1:5178/':'about:blank'});
  const w=dom.window,q=s=>w.document.querySelector(s),root=q('#mailBugfixV0941'),modal=q('#mailDetailModalV096'),calls=[],observers=[];let closed=false;
+ if(localPreview)w.CHERRIFT_PREVIEW={};
  Object.defineProperty(w,'innerWidth',{value:width,writable:true});Object.defineProperty(w,'innerHeight',{value:height,writable:true});Object.defineProperty(w.navigator,'maxTouchPoints',{value:touch?1:0});w.matchMedia=s=>({matches:s.includes('coarse')?touch:s.includes('reduced-motion')});
  w.queueMicrotask=fn=>Promise.resolve().then(()=>{if(!closed)fn();});const Observer=w.MutationObserver;w.MutationObserver=class extends Observer{constructor(cb){super(cb);observers.push(this);}};
  w.UI={save:{settings:{language:'en'},mailbox:{states:{}}},open:r=>{calls.push(r);root.classList.add('hidden');}};
@@ -26,3 +27,27 @@ test('native list rerender preserves scroll position and reapplies selected stat
 test('back closes native detail before returning to lobby and removes presentation',async()=>{const f=fixture();try{f.native.click();f.sync();f.q('[data-cm-action=back]').click();await new Promise(r=>setTimeout(r,20));assert.equal(f.calls.at(-1),'menu');assert(f.modal.classList.contains('hidden'));assert.equal(f.root.innerHTML,f.before);assert(!f.w.document.body.classList.contains('crystal-mail'));}finally{f.close();}});
 
 test('Sakura Inbox uses independent scene and panel layers; close retains native navigation',()=>{const f=fixture();try{for(const name of ['cm-scenery','cm-room','cm-inbox-panel','cm-reader-panel'])assert.equal(f.root.querySelectorAll('.'+name).length,1);assert.equal(f.q('.cm-ornament'),null);assert.equal(f.q('.cm-petals'),null);f.q('[data-cm-action=close]').click();assert.equal(f.calls.at(-1),'menu');assert.equal(f.root.innerHTML,f.before);}finally{f.close();}});
+
+test('PC Local keeps filters and the empty state inside the inbox through native rerenders',()=>{
+ const f=fixture(1920,920,false,true);
+ try{
+  const inbox=f.q('#mailBugfixBody');
+  const redraw=()=>{inbox.innerHTML=`<header class="mail-toolbar-bf"><h3>Inbox</h3></header><div class="mail-list-bf">${row('b',false,'›')}</div>`;f.sync();};
+  assert(f.w.document.body.classList.contains('cm-local'));
+  f.q('[data-cm-filter=unread]').click();
+  for(let render=0;render<2;render++){
+   redraw();
+   assert.equal(f.q('.mail-toolbar-bf').nextElementSibling,f.q('.cm-filters'));
+   assert.equal(f.q('.cm-no-match').parentElement,f.q('.mail-list-bf'));
+   assert.equal(f.q('.cm-no-match').hidden,false);
+   assert.equal(f.q('[data-cm-filter=unread]').getAttribute('aria-pressed'),'true');
+   assert.equal(inbox.querySelectorAll('.cm-filters').length,1);
+  }
+  f.q('[data-cm-filter=all]').click();
+  assert(f.q('.cm-no-match').hidden);
+  assert.equal(f.q('[data-mail-id=b] .cm-envelope').alt,'');
+  f.w.innerWidth=390;f.sync();
+  assert(!f.w.document.body.classList.contains('cm-local'));
+  assert.equal(f.q('.cm-filters'),null);
+ }finally{f.close();}
+});

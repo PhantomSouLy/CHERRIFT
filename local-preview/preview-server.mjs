@@ -16,8 +16,11 @@ const root = path.resolve(process.env.CHERRIFT_PREVIEW_ROOT || path.join(folder,
 const host = '127.0.0.1';
 const port = Number(process.env.CHERRIFT_PREVIEW_PORT || 5178);
 const self = `http://${host}:${port}`;
-const authScript = fs.readFileSync(path.join(folder, 'preview-auth.js'), 'utf8');
-const overlayScript = fs.readFileSync(path.join(folder, 'preview-overlay.js'), 'utf8');
+const previewScripts = new Map([
+  ['/__preview__/auth.js', 'preview-auth.js'],
+  ['/__preview__/debug.js', 'preview-debug.js'],
+  ['/__preview__/overlay.js', 'preview-overlay.js']
+]);
 const indexPath = path.join(root, 'index.html');
 const gameplayPath = path.join(root, 'supabase', 'functions', '_shared', 'gameplay.mjs');
 const catalogPath = path.join(root, 'supabase', 'functions', '_shared', 'game_catalog.json');
@@ -85,7 +88,7 @@ function previewHtml() {
     if (next === html) throw new Error(`Hiányzó preview cserepont: ${from}`);
     html = next;
   }
-  html = html.replace(/<\/body>/i, '<script src="/__preview__/overlay.js"></script>\n</body>');
+  html = html.replace(/<\/body>/i, '<script src="/__preview__/debug.js"></script>\n<script src="/__preview__/overlay.js"></script>\n</body>');
   html = html.replace(/<title>([^<]*)<\/title>/i, '<title>CHERRIFT · LOCAL PREVIEW</title>');
   return html;
 }
@@ -132,6 +135,7 @@ function sendSse(res, name, payload) {
 function isGameFile(name) {
   const p = String(name || '').replaceAll('\\', '/');
   if (p === 'index.html') return true;
+  if ([...previewScripts.values()].some(file => p === 'local-preview/' + file)) return true;
   if (/^supabase\/functions\/_shared\/(gameplay\.mjs|game_catalog\.json)$/.test(p)) return true;
   if (!/^(assets|src|vendor)\//.test(p)) return false;
   if (p.split('/').some(part => part.startsWith('.'))) return false;
@@ -209,10 +213,8 @@ const server = http.createServer(async (req, res) => {
       return respond(res,200,previewHtml(),'text/html; charset=utf-8');
     if (req.method === 'GET' && pathname === '/__preview__/config.js')
       return respond(res,200,configScript(),'text/javascript; charset=utf-8');
-    if (req.method === 'GET' && pathname === '/__preview__/auth.js')
-      return respond(res,200,authScript,'text/javascript; charset=utf-8');
-    if (req.method === 'GET' && pathname === '/__preview__/overlay.js')
-      return respond(res,200,overlayScript,'text/javascript; charset=utf-8');
+    if (req.method === 'GET' && previewScripts.has(pathname))
+      return respond(res,200,fs.readFileSync(path.join(folder, previewScripts.get(pathname)), 'utf8'),'text/javascript; charset=utf-8');
     if (req.method === 'GET' && pathname === '/__preview__/health')
       return respond(res,200,JSON.stringify({ok:true,mode:'local-preview-v3',root,watch:!!watcher,acceptedChanges}),'application/json');
     if (req.method === 'GET' && pathname === '/__preview__/events') {

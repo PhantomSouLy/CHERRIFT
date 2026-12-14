@@ -190,3 +190,86 @@ html.cherrift-phone-desktop body.sakura-skins #skins .sp-scene-image{transform:n
 /* Never drift the fixed room; reset on Low, reduced-motion and phone desktop. */
 body.sakura-skins #skins[data-sp-quality="low"] .sp-scene-image{transform:none!important}
 @media(prefers-reduced-motion:reduce){body.sakura-skins #skins .sp-scene-image{transform:none!important}}
+
+/* PC Local selector polish uses the Sakura Elegance controls at every quality. */
+@media(min-width:821px) {
+  #skins[data-sp-local][data-sp-quality="high"] {
+    --sp-local-scroll-track:url('ui/sakura-elegance/high/scroll/scroll-track-vertical.webp');
+    --sp-local-scroll-thumb:url('ui/sakura-elegance/high/scroll/scroll-thumb-vertical.webp');
+    --sp-local-equip:url('ui/sakura-elegance/high/buttons/button-confirm.webp');
+  }
+  #skins[data-sp-local][data-sp-quality="medium"] {
+    --sp-local-scroll-track:url('ui/sakura-elegance/medium/scroll/scroll-track-vertical.webp');
+    --sp-local-scroll-thumb:url('ui/sakura-elegance/medium/scroll/scroll-thumb-vertical.webp');
+    --sp-local-equip:url('ui/sakura-elegance/medium/buttons/button-confirm.webp');
+  }
+  #skins[data-sp-local][data-sp-quality="low"] {
+    --sp-local-scroll-track:url('ui/sakura-elegance/low/scroll/scroll-track-vertical.webp');
+    --sp-local-scroll-thumb:url('ui/sakura-elegance/low/scroll/scroll-thumb-vertical.webp');
+    --sp-local-equip:url('ui/sakura-elegance/low/buttons/button-confirm.webp');
+  }
+  html:root body.crystal-desktop.sakura-skins #app>#skins[data-sp-local] :is(.skin-list-v093,.sp-summary,.sp-dialog-grid) {
+    scrollbar-color:#f395bf #421d3e;
+  }
+  @supports selector(::-webkit-scrollbar) {
+    html:root body.crystal-desktop.sakura-skins #app>#skins[data-sp-local] :is(.skin-list-v093,.sp-summary,.sp-dialog-grid) {
+      scrollbar-width:auto!important;
+      scrollbar-color:auto!important;
+    }
+    html:root body.crystal-desktop.sakura-skins #app>#skins[data-sp-local] :is(.skin-list-v093,.sp-summary,.sp-dialog-grid)::-webkit-scrollbar {
+      display:block!important;
+      width:clamp(10px,.8vw,15px);
+    }
+    html:root body.crystal-desktop.sakura-skins #app>#skins[data-sp-local] :is(.skin-list-v093,.sp-summary,.sp-dialog-grid)::-webkit-scrollbar-track {
+      background:var(--sp-local-scroll-track) center/70% 100% no-repeat transparent!important;
+    }
+    html:root body.crystal-desktop.sakura-skins #app>#skins[data-sp-local] :is(.skin-list-v093,.sp-summary,.sp-dialog-grid)::-webkit-scrollbar-thumb {
+      min-height:32px;
+      border:0!important;
+      background:var(--sp-local-scroll-thumb) center/92% 100% no-repeat transparent!important;
+    }
+    html:root body.crystal-desktop.sakura-skins #app>#skins[data-sp-local] :is(.skin-list-v093,.sp-summary,.sp-dialog-grid)::-webkit-scrollbar-button {
+      display:none!important;
+      width:0;
+      height:0;
+    }
+  }
+  html:root body.crystal-desktop.sakura-skins #app>#skins[data-sp-local] .skin-details-v093 [data-v093-equip] {
+    width:min(80%, 350px)!important;
+    height:100%!important;
+    margin:0 auto!important;
+    padding:0 12px!important;
+    background:var(--sp-local-equip) center/100% 100% no-repeat transparent!important;
+    border:0!important;
+    border-image:none!important;
+    box-shadow:none!important;
+    font:600 clamp(14px,1.35vw,25px)/1 var(--sp-font)!important;
+    letter-spacing:normal!important;
+    text-transform:none!important;
+    clip-path:none!important;
+  }
+  html:root body.crystal-desktop.sakura-skins #app>#skins[data-sp-local] .skin-details-v093 > [data-v093-equip] {
+    height:6vh!important;
+  }
+  body.sakura-skins #skins[data-sp-local] .sp-summary {
+    padding:.75vh .35vw .9vh 0;
+    gap:.7vh;
+    font:clamp(12px,.97vw,18px)/1.32 var(--sp-font);
+  }
+  body.sakura-skins #skins[data-sp-local] :is(.sp-description-title,.sp-summary-title) {
+    margin:.65vh 0 .45vh;
+    padding-top:clamp(11px,1.5vh,16px);
+    background:var(--sp-flower) center top/min(65%, 250px) clamp(6px,1vh,11px) no-repeat;
+  }
+  body.sakura-skins #skins[data-sp-local] .sp-combat-style {
+    font-style:normal;
+    font-weight:600;
+  }
+  body.sakura-skins #skins[data-sp-local] .sp-tab:disabled {
+    opacity:.7;
+    cursor:default;
+  }
+  body.sakura-skins #skins[data-sp-local] .sp-tab[data-sp-tab-button="soon"] {
+    font-size:clamp(11px,1.15vw,21px)!important;
+  }
+}

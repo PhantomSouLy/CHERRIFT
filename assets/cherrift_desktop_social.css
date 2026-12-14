@@ -137,3 +137,221 @@
  }
  @media(prefers-reduced-motion:reduce){html:root body.crystal-desktop.crystal-social #app>#socialV082.panel *{animation:none!important;transition:none!important}}
 }
+
+/* PC Local shares one grid for the navigation, list frame and profile preview. */
+@media(min-width:821px) {
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel:not(.hidden) {
+  --cs-columns:clamp(128px,14vw,250px) minmax(0,1fr) clamp(215px,27vw,470px);
+  --cs-column-gap:clamp(12px,1.35vw,26px);
+  --cs-inset:clamp(12px,1.55vw,28px);
+  --cs-button-height:clamp(36px,5.25dvh,50px);
+  --cs-frame-slice:25;
+  --cs-input-slice:20;
+  --cs-local-avatar:clamp(42px,4.2vw,70px);
+  display:grid!important;
+  grid-template-columns:var(--cs-columns);
+  grid-template-rows:clamp(68px,13dvh,122px) auto minmax(0,1fr) auto;
+  column-gap:var(--cs-column-gap);
+  padding:0 clamp(16px,2.4vw,46px) clamp(24px,6dvh,56px)!important;
+ }
+ html:root[data-crystal-quality="high"] body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel {--cs-frame-slice:38;--cs-input-slice:30}
+ html:root[data-crystal-quality="low"] body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel {--cs-frame-slice:15;--cs-input-slice:12}
+
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-chrome {
+  position:static;
+  grid-area:1 / 1 / 2 / -1;
+  display:grid;
+  grid-template-columns:var(--cs-columns);
+  align-items:center;
+  column-gap:var(--cs-column-gap);
+  height:auto;
+  min-width:0;
+  padding:0 2px 6px;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-chrome>* {position:static;min-width:0}
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-chrome>img {
+  width:min(85%,195px);
+  height:clamp(50px,11dvh,102px);
+  justify-self:center;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-chrome>div {padding-inline:var(--cs-inset)}
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-chrome h1 {
+  font-size:clamp(24px,4.5dvh,46px)!important;
+  letter-spacing:.045em;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-chrome>button {
+  justify-self:end;
+  width:clamp(39px,5.5dvh,54px)!important;
+  height:clamp(39px,5.5dvh,54px)!important;
+  background:var(--cs-back) center/contain no-repeat!important;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .prebeta-social-tabs {
+  grid-area:2 / 1 / 5 / 2;
+  position:static!important;
+  width:auto!important;
+  min-height:0;
+  gap:clamp(5px,1.05dvh,10px)!important;
+  padding:var(--cs-inset) 2px 3px!important;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .prebeta-social-tabs button {
+  flex-basis:var(--cs-button-height)!important;
+  padding:3px 9px 3px clamp(36px,3.2vw,57px)!important;
+  font:500 clamp(12px,1.15vw,20px)/1.15 Georgia,serif!important;
+  overflow-wrap:anywhere;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .prebeta-social-tabs button::before {
+  left:clamp(8px,.7vw,14px);
+  width:clamp(20px,1.85vw,32px);
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel :is(.prebeta-social-tabs button,[data-prebeta-search],.prebeta-player-actions button)[data-cs-label]::after {
+  content:none!important;
+ }
+
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel :is(.cs-list-frame,.cs-preview) {
+  position:static;
+  box-sizing:border-box;
+  min-height:0;
+  min-width:0;
+  background:none!important;
+  border:clamp(10px,1.1vw,22px) solid transparent!important;
+  border-image:var(--cs-tall) var(--cs-frame-slice) fill stretch!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-list-frame {grid-area:2 / 2 / 5 / 3}
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-preview {
+  grid-area:2 / 3 / 5 / 4;
+  padding:clamp(8px,1.5dvh,16px) clamp(4px,.75vw,14px)!important;
+  gap:clamp(5px,1.2dvh,12px);
+  overflow-x:hidden;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-preview h2 {
+  font-size:clamp(19px,1.9vw,34px)!important;
+  text-wrap:balance;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-avatar {
+  width:clamp(58px,11dvh,130px);
+  height:clamp(58px,11dvh,130px);
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-code:empty,
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-preview[data-cs-empty] :is(dl,.cs-view) {
+  display:none!important;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-preview[data-cs-empty] {justify-content:safe center}
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-preview[data-cs-empty] .cs-avatar:empty {
+  width:clamp(46px,8.5dvh,78px);
+  height:clamp(46px,8.5dvh,78px);
+  background:var(--cs-friends) center/contain no-repeat!important;
+  margin-bottom:clamp(3px,.7dvh,7px);
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .prebeta-social-toolbar {
+  grid-area:2 / 2 / 3 / 3;
+  position:static!important;
+  height:auto;
+  min-width:0;
+  padding:clamp(17px,2.6dvh,28px) var(--cs-inset) clamp(8px,1.4dvh,14px)!important;
+  grid-template-columns:minmax(0,1fr) minmax(78px,25%);
+  grid-template-rows:auto auto;
+  gap:clamp(7px,1.2dvh,12px) clamp(6px,.65vw,12px)!important;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-count {
+  grid-area:1 / 1 / 2 / -1;
+  font:600 clamp(17px,1.55vw,27px)/1.15 Georgia,serif;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel #prebetaSocialSearch {
+  grid-area:2 / 1;
+  height:var(--cs-button-height)!important;
+  background:none!important;
+  border:solid transparent!important;
+  border-width:7px clamp(8px,1vw,17px)!important;
+  border-image:var(--cs-input) var(--cs-input-slice) fill stretch!important;
+  padding-inline:clamp(4px,.45vw,8px)!important;
+  font:clamp(12px,.95vw,17px) system-ui!important;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel #prebetaSocialSearch::placeholder {color:#edd3e4;opacity:1}
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel :is([data-prebeta-search],.cs-add,.cs-view,.prebeta-player-actions button) {
+  font:600 clamp(11px,.98vw,17px)/1.15 Georgia,serif!important;
+  overflow-wrap:anywhere;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel [data-prebeta-search] {
+  grid-area:2 / 2;
+  height:var(--cs-button-height)!important;
+  background:var(--cs-confirm) center/100% 100% no-repeat!important;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel #prebetaSocialList {
+  grid-area:3 / 2 / 4 / 3;
+  position:static!important;
+  min-height:0;
+  min-width:0;
+  padding:3px!important;
+  margin:0 var(--cs-inset)!important;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .prebeta-empty {
+  box-sizing:border-box;
+  display:grid;
+  place-items:center;
+  min-height:100%;
+  margin:0!important;
+  padding:12px!important;
+  border:0!important;
+  background:none!important;
+  box-shadow:none!important;
+  color:#efd3e5!important;
+  font:clamp(13px,1.05vw,19px)/1.4 Georgia,serif!important;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-footer {
+  grid-area:4 / 2 / 5 / 3;
+  position:static;
+  height:auto;
+  padding:clamp(10px,1.7dvh,16px) var(--cs-inset) clamp(15px,2.45dvh,26px);
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-add {
+  width:min(100%,240px);
+  height:var(--cs-button-height);
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .prebeta-player-row {
+  grid-template-columns:var(--cs-local-avatar) minmax(0,1fr) minmax(0,auto)!important;
+  padding:5px clamp(4px,.5vw,9px)!important;
+  background:none!important;
+  border:clamp(7px,.65vw,12px) solid transparent!important;
+  border-image:var(--cs-row) var(--cs-frame-slice) fill stretch!important;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .prebeta-player-row>.prebeta-avatar,
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-select {
+  width:var(--cs-local-avatar)!important;
+  height:var(--cs-local-avatar)!important;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .cs-select {left:clamp(4px,.5vw,9px)}
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .prebeta-player-actions {
+  min-width:0;
+  max-width:min(16vw,240px);
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .prebeta-player-actions button {
+  background:var(--cs-confirm) center/100% 100% no-repeat!important;
+  max-width:100%;
+  height:auto!important;
+  min-height:clamp(27px,4dvh,38px)!important;
+ }
+ html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .prebeta-player-actions :is([data-prebeta-block],[data-prebeta-friend-delete],[data-prebeta-unblock]) {
+  background-image:var(--cs-cancel)!important;
+ }
+ @media(max-width:1199px) {
+  html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .prebeta-player-row {
+   grid-template-columns:var(--cs-local-avatar) minmax(0,1fr)!important;
+  }
+  html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel .prebeta-player-actions {max-width:100%}
+ }
+ @supports selector(::-webkit-scrollbar) {
+  html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel :is(#prebetaSocialList,.prebeta-social-tabs,.cs-preview) {
+   scrollbar-width:auto!important;
+   scrollbar-color:auto!important;
+  }
+  html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel :is(#prebetaSocialList,.prebeta-social-tabs,.cs-preview)::-webkit-scrollbar-track {
+   background:var(--cs-track) center/75% 100% no-repeat transparent!important;
+  }
+  html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel :is(#prebetaSocialList,.prebeta-social-tabs,.cs-preview)::-webkit-scrollbar-thumb {
+   background:var(--cs-thumb) center/95% 100% no-repeat transparent!important;
+  }
+  html:root body.crystal-desktop.crystal-social.cs-local #app>#socialV082.panel :is(#prebetaSocialList,.prebeta-social-tabs,.cs-preview)::-webkit-scrollbar-button {display:none!important}
+ }
+}

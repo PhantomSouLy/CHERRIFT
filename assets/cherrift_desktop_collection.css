@@ -86,3 +86,361 @@
  @media(prefers-reduced-motion:reduce){body.rift-gallery *,body.rift-gallery *::before,body.rift-gallery *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
  body.rift-gallery.v060-reduced-motion *,body.rift-gallery.v060-reduced-motion *::before,body.rift-gallery.v060-reduced-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+@media(min-width:821px) {
+ body.rift-gallery.rg-local {
+   --rg-panel:url('ui/sakura-elegance/high/panels/panel-tall.webp');
+   --rg-card:url('ui/sakura-elegance/high/panels/panel-card.webp');
+   --rg-pill:url('ui/sakura-elegance/high/buttons/pill-inactive.webp');
+   --rg-active:url('ui/sakura-elegance/high/buttons/pill-active.webp');
+   --rg-back:url('ui/sakura-elegance/high/buttons/button-long-dark.webp');
+   --rg-confirm:url('ui/sakura-elegance/high/buttons/button-confirm.webp');
+   --rg-input:url('ui/sakura-elegance/high/controls/input-text.webp');
+   --rg-track:url('ui/sakura-elegance/high/controls/progress-track.webp');
+   --rg-fill:url('ui/sakura-elegance/high/controls/progress-fill.webp');
+   --rg-scroll-track:url('ui/sakura-elegance/high/scroll/scroll-track-vertical.webp');
+   --rg-scroll-thumb:url('ui/sakura-elegance/high/scroll/scroll-thumb-vertical.webp');
+   --rg-sword:url('ui/sakura-elegance/high/icons/icon-square-sword.webp');
+   --rg-shield:url('ui/sakura-elegance/high/icons/icon-square-shield.webp');
+   --rg-bunny:url('ui/sakura-elegance/high/icons/icon-square-bunny.webp');
+   --rg-book:url('ui/sakura-elegance/high/icons/icon-square-book.webp');
+   --rg-slice:38;
+   --rg-input-slice:30;
+ }
+ html[data-crystal-quality="medium"] body.rift-gallery.rg-local {
+   --rg-panel:url('ui/sakura-elegance/medium/panels/panel-tall.webp');
+   --rg-card:url('ui/sakura-elegance/medium/panels/panel-card.webp');
+   --rg-pill:url('ui/sakura-elegance/medium/buttons/pill-inactive.webp');
+   --rg-active:url('ui/sakura-elegance/medium/buttons/pill-active.webp');
+   --rg-back:url('ui/sakura-elegance/medium/buttons/button-long-dark.webp');
+   --rg-confirm:url('ui/sakura-elegance/medium/buttons/button-confirm.webp');
+   --rg-input:url('ui/sakura-elegance/medium/controls/input-text.webp');
+   --rg-track:url('ui/sakura-elegance/medium/controls/progress-track.webp');
+   --rg-fill:url('ui/sakura-elegance/medium/controls/progress-fill.webp');
+   --rg-scroll-track:url('ui/sakura-elegance/medium/scroll/scroll-track-vertical.webp');
+   --rg-scroll-thumb:url('ui/sakura-elegance/medium/scroll/scroll-thumb-vertical.webp');
+   --rg-sword:url('ui/sakura-elegance/medium/icons/icon-square-sword.webp');
+   --rg-shield:url('ui/sakura-elegance/medium/icons/icon-square-shield.webp');
+   --rg-bunny:url('ui/sakura-elegance/medium/icons/icon-square-bunny.webp');
+   --rg-book:url('ui/sakura-elegance/medium/icons/icon-square-book.webp');
+   --rg-slice:25;
+   --rg-input-slice:20;
+ }
+ html[data-crystal-quality="low"] body.rift-gallery.rg-local {
+   --rg-panel:url('ui/sakura-elegance/low/panels/panel-tall.webp');
+   --rg-card:url('ui/sakura-elegance/low/panels/panel-card.webp');
+   --rg-pill:url('ui/sakura-elegance/low/buttons/pill-inactive.webp');
+   --rg-active:url('ui/sakura-elegance/low/buttons/pill-active.webp');
+   --rg-back:url('ui/sakura-elegance/low/buttons/button-long-dark.webp');
+   --rg-confirm:url('ui/sakura-elegance/low/buttons/button-confirm.webp');
+   --rg-input:url('ui/sakura-elegance/low/controls/input-text.webp');
+   --rg-track:url('ui/sakura-elegance/low/controls/progress-track.webp');
+   --rg-fill:url('ui/sakura-elegance/low/controls/progress-fill.webp');
+   --rg-scroll-track:url('ui/sakura-elegance/low/scroll/scroll-track-vertical.webp');
+   --rg-scroll-thumb:url('ui/sakura-elegance/low/scroll/scroll-thumb-vertical.webp');
+   --rg-sword:url('ui/sakura-elegance/low/icons/icon-square-sword.webp');
+   --rg-shield:url('ui/sakura-elegance/low/icons/icon-square-shield.webp');
+   --rg-bunny:url('ui/sakura-elegance/low/icons/icon-square-bunny.webp');
+   --rg-book:url('ui/sakura-elegance/low/icons/icon-square-book.webp');
+   --rg-slice:15;
+   --rg-input-slice:12;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551.panel:not(.hidden) {
+   --rg-nav-width:clamp(115px,13vw,230px);
+   --rg-gap:clamp(10px,1.3vw,25px);
+   --rg-inset:clamp(11px,1.5vw,25px);
+   display:grid!important;
+   grid-template-columns:var(--rg-nav-width) minmax(0,1.9fr) minmax(235px,1fr);
+   grid-template-rows:clamp(65px,12dvh,113px) auto auto minmax(0,1fr);
+   gap:clamp(6px,1.2dvh,12px) var(--rg-gap);
+   box-sizing:border-box!important;
+   padding:0 clamp(16px,2.4vw,47px) clamp(28px,6dvh,55px)!important;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 .rg-chrome {
+   grid-area:1 / 1 / 2 / -1;
+   position:static;
+   display:grid;
+   grid-template-columns:var(--rg-nav-width) minmax(0,1fr) auto;
+   gap:var(--rg-gap);
+   height:auto;
+   width:auto;
+   border:0;
+   pointer-events:none!important;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 :is(.rg-scenery,.rg-scenery *, .rg-workspace,.rg-chrome>img,.rg-chrome>div,.rg-chrome>div *) {pointer-events:none!important}
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 .rg-chrome>img {
+   width:min(80%,155px);
+   height:clamp(44px,9dvh,88px);
+   justify-self:center;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 .rg-chrome h1 {
+   font-size:clamp(23px,min(3vw,5.5dvh),51px);
+   letter-spacing:.045em;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 :is([data-rg-back],[data-rg-preview],.rg-filters button,[data-library-tab]) {
+   border:0!important;
+   border-image:none!important;
+   background:var(--rg-pill) center/100% 100% no-repeat transparent!important;
+   box-shadow:none!important;
+   color:#fff0fa!important;
+   text-shadow:0 1px 3px #24102e!important;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 .rg-chrome [data-rg-back] {
+   width:clamp(105px,11vw,200px);
+   min-height:clamp(33px,5.5dvh,52px)!important;
+   background-image:var(--rg-back)!important;
+   pointer-events:auto!important;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551>.v0551-library-tabs {
+   grid-area:2 / 1 / 5 / 2;
+   position:static!important;
+   width:auto!important;
+   min-height:0;
+   gap:clamp(5px,1dvh,11px)!important;
+   padding:var(--rg-inset) 2px 3px!important;
+   overflow:auto!important;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 [data-library-tab] {
+   flex:0 0 clamp(36px,6.1dvh,58px);
+   flex-direction:row!important;
+   justify-content:flex-start!important;
+   gap:clamp(3px,.5vw,8px)!important;
+   padding:3px clamp(4px,.75vw,13px)!important;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 [data-library-tab] .rg-tab-label {
+   font-size:clamp(9px,.95vw,17px)!important;
+   text-align:left;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 [data-library-tab][aria-current=page],
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 .rg-filters button[aria-pressed=true] {
+   background-image:var(--rg-active)!important;
+ }
+ body.rift-gallery.rg-local [data-library-tab=gear] {--rg-icon:var(--rg-sword)}
+ body.rift-gallery.rg-local [data-library-tab=enemies] {--rg-icon:var(--rg-shield)}
+ body.rift-gallery.rg-local [data-library-tab=skins] {--rg-icon:var(--rg-bunny)}
+ body.rift-gallery.rg-local [data-library-tab=worlds] {--rg-icon:var(--rg-book)}
+ body.rift-gallery.rg-local .rg-nav-icon {
+   flex:none;
+   width:clamp(20px,2.2vw,34px);
+   height:clamp(20px,2.2vw,34px);
+   background:var(--rg-icon) center/contain no-repeat;
+   filter:none;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 :is(.rg-workspace,.rg-showcase) {
+   position:static;
+   min-width:0;
+   min-height:0;
+   box-sizing:border-box;
+   border:clamp(9px,1vw,20px) solid transparent!important;
+   border-image:var(--rg-panel) var(--rg-slice) fill stretch!important;
+   border-radius:0!important;
+   background:none!important;
+   box-shadow:none!important;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 .rg-workspace {grid-area:2 / 2 / 5 / 3;z-index:0}
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 .rg-progress {
+   grid-area:2 / 2;
+   position:static;
+   width:auto;
+   height:auto;
+   padding:clamp(12px,2.45dvh,24px) var(--rg-inset) 0;
+ }
+ body.rift-gallery.rg-local .rg-progress progress {
+   height:clamp(8px,1dvh,12px);
+   border:0;
+   background:var(--rg-track) center/100% 100% no-repeat;
+ }
+ body.rift-gallery.rg-local .rg-progress progress::-webkit-progress-bar {background:var(--rg-track) center/100% 100% no-repeat}
+ body.rift-gallery.rg-local .rg-progress progress::-webkit-progress-value {background:var(--rg-fill) center/100% 100% no-repeat;box-shadow:none}
+ body.rift-gallery.rg-local .rg-progress progress::-moz-progress-bar {background:var(--rg-fill) center/100% 100% no-repeat}
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 .rg-filters {
+   grid-area:3 / 2;
+   position:static;
+   width:auto;
+   height:auto;
+   gap:clamp(4px,.65vw,12px);
+   min-width:0;
+   padding:0 var(--rg-inset);
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 .rg-filters button {
+   min-height:clamp(32px,4.7dvh,47px)!important;
+   padding:4px clamp(4px,.85vw,16px)!important;
+   white-space:normal!important;
+   overflow-wrap:anywhere;
+   font-size:clamp(9px,.87vw,16px)!important;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 .rg-filters label {flex:0 1 min(36%,212px)}
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 .rg-filters select {
+   min-width:0;
+   width:100%;
+   max-width:none;
+   color-scheme:dark;
+   appearance:auto;
+   background:none!important;
+   border:6px solid transparent!important;
+   border-image:var(--rg-input) var(--rg-input-slice) fill stretch!important;
+   padding:0 3px!important;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 #libraryBodyV0551 {
+   grid-area:4 / 2;
+   position:static!important;
+   z-index:1;
+   width:auto!important;
+   height:auto!important;
+   min-width:0!important;
+   min-height:0!important;
+   max-height:none!important;
+   margin:0 var(--rg-inset) var(--rg-inset)!important;
+   padding:4px!important;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 #libraryBodyV0551>.collection-grid-v084 {
+   grid-template-columns:repeat(4,minmax(0,1fr))!important;
+   gap:clamp(7px,.85vw,16px)!important;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 #libraryBodyV0551 .collection-card-v084 {
+   height:auto!important;
+   aspect-ratio:.86;
+   max-height:290px!important;
+   gap:0!important;
+   padding:6px 6px clamp(7px,1.05dvh,13px)!important;
+   border:0!important;
+   border-radius:10px!important;
+   background:var(--rg-card) center/100% 100% no-repeat!important;
+   box-shadow:none!important;
+   transform:none!important;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 #libraryBodyV0551 .collection-card-v084::before {
+   inset:0;
+   border:7px solid transparent;
+   border-image:var(--rg-card) var(--rg-slice) stretch;
+   clip-path:none;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 #libraryBodyV0551 .collection-card-v084::after {
+   z-index:0!important;
+   background:linear-gradient(0deg,#200e2a 0%,#27132ff2 16%,#27132fdd 23%,#2b153966 34%,transparent 49%)!important;
+ }
+ body.rift-gallery.rg-local #libraryBodyV0551 .collection-card-v084 :is(.rg-lock,.rg-status) {z-index:1}
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 #libraryBodyV0551 .collection-card-v084>:is(b,small) {
+   z-index:4;
+   background:#241329f5!important;
+   padding:3px 4px;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 #libraryBodyV0551 .collection-card-v084>b {
+   border-radius:5px 5px 0 0;
+   padding-top:5px;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 #libraryBodyV0551 .collection-card-v084>small {
+   margin:0!important;
+   border-radius:0 0 5px 5px;
+   color:#f2d6e8!important;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 #libraryBodyV0551 .rg-status {
+   background:var(--rg-pill) center/100% 100% no-repeat!important;
+   border:0!important;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 #libraryBodyV0551 .collection-card-v084[aria-pressed=true] {
+   outline:2px solid #ffc8eb;
+   outline-offset:-2px;
+ }
+ body.rift-gallery.rg-local #libraryBodyV0551 .collection-card-v084:not(.locked)>canvas {
+   position:absolute;
+   inset:8% 10% 27%;
+   width:80%!important;
+   height:65%!important;
+   object-fit:contain;
+ }
+ body.rift-gallery.rg-local .rg-empty {
+   grid-area:4 / 2;
+   position:static;
+   width:auto;
+   z-index:2;
+   align-self:center;
+   margin:0;
+   padding:var(--rg-inset);
+   overflow-wrap:anywhere;
+   pointer-events:none!important;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 .rg-showcase {
+   grid-area:2 / 3 / 5 / 4;
+   grid-template-rows:minmax(0,1fr) auto auto;
+   gap:clamp(5px,1.0dvh,12px);
+   padding:clamp(3px,.9vw,13px);
+ }
+ body.rift-gallery.rg-local .rg-hero {
+   padding:2px;
+   background:radial-gradient(ellipse at center,#dd92cf28,transparent 72%);
+   border-radius:10px;
+ }
+ body.rift-gallery.rg-local .rg-hero>img {
+   position:absolute;
+   inset:0;
+   object-fit:contain;
+   object-position:center;
+ }
+ body.rift-gallery.rg-local .rg-hero>.rg-splash {mask-image:none;object-fit:cover}
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 .rg-information {
+   background:none!important;
+   border:0!important;
+   border-image:none!important;
+   box-shadow:none!important;
+   padding:4px 5px!important;
+   max-height:clamp(116px,36dvh,295px);
+ }
+ body.rift-gallery.rg-local .rg-information h2 {font-size:clamp(18px,1.9vw,36px);margin:4px 0}
+ body.rift-gallery.rg-local .rg-information p {margin:4px 0 7px}
+ body.rift-gallery.rg-local .rg-information dl {margin:5px 0 3px}
+ body.rift-gallery.rg-local .rg-information dl:empty {display:none}
+ body.rift-gallery.rg-local .rg-information dl>div {
+   border:0;
+   border-top:1px solid #e2bcdb55;
+   background:none;
+   padding:6px 5px;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 .rg-showcase [data-rg-preview] {
+   justify-self:center;
+   width:min(90%,310px)!important;
+   min-height:clamp(32px,5.5dvh,52px)!important;
+   background-image:var(--rg-confirm)!important;
+   letter-spacing:.045em;
+   padding:3px 8px!important;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 .rg-showcase:has(.rg-placeholder) {
+   grid-template-rows:auto auto auto;
+   align-content:safe center;
+   justify-items:center;
+   gap:clamp(5px,1dvh,12px);
+   padding:var(--rg-inset);
+ }
+ body.rift-gallery.rg-local .rg-placeholder {
+   width:clamp(45px,5.2vw,85px);
+   height:clamp(45px,5.2vw,85px);
+   background:var(--rg-book) center/contain no-repeat;
+   font-size:0;
+ }
+ html:root body.crystal-desktop.rift-gallery.rg-local #collectionModalV084>article {
+   border:clamp(10px,1vw,20px) solid transparent!important;
+   border-image:var(--rg-panel) var(--rg-slice) fill stretch!important;
+   border-radius:0!important;
+   background:none!important;
+   box-sizing:border-box;
+ }
+ @media(max-width:1320px) {
+   html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 #libraryBodyV0551>.collection-grid-v084 {grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ }
+ @media(max-width:990px) {
+   html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 .rg-filters {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+   html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 .rg-filters label {grid-column:1/-1;width:100%;max-width:none}
+   html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 #libraryBodyV0551>.collection-grid-v084 {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ }
+ @supports selector(::-webkit-scrollbar) {
+   html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 :is(#libraryBodyV0551,.rg-information) {scrollbar-width:auto!important;scrollbar-color:auto!important}
+   html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 :is(#libraryBodyV0551,.rg-information)::-webkit-scrollbar {width:11px}
+   html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 :is(#libraryBodyV0551,.rg-information)::-webkit-scrollbar-track {
+     background:var(--rg-scroll-track) center/70% 100% no-repeat transparent!important;
+   }
+   html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 :is(#libraryBodyV0551,.rg-information)::-webkit-scrollbar-thumb {
+     background:var(--rg-scroll-thumb) center/95% 100% no-repeat transparent!important;
+   }
+   html:root body.crystal-desktop.rift-gallery.rg-local #app>#libraryV0551 :is(#libraryBodyV0551,.rg-information)::-webkit-scrollbar-button {display:none!important}
+ }
+}

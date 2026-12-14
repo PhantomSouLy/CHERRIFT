@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 const code=readFileSync(new URL('../src/cherrift_desktop_collection.js',import.meta.url),'utf8');
-function fixture(width=1920,height=1080,touch=false,initial='skins'){
+function fixture(width=1920,height=1080,touch=false,initial='skins',localPreview=false){
  const dom=new JSDOM(`<style>.hidden{display:none}</style><body><main id="app"><section id="libraryV0551"><header class="panel-head"><button>Back</button></header><nav class="v0551-library-tabs">${['profile','stats','skins','gear','enemies','worlds'].map(k=>`<button data-library-tab="${k}" class="${k===initial?'active':''}"><span>◇</span><b>${k}</b></button>`).join('')}</nav><div id="libraryBodyV0551"></div></section></main><section id="collectionModalV084" class="hidden"><button data-v084-collection-close class="collection-modal-close-v084">Close</button><article id="collectionModalBodyV084"></article></section></body>`,{runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window,q=s=>w.document.querySelector(s),root=q('#libraryV0551'),modal=q('#collectionModalV084'),calls=[],observers=[];let closed=false;
+ if(localPreview){dom.reconfigure({url:'http://127.0.0.1:5178/'});w.CHERRIFT_PREVIEW={};}
  Object.defineProperty(w,'innerWidth',{value:width,writable:true});Object.defineProperty(w,'innerHeight',{value:height,writable:true});Object.defineProperty(w.navigator,'maxTouchPoints',{value:touch?1:0});w.matchMedia=s=>({matches:s.includes('coarse')?touch:s.includes('reduced-motion')});
  w.queueMicrotask=fn=>Promise.resolve().then(()=>{if(!closed)fn();});const Observer=w.MutationObserver;w.MutationObserver=class extends Observer{constructor(cb){super(cb);observers.push(this);}};
  w.CHERRIFT_DATA={skins:[{id:'base',name:'Actual Base',rarity:'Common',splash:'base.png',weapon:'Orb',skill:'Dash'},{id:'locked',name:'Secret Locked',rarity:'Epic',splash:'secret.png'},{id:'archer',name:'Actual Archer',rarity:'Rare',splash:'archer.png',weapon:'Bow',skill:'Arrow'}]};
@@ -23,6 +24,23 @@ function fixture(width=1920,height=1080,touch=false,initial='skins'){
  const before=root.innerHTML,save=JSON.stringify(w.UI.save),native=q('[data-v084-skin=base]');w.eval(code);w.dispatchEvent(new w.Event('cherrift:runtime-clean-ready'));
  return{w,q,root,modal,calls,before,save,native,render,sync:()=>w.CHERRIFT_DESKTOP_COLLECTION.sync(),close:()=>{closed=true;observers.forEach(o=>o.disconnect());w.close();}};
 }
+test('PC Local separates the preview action from scrollable details and keeps native previews',()=>{
+ const f=fixture(1920,920,false,'skins',true);
+ try{
+  f.w.CHERRIFT_LOCALIZATION={t:key=>key==='skins.archer.desc'?'Helyi leírás':key};
+  f.q('[data-v084-skin=archer]').click();
+  assert(f.w.document.body.classList.contains('rg-local'));
+  assert(f.q('.rg-workspace'));
+  assert.equal(f.q('.rg-information p').textContent,'Helyi leírás');
+  assert.equal(f.q('[data-rg-preview]').parentElement,f.q('.rg-showcase'));
+  assert.equal(f.q('.rg-nav-icon svg'),null);
+  f.q('[data-rg-preview]').click();
+  assert.deepEqual(f.calls,['archer']);
+  f.w.innerWidth=390;f.sync();
+  assert.equal(f.root.innerHTML,f.before);
+  assert(!f.w.document.body.classList.contains('rg-local'));
+ }finally{f.close();}
+});
 test('mobile, touch landscape and tablet preserve original Collection markup and save',()=>{for(const args of [[390,844,true],[844,390,true],[820,1180,false]]){const f=fixture(...args);try{assert.equal(f.root.innerHTML,f.before);assert.equal(JSON.stringify(f.w.UI.save),f.save);assert.equal(f.q('[data-rg-owned]'),null);}finally{f.close();}}});
 test('gallery uses actual ownership, art, native nodes and counts without opening previews',async()=>{const f=fixture();try{f.sync();await new Promise(r=>setTimeout(r,20));assert.equal(f.q('[data-v084-skin=base]'),f.native);assert.equal(f.q('.rg-progress b').textContent,'2 / 3');assert.equal(f.root.querySelectorAll('.rg-card-art').length,2);assert.equal(f.q('.rg-showcase h2').textContent,'Actual Base');assert.deepEqual(f.calls,[]);assert.equal(JSON.stringify(f.w.UI.save),f.save);assert.equal(f.root.querySelectorAll('.rg-chrome').length,1);}finally{f.close();}});
 test('default native profile tab switches to skins through native category controls',()=>{const f=fixture(1920,1080,false,'profile');try{assert(f.q('[data-library-tab=skins]').classList.contains('active'));assert.equal(f.q('.rg-progress b').textContent,'2 / 3');assert.equal(JSON.stringify(f.w.UI.save),f.save);}finally{f.close();}});

@@ -67,6 +67,15 @@
     return !!(game?.stage?.training && game.player && hasActiveGm(game.save));
   }
 
+  function isPreviewRun(game) {
+    return !!(window.CHERRIFT_PREVIEW && location.hostname === "127.0.0.1" &&
+      game?.stage && game.player && !game.stage.training);
+  }
+
+  function canEditRun(game) {
+    return isTestRun(game) || isPreviewRun(game);
+  }
+
   function emptyGeneralRanks() {
     return Object.fromEntries(Object.keys(GENERAL_LIMITS).map(skillId => [skillId, 0]));
   }
@@ -76,7 +85,7 @@
   }
 
   function initializeRun(game) {
-    if (!isTestRun(game)) return null;
+    if (!canEditRun(game)) return null;
     const state = {
       open:false,
       previousMode:"playing",
@@ -90,7 +99,7 @@
   }
 
   function stateFor(game=window.UI?.game, create=true) {
-    if (!game || !isTestRun(game)) return null;
+    if (!canEditRun(game)) return null;
     const current = Object.prototype.hasOwnProperty.call(game, "__skillBuilderV095") && typeof game.__skillBuilderV095 === "object" ? game.__skillBuilderV095 : null;
     return current || (create ? initializeRun(game) : null);
   }
@@ -260,7 +269,7 @@
   }
 
   function open(game=window.UI?.game) {
-    if (!isTestRun(game)) {
+    if (!canEditRun(game)) {
       window.UI?.toast?.(copy("A Skill Builder csak a GM Test Mapon érhető el.", "Skill Builder is available only on the GM Test Map."));
       return false;
     }
@@ -283,7 +292,7 @@
     id("skillBuilderV095")?.classList.add("hidden");
     document.body.classList.remove("skill-builder-open-v095");
     if (state) state.open = false;
-    if (options.restore !== false && isTestRun(game) && game.mode === "paused") {
+    if (options.restore !== false && canEditRun(game) && game.mode === "paused") {
       game.mode = state?.previousMode === "paused" ? "paused" : "playing";
       if (game.mode === "playing") document.body.classList.add("is-playing");
     }
@@ -313,7 +322,8 @@
     const visible = isTestRun(game) && ["playing", "paused"].includes(game.mode) && document.body.classList.contains("is-playing");
     button?.classList.toggle("hidden", !visible);
     button?.setAttribute("aria-hidden", visible ? "false" : "true");
-    if (!visible && id("skillBuilderV095") && !id("skillBuilderV095").classList.contains("hidden")) close({game, restore:false});
+    const editingPreview = isPreviewRun(game) && game.mode === "paused";
+    if (!visible && !editingPreview && id("skillBuilderV095") && !id("skillBuilderV095").classList.contains("hidden")) close({game, restore:false});
     return visible;
   }
 
@@ -341,10 +351,25 @@
       clearRun(this);
       const result = await previousStart.apply(this, args);
       if (result === false || !this.player) return result;
-      if (this.stage?.training && hasActiveGm(this.save)) initializeRun(this);
+      if (canEditRun(this)) initializeRun(this);
       else syncButton(this);
       return result;
     };
+
+    if (window.CHERRIFT_PREVIEW && location.hostname === "127.0.0.1") {
+      const previousApplyUpgrade = prototype.applyUpgrade;
+      prototype.applyUpgrade = function applyUpgradeLocalPreview(upgrade, ...args) {
+        const fromLevelUp = this.mode === "level";
+        const result = previousApplyUpgrade.call(this, upgrade, ...args);
+        const state = stateFor(this, false);
+        const skillId = upgrade?.id;
+        if (state && fromLevelUp && this.mode === "playing" && GENERAL_LIMITS[skillId] &&
+            !window.CHERRIFT_GENERAL_SKILLS?.definitions[skillId]) {
+          state.generalRanks[skillId] = integer(state.generalRanks[skillId] + 1, GENERAL_LIMITS[skillId]);
+        }
+        return result;
+      };
+    }
 
     const previousUpdate = prototype.update;
     prototype.update = function updateSkillBuilder(dt) {

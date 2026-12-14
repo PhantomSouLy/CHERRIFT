@@ -4,9 +4,10 @@ import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 const code=readFileSync(new URL('../src/cherrift_desktop_social.js',import.meta.url),'utf8');
 const tick=()=>new Promise(r=>setTimeout(r,0));
-function fixture(width=1920,height=1080,touch=false){
- const d=new JSDOM('<style>.hidden{display:none}</style><main id="app"><section id="socialV082" class="panel"><div class="prebeta-shell"><header class="prebeta-head">Social</header><nav class="prebeta-social-tabs"><button data-prebeta-social-tab="friends" class="primary">Friends</button><button data-prebeta-social-tab="blocked">Blocked</button></nav><section class="prebeta-social-toolbar"><input id="prebetaSocialSearch"><button data-prebeta-search>Search</button></section><div id="prebetaSocialList"></div></div></section><section id="menu" class="hidden"></section></main>',{runScripts:'outside-only',pretendToBeVisual:true});
+function fixture(width=1920,height=1080,touch=false,localPreview=false){
+ const d=new JSDOM('<style>.hidden{display:none}</style><main id="app"><section id="socialV082" class="panel"><div class="prebeta-shell"><header class="prebeta-head">Social</header><nav class="prebeta-social-tabs"><button data-prebeta-social-tab="friends" class="primary">Friends</button><button data-prebeta-social-tab="blocked">Blocked</button></nav><section class="prebeta-social-toolbar"><input id="prebetaSocialSearch"><button data-prebeta-search>Search</button></section><div id="prebetaSocialList"></div></div></section><section id="menu" class="hidden"></section></main>',{runScripts:'outside-only',pretendToBeVisual:true,url:localPreview?'http://127.0.0.1:5178/':'about:blank'});
  const w=d.window,q=s=>w.document.querySelector(s),calls=[],observers=[];let account='a',closed=false,handler=null,invoke=async(a,p)=>({profile:{user_id:p.target_user_id,display_name:p.target_user_id==='a'?'Alice':'Bob',level:12,power:1500}}),tab='friends';
+ if(localPreview)w.CHERRIFT_PREVIEW={};
  Object.defineProperty(w,'innerWidth',{value:width,writable:true});Object.defineProperty(w,'innerHeight',{value:height,writable:true});Object.defineProperty(w.navigator,'maxTouchPoints',{value:touch?1:0});w.matchMedia=()=>({matches:touch});w.queueMicrotask=fn=>Promise.resolve().then(()=>{if(!closed)fn()});
  const O=w.MutationObserver;w.MutationObserver=class extends O{constructor(cb){super(cb);observers.push(this)}};
  let players=[{id:'a',display_name:'Alice',public_code:'CODE',level:10,power:1000},{id:'b',display_name:'Bob',level:4,power:100}];
@@ -29,3 +30,24 @@ test('pending profile cannot recreate desktop UI after route exit or mobile resi
 test('Enter forwards search to the original native button once',()=>{const f=fixture();try{let hits=0;f.q('[data-prebeta-search]').addEventListener('click',()=>hits++);f.q('#prebetaSocialSearch').dispatchEvent(new f.w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));assert.equal(hits,1)}finally{f.close()}});
 
 test('Sakura social uses manifest assets for all qualities, real row counts and native add navigation',async()=>{const f=fixture();try{await tick();assert.equal(f.q('.cs-count').textContent,'Friends: 2');assert.equal(f.q('.cs-add').dataset.prebetaSocialTab,'search');assert.equal(f.q('[data-prebeta-block]').getAttribute('data-cs-label'),'Block');assert.equal(f.q('[data-prebeta-social-tab=friends]').getAttribute('aria-current'),'page');f.w.UI.save.settings.language='hu';f.sync();assert.equal(f.q('.cs-count').textContent,'Barátok: 2');assert.equal(f.q('.cs-add').textContent,'Barát hozzáadása');assert.equal(f.q('[data-prebeta-block]').getAttribute('data-cs-label'),'Tiltás');const css=readFileSync(new URL('../assets/cherrift_desktop_social.css',import.meta.url),'utf8');const pack=JSON.parse(readFileSync(new URL('../assets/ui/sakura-elegance/manifest.json',import.meta.url),'utf8'));for(const name of ['nav-back','panel-plain','panel-tall','panel-card','pill-active','pill-inactive','button-confirm','button-cancel','input-text','icon-round-heart','icon-round-mail','icon-square-search','icon-square-shield','icon-square-trophy','divider-blossom','scroll-track-vertical','scroll-thumb-vertical'])for(const tier of ['low','medium','high'])assert(css.includes(pack.assets[name].files[tier].path.slice('assets/'.length)));assert(!css.includes('crystal-identity-pc.webp'));assert(!css.includes('crystal-play-pc.webp'));f.w.innerWidth=390;f.sync();assert.equal(f.q('#app').innerHTML,f.before)}finally{f.close()}});
+
+test('PC Local updates native labels in place and switches the profile empty state',()=>{
+ const f=fixture(1920,920,false,true);
+ try{
+  const search=f.q('[data-prebeta-search]');
+  f.w.UI.save.settings.language='hu';
+  f.sync();
+  assert(f.w.document.body.classList.contains('cs-local'));
+  assert.equal(f.q('[data-prebeta-search]'),search);
+  assert.equal(search.textContent,'Keresés');
+  assert.equal(f.q('[data-prebeta-social-tab=friends]').textContent,'Barátok');
+  assert.equal(f.native.textContent,'Tiltás');
+  assert(!f.q('.cs-preview').hasAttribute('data-cs-empty'));
+  f.players([]);f.sync();
+  assert(f.q('.cs-preview').hasAttribute('data-cs-empty'));
+  assert(f.q('.cs-view').disabled);
+  f.w.innerWidth=390;f.sync();
+  assert.equal(search.textContent,'Search');
+  assert(!f.w.document.body.classList.contains('cs-local'));
+ }finally{f.close();}
+});

@@ -3,6 +3,7 @@
 (() => {
   'use strict';
   if (window.CHERRIFT_DESKTOP_MAIL) return;
+  const localPreview = Boolean(window.CHERRIFT_PREVIEW && location.hostname === '127.0.0.1');
   const q = (s, r = document) => r?.querySelector(s);
   const qa = (s, r = document) => Array.from(r?.querySelectorAll(s) || []);
   const desktop = () => window.CHERRIFT_DESKTOP_MENU?.isDesktop?.() ?? (innerWidth >= 821 && !((navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches) && innerHeight <= 600));
@@ -36,7 +37,7 @@
     qa('[data-cm-owned]').forEach(n => n.remove());
     for (const [n, values] of state.attrs) for (const [key, value] of values) { if (value === null) n.removeAttribute(key); else n.setAttribute(key, value); }
     state.attrs.clear(); state.active = false; state.filter = 'all'; state.selected = ''; state.list = null; state.detail = null; state.scroll = 0;
-    document.body.classList.remove('crystal-mail');
+    document.body.classList.remove('crystal-mail', 'cm-local');
   }
   function chrome(root) {
     let bar = q('.cm-chrome', root);
@@ -47,7 +48,21 @@
     }
     text(q('h1', bar), copy('LEVELEK', 'MAIL')); text(q('[data-cm-action=back]', bar), copy('‹ FŐMENÜ', '‹ LOBBY')); text(q('[data-cm-action=close]', bar), copy('Bezárás ×', 'Close ×'));
     let filters = q('.cm-filters', root);
-    if (!filters) { filters = own('nav', 'cm-filters', root); for (const key of ['all', 'unread', 'rewards']) { const b = document.createElement('button'); b.type = 'button'; b.dataset.cmFilter = key; filters.append(b); } }
+    if (!filters) {
+      const inbox = localPreview ? q('#mailBugfixBody', root) || root : root;
+      filters = own('nav', 'cm-filters', inbox);
+      if (localPreview) {
+        const toolbar = q('.mail-toolbar-bf', inbox);
+        if (toolbar) toolbar.after(filters);
+        else inbox.prepend(filters);
+      }
+      for (const key of ['all', 'unread', 'rewards']) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.cmFilter = key;
+        filters.append(button);
+      }
+    }
     filters.setAttribute('aria-label', copy('Levélszűrők', 'Mail filters'));
     for (const [key, hu, en] of [['all', 'ÖSSZES', 'ALL'], ['unread', 'OLVASATLAN', 'UNREAD'], ['rewards', 'JUTALMAK', 'REWARDS']]) { const b = q(`[data-cm-filter=${key}]`, filters); text(b, copy(hu, en)); b.setAttribute('aria-pressed', String(state.filter === key)); }
     let empty = q('.cm-reading-empty', root);
@@ -56,7 +71,7 @@
     text(q('p', empty), copy('Válassz egy levelet az elolvasáshoz.', 'Select a letter to read its message.'));
     empty.hidden = visible(q('#mailDetailModalV096'));
     let noMatch = q('.cm-no-match', root);
-    if (!noMatch) noMatch = own('p', 'cm-no-match', root);
+    if (!noMatch) noMatch = own('p', 'cm-no-match', (localPreview && q('.mail-list-bf', root)) || root);
     text(noMatch, copy('Nincs a szűrőnek megfelelő levél.', 'No messages match this filter.'));
   }
   function rows(root) {
@@ -69,7 +84,7 @@
       const match = state.filter === 'all' || (state.filter === 'unread' ? row.classList.contains('unread') : mark === '✦' || mark === '✓');
       attr(row, 'hidden', match ? null : ''); if (match) matched++;
       attr(b, 'aria-current', detailOpen && b?.dataset.mailId === state.selected ? 'true' : null);
-      if (!q('.cm-envelope', row)) { const image = own('img', 'cm-envelope', row); image.src = 'assets/ui/mail_icon.png'; image.alt = ''; image.draggable = false; }
+      if (!q('.cm-envelope', row)) { const image = own('img', 'cm-envelope', (localPreview && b) || row); image.src = 'assets/ui/mail_icon.png'; image.alt = ''; image.draggable = false; }
     }
     const hasRows = allRows.length > 0;
     const counter = q('.mail-toolbar-bf small', root);
@@ -77,7 +92,9 @@
       const total = q('.cm-total', counter) || own('span', 'cm-total', counter);
       text(total, ' / ' + allRows.length);
     }
-    q('.cm-no-match', root).hidden = !hasRows || matched > 0;
+    const noMatch = q('.cm-no-match', root);
+    if (localPreview && list && noMatch.parentElement !== list) list.append(noMatch);
+    noMatch.hidden = !hasRows || matched > 0;
   }
   function rewards(modal) {
     const source = q('.mail-reward-bf p', modal), parent = source?.parentElement;
@@ -115,6 +132,7 @@
     }
     const first = !state.active; state.active = true;
     if (!document.body.classList.contains('crystal-mail')) document.body.classList.add('crystal-mail');
+    if (localPreview) document.body.classList.add('cm-local');
     chrome(root); rows(root); detail(root); if (first) animate(q('#mailBugfixBody'));
   }
   function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (!state.queued) { state.queued = true; queueMicrotask(() => { state.queued = false; sync(); }); } }

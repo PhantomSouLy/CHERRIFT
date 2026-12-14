@@ -4,9 +4,10 @@ import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 const code=readFileSync(new URL('../src/cherrift_desktop_profile.js',import.meta.url),'utf8');
 const markup=()=>`<div class="bf-shell"><header class="bf-head"><button data-profile-back>Back</button></header><section class="profile-hero-bf"><div class="profile-avatar-column-bf"><div class="profile-avatar-bf"><img src="native-avatar.png"></div><button data-profile-title-edit>Titles</button></div><div class="profile-info-bf"><div class="profile-title-row-bf"><span>Actual title</span></div><div class="profile-name-row-bf"><h3>Actual player</h3><button data-profile-name-edit>Name</button></div><div class="profile-lines-bf">Level 3</div></div><div class="profile-actions-bf"><button data-profile-stats>Stats</button></div></section><div class="profile-stats-bf">${Array.from({length:8},(_,i)=>`<article class="profile-stat-bf"><div><small>Native stat ${i}</small><b>${i*7}</b></div></article>`).join('')}</div></div>`;
-function fixture(width=1920,height=1080,touch=false){
+function fixture(width=1920,height=1080,touch=false,localPreview=false){
  const dom=new JSDOM(`<style>.hidden{display:none}</style><body><main id="app"><section id="profileBugfixV0941">${markup()}</section><section id="settings" class="hidden"><button data-v060-settings="account">Account</button></section></main><section id="profileTitleModalV0941" class="bf-modal hidden"><div><h3>Native titles</h3><button data-title-close>Close</button><button disabled data-title-locked>Locked</button><input><button data-title-equip-selected>Equip</button></div></section><section id="prebetaFrameModal" class="prebeta-frame-modal hidden"><div><h2>Native frames</h2><button data-prebeta-close>Close</button><button disabled>Locked frame</button><button data-prebeta-frame-equip>Equip</button></div></section><section id="profileNameModalV0941" class="bf-modal hidden"><h3>Name</h3><button data-name-close>Close</button><input id="nativeNameInput"></section><section id="redeemBugfixModalV0941" class="bf-modal hidden"><h3>Redeem</h3><button data-redeem-close>Close</button><input id="nativeRedeemInput"><button>Submit</button></section></body>`,{runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window,q=s=>w.document.querySelector(s),root=q('#profileBugfixV0941'),observers=[],Observer=w.MutationObserver,calls=[];let closed=false;
+ if(localPreview){dom.reconfigure({url:'http://127.0.0.1:5178/'});w.CHERRIFT_PREVIEW={};}
  w.queueMicrotask=fn=>Promise.resolve().then(()=>{if(!closed)fn();});w.MutationObserver=class extends Observer{constructor(cb){super(cb);observers.push(this);}};Object.defineProperty(w,'innerWidth',{value:width,writable:true});Object.defineProperty(w,'innerHeight',{value:height,writable:true});Object.defineProperty(w.navigator,'maxTouchPoints',{value:touch?1:0});w.matchMedia=s=>({matches:s.includes('coarse')?touch:s.includes('reduced-motion')});
  w.UI={save:{settings:{language:'en'},account:{level:3,xp:75,xpNext:250},profile:{name:'Actual player'}},open:r=>{calls.push(r);root.classList.add('hidden');q('#settings').classList.remove('hidden');}};w.CHERRIFT_DESKTOP_SETTINGS={sync:()=>calls.push('settings-sync')};q('[data-v060-settings=account]').onclick=()=>calls.push('native-account-tab');
  function bindAvatar(){q('.profile-avatar-bf').onclick=()=>{calls.push('native-frames');q('#prebetaFrameModal').classList.remove('hidden');};}bindAvatar();
@@ -15,6 +16,26 @@ function fixture(width=1920,height=1080,touch=false){
  const before=root.innerHTML,save=JSON.stringify(w.UI.save),avatar=q('.profile-avatar-bf'),stats=[...root.querySelectorAll('.profile-stat-bf')],input=q('#nativeRedeemInput');w.eval(code);w.dispatchEvent(new w.Event('cherrift:runtime-clean-ready'));
  return{w,q,root,before,save,calls,avatar,stats,input,bindAvatar,sync:()=>w.CHERRIFT_DESKTOP_PROFILE.sync(),close:()=>{closed=true;observers.forEach(o=>o.disconnect());w.close();}};
 }
+test('PC Local keeps the XP and title inside the hero through native profile rerenders',()=>{
+ const f=fixture(1920,920,false,true);
+ try{
+  for(let render=0;render<2;render++){
+   if(render){f.root.innerHTML=markup();f.bindAvatar();f.sync();}
+   assert(f.w.document.body.classList.contains('cp-local'));
+   assert(f.q('.profile-hero-bf .cp-banner'));
+   assert(f.q('.profile-info-bf .cp-xp progress'));
+   assert(f.q('.profile-info-bf .cp-title-ribbon'));
+   assert.equal(f.q('.profile-stats-bf .cp-overview-heading').textContent,'Profile overview');
+   assert.equal(f.root.querySelectorAll('.cp-xp').length,1);
+   assert.equal(f.root.querySelectorAll('.profile-stat-bf').length,8);
+  }
+  f.q('.cp-title-ribbon').click();f.sync();
+  assert.equal(f.calls.at(-1),'native-titles');
+  f.w.innerWidth=390;f.sync();
+  assert.equal(f.root.innerHTML,f.before);
+  assert(!f.w.document.body.classList.contains('cp-local'));
+ }finally{f.close();}
+});
 test('mobile portrait, coarse landscape and tablet keep original profile markup and data',()=>{for(const args of [[390,844,true],[844,390,true],[820,1180,false]]){const f=fixture(...args);try{assert.equal(f.root.innerHTML,f.before);assert.equal(JSON.stringify(f.w.UI.save),f.save);assert.equal(f.root.querySelectorAll('[data-cp-owned]').length,0);}finally{f.close();}}});
 test('all eight native statistics, avatar identity and title data are preserved without writes',()=>{const f=fixture();try{assert.equal(f.q('.profile-avatar-bf'),f.avatar);assert.equal(f.root.querySelectorAll('.profile-stat-bf').length,8);assert.equal(f.q('.profile-stat-bf'),f.stats[0]);assert.equal(f.q('.cp-title-ribbon').textContent,'Actual title');assert.equal(JSON.stringify(f.w.UI.save),f.save);f.sync();assert.equal(f.root.querySelectorAll('.cp-chrome').length,1);assert.equal(f.root.querySelectorAll('.cp-stat-icon').length,0);}finally{f.close();}});
 test('XP display uses actual native progress and does not invent level requirements',()=>{const f=fixture();try{assert.equal(f.q('.cp-xp b').textContent,'75 / 250 XP');assert.equal(f.q('progress').value,75);assert.equal(f.q('progress').max,250);delete f.w.UI.save.account.xpNext;f.sync();assert(f.q('.cp-xp').hidden);}finally{f.close();}});

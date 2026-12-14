@@ -5,9 +5,10 @@ import {JSDOM} from 'jsdom';
 const code=readFileSync(new URL('../src/cherrift_desktop_login.js',import.meta.url),'utf8');
 const online=readFileSync(new URL('../src/cherrift_online.js',import.meta.url),'utf8');
 const tick=()=>new Promise(r=>setTimeout(r,0));
-function fixture({width=1920,height=1080,touch=false,day=2,claimed=false,server=false}={}){
- const dom=new JSDOM('<style>.hidden{display:none}</style><body><main id="app"><section id="loginRewards" class="panel"><header class="panel-head">Native header</header><div id="loginListV055" class="v055-login-grid"></div></section><section id="menu" class="hidden"></section></main></body>',{runScripts:'outside-only',pretendToBeVisual:true});
+function fixture({width=1920,height=1080,touch=false,day=2,claimed=false,server=false,localPreview=false}={}){
+ const dom=new JSDOM('<style>.hidden{display:none}</style><body><main id="app"><section id="loginRewards" class="panel"><header class="panel-head">Native header</header><div id="loginListV055" class="v055-login-grid"></div></section><section id="menu" class="hidden"></section></main></body>',{runScripts:'outside-only',pretendToBeVisual:true,url:localPreview?'http://127.0.0.1:5178/':'about:blank'});
  const w=dom.window,q=s=>w.document.querySelector(s),calls=[],observers=[];let closed=false,account='a',isOnline=true;const intervals=[];
+ if(localPreview)w.CHERRIFT_PREVIEW={};
  Object.defineProperty(w,'innerWidth',{value:width,writable:true});Object.defineProperty(w,'innerHeight',{value:height,writable:true});Object.defineProperty(w.navigator,'maxTouchPoints',{value:touch?1:0});w.matchMedia=()=>({matches:touch});w.queueMicrotask=fn=>Promise.resolve().then(()=>{if(!closed)fn()});w.setInterval=fn=>{intervals.push(fn);return intervals.length};
  const O=w.MutationObserver;w.MutationObserver=class extends O{constructor(cb){super(cb);observers.push(this)}};
  const now=new Date().toISOString().slice(0,10),key=i=>new Date(Date.parse(now+'T00:00:00Z')+(i-day)*86400000).toISOString().slice(0,10);
@@ -20,6 +21,22 @@ function fixture({width=1920,height=1080,touch=false,day=2,claimed=false,server=
  render();const before=q('#app').innerHTML,save=JSON.stringify(w.UI.save),native=q(`[data-login-day="${day}"]`);w.CHERRIFT_RUNTIME={};w.eval(code);
  return{w,q,calls,before,save,native,render,sync:()=>w.CHERRIFT_DESKTOP_LOGIN.sync(),day:v=>day=v,account:v=>account=v,offline:()=>isOnline=false,perform:fn=>perform=fn,timer:()=>intervals.forEach(fn=>fn()),close:()=>{closed=true;observers.forEach(o=>o.disconnect());w.close()}};
 }
+test('PC Local keeps the featured reward and original claim action while spacing reward descriptions',()=>{
+ const f=fixture({localPreview:true,day:6});
+ try{
+  assert(f.w.document.body.classList.contains('lr-local'));
+  assert.equal(f.q('.lr-chrome .lr-progress').textContent,'7 / 7');
+  assert.equal(f.q('[data-lr-day="7"] .lr-reward-label').textContent,'1000 CCoin · 20 Bloom Shard · Medium Energy Drink');
+  assert.equal(f.q('[data-lr-day="7"]>b').textContent,'1000 🪙 20 💎 🧪 standard');
+  assert.equal(f.q('.lr-action button'),f.native);
+  f.native.click();
+  assert.deepEqual(f.calls,[['native','6']]);
+  assert.equal(JSON.stringify(f.w.UI.save),f.save);
+  f.w.innerWidth=390;f.sync();
+  assert.equal(f.q('#app').innerHTML,f.before);
+  assert(!f.w.document.body.classList.contains('lr-local'));
+ }finally{f.close()}
+});
 test('mobile and short touch landscape are unchanged and retain the native claim button',()=>{for(const args of [{width:390,height:844,touch:true},{width:844,height:390,touch:true},{width:820,height:1080}]){const f=fixture(args);try{assert.equal(f.q('#app').innerHTML,f.before);assert.equal(JSON.stringify(f.w.UI.save),f.save);assert.equal(f.q('[data-login-day="2"]'),f.native)}finally{f.close()}}});
 test('calendar uses native reward labels, actual claim history and original current-day action',()=>{const f=fixture();try{assert.equal(f.q('.lr-action button'),f.native);f.native.click();assert.deepEqual(f.calls,[['native','2']]);assert.equal(f.q('[data-lr-day="1"]').dataset.lrState,'claimed');assert.equal(f.q('[data-lr-day="2"]').dataset.lrState,'missed');assert.equal(f.q('[data-lr-day="3"]').dataset.lrState,'available');assert.equal(f.q('[data-lr-day="7"]').dataset.lrState,'locked');assert.equal(f.q('[data-lr-day="7"]>b').textContent,'1000 🪙 20 💎 🧪 standard');assert.equal(JSON.stringify(f.w.UI.save),f.save)}finally{f.close()}});
 test('claimed current day stays disabled with one main action',()=>{const f=fixture({claimed:true});try{assert.equal(f.q('.lr-action button').disabled,true);assert.equal(f.q('[data-lr-day="3"]').dataset.lrState,'claimed');assert.equal(f.q('.lr-action button').getAttribute('data-lr-label'),'ALREADY CLAIMED TODAY');assert.equal(f.w.document.querySelectorAll('.lr-action [data-login-day]').length,1);f.native.click();assert.equal(f.calls.length,0)}finally{f.close()}});

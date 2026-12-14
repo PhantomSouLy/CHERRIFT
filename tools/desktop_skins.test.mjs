@@ -4,9 +4,10 @@ import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 const source=readFileSync(new URL('../src/cherrift_desktop_skins.js',import.meta.url),'utf8');
 const markup=()=>`<header class="panel-head"><button data-v093-back>←</button></header><section class="skin-selector-v093"><nav class="skin-list-v093"><button class="skin-icon-v093 active" data-v093-skin="cherry_default" aria-label="Base Cherry"><img src="base.png"><em class="skin-equipped-v093">Equipped</em></button><button class="skin-icon-v093 locked" data-v093-skin="other" aria-label="Other"><img src="other.png"><i class="skin-lock-v093">🔒</i></button></nav><article class="skin-showcase-v093"><div class="skin-view-tabs-v093" role="tablist"><button class="active" data-v093-skin-view="splash">Splash art</button></div><div class="skin-art-v093"></div></article><aside class="skin-details-v093"><button data-v093-equip disabled>Equipped</button></aside></section>`;
-function fixture(width=1920,height=1080,touch=false){
- const dom=new JSDOM(`<style>.hidden{display:none}</style><body><main id="app"><section id="menu" class="screen hidden"></section><section id="skins" class="panel">${markup()}</section></main></body>`,{runScripts:'outside-only',pretendToBeVisual:true});
+function fixture(width=1920,height=1080,touch=false,localPreview=false){
+ const dom=new JSDOM(`<style>.hidden{display:none}</style><body><main id="app"><section id="menu" class="screen hidden"></section><section id="skins" class="panel">${markup()}</section></main></body>`,{runScripts:'outside-only',pretendToBeVisual:true,url:localPreview?'http://127.0.0.1:5178/':'about:blank'});
  const w=dom.window,observers=[],calls=[];const Observer=w.MutationObserver;w.MutationObserver=class extends Observer{constructor(cb){super(cb);observers.push(this);}};
+ if(localPreview)w.CHERRIFT_PREVIEW={};
  Object.defineProperty(w,'innerWidth',{value:width,writable:true});Object.defineProperty(w,'innerHeight',{value:height,writable:true});Object.defineProperty(w.navigator,'maxTouchPoints',{value:touch?1:0});
  w.matchMedia=q=>({matches:q.includes('min-width')?w.innerWidth>=821:q.includes('pointer:coarse')?touch:q.includes('reduced-motion')});
  const skins=[{id:'cherry_default',name:'Base Cherry',weapon:'Actual weapon',rarity:'Common',splash:'base.png'},{id:'other',name:'Other',weapon:'Other weapon',rarity:'Rare',splash:'other.png'}];
@@ -90,6 +91,44 @@ test('Sakura details tabs and independent background do not replace the native e
   assert.equal(f.root.querySelector('.sp-summary-value').textContent,'Actual weapon');
   assert.equal(f.root.querySelector('[data-v093-equip]'),equip);
   assert(equip.disabled);
+ }finally{f.close();}
+});
+
+test('PC Local shows fixed passive and active skill text and the three combat styles',()=>{
+ const f=fixture(1863,880,false,true);
+ try{
+  const {w,root}=f;
+  const skin=w.CHERRIFT_DATA.skins[0];
+  const equip=root.querySelector('[data-v093-equip]');
+  const config={attackType:'ranged',meleeTriggerRange:158};
+  w.CHERRIFT_CONFIG={player:{skins:{[skin.id]:config}}};
+  const nativeInfo=w.document.createElement('section');
+  nativeInfo.className='cr-desktop-skin-info';
+  nativeInfo.innerHTML='<article class="cr-desktop-passive-card"><p>Localized passive</p></article><article class="cr-desktop-skill-card"><div class="cr-desktop-skill-title"><b>Crimson Hunger</b></div><p>Localized active skill</p></article>';
+  root.querySelector('.skin-details-v093').append(nativeInfo);
+  w.CHERRIFT_DESKTOP_SKINS.sync();
+  const read=selector=>root.querySelector(selector).textContent;
+  assert(root.hasAttribute('data-sp-local'));
+  assert.equal(read('.sp-combat-style'),'Hybrid');
+  assert.equal(read('.sp-description-title'),'Passive');
+  assert.equal(read('.sp-description'),'Localized passive');
+  assert.equal(read('.sp-summary-title'),'Skill · Crimson Hunger');
+  assert.equal(read('.sp-summary-value'),'Localized active skill');
+  const tabs=[...root.querySelectorAll('.sp-bottom-tabs button')];
+  assert.deepEqual(tabs.map(button=>button.textContent),['Skin','Skin Dye','Skin Upgrade','Coming Soon...']);
+  assert(tabs.slice(1).every(button=>button.disabled));
+  tabs[1].click();
+  assert.equal(read('.sp-summary-value'),'Localized active skill');
+  delete config.meleeTriggerRange;
+  w.CHERRIFT_DESKTOP_SKINS.sync();
+  assert.equal(read('.sp-combat-style'),'Ranged');
+  config.attackType='melee';
+  w.CHERRIFT_DESKTOP_SKINS.sync();
+  assert.equal(read('.sp-combat-style'),'Melee');
+  assert.equal(root.querySelector('[data-v093-equip]'),equip);
+  w.innerWidth=390;
+  w.CHERRIFT_DESKTOP_SKINS.sync();
+  assert(!root.hasAttribute('data-sp-local'));
  }finally{f.close();}
 });
 

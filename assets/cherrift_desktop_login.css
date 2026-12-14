@@ -58,3 +58,252 @@
  @media(max-width:1199px){body.crystal-login #loginListV055>[data-lr-day='7']{padding-left:4.5vw!important;padding-right:5.5vw!important}body.crystal-login #loginListV055>[data-lr-day='7'] .lr-art img{width:48px;height:48px}}
 }
 @media(min-width:821px){body.crystal-login #loginListV055>[data-lr-day='7']{padding-left:6vw!important;padding-right:4vw!important}body.crystal-login #loginListV055>[data-lr-day='7'] .lr-reward-label{max-width:90%!important;width:100%;min-width:0;flex-shrink:0}}
+
+/* PC Local keeps the calendar composition and replaces its decorative layers. */
+@media(min-width:821px) {
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards.panel:not(.hidden) {
+   --lr-surface:url('ui/sakura-elegance/high/panels/panel-plain.webp');
+   --lr-card:url('ui/sakura-elegance/high/panels/panel-card.webp');
+   --lr-feature:url('ui/sakura-elegance/high/panels/panel-tall.webp');
+   --lr-divider:url('ui/sakura-elegance/high/decorations/divider-blossom.webp');
+   --lr-badge:url('ui/sakura-elegance/high/badges/badge-counter.webp');
+   --lr-back-art:url('ui/sakura-elegance/high/buttons/button-long-dark.webp');
+   --lr-claim:url('ui/sakura-elegance/high/buttons/button-confirm.webp');
+   --lr-slice:38;
+   --lr-pad:clamp(12px,1.3vw,26px);
+   --lr-gap:clamp(7px,1.25dvh,13px);
+   --lr-icon:clamp(29px,min(5vw,7.1dvh),76px);
+   display:grid!important;
+   grid-template-columns:repeat(3,minmax(0,1fr)) minmax(216px,1.38fr);
+   grid-template-rows:clamp(65px,15dvh,150px) repeat(2,minmax(0,1fr)) auto auto;
+   gap:var(--lr-gap) clamp(9px,1vw,20px);
+   padding:0 clamp(16px,3.8vw,74px) clamp(10px,2.4dvh,24px)!important;
+ }
+ html:root[data-crystal-quality="medium"] body.crystal-desktop.crystal-login.lr-local #app>#loginRewards.panel {
+   --lr-surface:url('ui/sakura-elegance/medium/panels/panel-plain.webp');
+   --lr-card:url('ui/sakura-elegance/medium/panels/panel-card.webp');
+   --lr-feature:url('ui/sakura-elegance/medium/panels/panel-tall.webp');
+   --lr-divider:url('ui/sakura-elegance/medium/decorations/divider-blossom.webp');
+   --lr-badge:url('ui/sakura-elegance/medium/badges/badge-counter.webp');
+   --lr-back-art:url('ui/sakura-elegance/medium/buttons/button-long-dark.webp');
+   --lr-claim:url('ui/sakura-elegance/medium/buttons/button-confirm.webp');
+   --lr-slice:25;
+ }
+ html:root[data-crystal-quality="low"] body.crystal-desktop.crystal-login.lr-local #app>#loginRewards.panel {
+   --lr-surface:url('ui/sakura-elegance/low/panels/panel-plain.webp');
+   --lr-card:url('ui/sakura-elegance/low/panels/panel-card.webp');
+   --lr-feature:url('ui/sakura-elegance/low/panels/panel-tall.webp');
+   --lr-divider:url('ui/sakura-elegance/low/decorations/divider-blossom.webp');
+   --lr-badge:url('ui/sakura-elegance/low/badges/badge-counter.webp');
+   --lr-back-art:url('ui/sakura-elegance/low/buttons/button-long-dark.webp');
+   --lr-claim:url('ui/sakura-elegance/low/buttons/button-confirm.webp');
+   --lr-slice:15;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards .lr-chrome {
+   grid-area:1 / 1 / 2 / -1;
+   position:static;
+   display:grid;
+   grid-template-columns:clamp(75px,13vw,200px) minmax(0,1fr) auto auto;
+   align-items:center;
+   gap:clamp(8px,2vw,32px);
+   height:auto;
+   min-width:0;
+   padding:0 2px;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards .lr-chrome>* {position:static;min-width:0}
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards .lr-chrome>img {
+   width:100%;
+   height:clamp(46px,12dvh,115px);
+   object-fit:contain;
+   object-position:left;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards .lr-chrome>div {
+   text-align:center;
+   padding-inline:5px;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards .lr-chrome h1 {
+   font-size:clamp(25px,min(3vw,6.1dvh),58px)!important;
+   margin:.1em 0 0!important;
+   text-wrap:balance;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards .lr-chrome small {
+   font-size:clamp(8px,.72vw,13px);
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards .lr-progress {
+   grid-area:1 / 3;
+   width:clamp(58px,6.5vw,114px);
+   height:clamp(28px,4.7dvh,45px);
+   display:grid;
+   place-items:center;
+   box-sizing:border-box;
+   padding:0;
+   background:var(--lr-badge) center/100% 100% no-repeat!important;
+   border:0!important;
+   font:600 clamp(13px,1.15vw,21px)/1 Georgia,serif;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards .lr-chrome>[data-lr-back] {
+   grid-area:1 / 4;
+   width:clamp(104px,11vw,190px);
+   min-height:clamp(34px,5.6dvh,54px);
+   padding:5px 10px;
+   background:var(--lr-back-art) center/100% 100% no-repeat!important;
+   border:0!important;
+   border-image:none!important;
+   box-shadow:none!important;
+   font:600 clamp(12px,1.05vw,19px)/1.15 Georgia,serif;
+ }
+
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards .lr-calendar-frame {
+   grid-area:2 / 1 / 4 / 4;
+   position:static;
+   z-index:0;
+   background:none!important;
+   border:clamp(11px,1vw,21px) solid transparent;
+   border-image:var(--lr-surface) var(--lr-slice) fill stretch;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055 {
+   display:contents!important;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>.v055-login {
+   position:static!important;
+   z-index:1;
+   box-sizing:border-box;
+   min-height:0!important;
+   aspect-ratio:auto!important;
+   padding:clamp(2px,.6dvh,7px) 5px!important;
+   gap:clamp(2px,.73dvh,8px)!important;
+   background:none!important;
+   border:clamp(6px,.65vw,12px) solid transparent!important;
+   border-image:var(--lr-card) var(--lr-slice) fill stretch!important;
+   box-shadow:none!important;
+   opacity:1!important;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>.v055-login::before,
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>.v055-login::after {content:none!important}
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>:is([data-lr-day="1"],[data-lr-day="2"],[data-lr-day="3"]) {
+   grid-row:2;
+   margin-top:var(--lr-pad)!important;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>:is([data-lr-day="4"],[data-lr-day="5"],[data-lr-day="6"]) {
+   grid-row:3;
+   margin-bottom:var(--lr-pad)!important;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>:is([data-lr-day="1"],[data-lr-day="4"]) {grid-column:1;margin-left:var(--lr-pad)!important}
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>:is([data-lr-day="2"],[data-lr-day="5"]) {grid-column:2}
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>:is([data-lr-day="3"],[data-lr-day="6"]) {grid-column:3;margin-right:var(--lr-pad)!important}
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>[data-lr-state="available"] {
+   position:relative!important;
+   box-shadow:0 0 15px #f28dc74f!important;
+   border-radius:12px!important;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>[data-lr-state="available"]::after {
+   content:''!important;
+   display:block!important;
+   position:absolute;
+   inset:2px;
+   border:1px solid #ffd1edaa;
+   border-radius:9px;
+   background:radial-gradient(ellipse at 50% 60%,#ffb9e426,transparent 78%);
+   pointer-events:none;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>.v055-login>span:not(.lr-state) {
+   font:600 clamp(15px,min(1.38vw,3.6dvh),26px)/1.15 Georgia,serif!important;
+   letter-spacing:.04em;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards .lr-art {
+   flex:0 1 auto;
+   min-height:0;
+   max-height:none;
+   max-width:100%;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards .lr-art img {
+   width:var(--lr-icon);
+   height:var(--lr-icon);
+   max-width:100%;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055 .lr-reward-label {
+   min-height:0;
+   font:500 clamp(11px,min(.98vw,2.6dvh),18px)/1.25 Georgia,serif!important;
+   text-wrap:balance;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055 .lr-state {
+   min-height:0;
+   font-size:clamp(9px,min(.77vw,2.3dvh),14px)!important;
+   letter-spacing:.02em;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>[data-lr-day="7"] {
+   grid-area:2 / 4 / 5 / 5;
+   --lr-icon:clamp(51px,min(6.6vw,11dvh),124px);
+   position:relative!important;
+   inset:auto!important;
+   margin-left:clamp(0px,.6vw,12px)!important;
+   padding:clamp(12px,3.2dvh,36px) clamp(8px,1.35vw,25px)!important;
+   border:clamp(10px,1.05vw,21px) solid transparent!important;
+   border-image:var(--lr-feature) var(--lr-slice) fill stretch!important;
+   gap:clamp(6px,1.5dvh,18px)!important;
+   overflow:auto!important;
+   justify-content:safe center!important;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>[data-lr-day="7"]::before {
+   content:''!important;
+   inset:clamp(10px,2.1dvh,24px) 14% auto!important;
+   height:clamp(7px,1.6dvh,15px);
+   background:var(--lr-divider) center/100% 100% no-repeat!important;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>[data-lr-day="7"]>span:not(.lr-state) {
+   font-size:clamp(24px,min(2.45vw,5.7dvh),47px)!important;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>[data-lr-day="7"] .lr-art {
+   flex:none;
+   display:grid;
+   grid-template-columns:repeat(2,minmax(0,1fr));
+   width:min(100%,calc(2 * var(--lr-icon) + 20px));
+   min-height:0;
+   justify-items:center;
+   gap:clamp(3px,.85dvh,9px);
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>[data-lr-day="7"] .lr-art>:last-child:nth-child(odd) {grid-column:1/-1}
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>[data-lr-day="7"] .lr-reward-label {
+   font-size:clamp(14px,1.18vw,22px)!important;
+   line-height:1.35!important;
+ }
+
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards .lr-footer {
+   grid-area:4 / 1 / 5 / 4;
+   position:static;
+   height:auto;
+   min-width:0;
+   gap:clamp(8px,1vw,20px);
+   padding:3px clamp(4px,.75vw,15px);
+   background:none!important;
+   border:10px solid transparent!important;
+   border-image:var(--lr-surface) var(--lr-slice) fill stretch!important;
+   border-radius:0!important;
+   box-shadow:none!important;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards .lr-footer [data-lr-note] {display:none!important}
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards .lr-action {min-width:0;height:auto}
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards .lr-action>[data-login-day] {
+   height:clamp(37px,6.5dvh,62px)!important;
+   min-height:0!important;
+   padding:4px 8px!important;
+   background:var(--lr-claim) center/100% 100% no-repeat transparent!important;
+   color:#fff1f9!important;
+   border:0!important;
+   box-shadow:none!important;
+ }
+ html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards .lr-reset {
+   grid-area:5 / 1 / 6 / 4;
+   position:static;
+   align-self:center;
+   margin:0;
+   padding:2px 6px;
+ }
+ @media(max-height:620px) {
+   html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>[data-lr-day="7"] .lr-art {
+     grid-template-columns:repeat(3,minmax(0,1fr));
+     width:100%;
+   }
+   html:root body.crystal-desktop.crystal-login.lr-local #app>#loginRewards #loginListV055>[data-lr-day="7"] .lr-art>:last-child:nth-child(odd) {grid-column:auto}
+ }
+}

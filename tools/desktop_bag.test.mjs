@@ -17,4 +17,10 @@ test('native detail selection and single use work, route exit cleans owned prese
 test('mobile retains original layout',()=>{const f=fixture(false);try{assert.equal(f.root.innerHTML,f.before);assert.equal(JSON.stringify(f.w.UI.save),f.save);}finally{f.close()}});
 test('Bag artwork includes all three quality tiers',()=>{const css=readFileSync(new URL('../assets/cherrift_desktop_bag.css',import.meta.url),'utf8');for(const t of ['low','medium','high']){assert(css.includes('sakura-elegance/'+t+'/panels/panel-card.webp'));assert(css.includes('skin-selector-pc/'+t+'/room.webp'));}assert(!css.includes('linear-gradient('));});
 
+test('desktop bag art stays transparent to pointer input while its back button stays interactive',()=>{
+ const css=readFileSync(new URL('../assets/cherrift_desktop_bag.css',import.meta.url),'utf8');
+ assert.match(css,/\.sb-chrome,\.sb-landscape,\.sb-room,\.sb-detail-empty\),\s*html[^\n]+\.sb-detail-empty\) \*\{pointer-events:none!important\}/);
+ assert.match(css,/\.sb-chrome \[data-sb-back\],\s*html[^\n]+\.sb-chrome \[data-sb-back\] \*\{pointer-events:auto!important\}/);
+});
+
 test('desktop inventory has fixed frame insets, responsive compact rarity squares and separate quantity and name positions',()=>{const css=readFileSync(new URL('../assets/cherrift_desktop_bag.css',import.meta.url),'utf8');assert.match(css,/border:12px solid transparent!important;border-image:var\(--sb-panel\) 20% 8% fill \/ 1 \/ 0 stretch!important/);for(const n of [5,6,7])assert(css.includes('grid-template-columns:repeat('+n+',minmax(0,1fr))!important'));assert.match(css,/\.bag-item-art-v084 img\{width:68%!important;height:76%!important/);assert.match(css,/\.bag-item-v084>em\{position:absolute!important;top:6px!important;right:6px!important;bottom:auto!important/);assert(css.includes('-webkit-line-clamp:2'));assert(css.includes('scrollbar-gutter:stable'));for(const tier of ['low','medium','high'])assert(css.includes('sakura-elegance/'+tier+'/buttons/pill-active.webp'));});
