@@ -11,7 +11,7 @@
   const VERSION = "0.9.8.2-foliage";
   const CELL_SIZE = 220;
   const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)");
-  const REACTIVE_ASSET = /(flower|bush|grass|mushroom|plant|reed|shrub)/i;
+  const REACTIVE_ASSET = /(flower|bush|grass|plant|reed|shrub)/i;
 
   if (typeof CherriftGame === "undefined") {
     console.warn("[CHERRIFT Foliage] CherriftGame is unavailable; foliage hook skipped.");
@@ -26,18 +26,19 @@
   }
 
   function profileFor(object){
-    if (object?.exterior) return null;
+    // The map renderer owns segmented plants. Never rotate their roots again.
+    if (object?.exterior || object?.meadow || object?.reworkMap) return null;
     const currentMapObject = object?.cherriftMapObject || object?.__cherriftCleanWorld ||
       (!!object && Number.isFinite(Number(object.x)) && Number.isFinite(Number(object.y)) && !!(object.assetKey || object.kind));
     if (!currentMapObject || object.solid || object.glow || /firefly/i.test(String(object.kind || object.objectKey || ""))) return null;
     const key = `${String(object.assetKey || "")} ${String(object.objectKey || "")} ${String(object.kind || "")}`;
-    if (!REACTIVE_ASSET.test(key)) return null;
+    if (/mushroom/i.test(key) || !REACTIVE_ASSET.test(key)) return null;
 
     const drawW = Math.max(24, Number(object.drawW) || 64);
     const drawH = Math.max(24, Number(object.drawH) || 64);
     const isBush = /bush|shrub/i.test(key);
     const isGrass = /grass|reed/i.test(key);
-    const isFlower = /flower|mushroom|plant/i.test(key);
+    const isFlower = /flower|plant/i.test(key);
 
     return Object.freeze({
       radius:Math.max(48, Math.min(108, drawW * (isBush ? .72 : .64))),

@@ -29,61 +29,61 @@
 
   const COPY = {
     hu: {
-      mail: "Mail",
+      mail: "Posta",
       inbox: "Postafiók",
       unread: "olvasatlan",
-      claimAll: "Claim All",
-      selectAll: "Select All",
+      claimAll: "Összes átvétele",
+      selectAll: "Mind kijelölése",
       clearSelection: "Kijelölés törlése",
-      delete: "Delete",
+      delete: "Törlés",
       noMail: "Nincs megjeleníthető levél.",
-      claim: "Claim",
+      claim: "Átvétel",
       claimed: "Átvéve",
       deleteConfirm: "Biztosan törlöd ezt a levelet?",
       deleteAllConfirm: "Biztosan törlöd a kijelölt leveleket?",
       deleteBlocked: "Előbb vedd át a levél jutalmát.",
       deleted: "Levél törölve",
       reward: "Jutalom",
-      redeemCode: "Redeem Code",
+      redeemCode: "Kódbeváltás",
       redeemHint: "Írd be a beváltókódot.",
-      confirm: "Confirm",
+      confirm: "Beváltás",
       cancel: "Mégse",
       invalidCode: "Adj meg egy érvényes kódot.",
       redeemSuccess: "A kupon jutalma megérkezett.",
       account: "Fiók",
       profile: "Profil",
-      discord: "Username",
+      discord: "Felhasználónév",
       level: "Szint",
       cherrySkin: "Cherry skin",
-      statDetails: "Stat részletek",
+      statDetails: "Részletes statisztika",
       achievements: "Eredmények",
-      kills: "Killek",
+      kills: "Legyőzött ellenfelek",
       stageClears: "Pályateljesítések",
       totalXp: "Összes XP",
       gear: "Felszerelés",
       gacha: "Gacha",
-      arsenalAvg: "Arsenal AVG",
+      arsenalAvg: "Arsenal átlagszint",
       power: "Erő",
-      titles: "Title",
-      selectTitle: "Title választás",
-      noTitle: "[Nincs Title]",
+      titles: "Cím",
+      selectTitle: "Cím kiválasztása",
+      noTitle: "[Nincs cím]",
       owned: "Megszerezve",
-      showOwned: "Show owned",
-      equip: "Equip",
+      showOwned: "Csak a megszerzettek",
+      equip: "Aktiválás",
       equipped: "Aktív",
       locked: "Nincs megszerezve",
-      editName: "Display név szerkesztése",
+      editName: "Névváltás",
       save: "Mentés",
       nameRule: "3–24 karakter használható.",
-      nameCooldown: "A Display név 24 óránként módosítható.",
+      nameCooldown: "A megjelenített nevedet 24 óránként módosíthatod.",
       nameCooldownRemaining: "Újra módosítható",
       currentSkin: "Jelenlegi skin",
       gearEquipments: "Felszerelések",
-      titleStats: "Stats",
-      titleStatsEmpty: "Ehhez a Title rendszerhez még nincs stat bónusz.",
-      totalTitleStats: "Összesített Title statok",
-      activeTitleStats: "Aktív Title statjai",
-      ownedTitleBonuses: "Title stat részletek"
+      titleStats: "Bónuszok",
+      titleStatsEmpty: "A címekhez még nem tartozik bónusz.",
+      totalTitleStats: "A címek összesített bónuszai",
+      activeTitleStats: "Az aktív cím bónuszai",
+      ownedTitleBonuses: "Megszerzett címek bónuszai"
     },
     en: {
       mail: "Mail",
@@ -416,7 +416,7 @@
       const checkbox = event.target.closest?.("[data-mail-select]");
       if (!checkbox) return;
       checkbox.checked ? state.selectedMailIds.add(checkbox.dataset.mailSelect) : state.selectedMailIds.delete(checkbox.dataset.mailSelect);
-      showMailList({ preserveSelection: true });
+      updateMailSelection(allMails());
     });
     return panel;
   }
@@ -440,7 +440,7 @@
       <header class="mail-toolbar-bf"><h3>${t("inbox")}</h3><small>${unread} ${t("unread")}</small></header>
       <div class="mail-list-bf">${mails.length ? mails.map(mail => `
         <article class="mail-row-bf ${mail.read ? "" : "unread"}">
-          <input class="mail-select-bf" type="checkbox" data-mail-select="${esc(mail.id)}" aria-label="Select ${esc(mail.title)}" ${state.selectedMailIds.has(mail.id) ? "checked" : ""}>
+          <input class="mail-select-bf" type="checkbox" data-mail-select="${esc(mail.id)}" aria-label="${language()==='en'?'Select':'Kijelölés:'} ${esc(mail.title)}" ${state.selectedMailIds.has(mail.id) ? "checked" : ""}>
           <button type="button" class="mail-row-open-bf" data-mail-id="${esc(mail.id)}">
             <span class="mail-dot-bf"></span>
             <span><b>${esc(mail.title)}</b><small>${esc(mail.sender)}${mail.date ? ` · ${esc(formatDate(mail.date))}` : ""}</small></span>
@@ -538,7 +538,12 @@
       await captureAcquisition("mail", () => claimOne(mail,{context}));
       if(!current())return;
       toast(t("claimed"));
-      await showMailDetail(mail.id);
+      // Do not reopen a dismissed reader or replace a newer selection.
+      if (state.selectedMailId === mail.id && !id("mailBugfixV0941")?.classList.contains("hidden")) {
+        await showMailDetail(mail.id);
+      } else if (state.mailView === "list" && !id("mailBugfixV0941")?.classList.contains("hidden")) {
+        showMailList({preserveSelection:true});
+      }
     } catch (error) {
       if(!current())return;
       toast(String(error.message || error));
@@ -553,18 +558,26 @@
     const context=mails.some(mail=>mail.type==="live")?window.CHERRIFT_AUTH?.captureAccount?.():null;
     const current=()=>!context||window.CHERRIFT_AUTH?.isCurrentAccount?.(context);
     let claimed=0,liveAttempted=false;
-    await captureAcquisition("mail",async()=>{
-      for(const mail of mails){
-        if(!current())break;
-        try{
-          if(mail.type==="live")liveAttempted=true;
-          if(await claimOne(mail,{refresh:false,context}))claimed++;
-        }catch(error){if(current())console.warn("[CHERRIFT Mail] claim-all item failed",error);}
+    try {
+      await captureAcquisition("mail",async()=>{
+        for(const mail of mails){
+          if(!current())break;
+          try{
+            if(mail.type==="live")liveAttempted=true;
+            if(await claimOne(mail,{refresh:false,context}))claimed++;
+          }catch(error){if(current())console.warn("[CHERRIFT Mail] claim-all item failed",error);}
+        }
+        // Individual claims remain sequential server transactions. Only the
+        // redundant list fetches are replaced by one final reconciliation.
+        if(current()&&liveAttempted)await window.CHERRIFT_LIVE_SERVICES?.refreshMail?.({silent:true});
+      });
+    } catch (error) {
+      if (current()) {
+        button.disabled = false;
+        toast(String(error.message || error));
       }
-      // Individual claims remain sequential server transactions. Only the
-      // redundant list fetches are replaced by one final reconciliation.
-      if(current()&&liveAttempted)await window.CHERRIFT_LIVE_SERVICES?.refreshMail?.({silent:true});
-    });
+      return;
+    }
     if(!current())return;
     toast(`${claimed} ${t("claimed")}`);
     showMailList({preserveSelection:true});
@@ -591,12 +604,28 @@
     id("mailDetailModalV096")?.classList.add("hidden");
     showMailList({ preserveSelection: true });
   }
+  // Selection changes only affect the checkboxes and two footer actions.
+  // Keep the list, keyboard focus and the user's scroll position intact.
+  function updateMailSelection(mails) {
+    const body = id("mailBugfixBody");
+    if (!body) return;
+    const selected = mails.filter(mail => state.selectedMailIds.has(mail.id));
+    const select = body.querySelector("[data-mail-select-all]");
+    const remove = body.querySelector("[data-mail-delete-selected]");
+    const label = t(selected.length && selected.length === mails.length ? "clearSelection" : "selectAll");
+    if (select.textContent !== label) select.textContent = label;
+    remove.disabled = !selected.length || !selected.every(mailCanDelete);
+    remove.textContent = t("delete") + (selected.length ? " (" + selected.length + ")" : "");
+  }
   function toggleAllMailSelection() {
     const mails = allMails();
     const allSelected = mails.length > 0 && mails.every(mail => state.selectedMailIds.has(mail.id));
     state.selectedMailIds.clear();
     if (!allSelected) for (const mail of mails) state.selectedMailIds.add(mail.id);
-    showMailList({ preserveSelection: true });
+    for (const box of id("mailBugfixBody").querySelectorAll("[data-mail-select]")) {
+      box.checked = state.selectedMailIds.has(box.dataset.mailSelect);
+    }
+    updateMailSelection(mails);
   }
   function deleteSelectedMails(button) {
     if (button?.disabled) return;
@@ -621,15 +650,23 @@
   // ---------------------------------------------------------------------
   // Settings / Redeem
   // ---------------------------------------------------------------------
+  function closeAccountForm(modal) {
+    if (modal.open) window.CHERRIFT_UI.close(modal);
+    modal.classList.add("hidden");
+  }
+  function showAccountForm(modal) {
+    if(window.CHERRIFT_MENU_UI)window.CHERRIFT_MENU_UI.openForm(modal);
+    else modal.classList.remove("hidden");
+  }
   function ensureRedeemModal() {
     let modal = id("redeemBugfixModalV0941");
     if (modal) return modal;
-    modal = document.createElement("section");
+    modal = document.createElement(window.CHERRIFT_UI ? "dialog" : "section");
     modal.id = "redeemBugfixModalV0941";
     modal.className = "bf-modal hidden";
     modal.innerHTML = `<div class="bf-modal-card"><button type="button" class="bf-x" data-redeem-close>×</button><h3>${t("redeemCode")}</h3><p>${t("redeemHint")}</p><form class="bf-form" id="redeemBugfixForm"><input id="redeemBugfixInput" maxlength="64" autocomplete="off" autocapitalize="characters" placeholder="SUMMER2026"><p id="redeemBugfixStatus" class="bf-status"></p><div class="bf-form-actions"><button type="button" class="bf-button secondary" data-redeem-close>${t("cancel")}</button><button type="submit" class="bf-button" id="redeemBugfixConfirm">${t("confirm")}</button></div></form></div>`;
     document.body.appendChild(modal);
-    modal.addEventListener("click", event => { if (event.target === modal || event.target.closest("[data-redeem-close]")) modal.classList.add("hidden"); });
+    modal.addEventListener("click", event => { if (event.target === modal || event.target.closest("[data-redeem-close]")) closeAccountForm(modal); });
     q("form", modal).addEventListener("submit", async event => {
       event.preventDefault();
       if (state.settingsRedeemBusy) return;
@@ -637,20 +674,26 @@
       const status = id("redeemBugfixStatus");
       const button = id("redeemBugfixConfirm");
       const code = input.value.trim();
-      if (code.length < 8) { status.textContent = t("invalidCode"); return; }
+      status.setAttribute("role","status");
+      if (code.length < 8) { status.dataset.cuState="error"; status.textContent = t("invalidCode"); return; }
       state.settingsRedeemBusy = true;
-      button.disabled = true;
+      if(window.CHERRIFT_UI)window.CHERRIFT_UI.busy(button,true);
+      else button.disabled=true;
+      status.dataset.cuState="loading";
       status.textContent = "…";
       try {
         await captureAcquisition("redeem", () => window.CHERRIFT_LIVE_SERVICES?.redeem?.(code));
         input.value = "";
+        status.dataset.cuState="success";
         status.textContent = t("redeemSuccess");
         toast(t("redeemSuccess"));
       } catch (error) {
+        status.dataset.cuState="error";
         status.textContent = String(error.message || error);
       } finally {
         state.settingsRedeemBusy = false;
-        button.disabled = false;
+        if(window.CHERRIFT_UI)window.CHERRIFT_UI.busy(button,false);
+        else button.disabled=false;
       }
     });
     return modal;
@@ -658,10 +701,13 @@
 
   function patchSettings() {
     const settings = id("settings");
-    if (!settings || settings.classList.contains("hidden") || id("settingsAccountBugfixV0941")) return;
+    if (!settings || settings.classList.contains("hidden")) return;
+    const existing=id("settingsAccountBugfixV0941");
+    if (existing?.dataset.lang===language())return;
+    existing?.remove();
     const tabs = q(".settings-tabs-v060", settings);
     const content = q(".settings-content-v060", settings);
-    let accountPage = qa(".settings-page-v060", settings).find(page => {
+    let accountPage = q('[data-v060-settings-page="account"]',settings) || qa(".settings-page-v060", settings).find(page => {
       const marker = `${page.id} ${page.dataset.settingsPage || ""} ${q("h3", page)?.textContent || ""}`.toLowerCase();
       return marker.includes("account") || marker.includes("fiók");
     });
@@ -691,10 +737,12 @@
     const host = accountPage || content || settings;
     const card = document.createElement("section");
     card.id = "settingsAccountBugfixV0941";
+    card.dataset.lang=language();
+    card.dataset.i18nIgnore="true";
     card.className = "bf-card settings-account-bf";
     card.innerHTML = `<h3>${t("account")}</h3><p>${esc(t("nameCooldown"))}</p><div class="bf-form-actions"><button type="button" class="bf-button secondary" data-settings-display-name>${t("editName")}</button><button type="button" class="bf-button" data-settings-redeem>${t("redeemCode")}</button></div>`;
     q("[data-settings-display-name]", card).onclick = () => openNameModal();
-    q("[data-settings-redeem]", card).onclick = () => ensureRedeemModal().classList.remove("hidden");
+    q("[data-settings-redeem]", card).onclick = () => showAccountForm(ensureRedeemModal());
     host.appendChild(card);
   }
 
@@ -742,7 +790,7 @@
   }
   function prettyTitle(value) {
     const raw = String(value || "").trim();
-    if (!raw) return language() === "hu" ? "Nincs Title" : "No Title";
+    if (!raw) return language() === "hu" ? "Nincs cím" : "No Title";
     const localized = localize(raw);
     const source = localized && localized !== raw ? localized : raw;
     return source.replace(/[_-]+/g, " ").replace(/\b\p{L}/gu, letter => letter.toUpperCase());
@@ -777,7 +825,7 @@
       else if (source && typeof source === "object") Object.entries(source).forEach(([key, entry]) => add(entry, key));
     }
     for (const titleId of ownedTitleIds()) if (![...found.values()].some(item => item.id === titleId || item.name === titleId)) add(titleId);
-    if (activeTitle()) add(activeTitle());
+    // ownedTitleIds already includes the equipped title. Preserve its catalog rarity and stats.
     return [...found.values()];
   }
   function ownedTitleIds() {
@@ -854,9 +902,12 @@
       [t("arsenalAvg"), arsenalAverage()],
       [t("power"), powerValue()]
     ];
-    const signature = JSON.stringify([language(),avatar,frame,discordName,level,stats,activeTitleName(),displayName(),skin.name,skin.id]);
+    const signature = JSON.stringify([language(),avatar,frame,discordName,level,stats,activeTitleName(),displayName(),skin.name,skin.id,
+      UI.save.account?.xp,UI.save.account?.xpNext,UI.save.fixAchievementsClaimed,!!account.id]);
     if (panel.dataset.renderSignature === signature && panel.firstElementChild) return;
     panel.dataset.renderSignature = signature;
+    const equipped = activeTitle();
+    const rarity = titleCatalog().find(t=>t.id===equipped || t.name===equipped)?.rarity || "Common";
     const previousAvatar = q(".profile-avatar-bf", panel);
     const avatarSignature = JSON.stringify([avatar,frame]);
     const keepAvatar = previousAvatar?.dataset.artSignature === avatarSignature;
@@ -869,7 +920,7 @@
             <button type="button" class="profile-title-edit-bf" data-profile-title-edit><span>Title</span><i>✎</i></button>
           </div>
           <div class="profile-info-bf">
-            <div class="profile-title-row-bf"><span>${esc(activeTitleName())}</span></div>
+            <div class="profile-title-row-bf" data-rarity="${esc(rarity.toLowerCase().replaceAll("+","-plus"))}"><span>${esc(activeTitleName())}</span></div>
             <div class="profile-name-row-bf"><h3>${esc(displayName())}</h3><button type="button" class="profile-name-edit-bf" data-profile-name-edit aria-label="${esc(t("editName"))}">✎</button></div>
             <div class="profile-discord-bf">${t("discord")}: ${esc(discordName)}</div>
             <div class="profile-lines-bf"><span>${t("level")}: ${level}</span><span>${t("cherrySkin")}: ${esc(skin.name || skin.id)}</span></div>
@@ -881,6 +932,7 @@
     const nextAvatar = q(".profile-avatar-bf", panel);
     if (keepAvatar && nextAvatar) nextAvatar.replaceWith(previousAvatar);
     else if (nextAvatar) nextAvatar.dataset.artSignature = avatarSignature;
+    window.CHERRIFT_MENU_UI?.profile(panel);
     // Install the final portrait/frame immediately, before the first paint.
     window.CHERRIFT_PREBETA?.refreshProfile?.();
   }
@@ -896,12 +948,12 @@
   function ensureNameModal() {
     let modal = id("profileNameModalV0941");
     if (modal) return modal;
-    modal = document.createElement("section");
+    modal = document.createElement(window.CHERRIFT_UI ? "dialog" : "section");
     modal.id = "profileNameModalV0941";
     modal.className = "bf-modal hidden";
     modal.innerHTML = `<div class="bf-modal-card"><button type="button" class="bf-x" data-name-close>×</button><h3>${t("editName")}</h3><p>${t("nameRule")} ${t("nameCooldown")}</p><form class="bf-form"><input id="profileDisplayNameInput" maxlength="24"><p class="bf-status" id="profileNameStatus"></p><div class="bf-form-actions"><button type="button" class="bf-button secondary" data-name-close>${t("cancel")}</button><button type="submit" class="bf-button" id="profileNameSave">${t("save")}</button></div></form></div>`;
     document.body.appendChild(modal);
-    modal.addEventListener("click", event => { if (event.target === modal || event.target.closest("[data-name-close]")) modal.classList.add("hidden"); });
+    modal.addEventListener("click", event => { if (event.target === modal || event.target.closest("[data-name-close]")) closeAccountForm(modal); });
     q("form", modal).addEventListener("submit", event => {
       event.preventDefault();
       const input = id("profileDisplayNameInput");
@@ -910,12 +962,12 @@
       if (remaining > 0) { status.textContent = `${t("nameCooldownRemaining")}: ${formatRemaining(remaining)}`; return; }
       const value = input.value.trim().replace(/\s+/g, " ");
       if (value.length < 3 || value.length > 24 || !/^[\p{L}\p{N} _.'-]+$/u.test(value)) { status.textContent = t("nameRule"); return; }
-      if (value === displayName()) { modal.classList.add("hidden"); return; }
+      if (value === displayName()) { closeAccountForm(modal); return; }
       UI.save.profile = UI.save.profile && typeof UI.save.profile === "object" ? UI.save.profile : {};
       UI.save.profile.displayName = value;
       UI.save.profile.displayNameChangedAt = Date.now();
       saveLocal();
-      modal.classList.add("hidden");
+      closeAccountForm(modal);
       renderProfile();
     });
     return modal;
@@ -930,7 +982,7 @@
     input.disabled = remaining > 0;
     saveButton.disabled = remaining > 0;
     status.textContent = remaining > 0 ? `${t("nameCooldownRemaining")}: ${formatRemaining(remaining)}` : "";
-    modal.classList.remove("hidden");
+    showAccountForm(modal);
     if (!input.disabled) input.focus();
   }
 
@@ -1026,7 +1078,7 @@
     if (state.selectedTitleId === null) state.selectedTitleId = current;
     if (state.titleOwnedOnly && state.selectedTitleId && !titles.some(title => title.id === state.selectedTitleId)) state.selectedTitleId = current && titles.some(title => title.id === current) ? current : (titles[0]?.id || "");
     const noTitleVisible = !state.titleOwnedOnly || !current;
-    root.innerHTML = `${noTitleVisible ? `<button type="button" class="title-row-bf ${state.selectedTitleId === "" ? "selected" : ""}" data-title-select="" aria-pressed="${state.selectedTitleId === ""}"><span><strong>${esc(t("noTitle"))}</strong><small>${language() === "hu" ? "Aktív Title levétele" : "Remove the active title"}</small></span><span class="title-row-state-bf">${!current ? t("equipped") : ""}</span></button>` : ""}${titles.map(title => {
+    root.innerHTML = `${noTitleVisible ? `<button type="button" class="title-row-bf ${state.selectedTitleId === "" ? "selected" : ""}" data-title-select="" aria-pressed="${state.selectedTitleId === ""}"><span><strong>${esc(t("noTitle"))}</strong><small>${language() === "hu" ? "Aktív cím eltávolítása" : "Remove the active title"}</small></span><span class="title-row-state-bf">${!current ? t("equipped") : ""}</span></button>` : ""}${titles.map(title => {
       const owned = titleOwned(title);
       const equipped = title.id === current || title.name === current;
       const selected = title.id === state.selectedTitleId;
@@ -1177,7 +1229,7 @@
   function hideCustomPanels() {
     id("mailBugfixV0941")?.classList.add("hidden");
     id("profileBugfixV0941")?.classList.add("hidden");
-    qa("#mailDetailModalV096,#redeemBugfixModalV0941,#profileNameModalV0941,#profileTitleModalV0941,#profileTitleStatsModalV0945").forEach(modal => modal.classList.add("hidden"));
+    qa("#mailDetailModalV096,#redeemBugfixModalV0941,#profileNameModalV0941,#profileTitleModalV0941,#profileTitleStatsModalV0945").forEach(closeAccountForm);
     document.body.style.overflow = "";
   }
   function patchVisibleRoute() {
@@ -1197,7 +1249,9 @@
       if (panel === "mailV063" || panel === "mail") { openMail(); return; }
       if (panel === "profileV082" || panel === "profile") { openProfile(); return; }
       hideCustomPanels();
-      return previousOpen(panel, ...args);
+      const result=previousOpen(panel,...args);
+      if(panel==="settings")patchSettings();
+      return result;
     };
     UI.__accountMailProfileRouteV0991 = true;
   }
@@ -1231,6 +1285,7 @@
       }
     });
     window.addEventListener("cherrift:languagechange", () => {
+      patchSettings();
       if (!id("profileBugfixV0941")?.classList.contains("hidden")) renderProfile();
       if (!id("mailBugfixV0941")?.classList.contains("hidden")) showMailList({ preserveSelection: true });
     });
@@ -1256,6 +1311,7 @@
     version: VERSION,
     openMail,
     openProfile,
+    profileTitles: () => titleCatalog().filter(titleOwned),
     patchVisibleRoute,
     renderProfile,
     showMailList,

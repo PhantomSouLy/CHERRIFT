@@ -20,6 +20,45 @@ function fixture() {
     drawObstacle(c,o){w.CHERRIFT_WORLD1.drawObject(this,c,o);},drawObj(c,o){if(o.meadow)this.drawObstacle(c,o);}};
   w.UI={game};return{dom,w,api:w.CHERRIFT_WORLD1,game,requests,calls,context};
 }
+test('all meadow tiers load only compact spring assets and use native-size trail tiles',async()=>{
+ const f=fixture();try{
+  const keys=['turf','trail','sakura','pink','white','gold'];
+  for(const tier of ['low','medium','high']){
+   const art=await f.api.load(tier);
+   for(const key of keys){
+    const path='assets/map/world1/meadow/spring/classic/'+key+'.webp';
+    assert.equal(art.images.get(key).src,path);
+    assert(existsSync(new URL(path,root)));
+   }
+  }
+  assert.equal(f.requests.filter(url=>url.includes('/spring/')).length,18);
+  await f.api.prepare(f.game);
+  f.api.build(f.game,'compact');
+  f.game.dpr=1.5;
+  f.api.drawGround(f.game,f.context);
+  const tiles=f.game.__meadow.spring.tiles;
+  assert(tiles.size>0);
+  for(const tile of tiles.values())assert.equal(tile.width,128);
+ }finally{f.dom.window.close();}
+});
+test('spring scales only after sustained lag and recovers without moving the world',()=>{
+ const f=fixture();try{
+  const {game,api}=f;
+  game.canvas=f.w.document.createElement('canvas');game.ctx=f.context;
+  api.build(game,'slow');api.applyResolution(game);
+  const objects=game.obstacles;
+  let now=0;
+  const tick=ms=>api.adaptResolution(game,now+=ms,1000/60);
+  tick(16);tick(900);tick(100);
+  assert.equal(game.dpr,1);
+  for(let i=0;i<20;i++)tick(100);
+  assert.equal(game.canvas.width,960);
+  for(let i=0;i<1200;i++)tick(1000/60);
+  assert.equal(game.canvas.width,1280);
+  assert.equal(game.obstacles,objects);
+  assert.equal(game.w,1280);
+ }finally{f.dom.window.close();}
+});
 test('every export and splash exists; source and all tiers share canonical silhouettes',()=>{
  const f=fixture();try{
   for(const tier of ['low','medium','high'])for(const name of ['ground',...Object.keys(f.api.spec.objects)])assert(existsSync(new URL(`assets/map/world1/meadow/${tier}/${name}.webp`,root)));
@@ -81,11 +120,21 @@ test('late tier load cannot overwrite a newer selection',async()=>{
 test('starting World1 after another world prepares images before its stage changes',async()=>{
  const f=fixture();try{f.game.stage={world:2};await f.api.prepare(f.game);assert.equal(f.game.__meadowArt.tier,'high');assert(f.game.__meadowSeed);}finally{f.dom.window.close();}
 });
-test('ground scale is independent of export size and dark edge fades over continued scenery',async()=>{
+test('grass tiles keep world scale, reuse the trail across frames and retain the dark edge',async()=>{
  const f=fixture();try{
   await f.api.prepare(f.game);f.api.build(f.game,'render');f.api.drawWorld(f.game,f.context);
-  assert(f.calls.some(x=>x[0]==='patternScale'&&x[1]===1));
+  const turf=f.game.__meadowArt.images.get('turf');
+  assert(f.calls.some(x=>x[0]==='drawImage'&&x[1]===turf&&x[4]===1024&&x[5]===1024));
   assert(f.calls.some(x=>x[0]==='stop'&&x[2]==='rgba(8,18,18,.76)'));
+  f.calls.length=0;
+  f.api.drawWorld(f.game,f.context);
+  assert(!f.calls.some(x=>x[0]==='drawImage'&&(x[1]===turf||x[1]===f.game.__meadowArt.images.get('trail'))));
+  assert(f.calls.some(x=>x[0]==='drawImage'&&x[1].width===514));
+  for(let i=0;i<30;i++){
+   f.game.camera.x=i*225-3000;
+   f.api.drawGround(f.game,f.context);
+  }
+  assert(f.game.__meadow.spring.floor.size<=24);
  }finally{f.dom.window.close();}
 });
 test('foliage attaches after the canonical runtime and transforms the final renderer',()=>{

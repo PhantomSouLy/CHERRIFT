@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="metal" x2="0.35" y2="1"><stop stop-color="#fff4d8"/><stop offset=".19" stop-color="#9aaaf6"/><stop offset=".5" stop-color="#fff1d2"/><stop offset=".78" stop-color="#9aaaf6"/><stop offset="1" stop-color="#fff2c0"/></linearGradient>
+ <g id="crest" stroke="url(#metal)" fill="#181e46" stroke-width="2.8" stroke-linejoin="round"><path d="M0 -25Q3 -7 25 0Q7 3 0 25Q-3 7 -25 0Q-7 -3 0 -25ZM-4 0A4 4 0 1 0 4 0A4 4 0 1 0 -4 0"/></g>
+ <g id="corner" fill="none" stroke="url(#metal)" stroke-width="3">
+   <path d="M1 95V58L58 1H95L72 11H57L11 57V72Z"/>
+   <path d="M11 132L16 97L11 65Q21 39 36 62Q20 78 21 41M132 11L97 16L65 11Q39 21 62 36Q78 20 41 21"/>
+   <path d="M6 197L1 144L11 119L20 97L14 56L56 14L97 20L119 11L144 1L197 6M2 194L9 203L16 194L9 175ZM194 2L203 9L194 16L175 9Z" fill="none"/>
+   
+ </g>
+</defs>
+<rect x="12" y="12" width="776" height="576" rx="2" fill="none" stroke="#181e46" stroke-width="9"/>
+<rect x="12" y="12" width="776" height="576" rx="2" fill="none" stroke="url(#metal)" stroke-width="5"/>
+<rect x="18" y="18" width="764" height="564" rx="2" fill="none" stroke="#9aaaf6" stroke-width="1.5"/>
+<use href="#corner"/><use href="#corner" transform="translate(800 600) rotate(180)"/>
+<use href="#corner" transform="translate(0 600) scale(1 -1)"/>
+<use href="#crest" transform="translate(28 28)"/><use href="#crest" transform="translate(772 572)"/>
+<use href="#crest" transform="translate(28 572)"/>
+<path d="M274 9L342 3L400 14L458 3L526 9L464 12L400 28L336 12Z" stroke="url(#metal)" stroke-width="2" fill="#181e46"/><use href="#crest" transform="translate(400 23) scale(.8)"/>
+
+</svg>

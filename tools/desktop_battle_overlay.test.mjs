@@ -44,6 +44,33 @@ function fixture(){
 test('return to lobby requires confirmation and cancel retains paused run',async()=>{
  const f=fixture();try{await flush();f.q('#quit').click();assert.equal(f.q('#boConfirm').hidden,false);assert.deepEqual(f.calls,[]);f.q('[data-bo-cancel]').click();assert.equal(f.q('#boConfirm').hidden,true);assert.equal(f.game.mode,'paused');f.q('#quit').click();f.q('[data-bo-accept]').click();assert.deepEqual(f.calls,['quit']);}finally{await f.close();}
 });
+for(const [mode,modal,button] of [['stageclear','stageClearModal','replayStageBtn'],['gameover','gameOver','retry']]){
+ test(mode+' releases modal input on retry and supports Escape with confirmation',async()=>{
+  const f=fixture();
+  try{
+   const proto=f.w.HTMLDialogElement.prototype;
+   proto.showModal=function(){this.open=true;};
+   proto.close=function(){this.open=false;};
+   await flush();
+   f.q('#pauseModal').classList.add('hidden');
+   const panel=f.q('#'+modal);
+   panel.inert=true;
+   f.game.mode=mode;
+   const api=f.w.CHERRIFT_BATTLE_OVERLAY;
+   api.showIntro(mode==='stageclear');f.advance();
+   api.showResult(f.game,mode==='stageclear');await flush();
+   assert.equal(panel.open,true);
+   assert.equal(panel.inert,false);
+   const escape=()=>f.w.dispatchEvent(new f.w.KeyboardEvent('keydown',{key:'Escape'}));
+   escape();assert.equal(f.q('#boConfirm').open,true);
+   escape();assert.equal(f.q('#boConfirm').open,false);
+   assert.equal(panel.inert,false);
+   f.q('#'+button).click();await flush();
+   assert.equal(panel.open,false);
+   assert.deepEqual(f.calls,['start:world_1_1']);
+  }finally{await f.close();}
+ });
+}
 test('settings leaves pause visible and does not change run state',async()=>{
  const f=fixture();try{await flush();f.d.body.classList.add('ingame-settings-open');f.q('#settings').classList.remove('hidden');await flush();assert.equal(f.q('#pauseModal').classList.contains('hidden'),false);assert.equal(f.q('#pauseModal').inert,true);assert.equal(f.game.mode,'paused');f.d.body.classList.remove('ingame-settings-open');await flush();assert.equal(f.q('#pauseModal').inert,false);}finally{await f.close();}
 });
@@ -161,6 +188,50 @@ test('online settlement sends the result panel server rewards and consumes the d
   assert.match(f.q('#stageClearModal .bo-rewards').textContent,/Coin× 35XP× 25/);
   assert.match(f.d.querySelectorAll('#stageClearModal .bo-rewards')[1].textContent,/Coin× 5/);
   assert.equal(popups,0);
+ }finally{await f.close();}
+});
+test('slow settlement leaves lobby available and late rewards preserve confirmation',async()=>{
+ const f=fixture();try{
+  await flush();
+  const proto=f.w.HTMLDialogElement.prototype;
+  proto.showModal=function(){this.open=true;};
+  proto.close=function(){this.open=false;};
+  const later=f.w.setTimeout.bind(f.w);
+  f.w.setTimeout=(fn,ms,...rest)=>later(fn,ms===8000?0:ms,...rest);
+  f.game.mode='stageclear';
+  f.q('#pauseModal').classList.add('hidden');
+  let settle;
+  f.game.__cherriftBattleReceipt={stageState:f.game.stageState,promise:new Promise(resolve=>settle=resolve)};
+  const api=f.w.CHERRIFT_BATTLE_OVERLAY;
+  api.showIntro(true);f.advance();api.showResult(f.game,true);
+  await flush();await flush();
+  assert.equal(f.q('#stageClearModal').open,true);
+  assert.equal(f.q('#replayStageBtn').disabled,true);
+  assert.match(f.q('.bo-result-status').textContent,/pending/);
+  f.q('#stageClearToMenuBtn').click();
+  settle({items:[],stars:3,xp:75,confirmed:true});
+  await flush();
+  assert.equal(f.q('#replayStageBtn').disabled,false);
+  assert.equal(f.q('#boConfirm').open,true);
+  assert.equal(f.q('#stageClearModal').inert,true);
+  assert.equal(f.q('.bo-result-status'),null);
+  assert.match(f.q('#stageClearModal').textContent,/75/);
+  f.q('[data-bo-cancel]').click();
+  assert.equal(f.q('#stageClearModal').inert,false);
+ }finally{await f.close();}
+});
+test('retry is exclusive and recovers after a refused start',async()=>{
+ const f=fixture();try{
+  await flush();let finish,starts=0;
+  f.game.mode='gameover';
+  f.q('#pauseModal').classList.add('hidden');
+  f.q('#gameOver').classList.remove('hidden');
+  f.game.start=()=>{starts++;return new Promise(resolve=>finish=resolve)};
+  f.q('#retry').click();f.q('#retry').click();f.q('#toMenu').click();
+  assert.equal(starts,1);assert.equal(f.q('#toMenu').disabled,true);
+  finish(false);await flush();
+  assert.equal(f.q('#retry').disabled,false);assert.equal(f.q('#toMenu').disabled,false);
+  assert.ok(!f.q('#gameOver').classList.contains('hidden'));
  }finally{await f.close();}
 });
 test('a late result cannot reopen the panel after the run exits',async()=>{

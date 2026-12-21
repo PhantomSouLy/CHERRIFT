@@ -16,7 +16,7 @@
     return true;
   };
   const copy = (hu, en) => window.UI?.save?.settings?.language === 'en' ? en : hu;
-  const reduced = () => !!window.UI?.save?.settings?.reducedMotion || matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const reduced = () => window.UI?.save?.settings?.effectQuality==='low' || !!window.UI?.save?.settings?.reducedMotion || matchMedia('(prefers-reduced-motion:reduce)').matches;
   const state = { started: false, active: false, queued: false, filter: 'all', selected: '', list: null, scroll: 0, detail: null, exit: 0, hover: 0, attrs: new Map() };
   const animations = new Set();
   function text(n, value) { if (n && n.textContent !== value) n.textContent = value; }
@@ -28,7 +28,7 @@
     if (value === null) { if (n.hasAttribute(key)) n.removeAttribute(key); } else if (n.getAttribute(key) !== value) n.setAttribute(key, value);
   }
   function animate(n, exit = false) {
-    if (!n || reduced()) return;
+    if (!n || document.hidden || reduced()) return;
     const a = n.animate?.(exit ? [{ opacity: 1 }, { opacity: 0, transform: 'translate3d(18px,0,0)' }] : [{ opacity: .25, transform: 'translate3d(18px,0,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }], { duration: exit ? 140 : 230, easing: 'cubic-bezier(.2,.75,.25,1)' });
     if (a) { animations.add(a); a.finished?.catch(() => {}).finally(() => animations.delete(a)); }
   }
@@ -69,7 +69,8 @@
     if (!empty) { empty = own('section', 'cm-reading-empty', root); empty.innerHTML = '<img src="assets/ui/mail_icon.png" alt=""><h2></h2><p></p>'; }
     text(q('h2', empty), copy('Üzenetek a Riften túlról', 'Letters beyond the Rift'));
     text(q('p', empty), copy('Válassz egy levelet az elolvasáshoz.', 'Select a letter to read its message.'));
-    empty.hidden = visible(q('#mailDetailModalV096'));
+    const reading=visible(q('#mailDetailModalV096'));
+    if(empty.hidden!==reading)empty.hidden=reading;
     let noMatch = q('.cm-no-match', root);
     if (!noMatch) noMatch = own('p', 'cm-no-match', (localPreview && q('.mail-list-bf', root)) || root);
     text(noMatch, copy('Nincs a szűrőnek megfelelő levél.', 'No messages match this filter.'));
@@ -84,7 +85,7 @@
       const match = state.filter === 'all' || (state.filter === 'unread' ? row.classList.contains('unread') : mark === '✦' || mark === '✓');
       attr(row, 'hidden', match ? null : ''); if (match) matched++;
       attr(b, 'aria-current', detailOpen && b?.dataset.mailId === state.selected ? 'true' : null);
-      if (!q('.cm-envelope', row)) { const image = own('img', 'cm-envelope', (localPreview && b) || row); image.src = 'assets/ui/mail_icon.png'; image.alt = ''; image.draggable = false; }
+      if (!q('.cm-envelope', row)) { const image = own('img', 'cm-envelope', (localPreview && b) || row); image.loading='lazy';image.decoding='async';image.src = 'assets/ui/mail_icon.png'; image.alt = ''; image.draggable = false; }
     }
     const hasRows = allRows.length > 0;
     const counter = q('.mail-toolbar-bf small', root);
@@ -94,7 +95,8 @@
     }
     const noMatch = q('.cm-no-match', root);
     if (localPreview && list && noMatch.parentElement !== list) list.append(noMatch);
-    noMatch.hidden = !hasRows || matched > 0;
+    const hideNotice=!hasRows||matched>0;
+    if(noMatch.hidden!==hideNotice)noMatch.hidden=hideNotice;
   }
   function rewards(modal) {
     const source = q('.mail-reward-bf p', modal), parent = source?.parentElement;
@@ -104,13 +106,22 @@
     if (cards?.dataset.source === sourceKey) return;
     cards?.remove(); cards = own('div', 'cm-reward-cards', parent); cards.dataset.source = sourceKey;
     for (const label of source.textContent.split(' · ').filter(Boolean)) {
-      const card = document.createElement('div'), image = document.createElement('img'), caption = document.createElement('span');
+      let card;
       const lower = label.toLowerCase();
       const quality = document.documentElement.dataset.crystalQuality;
       const tier = ['low', 'medium', 'high'].includes(quality) ? quality : 'high';
       const currency = /coin|érme|🪙/.test(lower) ? 'ccoin' : /gem|gyémánt|bloom shard|💎/.test(lower) ? 'bloom-shard' : /scrap|törmelék/.test(lower) ? 'scrap' : /rift.essence/.test(lower) ? 'rift-essence' : null;
-      image.src = currency ? 'assets/ui/currency/' + tier + '/' + currency + '.webp' : 'assets/ui/sakura-elegance/' + tier + '/icons/icon-round-gift.webp';
-      image.alt = ''; image.draggable = false; caption.textContent = label; card.append(image, caption); cards.append(card);
+      const asset = currency ? 'assets/ui/currency/' + tier + '/' + currency + '.webp' : 'assets/ui/sakura-elegance/' + tier + '/icons/icon-round-gift.webp';
+      if(window.CHERRIFT_UI) card=window.CHERRIFT_UI.card({name:label,asset},'div');
+      else {
+        card=document.createElement('div');
+        const image=document.createElement('img'),caption=document.createElement('span');
+        image.src=asset; image.alt=''; image.draggable=false; caption.textContent=label;
+        card.append(image, caption);
+      }
+      card.classList.add('cu-reveal');
+      card.style.setProperty('--reward-index',cards.childElementCount);
+      cards.append(card);
     }
   }
   function detail(root) {
@@ -132,7 +143,7 @@
     }
     const first = !state.active; state.active = true;
     if (!document.body.classList.contains('crystal-mail')) document.body.classList.add('crystal-mail');
-    if (localPreview) document.body.classList.add('cm-local');
+    if(localPreview&&!document.body.classList.contains('cm-local'))document.body.classList.add('cm-local');
     chrome(root); rows(root); detail(root); if (first) animate(q('#mailBugfixBody'));
   }
   function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (!state.queued) { state.queued = true; queueMicrotask(() => { state.queued = false; sync(); }); } }

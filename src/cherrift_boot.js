@@ -263,9 +263,10 @@
     const percent = byId("bootPercentV060");
     const label = byId("bootTextV060");
 
-    if (fill) fill.style.width = `${shownProgress}%`;
-    if (percent) percent.textContent = `${shownProgress}%`;
-    if (label && message) label.textContent = message;
+    const percentText = shownProgress+"%";
+    if (fill && fill.style.width !== percentText) fill.style.width = percentText;
+    if (percent && percent.textContent !== percentText) percent.textContent = percentText;
+    if (label && message && label.textContent !== message) label.textContent = message;
   }
 
   function setPhase(phase) {
@@ -328,7 +329,7 @@
           );
     }
 
-    if (discord) discord.textContent = "DISCORD LOGIN";
+    if (discord) discord.textContent = copy("BELÉPÉS DISCORDDAL","DISCORD LOGIN");
 
     if (guest) {
       guest.textContent = copy(
@@ -349,12 +350,13 @@
         byId("bootGuestV096")
       ]
     ) {
-      if (button) button.disabled = busy;
+      if (button) button.disabled = busy || (button.id === "bootDiscordV096" && window.CHERRIFT_AUTH?.clientReady === false);
     }
 
     const label = byId("bootAuthStatusV096");
 
     if (label && status) {
+      label.dataset.cuState = busy ? "loading" : "error";
       label.textContent = status;
     }
   }
@@ -397,15 +399,13 @@
     const status = byId("bootAuthStatusV096");
 
     if (status) {
-      status.textContent = isPhoneBoot()
-        ? copy(
-            "Vendégként a menüket nézheted meg. A játékhoz és a fejlődéshez online belépés kell.",
-            "Guest mode previews the menus. Gameplay and progression require an online account."
-          )
-        : copy(
-            "Vendégként a menüket nézheted meg. A játékhoz és a fejlődéshez online belépés kell.",
-            "Guest mode previews the menus. Gameplay and progression require an online account."
-          );
+      const offline=window.CHERRIFT_AUTH?.clientReady===false;
+      status.dataset.cuState = offline?"error":current?.busy?"loading":"info";
+      status.textContent = offline
+        ? copy("A Discord-belépés most nem érhető el. Vendégként megnézheted a menüket.",
+               "Discord sign-in is unavailable. You can preview the menus as a guest.")
+        : copy("Vendégként a menüket nézheted meg. A játékhoz és a fejlődéshez online belépés kell.",
+               "Guest mode previews the menus. Gameplay and progression require an online account.");
     }
 
     return true;

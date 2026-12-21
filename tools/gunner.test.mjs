@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import vm from "node:vm";
 
-function setup() {
+function setup(vfxDocument) {
   class Game {
     async start() {}
     movePlayer(v, dt) { this.player.x += v.x * this.player.speed * dt; this.player.y += v.y * this.player.speed * dt; }
@@ -23,9 +23,9 @@ function setup() {
   const window = {CherriftGame:Game};
   const config = {player:{skins:{},displayWidth:116}};
   const data = {skins:[]};
-  vm.runInNewContext(readFileSync("src/cherrift_gunner.js","utf8"),{
-    window,CherriftGame:Game,CHERRIFT_CONFIG:config,CHERRIFT_DATA:data
-  });
+  const context=vm.createContext({window,CherriftGame:Game,CHERRIFT_CONFIG:config,CHERRIFT_DATA:data,document:vfxDocument});
+  if(vfxDocument) vm.runInContext(readFileSync("src/cherrift_gunner_vfx.js","utf8"),context);
+  vm.runInContext(readFileSync("src/cherrift_gunner.js","utf8"),context);
   const game = new Game();
   Object.assign(game,{mode:"playing",t:0,bullets:[],effects:[],standardUpdates:0,
     enemies:[{x:300,y:0,r:12,hp:1000}],
@@ -35,6 +35,52 @@ function setup() {
   });
   return {game,config,data};
 }
+
+test("Gunner VFX keep the chibi between the two arcs and reuse shot textures across all 48 rounds",()=>{
+  const calls=[],textures=[];
+  let depth=0;
+  const ctx=new Proxy({
+    globalAlpha:1,save(){depth++},restore(){depth--;assert.ok(depth>=0)},
+    drawImage(image,...args){assert(args.every(Number.isFinite));calls.push(image)},
+    clip(){calls.push("arc")},
+    createLinearGradient(){return {addColorStop(){}}},
+    createRadialGradient(){return {addColorStop(){}}}
+  },{get:(obj,key)=>obj[key]??((...args)=>{assert(args.every(x=>Number.isFinite(x)||typeof x==="boolean"),String(key))})});
+  const {game}=setup({createElement(){const tile={getContext:()=>ctx};textures.push(tile);return tile}});
+  const p=game.player;
+  game.assets={get:key=>key};
+  for(let i=1;i<=5;i++){
+    p.fireTimer=0;
+    game.autoFire();
+    const b=game.bullets.at(-1);
+    assert.equal(b.gunnerGold,i===5);
+    game.drawPlayer(ctx,p);
+    game.drawBullet(ctx,b);
+    assert.equal(calls.at(-1),textures[i===5?1:0]);
+  }
+  game.updateBullets(.45);
+  assert.equal(game.enemies[0].hp,880);
+  game.drawPlayer(ctx,p);
+  game.skill();
+  game.update(.3);
+  calls.length=0;
+  game.drawPlayer(ctx,p);
+  assert.deepEqual(calls,["arc","player_gunner_cherry_skillMove_down","arc"]);
+  game.mode="paused";
+  game.update(1);
+  assert.equal(p.gunnerSpin.elapsed,.3);
+  game.mode="playing";
+  game.update(.5);
+  assert.equal(game.bullets.length,48);
+  game.save={settings:{effectQuality:"low"}};
+  for(const b of game.bullets){
+    assert.ok(!b.gunnerGold && b.skill);
+    game.drawBullet(ctx,b);
+  }
+  assert.equal(textures.length,2);
+  assert.equal(depth,0);
+  assert.equal(game.effects.length,0);
+});
 
 test("moving fire uses bullets, preserves movement direction, respects cooldown and multishot",()=>{
   const {game,config}=setup();

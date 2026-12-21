@@ -139,7 +139,8 @@
       const container = values.get(name).parentElement;
       const label = copy[container.dataset.androidLabel][language === 'en' ? 1 : 0];
       const description=`${label}: ${exact.format(amount)}`;
-      if(container.title!==description)container.title=description;
+      if(window.CHERRIFT_UI)window.CHERRIFT_UI.hint(container,description);
+      else if(container.title!==description)container.title=description;
       if(container.getAttribute('aria-label')!==description)container.setAttribute('aria-label',description);
     }
     const energy = `${number(save.energy)}/${number(save.energyState?.max || 50)}`;
@@ -183,10 +184,12 @@
         else window.CHERRIFT_PREBETA_EVENT?.open?.();
         break;
       case 'updates':
-        dialog.showModal();
+        if (window.CHERRIFT_UI) window.CHERRIFT_UI.open(dialog);
+        else dialog.showModal();
         break;
       case 'closeUpdates':
-        dialog.close();
+        if (window.CHERRIFT_UI) window.CHERRIFT_UI.close(dialog);
+        else dialog.close();
         break;
       default:
         window.UI?.open?.(route);
@@ -248,7 +251,10 @@
     if (!visible && wasVisible) {
       clearPress();
       resetDrag();
-      if (dialog.open) dialog.close();
+      if (dialog.open) {
+        if (window.CHERRIFT_UI) window.CHERRIFT_UI.close(dialog);
+        else dialog.close();
+      }
     }
     wasVisible = visible;
     for (const node of [drawer, id('railProfileNameV082'), id('railProfileIconV082'), values.get('energy'), id('resourceBarV082')]) {

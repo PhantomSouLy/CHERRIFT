@@ -3,6 +3,7 @@ import vm from "node:vm";
 import {stripTypeScriptTypes} from "node:module";
 import {applyGameAction,canonicalSkinId,prepareSave,serverPower,catalog} from "../supabase/functions/_shared/gameplay.mjs";
 import { checkPcMenuCleanup } from "./pc_cleanup_checks.mjs";
+import { expandSmokeCss } from "./helpers/smoke_css.mjs";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
@@ -184,7 +185,9 @@ const server = createServer(async (request, response) => {
         "application/octet-stream",
       "cache-control": "no-store"
     });
-    response.end(await readFile(target));
+    const data=await readFile(target);
+    response.end(/^cherrift_desktop_(details|polish)\.css$/.test(path.basename(target))
+      ? expandSmokeCss(data.toString("utf8")) : data);
   } catch (_) {
     missingLocalRequests.push(String(request.url || ""));
     response.writeHead(404);

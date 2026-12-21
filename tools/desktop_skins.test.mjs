@@ -132,6 +132,87 @@ test('PC Local shows fixed passive and active skill text and the three combat st
  }finally{f.close();}
 });
 
+test('skin scenery follows preview affinity, rarity and graphics quality without equipping',()=>{
+ const f=fixture();
+ try {
+  const {w,root}=f,skin=w.CHERRIFT_DATA.skins[1],scene=root.querySelector('.sp-scene-image');
+  w.CHERRIFT_SKIN_UI.selectedSkin=()=>skin;
+  w.CHERRIFT_SKIN_UI.skinElement=()=>({id:skin.elementalAffinity});
+  const preview=(element,rarity,expected,quality='high')=>{
+   Object.assign(skin,{elementalAffinity:element,rarity});
+   w.UI.save.settings.effectQuality=quality;
+   w.CHERRIFT_DESKTOP_SKINS.sync();
+   assert.equal(scene.dataset.src,'assets/ui/skin-selector-pc/'+quality+'/elemental/'+expected+'.webp');
+   assert.equal(w.UI.save.selectedSkin,'cherry_default');
+   const bytes=readFileSync(new URL('../'+scene.dataset.src,import.meta.url));
+   assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  };
+  for(const quality of ['high','medium','low']){
+   preview('cute','Uncommon','cherry',quality);
+   for(const name of ['blaze','tidecall','stoneveil','windborne','celestial','abyssal']){
+    preview(name,'Common',name,quality);
+    preview(name,'Rare',name,quality);
+   }
+   preview('blaze','Epic','blaze-epic',quality);
+   preview('abyssal','Epic','abyssal-epic',quality);
+   preview('abyssal','Legendary','abyssal-legendary',quality);
+   preview('celestial','Legendary','celestial-legendary',quality);
+  }
+ }finally{f.close();}
+});
+test('roster uses a centered banner ahead of the square icon',()=>{
+ const f=fixture();
+ try {
+  f.w.CHERRIFT_SKIN_UI.assetsForSkin=()=>({banner:'face.webp',icon:'square.jpg'});
+  f.root.innerHTML=markup();
+  f.w.CHERRIFT_DESKTOP_SKINS.sync();
+  const image=f.root.querySelector('.sp-card-art img');
+  assert.equal(image.getAttribute('src'),'face.webp');
+  assert.equal(image.style.objectPosition,'center');
+ }finally{f.close();}
+});
+test('hover prepares and reuses the next landscape and cutout only when allowed',()=>{
+ const f=fixture();
+ try {
+  const {w,root}=f,pending=[],button=root.querySelector('[data-v093-skin="other"]');
+  const hover=()=>button.dispatchEvent(new w.MouseEvent('pointerover',{bubbles:true}));
+  w.Image=function(){const img=w.document.createElement('img');pending.push(img);return img;};
+  const other=w.CHERRIFT_DATA.skins[1];
+  w.CHERRIFT_SKIN_UI.skinElement=skin=>({id:skin===other?'blaze':'cute'});
+  w.CHERRIFT_SKIN_UI.assetsForSkin=skin=>skin===other?{cutout:'other-cutout.webp'}:{};
+  w.UI.save.settings.preloadArtwork=false;hover();
+  assert.equal(pending.length,0);
+  w.UI.save.settings.preloadArtwork=true;hover();hover();
+  assert.equal(pending.length,2);
+  assert.match(pending[0].src,/elemental\/blaze\.webp$/);
+  assert.equal(pending[1].getAttribute('src'),'other-cutout.webp');
+  w.CHERRIFT_SKIN_UI.selectedSkin=()=>other;
+  w.CHERRIFT_DESKTOP_SKINS.sync();
+  pending[0].onload();
+  assert.equal(root.querySelector('.sp-scene-image img'),pending[0]);
+  assert.equal(root.querySelector('.sp-hero'),pending[1]);
+ }finally{f.close();}
+});
+test('a late scenery load cannot replace a newer selection or a closed gallery',()=>{
+ const f=fixture();
+ try {
+  const {w,root}=f,pending=[],scene=root.querySelector('.sp-scene-image');
+  w.Image=function(){const img=w.document.createElement('img');pending.push(img);return img;};
+  for(const id of ['blaze','windborne','windborne']){
+   w.CHERRIFT_SKIN_UI.skinElement=()=>({id});
+   w.CHERRIFT_DESKTOP_SKINS.sync();
+  }
+  assert.equal(pending.length,2);
+  pending[1].onload();pending[0].onload();
+  assert.equal(scene.childElementCount,1);
+  assert.equal(scene.firstChild,pending[1]);
+  w.CHERRIFT_SKIN_UI.skinElement=()=>({id:'stoneveil'});
+  w.CHERRIFT_DESKTOP_SKINS.sync();
+  root.classList.add('hidden');w.CHERRIFT_DESKTOP_SKINS.sync();
+  pending[2].onload();
+  assert.equal(scene.firstChild,pending[1]);
+ }finally{f.close();}
+});
 test('selector has independent fixed room and movable window, no main menu foreground',()=>{
  const f=fixture();try{
   const room=f.root.querySelector('.sp-room'),scene=f.root.querySelector('.sp-scene');
@@ -183,7 +264,7 @@ test('legacy crystal panel frame does not apply to Sakura skins',()=>{
  assert.equal(second.querySelector('.sp-card-meta .sp-card-status').textContent,'Locked');
  assert.equal(first.querySelector('.sp-card-art img').getAttribute('src'),'base.png');
  assert.equal(first.querySelectorAll('.sp-card-label').length,1);assert.equal(first.querySelectorAll('.sp-card-meta img').length,0);
- const native=first.querySelector('.skin-equipped-v093');native.remove();f.w.CHERRIFT_DESKTOP_SKINS.sync();assert(first.querySelector('.sp-card-status').hidden);
+ const native=first.querySelector('.skin-equipped-v093');native.remove();f.w.CHERRIFT_DESKTOP_SKINS.sync();assert.equal(first.querySelector('.sp-card-status').textContent,'Owned');
  f.w.CHERRIFT_DESKTOP_SKINS.sync();assert.equal(first.querySelectorAll('.sp-card-status').length,1);
  }finally{f.close();}
  const css=readFileSync(new URL('../assets/cherrift_desktop_skins.css',import.meta.url),'utf8');
@@ -200,3 +281,79 @@ test('legacy crystal panel frame does not apply to Sakura skins',()=>{
  assert(css.includes('.skin-icon-v093[data-sp-card]::after{content:none!important;display:none!important'));
  const f=fixture();try{const card=f.root.querySelector('[data-v093-skin="cherry_default"]');assert(card.matches('[data-sp-card]'));assert(!card.matches('.skin-icon-v093:not([data-sp-card])'));f.w.innerWidth=390;f.w.CHERRIFT_DESKTOP_SKINS.sync();assert(card.matches('.skin-icon-v093:not([data-sp-card])'));}finally{f.close();}
  });
+
+test('ownership and rarity intersect in the selector and the full roster without changing equipped skin',()=>{
+  const f=fixture();
+  try{
+    const {w,root}=f, save=JSON.stringify(w.UI.save);
+    const choose=(select,value)=>{select.value=value;select.dispatchEvent(new w.Event('change',{bubbles:true}));};
+    choose(root.querySelector('.sp-ownership-bar select'),'locked');
+    root.querySelector('[data-sp-filter=common]').click();
+    assert.equal(root.querySelector('.sp-match-count').textContent,'0 / 2');
+    assert.equal(root.querySelector('.sp-empty').hidden,false);
+    root.querySelector('[data-sp-list]').click();
+    const dialog=root.querySelector('.sp-list-dialog');
+    assert.equal(dialog.querySelector('.sp-ownership').value,'locked');
+    assert.equal(dialog.querySelector('.sp-dialog-empty').hidden,false);
+    choose(dialog.querySelector('.sp-ownership'),'owned');
+    assert.equal(dialog.querySelector('[data-sp-pick=cherry_default]').hidden,false);
+    assert.equal(dialog.querySelector('[data-sp-pick=other]').hidden,true);
+    assert.equal(JSON.stringify(w.UI.save),save);
+  }finally{f.close();}
+});
+
+test('affinity, shop cost and both bonus deltas follow the inspected skin, including a locked one',()=>{
+  const f=fixture();
+  try{
+    const {w,root}=f, [active,other]=w.CHERRIFT_DATA.skins;
+    active.stats={damage:2,speed:5};other.stats={damage:4,speed:1};
+    w.CHERRIFT_SKIN_UI.selectedSkin=()=>other;
+    w.CHERRIFT_SKIN_UI.skinElement=()=>({id:'blaze',name:'Blaze'});
+    w.CHERRIFT_BALANCE={gacha:{essenceShop:{Rare:300}}};
+    w.CHERRIFT_DESKTOP_SKINS.sync();
+    root.querySelector('[data-sp-compare]').click();
+    assert.equal(root.dataset.spElement,'blaze');
+    assert.equal(root.querySelector('.sp-damage em').textContent,'+2');
+    assert.equal(root.querySelector('.sp-speed em').textContent,'-4');
+    assert.match(root.querySelector('.sp-source').textContent,/300 Sakura Essence/);
+    assert.equal(w.UI.save.selectedSkin,'cherry_default');
+    assert.equal(root.querySelectorAll('.sp-bonuses').length,1);
+  }finally{f.close();}
+});
+
+test('revealing a new skin keeps an already visible card in place and centres an offscreen pick',()=>{
+  const f=fixture();
+  try{
+    const {w,root}=f,list=root.querySelector('.skin-list-v093');
+    const cards=[...list.querySelectorAll('[data-v093-skin]')];
+    Object.defineProperty(list,'clientHeight',{value:400});
+    list.getBoundingClientRect=()=>({top:100,bottom:500});
+    const choose=(index,top)=>{
+      cards.forEach((card,i)=>card.classList.toggle('active',index===i));
+      cards[index].getBoundingClientRect=()=>({top,bottom:top+60,height:60});
+      w.CHERRIFT_SKIN_UI.selectedSkin=()=>w.CHERRIFT_DATA.skins[index];
+      w.CHERRIFT_DESKTOP_SKINS.sync();
+    };
+    list.scrollTop=100;
+    choose(1,370);
+    assert.equal(list.scrollTop,100);
+    choose(0,480);
+    assert.equal(list.scrollTop,310);
+  }finally{f.close();}
+});
+
+test('reopening the same roster leaves one keyboard handler and removes it on exit',()=>{
+ const f=fixture();
+ try{
+  const {w,root}=f;
+  const sync=()=>w.CHERRIFT_DESKTOP_SKINS.sync();
+  const first=root.querySelector('[data-v093-skin=cherry_default]');
+  let clicks=0;
+  root.querySelector('[data-v093-skin=other]').addEventListener('click',()=>clicks++);
+  const step=()=>first.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
+  for(let i=0;i<4;i++){
+   root.classList.add('hidden');sync();step();assert.equal(clicks,i);
+   root.classList.remove('hidden');sync();step();assert.equal(clicks,i+1);
+  }
+ }finally{f.close();}
+});

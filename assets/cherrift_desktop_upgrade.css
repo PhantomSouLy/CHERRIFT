@@ -43,7 +43,6 @@ html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-node-co
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-node-label{font-size:clamp(10px,.95vw,18px);overflow-wrap:anywhere}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-node small{font-size:clamp(9px,.75vw,15px);color:#efc9e6}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-node.locked{filter:grayscale(1);opacity:.68}
-html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-node.cc-muted{opacity:.22}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-node[aria-pressed=true]{outline:2px solid #ffd1ed!important;outline-offset:-2px;box-shadow:0 0 9px #f782bd99!important}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-node.maxed small{color:#c6f7d8}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-lock{position:absolute;right:2px;top:1px;width:11px;height:12px}
@@ -68,10 +67,7 @@ html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-require
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-requirements p{margin:.4vh 0;font-size:.9em}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-status{font-size:.85em;color:#e8c7e0}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade :is(.cc-sidebar button,.cc-tools button){flex:none;width:100%!important;min-height:clamp(26px,4.2vh,46px)!important;padding:.4vh .4vw!important}
-html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;flex:none}
-html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-branches button{font-size:clamp(10px,.72vw,14px)!important;min-height:clamp(28px,3.8vh,38px)!important;padding:4px 6px!important}
-html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-branches button span{margin-right:.2em}
-html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-branches button[aria-pressed=true]{background-image:var(--pu-pill-active)!important}
+
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-upgrade{flex:none;width:100%!important;min-height:clamp(36px,5.2vh,54px)!important;background:var(--pu-confirm) center/100% 100% no-repeat!important;font-size:clamp(14px,1.25vw,23px)!important;padding:6px 12px!important;text-shadow:0 1px 3px #64234d}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-upgrade:disabled{opacity:.45;filter:grayscale(.7);cursor:not-allowed}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-arsenal{position:absolute!important;left:50%!important;top:auto!important;bottom:2.2%!important;transform:translateX(-50%)!important;width:30%!important;height:8%!important;min-height:36px!important;z-index:3;background:var(--pu-confirm) center/100% 100% no-repeat!important;font-size:clamp(17px,1.6vw,32px)!important;padding:6px 16px!important;text-shadow:0 1px 3px #64234d}
@@ -83,7 +79,7 @@ html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-node.lo
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade :is(.cc-scroll,.cc-sidebar,.cc-detail,.cc-bonuses)::-webkit-scrollbar{width:8px;display:block}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade :is(.cc-scroll,.cc-sidebar,.cc-detail,.cc-bonuses)::-webkit-scrollbar-track{background:var(--pu-track) center/100% 100% no-repeat}
 html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade :is(.cc-scroll,.cc-sidebar,.cc-detail,.cc-bonuses)::-webkit-scrollbar-thumb{background:var(--pu-thumb) center/100% 100% no-repeat;min-height:24px}
-@media(max-height:650px){html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-detail{gap:4px}html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-selected-icon{width:36px;height:36px}html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-sidebar{gap:4px}html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-branches{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:650px){html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-detail{gap:4px}html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-selected-icon{width:36px;height:36px}html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-sidebar{gap:4px}}
 @media(prefers-reduced-motion:reduce){html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 }
 
@@ -95,16 +91,14 @@ html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade :is(.cc-scr
  html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade :is(.cc-sidebar,.cc-detail)>*{min-width:0;max-width:100%}
  html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-detail>*{flex-shrink:0}
  html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-bonuses{overflow-wrap:anywhere}
- html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-branches button{background:var(--pu-pill) center/100% 100% no-repeat!important}
- html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-branches button[aria-pressed=true]{background:var(--pu-pill-active) center/100% 100% no-repeat!important}
+
  html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-scroll{scroll-padding-block:5px}
- html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-node.cc-muted{opacity:.22}
  @media(max-width:1250px){
   html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade :is(.cc-sidebar,.cc-map,.cc-detail){border-width:10px!important;padding:6px!important}
   html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-heading{left:21%;right:56%}
   html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-chrome>.crystal-topbar{width:53%!important;max-width:53%!important}
   html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-node{border-width:6px!important;padding:4px!important}
-  html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade .cc-branches{grid-template-columns:repeat(2,minmax(0,1fr))}
+
  }
 }
 
@@ -127,16 +121,14 @@ html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-map{left:21.7%;width
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-detail{right:2%;width:24.5%;display:flex;flex-direction:column;gap:clamp(4px,.75vh,9px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 :is(h2,h3,p){margin:0;overflow-wrap:anywhere}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-sidebar h2,html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-sidebar h3,html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-detail h3{font-size:clamp(12px,1.2vw,24px);text-align:center;padding-bottom:.5vh;border-bottom:1px solid #e8a2cb66}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-level-title{text-align:center}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-level{text-align:center;font:600 clamp(24px,3.2vw,60px)/1 Georgia,serif;color:#ffd9f1;text-shadow:0 0 12px #fb7ac3}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-gate{text-align:center;background:none!important;border:7px solid transparent!important;border-image:var(--pu-card) 23% 18% fill / 1 / 0 stretch!important;padding:4px 6px;flex:none}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-bonuses,html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-materials{display:flex;flex-direction:column;gap:3px}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-materials{display:flex;flex-direction:column;gap:3px}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-bonus{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:.35vh 0;border-bottom:1px solid #e8a2cb28;min-width:0;overflow-wrap:anywhere}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-bonus b{white-space:nowrap}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-selected-icon{width:clamp(40px,7vh,84px);height:clamp(40px,7vh,84px);background:var(--pu-card) center/100% 100% no-repeat;display:grid;place-items:center;align-self:center;flex:none;font-size:clamp(24px,3vw,46px)}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-detail h2{text-align:center;font:500 clamp(17px,1.8vw,34px)/1.15 Georgia,serif}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-rank{text-align:center;color:#ffe5f5}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-desc{padding:5px 7px;background:none!important;border:7px solid transparent!important;border-image:var(--pu-card) 23% 18% fill / 1 / 0 stretch!important;flex:none}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5vw;border-block:1px solid #e8a2cb55;padding:.6vh 0}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-values div{text-align:center;min-width:0}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-values small,html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-values b{display:block;overflow-wrap:anywhere}
@@ -147,7 +139,6 @@ html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-cost{display:flex;fl
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-status{font-size:.85em;color:#e8c7e0}
 
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-upgrade:disabled{opacity:.45;filter:grayscale(.7);cursor:not-allowed}
-
 
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 button:focus-visible{outline:2px solid #ffe4f7!important;outline-offset:-2px}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 button:not(:disabled):hover{filter:brightness(1.13)}
@@ -163,12 +154,10 @@ html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-slot-copy{min-width:
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-slot-copy b{font:500 clamp(9px,.83vw,17px)/1.1 Georgia,serif}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-slot-copy small{font:clamp(9px,.8vw,16px)/1.1 Georgia,serif;color:#f5d2e8}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-showcase{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:clamp(5px,.9vh,12px);padding:3px 3px 5px;overflow:auto;scrollbar-width:thin}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-stage{flex:1 1 auto;min-height:72px;position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;border-radius:.9vw;background:linear-gradient(0deg,#271430c9,transparent 58%),var(--pu-scene) center/cover no-repeat}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-aura{position:absolute;height:86%;max-width:95%;aspect-ratio:1;background:url('ui/upgrade/constellation-frame-pc.webp') center/contain no-repeat;opacity:.9;pointer-events:none}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-hero{position:relative;width:min(54%,25vh);max-height:90%;aspect-ratio:1;display:grid;place-items:center;filter:drop-shadow(0 0 14px #f7a9e3aa)}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-stage{flex:1 1 auto;min-height:72px;position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;border-radius:.9vw;background:#2f192e}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-hero{position:absolute;inset:0;margin:auto;width:min(54%,25vh);height:min(78%,25vh)}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-hero-icon{width:100%;height:100%;display:block;object-fit:contain}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-hero-title{flex:none;padding:clamp(7px,1vh,12px) 7%;text-align:center;background:var(--pu-pill) center/100% 100% no-repeat;font:500 clamp(14px,1.5vw,29px)/1.2 Georgia,serif}
-html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-hero-desc{flex:none;text-align:center;font:clamp(10px,.95vw,18px)/1.3 Georgia,serif;color:#f5d7ed;overflow-wrap:anywhere}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-progress{flex:none;padding:clamp(5px,1vh,12px) max(14px,7%) 4px;box-sizing:border-box;min-width:0}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-progress-label{text-align:center;font:clamp(10px,1vw,18px)/1.2 Georgia,serif;margin:0 0 9px!important}
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-progress-track{position:relative;height:5px;border-radius:4px;background:#ada0bd66}
@@ -189,7 +178,6 @@ html:root body.sakura-arsenal #arsenalV070.arsenal-v070 :is(.sa-slots,.sa-sideba
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 :is(.sa-slots,.sa-sidebar,.sa-detail)::-webkit-scrollbar-thumb{background:var(--pu-thumb) center/100% 100% no-repeat;min-height:24px}
 @media(max-height:650px){html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-stage{min-height:40px}html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-slot{min-height:32px!important}html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-showcase{gap:4px}}
 @media(prefers-reduced-motion:reduce){html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-progress-fill{transition:none!important}}
-
 
 /* Prevent flex children from collapsing onto the panel art. */
 html:root body.sakura-arsenal #arsenalV070.arsenal-v070 :is(.sa-sidebar,.sa-detail)>*{min-width:0;max-width:100%;flex-shrink:0}
@@ -214,4 +202,93 @@ html:root body.sakura-arsenal #arsenalV070.arsenal-v070 :is(.sa-sidebar,.sa-deta
  html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-slot{gap:3px}
  html:root body.sakura-arsenal #arsenalV070.arsenal-v070 .sa-slot-copy b{font-size:10px}
 }
+}
+
+/* Trace invested branches in the direction of their unlocks. */
+html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade {
+  & .cc-band-nodes{grid-template-columns:repeat(3,minmax(0,1fr))}
+  & .cc-node small[data-required-level]::after{content:" · Lv. " attr(data-required-level)}
+  & .cc-independent .cc-level-label{font-size:clamp(11px,1vw,18px);color:#ffdaa2}
+  & .cc-band .cc-node.locked .cc-node-copy{padding-right:7%}
+  & .cc-node.cc-node[aria-pressed=true]{
+    outline:none!important;border-radius:999px!important;
+    box-shadow:inset 0 0 0 2px #ffefce,0 0 12px #ffaeceb0!important;
+  }
+  & .cc-node:is(.invested,.maxed) .cc-node-label{color:#ffe7b0}
+  & .cc-node.invested small{color:#a7f5de}
+  & .cc-node.locked{opacity:.82}
+  & .cc-node .cc-lock{right:6%!important;top:30%!important;opacity:.94}
+  & .cc-node:focus-visible{outline:2px solid #fff2c7!important;outline-offset:2px}
+  & .cc-link{stroke-linecap:round;stroke-linejoin:round}
+  & .cc-link.lit{stroke:var(--branch-light,#ffbed7);stroke-width:2.5}
+  & .cc-link.cc-flow{stroke:#fff2be;stroke-width:2;stroke-dasharray:6 26}
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:root:not([data-crystal-quality=low]) body.crystal-desktop.celestial-upgrade:not(.v060-reduced-motion) #playerUpgrade .cc-flow{
+    animation:cc-current 1.65s linear infinite;
+  }
+}
+@keyframes cc-current{to{stroke-dashoffset:-32px}}
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 {
+  & .sa-sidebar .sa-materials{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+  & .sa-materials .sa-bonus{grid-column:1/-1}
+  & .sa-sidebar .sa-material{padding-inline:.25em!important;overflow-wrap:anywhere}
+  & .sa-sidebar .sa-bonus{padding-block:.22vh}
+  & .sa-sidebar{gap:clamp(2px,.45vh,7px)}
+  & .sa-sidebar .sa-materials{row-gap:4px}
+  & .sa-sidebar .sa-material{font-size:clamp(10px,.75vw,16px)!important}
+  & .sa-stage{background:radial-gradient(ellipse at 50% 46%,#a9538188,transparent 58%),linear-gradient(155deg,#391d39,#22142e);box-shadow:inset 0 0 0 1px #ffccdb30}
+  & .sa-hero-icon{filter:drop-shadow(0 3px 8px #170e28aa) drop-shadow(0 0 10px #ffc0e242)}
+  & .sa-slot[aria-pressed=true]{border-radius:999px!important;outline:0;box-shadow:0 0 10px #ff85bf72}
+  & .sa-cost{width:100%;display:grid;grid-template-columns:1fr;gap:3px}
+  & .sa-cost .sa-requirement{
+    display:flex!important;align-items:center;gap:.45em;width:100%!important;
+    padding:.3em .6em!important;margin:0!important;min-height:0!important;border-radius:7px!important;
+    background:#351836b0!important;color:#ffe9f6!important;border:0!important;
+    font:clamp(11px,.88vw,17px)/1.17 Georgia,serif!important;box-sizing:border-box;
+  }
+  & .sa-requirement b{margin-left:auto;color:#adf2d4;font-variant-numeric:tabular-nums}
+  & .sa-requirement small{color:#ffc6cb;font:inherit;white-space:nowrap}
+  & .sa-requirement[data-short=true] b{color:#ffabb7}
+  & .sa-cost-title[hidden]{display:none}
+  & .sa-detail:has(.sa-requirement[data-short=true]) .sa-status{color:#ffc5cc}
+  & .sa-detail .sa-upgrade{margin-top:auto!important}
+  & .sa-values b{font-variant-numeric:tabular-nums}
+  & .sa-detail{scrollbar-width:thin;scrollbar-color:#d299c5 transparent}
+  @media(max-height:780px){
+    & .sa-detail{gap:4px}
+    & .sa-selected-icon{height:5vh;width:5vh}
+  }
+}
+
+/* Keep the action reachable while the requirements list scrolls. */
+html:root body.sakura-arsenal #arsenalV070.arsenal-v070 {
+  & .sa-gate{text-align:center;color:#ffdfbd;margin-bottom:1vh}
+  & .sa-require{display:grid;text-align:left;gap:.45em}
+  & .sa-cost[hidden]{display:none}
+  & .sa-cost .sa-requirement{flex-wrap:wrap;justify-content:space-between}
+  & .sa-requirement small{margin-left:auto}
+  & .sa-detail .sa-upgrade{position:sticky!important;bottom:0;z-index:2;background-color:#321731!important;box-shadow:0 6px 0 6px #321731!important}
+}
+html:root body.crystal-desktop.celestial-upgrade #app>#playerUpgrade {
+  & .cc-band .cc-node[data-cc-select] {
+    isolation:isolate;border-image:none!important;border-radius:12px!important;
+    background:linear-gradient(160deg,#612b50,#341932 70%) border-box!important;
+    box-shadow:inset 0 0 0 1px #ffcfde44!important;
+  }
+  & .cc-node {--rim:#ea95ba}
+  & .cc-node.locked {--rim:#968599}
+  & .cc-node.invested {--rim:#8be1ce}
+  & .cc-node.maxed {--rim:#ffdf91}
+  & .cc-independent .cc-node:not(.locked,.maxed){--rim:#cfabff}
+  & .cc-band .cc-node[aria-pressed=true]{--rim:#fff1ce}
+  & .cc-band .cc-node[data-cc-select]::after{
+    content:""!important;display:block!important;position:absolute;inset:-4px;pointer-events:none;border-radius:12px;
+    border:1px solid var(--rim);box-shadow:inset 0 0 9px color-mix(in srgb,var(--rim) 20%,transparent);
+  }
+  & .cc-band .cc-node[data-cc-select][aria-pressed=true]{border-radius:12px!important;box-shadow:0 0 10px #ffc0e588!important}
+  & .cc-node small{font-variant-numeric:tabular-nums}
+  & .cc-detail .cc-upgrade{outline:1px solid #ffc6d9!important;outline-offset:2px;border-radius:999px!important;margin-block:4px!important}
+  & .cc-detail .cc-upgrade:disabled{outline-color:#ab849c!important}
+  & .cc-detail .cc-upgrade:focus-visible{outline:2px solid #fff4bf!important}
 }

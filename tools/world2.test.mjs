@@ -84,8 +84,53 @@ test('starting World2 after another world prepares images before its stage chang
 test('ground scale is independent of export size and dark edge fades over continued scenery',async()=>{
  const f=fixture();try{
   await f.api.prepare(f.game);f.api.build(f.game,'render');f.api.drawWorld(f.game,f.context);
-  assert(f.calls.some(x=>x[0]==='patternScale'&&x[1]===1));
+  const turf=f.game.__meadowArt.images.get('turf');
+  assert(turf.src.endsWith('/moonlit/classic/turf.webp'));
+  assert(f.calls.some(x=>x[0]==='drawImage'&&x[1]===turf&&x[4]===1024&&x[5]===1024));
+  assert(f.game.__meadow.moon.tiles.size>0);
+  assert(f.game.__cherriftCleanSolidObjects.every(o=>Math.abs(o.y-f.game.__meadow.moon.height(o.x))>=89));
   assert(f.calls.some(x=>x[0]==='stop'&&x[2]==='rgba(8,18,18,.76)'));
+ }finally{f.dom.window.close();}
+});
+test('compact terrain renders and reuses sections across all 25 chapters of worlds 2–6',async()=>{
+ const f=fixture();try{
+  const {w,game,context,calls}=f;
+  w.eval(readFileSync(new URL('src/cherrift_rework_maps.js',root),'utf8'));
+  for(let world=2;world<=6;world++){
+   const api=world===2?f.api:w.CHERRIFT_REWORK_MAPS[world];
+   game.stage={world,id:'world_'+world+'_1'};
+   await api.prepare(game);
+   const art=world===2?game.__meadowArt:game.__reworkArt;
+   const turf=art.images.get('turf');
+   assert(turf.src.includes('/world'+world+'/'));
+   for(const [key,im] of art.images)if(/^prop|^turf|^trail/.test(key)){
+    assert(im.src.includes('/classic/'));assert(existsSync(new URL(im.src,root)));
+   }
+   for(let chapter=1;chapter<=5;chapter++){
+    game.stage.id='world_'+world+'_'+chapter;
+    api.build(game,'probe');
+    const snapshot=JSON.stringify(game.obstacles);
+    api.build(game,'probe');assert.equal(JSON.stringify(game.obstacles),snapshot);
+    api.build(game,'second');assert.notEqual(JSON.stringify(game.obstacles),snapshot);
+    assert(!api.collides(game,0,0));
+    const styles=new Set(game.obstacles.map(o=>o.terrainKey).filter(Boolean));
+    assert.equal(styles.size,world===6?0:4);
+    if(world===6){
+     assert(turf.src.endsWith('/classic/dark/turf.webp'));
+     for(const key of Object.keys(api.spec.objects)){
+      const path=art.images.get(key).src;
+      assert(path.endsWith('/ruins/classic/dark/'+key+'.webp'));
+      assert(existsSync(new URL(path,root)));
+     }
+    }
+    for(const key of styles)assert(art.images.has(key));
+    calls.length=0;api.drawGround(game,context);
+    assert(calls.some(a=>a[0]==='drawImage'&&a[1]===turf));
+    calls.length=0;api.drawGround(game,context);
+    assert(!calls.some(a=>a[0]==='drawImage'&&a[1]===turf));
+    assert(calls.some(a=>a[0]==='drawImage'&&a[1].width===514));
+   }
+  }
  }finally{f.dom.window.close();}
 });
 test('foliage attaches after the canonical runtime and transforms the final renderer',()=>{

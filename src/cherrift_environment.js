@@ -59,14 +59,78 @@
   }
  }
  function view(g,o,margin=80){const z=g.zoom||1,c=g.camera||{x:0,y:0};return Math.abs(o.x-c.x)<g.w/z/2+margin&&Math.abs(o.y-c.y)<g.h/z/2+margin}
- function ground(g,c){if(!allowed(g))return;const s=state(g);if(!motion(g))return;
+ function ground(g,c){if(!allowed(g))return;skyLight(g,c);if(!motion(g)||window.CHERRIFT_RUN_SCENE?.arriving(g))return;const s=state(g);
   c.save();for(const a of s.particles){if(!view(g,a))continue;const fade=1-a.age/a.life;c.globalAlpha=fade*(a.grass?.62:.20);c.save();c.translate(a.x,a.y);c.rotate(a.angle+(a.turn||0)*a.age);
    if(a.grass){c.strokeStyle=a.color;c.lineWidth=.7;c.lineCap='round';c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(a.size*.35,-a.size*.65,a.size*.20,-a.size*1.6);c.stroke()}
    else{c.fillStyle=a.color;c.beginPath();c.ellipse(0,0,a.size*1.6,a.size*.65,0,0,Math.PI*2);c.fill()}c.restore()}c.restore();
  }
  function fogSprite(color){if(!/^#[0-9a-f]{6}$/i.test(color))color='#a9b4bb';if(fogSprites.has(color))return fogSprites.get(color);if(fogSprites.size>=12)fogSprites.delete(fogSprites.keys().next().value);const im=document.createElement('canvas');im.width=im.height=128;const c=im.getContext('2d'),r=c.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,color+'b0');r.addColorStop(.45,color+'60');r.addColorStop(1,color+'00');c.fillStyle=r;c.fillRect(0,0,128,128);fogSprites.set(color,im);return im}
  function hash(x,y,salt){const v=Math.sin(x*127.1+y*311.7+salt*74.7)*43758.5453;return v-Math.floor(v)}
- function atmosphere(g,c){if(!allowed(g)||!g.stage||!g.camera)return;
+ // Skylight is painted below the actors. Only the small drifting details
+ // cross the foreground, so warnings and incoming shots retain contrast.
+ const weather = [
+   ['petal','#cb344c','#ffc9b6'],['petal','#ffadc6','#fff0ad'],
+   ['light','#a6ffcb','#a1bdff'],['leaf','#f1be53','#ffe2a0'],
+   ['sand','#ff9460','#ffa56f'],['sand','#ffe3a3','#ffefc0'],
+   ['spark','#a9eaff','#b3acff']
+ ];
+ function skyLight(g,c){
+   if(Number(g.stage?.world)===1&&g.__meadow?.spring?.scale<1)return;
+   if(quality(g)!=='high'||!g.camera)return;
+   const w=Number(g.stage?.world),season=weather[w];if(!season)return;
+   const z=g.zoom||1,h=g.h/z,width=g.w/z;
+   const span=Math.min(width,h*1.65),depth=Math.min(h,width*1.15);
+   const moon=w===2||w===6, desert=w===4||w===5;
+   const drift=motion(g)?Math.sin(finite(g.t)*.13)*span*.012:0;
+   const tile=fogSprite(season[2]);
+   // Keep the source above the viewport. The cached radial falloff softens
+   // both sides and the lower edge without clipping a polygon against the HUD.
+   c.save();
+   c.translate(g.camera.x+(moon?-.24:.24)*width+drift,g.camera.y-h*.5);
+   c.transform(1,0,moon?.28:-.36,1,0,0);
+   c.globalCompositeOperation='screen';
+   c.imageSmoothingEnabled=true;
+   c.globalAlpha=moon?.065:.095;
+   c.drawImage(tile,-span*.52,-depth*.69,span*1.04,depth*1.28);
+   if(!desert){
+     c.globalAlpha=moon?.042:.06;
+     c.drawImage(tile,-span*.16,-depth*.81,span*.32,depth*1.5);
+   }
+   c.restore();
+ }
+ function driftArt(g,c,time,high){
+   const w=Number(g.stage?.world),season=weather[w],sprite=window.CHERRIFT_FEEL?.sprite;
+   if(!season||!sprite)return;
+   const [kind,tint]=season,sand=kind==='sand',glowing=kind==='light'||kind==='spark';
+   const tile=sand?fogSprite(tint):sprite(kind,tint);
+   const count=high?(sand?10:26):(sand?3:8);
+   const span=g.w+180,depth=g.h+120;
+   c.save();
+   for(let i=0;i<count;i++){
+     const f=hash(i,w,33),phase=hash(i,w,21)*6.28,layer=.32+f*.56;
+     const gust=Math.sin(time*.85+phase);
+     const dx=time*(sand?94:glowing?8:27)*layer+gust*16-g.camera.x*layer;
+     const dy=time*(glowing?-15:sand?2:21)*layer+Math.cos(time+phase)*9-g.camera.y*layer;
+     const x=((span*hash(i,w,2)+dx)%span+span)%span-90;
+     const y=((depth*hash(w,i,8)+dy)%depth+depth)%depth-60;
+     if(x< -80||x>g.w+80||y< -40||y>g.h+40)continue;
+     c.save();c.translate(x,y);
+     if(sand){
+       c.globalAlpha=(.15+.09*gust)*layer;
+       c.rotate(w===4?-.14:.07);
+       c.drawImage(tile,-89,-8,178,10+11*f);
+     }else{
+       c.globalAlpha=(glowing?.62+.32*gust:.76)*layer;
+       const size=glowing?12+f*10:10+f*9;
+       c.rotate(phase+time*(.45+f*.6));
+       c.scale(1,glowing?1:.32+Math.abs(gust)*.56);
+       c.drawImage(tile,-size/2,-size/2,size,size);
+     }
+     c.restore();
+   }
+   c.restore();
+ }
+ function atmosphere(g,c){if(!allowed(g)||!g.stage||!g.camera||window.CHERRIFT_RUN_SCENE?.arriving(g))return;
   const b=biome(g),high=quality(g)==='high',time=motion(g)?finite(g.t):0,z=g.zoom||1,cam=g.camera;
   c.save();
   // World-grid anchored mist: continuous on camera movement, no full-screen white veil.
@@ -81,6 +145,8 @@
   }
   // Sparse biome life uses deterministic cells, with no timers or particle allocation.
   if(motion(g)){
+   driftArt(g,c,time,high);
+   if(b.life!=='butterfly'&&b.life!=='moth'){c.restore();return;}
    const cell=220,limit=high?14:5;let drawn=0;
    outer:for(let y=Math.floor((cam.y-g.h/z/2)/cell)-1;y<=Math.ceil((cam.y+g.h/z/2)/cell)+1;y++)for(let x=Math.floor((cam.x-g.w/z/2)/cell)-1;x<=Math.ceil((cam.x+g.w/z/2)/cell)+1;x++){
     const r=hash(x,y,8);if(r>.35)continue;
@@ -88,7 +154,6 @@
     if(!view(g,{x:wx,y:wy},20))continue;
     const px=g.w/2+(wx-cam.x)*z,py=g.h/2+(wy-cam.y)*z;
     c.save();c.translate(px,py);c.scale(z,z);c.globalAlpha=.4+.2*Math.sin(time+r*6);
-    if(b.life==='butterfly'||b.life==='moth'){
      const sprite=creatureImage(b.life);
      if(sprite.ready){
       const flap=.28+.72*Math.abs(Math.sin(time*(b.life==='moth'?10:7)+r*8));
@@ -97,9 +162,6 @@
       // The painted sprite is fixed; horizontal squash supplies smooth wingbeats.
       c.scale(flap,1);c.drawImage(sprite.image,-size/2,-size/2,size,size);
      }
-    }else if(b.life==='sand'||b.life==='seed'){
-     c.strokeStyle=b.dust;c.lineWidth=1;c.beginPath();c.moveTo(-4,0);c.lineTo(4+Math.sin(time+r)*2,1);c.stroke();
-    }else{c.fillStyle=b.life==='wisp'?'#c5a3e2':b.life==='ember'?'#cb8c98':'#b9c3bc';c.beginPath();c.arc(0,0,b.life==='wisp'?1.8:1,0,7);c.fill()}
     c.restore();if(++drawn>=limit)break outer;
    }
   }c.restore();

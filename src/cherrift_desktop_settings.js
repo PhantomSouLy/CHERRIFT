@@ -28,7 +28,7 @@
     if (n.getAttribute(key) !== value) n.setAttribute(key, value);
   }
   function animate(n, frames, duration = 260) {
-    if (!n || reduced()) return;
+    if (!n || reduced() || (window.CHERRIFT_UI && !window.CHERRIFT_UI.motionAllowed())) return;
     const a = n.animate?.(frames, { duration, easing: 'cubic-bezier(.2,.75,.25,1)' });
     if (a) { animations.add(a); a.finished?.catch(() => {}).finally(() => animations.delete(a)); }
   }
@@ -38,6 +38,7 @@
     state.changing = true;
     if (state.move) { const { node, marker } = state.move; if (marker.isConnected && node.isConnected) marker.replaceWith(node); else marker.remove(); state.move = null; }
     const root = q('#settings');
+    if(root) delete root.dataset.cmuOrigin;
     if (state.originalTab) q(`[data-v060-settings="${state.originalTab}"]`, root)?.click();
     qa('[data-cs-owned]', root).forEach(n => n.remove());
     for (const [n, values] of state.attrs) for (const [key, value] of values) { if (value === null) n.removeAttribute(key); else n.setAttribute(key, value); }
@@ -89,7 +90,8 @@
     for (const range of qa('input[type=range]', root)) {
       const row = range.closest('.setting-line-v060'); if (!row) continue;
       let value = q('.cs-range-value', row); if (!value) value = make('output', 'cs-range-value', row);
-      if (range.id) value.htmlFor = range.id;
+      if (range.id && value.getAttribute('for')!==range.id) value.htmlFor = range.id;
+      attr(range,'aria-valuetext',range.value+'%');
       text(value, `${range.value}%`);
       const min=Number(range.min||0),max=Number(range.max||100),pct=Math.max(0,Math.min(100,(Number(range.value)-min)/Math.max(1,max-min)*100));
       const fill=pct.toFixed(2)+'%';
@@ -106,6 +108,7 @@
     }
     if (active && active !== state.shown) {
       const page = pages.find(n => n.dataset.v060SettingsPage === active);
+      if (active==='account') window.CHERRIFT_MENU_UI?.account(page);
       animate(page, [{ opacity: .25, transform: 'translate3d(20px,0,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }]);
       state.shown = active; state.lastTab = active;
     }
@@ -131,7 +134,15 @@
     const root = q('#settings'), paused = document.body.classList.contains('settings-from-pause') && window.UI?.game?.mode === 'paused';
     if (resume) { if (paused) q('#settingsResumeAction', root)?.click(); sync(); return; }
     if (!desktop() || !visible(root)) return;
-    state.exit=1;try { q('#settingsBackAction', root)?.click(); sync(); window.CHERRIFT_DESKTOP_MENU?.sync?.(); } finally { state.exit=0; }
+    const profile=!paused && !fromPause() && root.dataset.cmuOrigin==='profile';
+    state.exit=1;
+    try {
+      if(profile) window.UI.open('profileV082');
+      else q('#settingsBackAction', root)?.click();
+      sync();
+      window.CHERRIFT_DESKTOP_MENU?.sync?.();
+      if(profile)queueMicrotask(()=>q('#profileBugfixV0941 [data-cp-action=account]')?.focus({preventScroll:true}));
+    } finally { state.exit=0; }
   }
   function start(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return;
     // Android has its own presentation; no PC-only DOM observer on phones.
@@ -167,7 +178,7 @@
   }, true);
   for (const type of ['input', 'change']) document.addEventListener(type, event => { if (state.active && event.target.closest('#settings')) schedule(); }, { passive: true });
   document.addEventListener('keydown', event => {
-    if (!state.active || !desktop() || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+    if (!state.active || !desktop() || (event.target.matches?.('input:not([type=range],[type=checkbox]),textarea,select'))) return;
     if (qa('[role=dialog][aria-modal=true],dialog[open],.v082-modal,.prebeta-frame-modal,.bf-modal:not(.hidden),.auth-modal-v064:not(.hidden)').some(visible)) return;
     if (event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); back(); return; }
     const b = event.target.closest('[data-v060-settings]'); if (!b) return;

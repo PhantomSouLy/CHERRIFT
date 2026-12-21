@@ -64,3 +64,448 @@
  html[data-cr-pc-loading] .sakura-runner{transform:translate(-50%,-98%);transition:opacity .3s ease}
  html[data-cr-pc-loading] .sakura-path-fill{transition:none}
 }
+/* PC Local lobby. The FX layer uses the same centered 16:9 cover plane as the foreground art. */
+@media (min-width:821px) {
+  html:root body.crystal-desktop #crystalDesktopMenu[data-local-lobby][data-sakura-art="ready"] .crystal-play .crystal-button-copy {
+    inset:23% 10% 12% 33%!important;
+    width:auto!important;
+    height:auto;
+    align-content:center;
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-local-lobby] .crystal-play .crystal-button-copy b {
+    font-size:clamp(28px,min(5vw,7.8vh),88px)!important;
+    font-weight:700!important;
+    text-shadow:0 1px 2px #ffd5ea9c,0 0 11px #ffd3ec78!important;
+  }
+  html:root[data-crystal-quality]:not(.android-lobby-device) body.crystal-desktop #menu #crystalDesktopMenu[data-local-lobby][data-sakura-art="ready"] .crystal-footer button {
+    background:var(--se-menu-shortcut) center/100% 100% no-repeat!important;
+    border:0!important;
+    border-image:none!important;
+    border-radius:999px!important;
+    padding:0 clamp(10px,1vw,21px)!important;
+    box-shadow:none!important;
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-local-lobby] .crystal-footer {
+    bottom:2.4%;
+    gap:.8rem;
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-local-lobby] .crystal-footer nav {
+    gap:clamp(4px,.45vw,10px);
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-local-lobby] .crystal-footer button {
+    position:relative;
+    text-align:center;
+    min-height:clamp(29px,4.35vh,44px);
+    font:600 clamp(10px,min(.88vw,1.65vh),15px)/1.15 Georgia,serif;
+    text-shadow:0 1px 3px #16091c;
+  }
+  #crystalDesktopMenu[data-local-lobby] .crystal-footer>span {
+    text-shadow:0 1px 5px #15071c,0 1px 3px #15071c;
+  }
+  html body.crystal-desktop #crystalDesktopMenu[data-local-lobby]::before {
+    background-image:url('ui/backgrounds/crystal-foreground-pc.webp');
+  }
+  #crystalDesktopMenu[data-local-lobby] .crystal-foreground-surface {
+    display:none;
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:max(100%,calc(max(100dvh,580px) * 16 / 9));
+    max-width:none;
+    height:auto;
+    aspect-ratio:16 / 9;
+    translate:-50% -50%;
+    z-index:-2;
+    pointer-events:none;
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    html body.crystal-desktop #crystalDesktopMenu[data-crystal-surface="animated"]::before {
+      content:none;
+    }
+    #crystalDesktopMenu[data-crystal-surface="animated"] .crystal-foreground-surface {
+      display:block;
+    }
+  }
+  #crystalDesktopMenu[data-local-lobby] .crystal-rift-fx {
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:max(100%,calc(max(100dvh,580px) * 16 / 9));
+    aspect-ratio:16 / 9;
+    translate:-50% -50%;
+    z-index:-1;
+    pointer-events:none;
+  }
+  .crystal-rift-fx i {
+    position:absolute;
+    left:var(--x);
+    top:var(--y);
+    width:var(--size);
+    aspect-ratio:1;
+    translate:-50% -50%;
+    rotate:var(--angle);
+  }
+  /* The chapter gate atlas has 12 frames per row and six effect rows. */
+  .crystal-rift-fx i::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    background:url("ui/world/rift-gallery/hero-sprites.webp") 0 calc(var(--row) * 20%)/1200% 600% no-repeat;
+    animation:lobby-rift-sheet var(--play-duration) steps(12,end) var(--phase) infinite;
+  }
+  .rift-flame {
+    --size:calc(7% + var(--variation) * 1%);
+    --play-duration:calc(1.05s + var(--variation) * .14s);
+    opacity:.75;
+    mix-blend-mode:screen;
+  }
+  .rift-arc {
+    --size:calc(8% + var(--variation) * .8%);
+    --play-duration:.92s;
+    mix-blend-mode:screen;
+    animation:lobby-rift-pulse 4.7s ease-in-out var(--phase) infinite;
+  }
+  .rift-shard {
+    --size:calc(3.3% + var(--variation) * .65%);
+    --play-duration:calc(1.85s + var(--variation) * .18s);
+    --drift:calc(14% + var(--variation) * 6%);
+    animation:lobby-rift-float calc(4.9s + var(--variation) * .93s) ease-in-out var(--phase) infinite alternate;
+  }
+  .rift-shard:nth-of-type(even) {
+    animation-direction:alternate-reverse;
+  }
+  .rift-shard:nth-of-type(even)::before {
+    animation-direction:reverse;
+  }
+  .rift-glint {
+    --size:calc(4% + var(--variation) * .65%);
+    --play-duration:.96s;
+    mix-blend-mode:screen;
+    animation:lobby-rift-pulse calc(3.4s + var(--variation) * .65s) ease-in-out var(--phase) infinite;
+  }
+  #crystalDesktopMenu[data-local-lobby][data-quality="medium"] .crystal-rift-fx i:nth-of-type(even),
+  #crystalDesktopMenu[data-local-lobby][data-quality="low"] .crystal-rift-fx {
+    display:none;
+  }
+
+  @media (max-width:1090px) {
+    html:root body.crystal-desktop #crystalDesktopMenu[data-local-lobby] .crystal-footer {
+      display:grid;
+      gap:3px;
+    }
+    html:root body.crystal-desktop #crystalDesktopMenu[data-local-lobby] .crystal-footer>span {
+      max-width:none;
+    }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .lobby-blossom {
+      position:absolute;
+      pointer-events:none;
+      left:7%;
+      top:50%;
+      width:clamp(16px,2.7vh,32px);
+      aspect-ratio:1;
+      translate:-50% -50%;
+      filter:drop-shadow(0 1px 1px #51072b99);
+    }
+    .crystal-play .lobby-blossom {
+      left:87%;
+      top:55%;
+      width:clamp(22px,3.8vh,42px);
+    }
+    #crystalDesktopMenu[data-local-lobby] .crystal-secondary button {
+      position:relative;
+    }
+    :is(.crystal-secondary,.crystal-footer) .lobby-blossom {
+      width:clamp(10px,1.35vh,16px);
+      left:12%;
+      top:19%;
+    }
+    .lobby-blossom i {
+      position:absolute;
+      width:43%;
+      height:53%;
+      left:28.5%;
+      bottom:50%;
+      transform-origin:50% 100%;
+      rotate:calc(var(--petal-index) * 72deg);
+      border-radius:55% 55% 72% 72%;
+      clip-path:polygon(0 0,32% 0,50% 15%,68% 0,100% 0,100% 100%,0 100%);
+      background:linear-gradient(155deg,#fff8eb 12%,#ffb3d2 47%,#f44e91 76%,#ffe8a6 92%);
+      transform:scale(0);
+      transition:transform 150ms ease-in;
+    }
+    @media (hover:hover) and (pointer:fine) {
+      body:not(.v060-reduced-motion) #crystalDesktopMenu:not([data-quality="low"]) button:is(:hover,:focus-visible):enabled:not([aria-disabled="true"],[aria-busy="true"]) .lobby-blossom i {
+        transform:scale(1);
+        transition:transform 260ms cubic-bezier(.2,.8,.25,1.4) calc(var(--petal-index) * 32ms);
+      }
+    }
+    .lobby-blossom.lobby-scatter {
+      position:fixed;
+      z-index:9990;
+      width:24px;
+    }
+    .lobby-scatter i {
+      animation:lobby-petal-release 490ms ease-out calc(var(--petal-index) * 15ms) both;
+    }
+    body.crystal-lobby #crystalDesktopMenu[data-local-lobby]:not([data-quality="low"]) :is(.crystal-navigation,.crystal-news,.crystal-footer,.crystal-brand,.crystal-world-poem) {
+      animation:lobby-group-in 340ms cubic-bezier(.16,1,.3,1) var(--reveal-delay,0ms) both;
+    }
+    #crystalDesktopMenu[data-local-lobby] .crystal-news {--reveal-delay:55ms;}
+    #crystalDesktopMenu[data-local-lobby] .crystal-footer {--reveal-delay:95ms;}
+  }
+  @media (prefers-reduced-motion:reduce) {
+    #crystalDesktopMenu[data-local-lobby] .crystal-rift-fx i::before {
+      animation:none;
+      background-position-x:calc(100% * 4 / 11);
+      opacity:.45;
+    }
+    .lobby-blossom {display:none;}
+  }
+}
+
+@keyframes lobby-rift-float {
+  from {transform:translate(calc(-1 * var(--drift)),18%) rotate(-12deg);}
+  to {transform:translate(var(--drift),-23%) rotate(16deg);}
+}
+@keyframes lobby-rift-sheet {
+  from {background-position-x:0;}
+  to {background-position-x:calc(100% * 12 / 11);}
+}
+@keyframes lobby-rift-pulse {
+  0%,16%,70%,100% {opacity:.04;scale:.76;}
+  32% {opacity:.93;scale:1.04;}
+  47% {opacity:.47;scale:.94;}
+}
+@keyframes lobby-group-in {
+  from {opacity:.55;translate:0 9px;}
+  to {opacity:1;translate:0 0;}
+}
+@keyframes lobby-petal-release {
+  from {opacity:0;transform:translateY(-3px) scale(.5);}
+  20% {opacity:1;}
+  to {opacity:0;transform:translateY(-44px) rotate(65deg) scale(.65);}
+}
+
+/* PC Local support desk. The game owns both forms and the attachment list. */
+@media (min-width:821px) {
+  body.crystal-desktop:has(#crystalDesktopMenu[data-local-lobby]):has(#supportV063:not(.hidden))
+    :is(#globalRailV060,#desktopSubnavV0933,#resourceBarV082,#crDesktopEnergy) {
+    display:none!important;
+  }
+  html:root body.crystal-desktop #app:has(#crystalDesktopMenu[data-local-lobby]) > #supportV063:not(.hidden) {
+    --support-width:min(1120px,91vw);
+    --support-gap:clamp(8px,1.55vh,18px);
+    position:fixed!important;
+    inset:0!important;
+    width:100%!important;
+    max-width:none!important;
+    height:100dvh!important;
+    max-height:none!important;
+    padding:clamp(12px,3vh,36px) 0!important;
+    display:flex!important;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:var(--support-gap)!important;
+    overflow:hidden!important;
+    background:linear-gradient(90deg,#17092054,#17092088),url("ui/backgrounds/crystal-foreground-pc.webp") center/cover,
+      linear-gradient(90deg,transparent 28%,#200e2a 76%),url("ui/backgrounds/crystal-landscape-pc.webp") center/cover!important;
+    color:#fff1f8;
+
+    & .panel-head-v063 {
+      position:relative!important;
+      inset:auto!important;
+      display:grid!important;
+      place-items:center;
+      grid-template-columns:1fr;
+      flex:none;
+      width:var(--support-width)!important;
+      max-width:none!important;
+      min-height:48px!important;
+      height:auto!important;
+      padding:0 56px!important;
+      margin:0!important;
+      text-align:center;
+      background:none!important;
+      border:0!important;
+      box-shadow:none!important;
+    }
+    & .panel-head-v063::before, & .panel-head-v063::after,
+    & .panel-head-v063 p, & .support-card-v063 h2, & .support-form-v063 label[hidden] {
+      display:none!important;
+    }
+    & .panel-head-v063 > div, & .panel-head-v063 h2 {
+      background:none!important;
+      border:0!important;
+      box-shadow:none!important;
+      padding:0!important;
+    }
+    & .panel-head-v063 h2 {
+      font:600 clamp(23px,min(3vw,4.6vh),46px)/1.14 Georgia,serif!important;
+      color:#ffedf8!important;
+      margin:0!important;
+      text-shadow:0 2px 6px #16071c,0 0 16px #381029!important;
+    }
+    & .panel-head-v063 h2::after {
+      content:"";
+      display:block;
+      margin:5px auto 0;
+      width:min(340px,42vw);
+      height:clamp(10px,1.9vh,20px);
+      background:url("ui/sakura-elegance/high/decorations/divider-blossom.webp") center/contain no-repeat;
+    }
+    & button {
+      background:var(--support-button) center/100% 100% no-repeat!important;
+      border:0!important;
+      border-image:none!important;
+      border-radius:0!important;
+      box-shadow:none!important;
+      color:#fff3fa!important;
+      text-shadow:0 1px 3px #290b26!important;
+      font:600 clamp(14px,1.85vh,19px)/1.15 Georgia,serif!important;
+      cursor:pointer;
+    }
+    & button:hover:enabled {filter:brightness(1.13);}
+    & button:focus-visible, & summary:focus-visible {outline:2px solid #ffd1ed;outline-offset:2px;}
+    & .panel-head-v063 .back {
+      --support-button:url("ui/sakura-elegance/high/navigation/nav-back.webp");
+      position:absolute!important;
+      left:0!important;
+      top:50%!important;
+      translate:0 -50%;
+      width:44px!important;
+      height:44px!important;
+      min-width:0!important;
+      min-height:0!important;
+      padding:0!important;
+      color:transparent!important;
+      text-shadow:none!important;
+    }
+    & #supportBodyV063 {
+      display:grid;
+      grid-template-rows:auto minmax(0,1fr);
+      width:var(--support-width);
+      max-height:790px;
+      flex:0 1 auto;
+      margin:0;
+      overflow:hidden;
+      gap:var(--support-gap);
+    }
+    & #supportBodyV063::before {
+      content:"";
+      grid-area:2/1;
+      background:url("ui/sakura-elegance/high/panels/panel-plain.webp") center/100% 100% no-repeat;
+      pointer-events:none;
+    }
+    & .support-tabs-v063 {
+      grid-area:1/1;
+      flex:none;
+      width:min(620px,85%);
+      margin:0 auto;
+      gap:1vw;
+    }
+    & .support-tabs-v063 button {
+      --support-button:url("ui/sakura-elegance/high/buttons/pill-inactive.webp");
+      min-height:clamp(38px,5.6vh,54px);
+    }
+    & .support-tabs-v063 button.active {
+      --support-button:url("ui/sakura-elegance/high/buttons/pill-active.webp");
+    }
+    & .support-card-v063 {
+      grid-area:2/1;
+      position:relative;
+      margin:clamp(32px,5.5vh,58px) clamp(30px,3vw,54px);
+      padding:2px 12px!important;
+      background:transparent!important;
+      border:0!important;
+      box-shadow:none!important;
+      min-height:0;
+      overflow:auto;
+      overscroll-behavior:contain;
+      scrollbar-color:#f3a5cc #321328;
+      scrollbar-width:thin;
+      font:clamp(14px,1.75vh,17px)/1.4 system-ui,sans-serif;
+    }
+    & .support-card-v063 header p {margin:0 0 var(--support-gap);color:#ffe2f2;text-align:center;}
+    @supports selector(::-webkit-scrollbar) {
+      & .support-card-v063 {scrollbar-width:auto;scrollbar-color:auto;}
+      & .support-card-v063::-webkit-scrollbar {width:11px;}
+      & .support-card-v063::-webkit-scrollbar-track {
+        background:transparent url("ui/sakura-elegance/high/scroll/scroll-track-vertical.webp") center/100% 100% no-repeat!important;
+      }
+      & .support-card-v063::-webkit-scrollbar-thumb {
+        background:transparent url("ui/sakura-elegance/high/scroll/scroll-thumb-vertical.webp") center/100% 100% no-repeat!important;
+        border:0!important;
+      }
+      & .support-card-v063::-webkit-scrollbar-button {display:none;}
+    }
+    & .support-form-v063 {gap:var(--support-gap);grid-template-columns:1.55fr 1fr;}
+    & .support-form-v063:has([data-v063-field="severity"]) {grid-template-columns:1.65fr 1fr 1fr;}
+    & .support-form-v063 label {gap:5px;}
+    & .support-form-v063 label > span, & .report-attachments-v084 label > span {
+      color:#ffdeed;
+      font:600 clamp(14px,1.8vh,18px)/1.2 Georgia,serif;
+      letter-spacing:.02em;
+      text-transform:none;
+    }
+    & .support-form-v063 :is(input,select,textarea) {
+      box-sizing:border-box;
+      width:100%;
+      min-width:0;
+      min-height:40px;
+      padding:9px 16px!important;
+      color:#fff4fb!important;
+      background:#210f27dc!important;
+      border:1px solid #c788ac!important;
+      border-radius:10px!important;
+      font:inherit!important;
+      scrollbar-color:#f3a5cc #321328;
+    }
+    & .support-form-v063 :is(input,select,textarea):focus {
+      outline:2px solid #ffbbdf;
+      outline-offset:1px;
+    }
+    & .support-form-v063 textarea {height:clamp(145px,26vh,280px);resize:vertical;}
+    & textarea[data-v063-field="steps"] {height:clamp(100px,16vh,180px);}
+    & textarea::placeholder {color:#d8b8cd;}
+    & .report-attachments-v084, & .support-diagnostics-v063 {
+      padding:10px 16px;
+      background:#250d246b;
+      border:1px solid #f4aec94f;
+      border-radius:10px;
+      margin:var(--support-gap) 0 0;
+    }
+    & .report-attachments-v084 label {
+      display:grid;
+      grid-template-columns:1fr minmax(230px,38%);
+      gap:3px 12px;
+      align-items:center;
+    }
+    & .report-attachments-v084 input {grid-area:1/2/3/3;width:100%;min-width:0;color:#ffe9f7;padding:0!important;border:0!important;}
+    & input::file-selector-button {
+      background:transparent url("ui/sakura-elegance/high/buttons/button-shortcut.webp") center/100% 100% no-repeat;
+      color:white;
+      padding:9px 16px;
+      border:0;
+      cursor:pointer;
+    }
+    & #reportFilePreviewV084 button {--support-button:url("ui/sakura-elegance/high/buttons/pill-inactive.webp");}
+    & .support-diagnostics-v063 summary {font-size:14px;color:#ffe1ed;}
+    & .support-diagnostics-v063 pre {font-size:13px;overflow-wrap:anywhere;}
+    & .support-privacy-v063, & .report-attachments-v084 small {
+      color:#f1d3e2;
+      font:13px/1.35 system-ui,sans-serif;
+    }
+    & .support-privacy-v063 {margin:8px 0 var(--support-gap);}
+    & .support-card-v063 footer {display:flex;justify-content:center;gap:16px;}
+    & footer button {
+      --support-button:url("ui/sakura-elegance/high/buttons/button-cancel.webp");
+      width:min(42%,320px);
+      min-height:clamp(44px,6vh,56px);
+      padding:0 20px;
+    }
+    & footer button.primary {--support-button:url("ui/sakura-elegance/high/buttons/button-confirm.webp");}
+  }
+}

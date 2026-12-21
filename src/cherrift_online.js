@@ -133,24 +133,129 @@
       confirmed
     };
   }
+  // Keep the exact inventory snapshot shown to the player until approval.
+  const reviewed = new Set(["sell","dismantle","merge_gear","salvage_gear","buy_chest","buy_food","buy_skin","reset_skills","refill_energy"]);
+  let reviewing = false;
+  function reviewDetails(op, p) {
+    const save = window.UI.save, balance = window.CHERRIFT_BALANCE;
+    const purchase = copy("Vásárlás", "Purchase");
+    const price = (name, key, amount, title=purchase) => {
+      if (!Number.isFinite(amount)) return null;
+      const unit = {coins:"Coin",bloomGems:"Bloom Gem",sakuraEssence:"Sakura Essence"}[key];
+      const wallet = Number(save[key] || 0);
+      return {title, rows:[name], summary:amount
+        ? `−${amount} ${unit} · ${wallet} → ${wallet-amount}`
+        : copy("Ingyenes","Free"), blocked:wallet<amount};
+    };
+    if(op==="buy_chest"){
+      const count=p.count||1;
+      const chest=window.CHERRIFT_V080?.chestDefs?.[p.tier];
+      const amount=p.tier==="common"?450*count:balance.gacha.prices[p.tier]?.[count===10?"ten":"one"];
+      return price(`${chest?.name||p.tier} × ${count}`,p.tier==="common"?"coins":"bloomGems",amount);
+    }
+    if(op==="buy_skin"){
+      const skin=window.CHERRIFT_DATA.skins.find(item=>item.id===p.skin_id);
+      if(!skin||save.unlockedSkins.includes(p.skin_id))return null;
+      return price(skin.name,"sakuraEssence",balance.gacha.essenceShop[skin.rarity]||300);
+    }
+    if(op==="buy_food"){
+      const food=window.CHERRIFT_V080.foodCatalog[p.food_id];
+      if(!food)return null;
+      if(save.bag?.items?.[p.food_id]>=99)return {title:purchase,rows:[food.name],summary:copy("Már 99 darab van a táskában.","You already have 99."),blocked:true};
+      return price(food.name,food.price.gems?"bloomGems":"coins",food.price.gems||food.price.coins);
+    }
+    if(op==="refill_energy"){
+      const rule=balance.energy.refills[p.kind];
+      return rule && price(`+${rule.amount} Energy`,p.kind,rule.cost);
+    }
+    if(op==="reset_skills"){
+      const tree=save.account?.skillTreeV082,used=Number(tree?.resetCount||0);
+      const points=Object.values(tree?.ranks||{}).reduce((sum,n)=>sum+Number(n),0);
+      return price(copy(`${points} pont visszaosztása`,`Refund ${points} points`),"coins",used?500+used*500:0,copy("Képességek visszaállítása","Reset skills"));
+    }
+    const gear=window.CHERRIFT_V050, merge=op==="merge_gear", bySlot=merge||op==="salvage_gear";
+    const ids=p.item_ids||[p.item_id];
+    if(!Array.isArray(save.inventory))return null;
+    const items=bySlot ? save.inventory.filter(i=>i.slot===p.slot&&!i.locked)
+      .sort((a,b)=>gear.itemPower(a)-gear.itemPower(b)).slice(0,merge?3:1)
+      : ids.map(id=>save.inventory.find(item=>item.id===id));
+    if(!items.length||items.some(item=>!item||item.locked)||(merge&&items.length<3)||new Set(items).size!==items.length)return null;
+    const rows=items.map(i=>`${i.name||i.slot} · ${i.rarity} · Lv. ${i.itemLevel||1} · ${gear.itemPower(i)} BP`);
+    const title=op==="sell"?copy("Eladás","Sell"):merge?copy("Egyesítés","Merge"):copy("Betörés","Dismantle");
+    let summary;
+    if(op==="sell"){
+      const gain=items.reduce((sum,i)=>sum+gear.sellValue(i),0);
+      summary=`+${gain} Coin · ${save.coins} → ${save.coins+gain}`;
+    }else{
+      let scrap=0,copper=0,silver=0,chance=false;
+      for(const i of items){
+        const rule=balance.gear.dismantle[i.rarity]||balance.gear.dismantle.Common;
+        scrap+=Math.max(1,Math.floor(rule.scrap*(balance.gear.scrapTierMultiplier[i.gearTier]||1)));
+        if(!bySlot){copper+=rule.copper||0;silver+=rule.silver||0;chance||=!!rule.silverChance;}
+      }
+      summary=[`+${scrap} Gear Scrap`,bySlot&&`+1 ${p.slot} Core`,op==="salvage_gear"&&"+1 Copper",
+        copper&&`+${copper} Copper`,silver&&`+${silver} Silver`,chance&&copy("Ezüst is eshet","Chance of Silver")].filter(Boolean).join(" · ");
+    }
+    return {title,rows,summary,ids:items.map(i=>i.id),danger:true};
+  }
+  async function askReview(details){
+    reviewing=true;
+    try {
+      return await window.CHERRIFT_UI.popup({
+        id:"actionReview", kind:details.danger?"danger":"confirm",
+        title:details.title+(details.danger?" × "+details.rows.length:""),
+        rows:details.rows, message:details.summary, blocked:details.blocked,
+        warning:details.danger?copy("A felsorolt tárgyak végleg eltűnnek.","The listed items will be permanently removed."):
+          details.blocked&&details.summary.includes("→")?copy("Nincs elég fedezet.","Insufficient balance."):"",
+        cancel:copy("Mégse","Cancel"), accept:copy("Megerősítés","Confirm")
+      });
+    } catch {
+      toast(copy("Az ablak nem nyitható meg.","Cannot open confirmation."));
+      return false;
+    } finally { reviewing=false; }
+  }
   async function perform(operation, params = {}) {
     const requestedBy = window.CHERRIFT_AUTH.captureAccount();
+    const needsReview=reviewed.has(operation);
+    const retryMessage=copy("Egy művelet még folyamatban van. Próbáld újra.","An action is saving. Please retry.");
+    if(needsReview&&(reviewing||state.busy)){toast(retryMessage);return null;}
+    let details;
+    if(needsReview){
+      details=reviewDetails(operation,params);
+      if(!details){toast(copy("Nincs megfelelő tárgy. Ellenőrizd a kijelölést.","No eligible items. Check your selection."));return null;}
+      if(!await askReview(details)||!window.CHERRIFT_AUTH.isCurrentAccount(requestedBy))return null;
+    }
     if (!await ensureOnline()) return null;
     if (!window.CHERRIFT_AUTH.isCurrentAccount(requestedBy)) return null;
+    if(needsReview&&JSON.stringify(reviewDetails(operation,params))!==JSON.stringify(details)){
+      toast(copy("Az adatok megváltoztak. Ellenőrizd újra.","Details changed. Please review again."));return null;
+    }
     const gearChange = operation === "equip" || operation === "unequip";
     if (state.busy) {
-      if (gearChange) toast(copy("Felszerelés mentése folyamatban. Próbáld újra.", "An action is saving. Please retry."));
+      if (gearChange || needsReview || operation==="lock") toast(retryMessage);
       return null;
     }
     state.busy = true;
     const context = window.CHERRIFT_AUTH.captureAccount();
-    const gear = gearChange ? document.getElementById("gear") : null;
+    state.actionContext=context;
+    const showProgress=needsReview||gearChange||operation==="lock";
+    let progress;
+    const delay=showProgress?setTimeout(()=>{
+      if(state.actionContext!==context||!document.body)return;
+      progress=window.CHERRIFT_UI?.panel("notice") || document.createElement("div");progress.id="actionProgress";
+      progress.dataset.cuState="loading";
+      progress.setAttribute("role","status");progress.textContent=copy("Mentés folyamatban…","Saving…");
+      document.body.append(progress);
+    },180):null;
+    const gear = (gearChange || details?.danger || operation==="lock") ? document.getElementById("gear") : null;
     if (gear) { gear.setAttribute("data-gear-pending", operation); gear.setAttribute("aria-busy", "true"); }
     try {
       const previousBP=window.CHERRIFT_PREBETA?.calculatePower?.(window.UI?.save);
       const before=acquisitionOperation(operation) && operation!=="checkpoint_run" && operation!=="end_run" ? window.CHERRIFT_OBTAINED?.snapshot?.(window.UI?.save) : null;
       const result = await window.CHERRIFT_AUTH.gameAction(operation, params);
       if (!window.CHERRIFT_AUTH.isCurrentAccount(context)) return null;
+      if(result&&params.item_ids)window.CHERRIFT_V082?.clearGearSelection?.();
+      if(result&&operation.startsWith("buy_"))document.getElementById("shopInfoModalV098")?.classList.add("hidden");
       // gameAction already hydrates the authoritative save, refreshes the menu
       // and emits savechange. Gear's lifecycle schedules its own render.
       // Avoid repainting unrelated Arsenal/shop/event/mission screens a second time.
@@ -167,6 +272,11 @@
     } catch (error) {
       if (window.CHERRIFT_AUTH.isCurrentAccount(context)) {
         const messages = {
+          item_locked:["Zárolt felszerelés.","Equipment is locked."],
+          inventory_full:["A táska megtelt. Előbb szabadíts fel egy helyet.","Inventory full. Free up a slot first."],
+          item_not_found:["A tárgy már nincs a táskában.","Item no longer in inventory."],
+          invalid_items:["Ellenőrizd a kijelölt tárgyakat.","Check your item selection."],
+          nothing_to_reset:["Nincs visszaosztható pont.","No points to refund."],
           not_enough_coins: ["Nincs elég Coin.", "Not enough Coins."],
           not_enough_bloomGems: [
             "Nincs elég Bloom Gem.",
@@ -223,10 +333,12 @@
       }
       return null;
     } finally {
-      if (gear && gear.getAttribute("data-gear-pending") === operation) {
+      if(delay!==null)clearTimeout(delay);
+      progress?.remove();
+      if (state.actionContext===context && gear && gear.getAttribute("data-gear-pending") === operation) {
         gear.removeAttribute("data-gear-pending"); gear.removeAttribute("aria-busy");
       }
-      if (window.CHERRIFT_AUTH.isCurrentAccount(context)) state.busy = false;
+      if (state.actionContext===context){state.busy=false;state.actionContext=null;}
     }
   }
   // Install before the legacy bundle registers capture handlers. This is the
@@ -239,12 +351,6 @@
       let op = "",
         params = {};
       const d = target.dataset;
-      const selected = () =>
-        [
-          ...document.querySelectorAll(
-            '[data-v0560-item-id].selected,[data-v0560-item-id][aria-selected="true"]',
-          ),
-        ].map((x) => x.dataset.v0560ItemId);
       const mappings = [
         ["v080BuyChest", "buy_chest", "tier"],
         ["v080BuySkin", "buy_skin", "skin_id"],
@@ -275,7 +381,7 @@
       if (d.v093EventClaim !== undefined) op = "welcome_reward";
       if (d.v082BulkSell !== undefined || d.v082BulkDismantle !== undefined) {
         op = d.v082BulkSell !== undefined ? "sell" : "dismantle";
-        params = { item_ids: selected() };
+        params = { item_ids: window.CHERRIFT_V082?.selectedGearIds?.() || [] };
       }
       if (d.v070Salvage !== undefined || d.v070Merge !== undefined) {
         op = d.v070Merge !== undefined ? "merge_gear" : "salvage_gear";
@@ -319,10 +425,17 @@
       if (!op) return;
       event.preventDefault();
       event.stopImmediatePropagation();
+      const usingFood=op==="use_food";
+      if(usingFood)window.CHERRIFT_UI?.busy?.(target,true);
       perform(op, params).then((result) => {
-        if (result)
-          toast(copy("Szerver által mentve.", "Saved by the server."));
-      });
+        if(!result)return;
+        if(usingFood){
+          const left=Number(window.UI?.save?.bag?.items?.[params.food_id])||0;
+          const modal=document.getElementById("bagPopoverV0932");
+          if(modal?.dataset.bagItemId==="buff:"+params.food_id)modal.querySelector("[data-v0932-bag-close]")?.click();
+          toast(copy("Felhasználva · Maradt ","Used · Remaining ")+left);
+        }else toast(copy("Szerver által mentve.", "Saved by the server."));
+      }).finally(()=>{if(usingFood)window.CHERRIFT_UI?.busy?.(target,false);});
     },
     true,
   );
@@ -369,6 +482,14 @@
       )?.id;
       if (!await ensureOnline()) return false;
       if (!window.CHERRIFT_AUTH.isCurrentAccount(requestedBy)) return false;
+      // Confirmed pause retry has already rolled back unsecured items. Close
+      // the old ticket behind any checkpoint before requesting the new one.
+      if (state.runId && this.mode==="paused" && this.__runEscrowV0931?.rolledBack) {
+        const previous=this.stageState;
+        const receipt=await finish(this,undefined,true);
+        if (!receipt?.confirmed || this.mode!=="paused" || this.stageState!==previous ||
+            !window.CHERRIFT_AUTH.isCurrentAccount(requestedBy)) return false;
+      }
       if (state.runId || state.busy) return false;
       const activeRun = UI.save.security?.online?.run;
       if (activeRun && !activeRun.ended) {

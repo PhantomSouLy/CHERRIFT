@@ -438,7 +438,7 @@
     const rows=inferred>=2&&inferred<=6?inferred:(sheet.rows||3);
     const frameW=Math.floor(nw/cols), frameH=Math.floor(nh/rows);
     if (!frameW||!frameH) return false;
-    const attack=rows>=4&&(enemy.attacking||enemy.isAttacking||Number(enemy.attackTimer)>0||Number(enemy.shootFlash)>0||(Number.isFinite(enemy.shootTimer)&&enemy.shootTimer<=.18));
+    const attack=rows>=4&&(enemy.attacking||enemy.isAttacking||Number(enemy.attackTimer)>0||Number(enemy.shootFlash)>0||enemy.actionE||enemy.aimE||(enemy.spec?.ranged&&enemy.shootTimer<=.18));
     const row=enemy.dead?rows-1:attack?2:(sheet.moveRow??1);
     const frame=Math.floor(((game.t||0)+(enemy.phase||0))*(sheet.fps||7))%cols;
     const bossScale=enemy.isBoss?1.42:1, pulse=1+Math.sin((game.t||0)*5.4+(enemy.phase||0))*.018;
@@ -446,6 +446,7 @@
     context.save();
     context.imageSmoothingEnabled=true;
     context.globalAlpha=enemy.hit>0?.68:(sheet.alpha||enemy.alpha||1);
+    if(!enemy.isBoss)window.CHERRIFT_ENCOUNTER_ART?.pose(game,context,enemy,width,height);
     context.drawImage(image,frame*frameW,row*frameH,frameW,frameH,Math.round(enemy.x-width/2),Math.round(enemy.y-height/2+(sheet.yOffset||0)),Math.round(width),Math.round(height));
     context.restore();
     return true;
@@ -518,6 +519,7 @@
       const fps = phone ? mobileFrameRate(this, now, requested, active) : requested;
       const minFrameMs=1000/fps;
       if (document.hidden || !active) {
+        if (!active) window.CHERRIFT_RUN_SCENE?.cancel(this);
         this.last=now;
         this.__cherriftNextFrameAt=undefined;
         if (!document.hidden && !this.__cherriftRunStart && (this.__cherriftRenderedMode!==this.mode || this.__cherriftNeedsRender)) {
@@ -534,7 +536,12 @@
           // while keeping the simulation delta tied to the last actual update.
           this.__cherriftNextFrameAt+=(1+Math.floor(frameLateness/minFrameMs))*minFrameMs;
           const dt=Math.min(.05,Math.max(0,(now-this.last)/1000));
-          this.last=now; this.t+=dt; this.update(dt); this.render(); this.__cherriftRenderedMode=this.mode;
+          this.last=now;
+          if (!window.CHERRIFT_RUN_SCENE?.hold(this,now)) {
+            if(this.__meadow?.spring&&stageWorld(this)===1)window.CHERRIFT_WORLD1?.adaptResolution?.(this,now,minFrameMs);
+            this.t+=dt; this.update(dt);
+          }
+          this.render(); this.__cherriftRenderedMode=this.mode;
         }
       }
       requestAnimationFrame(value=>this.loop(value));
@@ -565,8 +572,9 @@
         for (const map of [window.CHERRIFT_WORLD1,window.CHERRIFT_WORLD2,...Object.values(window.CHERRIFT_REWORK_MAPS||{})]) {
           if(map && map!==active)map.releaseCache?.();
         }
-        if(world!==1&&world!==2)this.__meadowArt=null;
-        if(world===1||world===2||!active)this.__reworkArt=null;
+        // Drop the previous terrain's composed canvases as well as decoded art.
+        if(world!==1&&world!==2){this.__meadowArt=null;this.__meadow=null;}
+        if(world===1||world===2||!active){this.__reworkArt=null;this.__reworkMap=null;}
         for(const key of state.worldImages.keys())if(key!==`ground:${world}`&&!key.startsWith(`${world}:`))state.worldImages.delete(key);
       }
       if (WORLD_MAPS[world]) buildWorld(this,world);
@@ -614,6 +622,7 @@
     };
     if (typeof previousDrawPickup==="function") proto.drawPickup=function(context,pickup){
       if (!objectInView(this,pickup,90)) return;
+      if(window.CHERRIFT_ENCOUNTER_ART?.pickup(this,context,pickup))return;
       if (pickup?.type!=="xp") return previousDrawPickup.call(this,context,pickup);
       const large=Number(pickup.value)>=5;
       const image=this.assets?.get?.(large?"xpBig":"xpSmall")||this.assets?.get?.(large?"xpLarge":"xpSmall");
@@ -840,6 +849,7 @@
               if (game.mode === "playing") {
                 if (game.__cherriftMobileClock) game.__cherriftMobileClock.reduced = false;
                 game.last = performance.now();
+                window.CHERRIFT_RUN_SCENE?.begin(game);
                 game.render();
                 enterRun();
               }

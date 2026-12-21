@@ -1,13 +1,22 @@
 {
   "runtimeVersion": "0.9.8.3-structured-runtime",
   "gameVersion": "0.9.5-prebeta.1",
-  "buildId": "1213-bag-polish",
+  "buildId": "1215-local-perf01",
   "entrypoints": {
     "layout": "src/cherrift_layout.js",
+    "sharedUi": "src/cherrift_ui.js",
+    "menuUi": "src/cherrift_menu_ui.js",
     "warriorCherry": "src/cherrift_warrior_cherry.js",
     "application": "src/cherrift_app.js",
     "menuAudio": "src/cherrift_menu_audio.js",
     "presentation": "src/cherrift_presentation.js",
+    "gunnerVfx": "src/cherrift_gunner_vfx.js",
+    "combatFeel": "src/cherrift_combat_feel.js",
+    "encounter": "src/cherrift_encounter.js",
+    "encounterArt": "src/cherrift_encounter_art.js",
+    "hud": "src/cherrift_hud.js",
+    "runScene": "src/cherrift_run_scene.js",
+    "rareVfx": "src/cherrift_rare_vfx.js",
     "gunner": "src/cherrift_gunner.js",
     "runtime": "src/cherrift_runtime.js",
     "world1Assets": "src/cherrift_world1_assets.js",
@@ -80,6 +89,9 @@
   "stylesheets": {
     "shell": "assets/cherrift_shell.css",
     "presentation": "assets/cherrift_presentation.css",
+    "sakuraControls": "assets/cherrift_sakura_controls.css",
+    "menuUi": "assets/cherrift_menu_ui.css",
+    "hover": "assets/cherrift_hover.css",
     "application": "assets/cherrift_app.css",
     "sharedUi": "assets/cherrift_ui.css",
     "boot": "assets/cherrift_boot.css",
@@ -110,6 +122,8 @@
     "desktopPolish": "assets/cherrift_desktop_polish.css",
     "eventHub": "assets/cherrift_event_hub.css",
     "battleOverlay": "assets/cherrift_battle_overlay.css",
+    "hud": "assets/cherrift_hud.css",
+    "runScene": "assets/cherrift_run_scene.css",
     "ranking": "assets/cherrift_ranking.css"
   },
   "externalConfiguration": [
@@ -169,6 +183,9 @@
       "src/cherrift_foliage.js"
     ],
     "sharedPresentationOnly": [
+      "src/cherrift_ui.js",
+      "assets/cherrift_sakura_controls.css",
+      "assets/cherrift_hover.css",
       "assets/cherrift_shell.css",
       "assets/cherrift_app.css",
       "assets/cherrift_ui.css"

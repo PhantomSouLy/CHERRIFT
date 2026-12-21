@@ -92,8 +92,10 @@
         const finish=()=>{
           if(sessions.get(list)!==session||game.player!==session.player||modal.classList.contains('hidden')||game.mode!=='level')return;
           try {
+            const from=icon.getBoundingClientRect?.();
             game.applyUpgrade(upgrade);
             if(modal.classList.contains('hidden')||game.mode!=='level'){
+              window.CHERRIFT_RUN_SCENE?.claimed(game,upgrade,from);
               if(info.countPassive){let ranks=passiveRanks.get(session.player);if(!ranks){ranks=new Map();passiveRanks.set(session.player,ranks);}ranks.set(upgrade.id,(ranks.get(upgrade.id)||0)+1);}
             }
           } finally {
@@ -103,12 +105,20 @@
             }
           }
         };
-        if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)finish();else window.setTimeout(finish,claimDuration);
+        if(game.save?.settings?.reducedMotion||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)finish();else window.setTimeout(finish,claimDuration);
       });
       list.append(button);
     }
     modal.classList.remove('hidden');
+    window.CHERRIFT_RUN_SCENE?.level(game,list,modal);
     return true;
   }
-  window.CHERRIFT_SKILL_SELECTION=Object.freeze({render,describe});
+  function artFor(up){
+    if(passiveLogos.has(up.id)||uniqueLogos.has(up.id)||
+      (elementalLogos.has(up.elementalSkill)&&up.id==='elemental_'+up.elementalSkill))
+      return base+'logos/'+up.id+'.webp';
+    const element=window.CHERRIFT_ELEMENTAL?.skills?.[up.elementalSkill]?.element;
+    return base+'icons/'+(types.includes(element)?element:'passive')+'.webp';
+  }
+  window.CHERRIFT_SKILL_SELECTION=Object.freeze({render,describe,artFor});
 })();

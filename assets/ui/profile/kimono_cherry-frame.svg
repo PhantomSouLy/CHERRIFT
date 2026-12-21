@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="metal" x2="0.35" y2="1"><stop stop-color="#fff4d8"/><stop offset=".19" stop-color="#f1947a"/><stop offset=".5" stop-color="#fff1d2"/><stop offset=".78" stop-color="#f1947a"/><stop offset="1" stop-color="#fff2c0"/></linearGradient>
+ <g id="crest" stroke="url(#metal)" fill="#512020" stroke-width="2.8" stroke-linejoin="round"><path d="M0 19L-23 -4Q0 -31 23 -4ZM0 19V-17M0 19L-13 -13M0 19L13 -13"/></g>
+ <g id="corner" fill="none" stroke="url(#metal)" stroke-width="3">
+   <path d="M4 98Q9 30 36 36Q30 9 98 4"/>
+   
+   
+   
+ </g>
+</defs>
+<rect x="6" y="6" width="788" height="588" rx="22" fill="none" stroke="#512020" stroke-width="9"/>
+<rect x="6" y="6" width="788" height="588" rx="22" fill="none" stroke="url(#metal)" stroke-width="3"/>
+
+<use href="#corner"/><use href="#corner" transform="translate(800 600) rotate(180)"/>
+<use href="#corner" transform="translate(0 600) scale(1 -1)"/>
+<use href="#crest" transform="translate(28 28)"/><use href="#crest" transform="translate(772 572)"/>
+
+
+
+</svg>

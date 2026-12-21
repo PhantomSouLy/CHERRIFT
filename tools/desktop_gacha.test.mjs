@@ -81,3 +81,35 @@ test('generated image flipbooks use real WebP assets and two crossfading layers'
  assert(css.includes('@keyframes gco-sheet-odd-opacity'));
  assert(native.includes('preloadOpeningFx(state.tier)'));
 });
+
+test('opening uses the selected sheet from the document path and bursts only after confirmation',async()=>{
+ const native=readFileSync(new URL('../src/cherrift_gacha.js',import.meta.url),'utf8');
+ for(const [tier,quality,reduced] of [['common','high',false],['rare','high',false],['epic','high',false],['epic','low',false],['rare','high',true]]){
+  const {window:w}=new JSDOM('<main id="app"></main>',{runScripts:'outside-only',url:'https://example.test/game/'});
+  try{
+   w.UI={save:{settings:{effectQuality:quality,reducedMotion:reduced},chests:{[tier]:10}}};
+   w.CherriftStorage={};w.CHERRIFT_DATA={};
+   w.CHERRIFT_GEAR_REWORK={backfillRiftStones(){},gachaProgress:()=>({current:7})};
+   w.matchMedia=()=>({matches:false});w.scrollTo=()=>{};
+   w.__CHERRIFT_GACHA_OPENING_MS__=2000;
+   let confirm;
+   w.CHERRIFT_ONLINE={perform:()=>new Promise(resolve=>{confirm=resolve;})};
+   w.eval(native);
+   w.CHERRIFT_ECONOMY_V11.open(tier);
+   const opening=w.CHERRIFT_ECONOMY_V11.openMany(10);
+   const modal=w.document.querySelector('#gcoModal');
+   assert(modal.querySelector('[data-opening-phase=request]'));
+   assert.equal(modal.querySelector('.gco-burst'),null);
+   confirm({rewards:[]});await opening;
+   assert(modal.querySelector('[data-opening-phase=release]'));
+   const frames=modal.querySelectorAll('.gco-vfx-frame');
+   assert.equal(frames.length,2);
+   for(const frame of frames){
+    const path=frame.style.backgroundImage.match(/^url\(["']?([^"')]+)/)[1];
+    assert.equal(new URL(path,w.document.baseURI).pathname,'/game/assets/ui/gacha/'+tier+'-opening-vfx.webp');
+   }
+   assert.equal(!!modal.querySelector('.gco-spark'),quality!=='low'&&!reduced);
+   assert.equal(!!modal.querySelector('[data-gco-still]'),reduced);
+  }finally{w.close();}
+ }
+});

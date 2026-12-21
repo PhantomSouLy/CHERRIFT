@@ -49,6 +49,10 @@ html:root body.crystal-desktop.sakura-bag #app>#chests .bag-item-v084[data-sb-fi
 html:root body.crystal-desktop.sakura-bag #app>#chests .bag-item-v084[data-sb-selected=true]{outline:2px solid #ffc7ed!important;outline-offset:-2px;filter:brightness(1.18)}
 html:root body.crystal-desktop.sakura-bag #app>#chests .bag-item-art-v084{display:grid!important;place-items:center;min-height:0!important;min-width:0!important;width:100%!important;height:100%!important;overflow:hidden;box-sizing:border-box!important}
 html:root body.crystal-desktop.sakura-bag #app>#chests .bag-item-art-v084 img{width:68%!important;height:76%!important;max-width:68%!important;max-height:76%!important;min-width:0!important;min-height:0!important;object-fit:contain!important;object-position:center!important;transform:none!important}
+/* Keep the detailed chest silhouettes below the two corner badges. */
+html:root body.crystal-desktop.sakura-bag #app>#chests [data-bag-action="gacha"] .bag-item-art-v084 img{
+  width:84%!important;max-width:84%!important;height:92%!important;max-height:92%!important;translate:0 8%;
+}
 html:root body.crystal-desktop.sakura-bag #app>#chests .bag-item-name-v098{position:static!important;margin:0!important;min-width:0;min-height:0;max-width:100%;font:500 clamp(9px,.73vw,14px)/1.15 Georgia,serif!important;color:#ffeaf7!important;text-align:center;overflow-wrap:anywhere;white-space:normal!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;align-self:center}
 html:root body.crystal-desktop.sakura-bag #app>#chests .bag-item-v084>em{position:absolute!important;top:6px!important;right:6px!important;bottom:auto!important;left:auto!important;padding:3px 5px!important;background:var(--sb-pill) center/100% 100% no-repeat!important;color:#fff0fa!important;font:clamp(9px,.7vw,13px)/1 Georgia,serif!important;border:0!important;box-shadow:none!important;z-index:3;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html:root body.crystal-desktop.sakura-bag #app>#chests .sb-empty-slot{pointer-events:none;opacity:.65}
@@ -58,7 +62,7 @@ html:root body.crystal-desktop.sakura-bag #app>#chests .sb-detail-empty p{font:c
 html:root body.crystal-desktop.sakura-bag #bagPopoverV0932:not(.hidden){position:fixed!important;inset:13% 1.8% 13% auto!important;width:25.7%!important;height:auto!important;display:block!important;margin:0!important;padding:0!important;background:none!important;backdrop-filter:none!important;pointer-events:auto;z-index:991500!important}
 html:root body.crystal-desktop.sakura-bag #bagPopoverV0932 .bag-popover-backdrop-v0932{display:none!important}
 html:root body.crystal-desktop.sakura-bag #bagPopoverV0932 #bagPopoverCardV0932{position:relative!important;inset:auto!important;transform:none!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:clamp(5px,.8vh,10px)!important;width:100%!important;height:100%!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:12px!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin;text-align:left!important}
-html:root body.crystal-desktop.sakura-bag #bagPopoverV0932 .bag-popover-art-v0932{flex:0 0 auto;width:100%!important;height:clamp(68px,17vh,165px)!important;min-height:0!important;display:grid!important;place-items:center;background:var(--sb-card) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important}
+html:root body.crystal-desktop.sakura-bag #bagPopoverV0932 .bag-popover-art-v0932{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);flex:0 0 auto;width:100%!important;height:clamp(68px,17vh,165px)!important;min-height:0!important;display:grid!important;place-items:center;background:var(--sb-card) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important}
 html:root body.crystal-desktop.sakura-bag #bagPopoverV0932 .bag-popover-art-v0932 img{width:64%!important;height:70%!important;max-width:64%!important;max-height:70%!important;object-fit:contain!important}
 html:root body.crystal-desktop.sakura-bag #bagPopoverV0932 #bagPopoverCardV0932 h2{order:-2;margin:0!important;padding-right:2vw;font:500 clamp(16px,1.8vw,35px)/1.15 Georgia,serif!important;color:#ffeaf7!important;overflow-wrap:anywhere}
 html:root body.crystal-desktop.sakura-bag #bagPopoverV0932 #bagPopoverCardV0932>small{order:-1;color:var(--rarity,#ffe2f2)!important;font:500 clamp(10px,.9vw,18px)/1.15 Georgia,serif}
@@ -83,4 +87,62 @@ html:root body.crystal-desktop.sakura-bag #app>#chests .sb-controls :is(input,se
 }
 @media(max-height:620px){html:root body.crystal-desktop.sakura-bag #app>#chests .bag-grid-v084{gap:5px!important;padding:5px!important}html:root body.crystal-desktop.sakura-bag #app>#chests .bag-tabs-v084{gap:4px!important;padding:4px!important}html:root body.crystal-desktop.sakura-bag #bagPopoverV0932 .bag-popover-art-v0932{height:15vh!important}}
 @media(prefers-reduced-motion:reduce){html:root body.crystal-desktop.sakura-bag #app>#chests *,html:root body.crystal-desktop.sakura-bag #bagPopoverV0932 *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+}
+
+/* Keep quantity and the available action readable without hiding the item. */
+html:root body.crystal-desktop.sakura-bag #app>#chests {
+  & .bag-grid-v084>.bag-item-v084>em{
+    background:#2b1434f0!important;padding:.18em .48em!important;border-radius:20px!important;
+    color:#fff1ce!important;font:bold clamp(10px,.82vw,16px)/1.15 Georgia,serif!important;
+    font-variant-numeric:tabular-nums!important;top:5%!important;right:5%!important;
+  }
+  & .bag-item-v084 .bag-item-name-v098{font-size:clamp(10px,.79vw,16px)!important;text-shadow:0 1px 2px #190c22}
+  & .bag-item-v084 .sb-action{
+    position:absolute;left:5%;top:5%;max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    padding:.18em .43em;border-radius:15px;background:#281630e8;color:#ffe4a9;
+    font:600 clamp(9px,.69vw,14px)/1.2 Georgia,serif;pointer-events:none;
+  }
+  & .bag-item-v084[data-bag-action=use] .sb-action{color:#abf5cf}
+  & .sb-no-match{grid-column:1/-1;text-align:center}
+  & .bag-item-v084[data-sb-selected=true]{outline-color:var(--sr-color,#ffdacc)!important}
+  & .sb-controls input{padding-inline:1vw!important}
+  & .sb-controls input::placeholder{color:#ffe2f2;opacity:.9}
+  & .sb-controls .sb-count{font-size:clamp(11px,.98vw,17px);font-variant-numeric:tabular-nums}
+  & .sb-empty-slot{opacity:.48}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html:not([data-crystal-quality=low]) body.sakura-bag:not(.v060-reduced-motion) .bag-item-v084 .bag-item-art-v084 img{transition:scale 160ms ease-out}
+  html:not([data-crystal-quality=low]) body.sakura-bag:not(.v060-reduced-motion) .bag-item-v084:hover .bag-item-art-v084 img{scale:1.08}
+}
+
+/* Inventory navigation and item actions share the same feedback. */
+html:root body.crystal-desktop.sakura-bag {
+  & #app>#chests .bag-tabs-v084 button{
+    display:grid!important;place-items:center;line-height:1.15!important;padding-inline:8%!important;
+    text-align:center!important;text-wrap:balance;
+  }
+  & #app>#chests .bag-tabs-v084 button.active{
+    color:#fff9dd!important;font-weight:700!important;box-shadow:0 0 9px #f989b759!important;
+  }
+  & #bagPopoverV0932 #bagPopoverCardV0932 .bag-popover-close-v0932{
+    display:grid!important;place-items:center;line-height:1!important;aspect-ratio:1;border-radius:50%!important;clip-path:circle(50%);
+    border:1px solid #ecadc7!important;background:radial-gradient(circle at 50% 20%,#894365,#401931)!important;
+    color:#fff2e4!important;font-size:clamp(16px,1.4vw,25px)!important;
+  }
+  & #bagPopoverV0932 #bagPopoverCardV0932>:is([data-v0932-bag-use],[data-v0932-bag-gacha]){
+    height:auto!important;white-space:normal!important;text-wrap:balance;padding:.55em 9%!important;
+    font-weight:700!important;line-height:1.15!important
+  }
+  & :is(#app>#chests .bag-tabs-v084 button,#bagPopoverV0932 #bagPopoverCardV0932 button){
+    &:enabled:is(:hover,:focus-visible){filter:brightness(1.16) drop-shadow(0 0 4px #ff98d08c)!important}
+    &:focus-visible{outline:2px solid #ffe6af!important;outline-offset:1px}
+    &:enabled:active{filter:brightness(.92)!important}
+    &:disabled{opacity:.55!important;cursor:not-allowed!important;filter:grayscale(.55)!important}
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+  html:root body.crystal-desktop.sakura-bag:not(.v060-reduced-motion) :is(#app>#chests .bag-tabs-v084 button,#bagPopoverV0932 #bagPopoverCardV0932 button){
+    transition:filter .15s,scale .12s;
+    &:enabled:active{scale:.97}
+  }
 }

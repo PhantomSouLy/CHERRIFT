@@ -1,0 +1,139 @@
+/* The painted ends remain visible, the wells and labels are live. */
+body.is-playing {
+  --run-top:max(12px,env(safe-area-inset-top));
+  --run-edge:max(16px,env(safe-area-inset-left),env(safe-area-inset-right));
+  --run-unit:1px;
+  --run-gold:#ffcf98;
+  --run-glass:linear-gradient(180deg,#562340ef,#2a122def 65%,#461b39e8);
+}
+body.is-playing #app #hud {
+  position:fixed!important; inset:var(--run-top) var(--run-edge) auto!important;
+  width:auto!important; height:0!important; padding:0!important; pointer-events:none!important;
+  display:block!important; font-size:var(--run-unit); font-variant-numeric:tabular-nums;
+}
+#hud .cr-portrait,#hud .hud-bars,#hud .run-box,#hud #pause {position:absolute}
+#hud .cr-portrait {left:0;top:0;width:79em;height:79em;border-radius:50%;background:#492039;box-shadow:0 0 11em var(--affinity);z-index:2}
+#runPortrait {position:absolute;inset:9%;width:82%;height:82%;border-radius:50%;object-fit:cover;z-index:1;background:#542440}
+#hud .cr-portrait:after {content:"";position:absolute;inset:0 0 -7%;background:url(ui/hud/cherrrift_hud_020.png) center/100% 100%}
+#runLevel,#runShield {position:absolute;color:#fff4d5;background:#481d3b;border:1px solid var(--run-gold);border-radius:12px;padding:2px 6px;z-index:3;font:bold max(10px,calc(13 * var(--run-unit))) Georgia;text-align:center;white-space:nowrap;box-shadow:0 2px 4px #280c2766}
+#runLevel {bottom:0;left:50%;transform:translateX(-50%);min-width:2.1em}
+#runShield {right:3%;top:92%;background:#31265a;border-color:#97ecff;color:#b1faff}
+body.is-playing #hud .hud-bars {left:65em;top:0;display:block;width:272em!important;height:82em;filter:drop-shadow(0 2px 3px #361a2b80)}
+#hud .hud-bars .bar {height:43em;box-sizing:border-box;overflow:visible;background:transparent center/100% 100% no-repeat;border:0;border-radius:0}
+#hud .hud-bars .hp {background-image:url(ui/hud/cherrrift_hud_016.png)}
+#hud .hud-bars .xp {background-image:url(ui/hud/cherrrift_hud_021.png);margin-top:-5em;width:92%}
+#hud .bar:before {content:"";position:absolute;inset:26% 6% 26% 17%;background:#411c36;box-shadow:inset 0 2px 4px #230e2099}
+#app #hud .bar.hp > #hpFill {inset:27% auto auto 17%}
+#app #hud .bar.hp > #hpText {position:absolute;inset:0 6% 0 17%}
+#app #hud .bar.xp:before {inset:25% 6% 25% 17%}
+#hud .bar i {position:absolute;inset:27% auto auto 17%;height:46%;transform:scaleX(.77);transform-origin:left;border-radius:0 4em 4em 0;box-shadow:inset 0 2px 1px #fff6}
+#hud #hpFill {background:linear-gradient(#ffacc0,#f84c77 55%,#c82b59)}
+#hud #xpFill {background:linear-gradient(#e9c2ff,#b46de6 55%,#7943aa)}
+#hud #hpShieldFillV0931 {top:65%;height:8%;background:#7feaff;box-shadow:0 0 5px #5dfaff;z-index:1}
+#hud .bar span {left:17%;right:6%;color:white;font:bold max(10px,calc(13 * var(--run-unit))) system-ui;text-shadow:0 1px 3px #380b2b,0 0 2px #380b2b}
+body.is-playing #app #hud .run-box,body.is-playing #app #stageHud .stage-box,body.is-playing #app #pause {
+  background:var(--run-glass)!important;border:1px solid var(--run-gold)!important;
+  box-shadow:inset 0 0 0 3px #49203a,inset 0 0 0 4px #ffa6bf70,0 3px 8px #2c0f3044!important;
+  color:#fff4e8!important;text-shadow:0 1px 2px #2b0d27;
+}
+body.is-playing #hud .run-box {top:4em;right:62em;display:flex;align-items:center;justify-content:center;min-width:0!important;height:48em;gap:12em!important;padding:0 18em;border-radius:40em;font-size:var(--run-unit)!important}
+body.is-playing #hud #timer {font:bold max(13px,calc(20 * var(--run-unit))) Georgia}
+#hud .run-box small:last-child {display:flex;align-items:center;gap:3px;font:bold max(11px,calc(14 * var(--run-unit))) system-ui;color:#ffdf95;opacity:1}
+#hud .run-box img {width:1.45em;height:1.45em}
+#runCoins:before,#runCoins:after,#hud .run-box small:last-child:before {content:none!important}
+body.is-playing #hud #pause {top:calc(4 * var(--run-unit));right:0;width:max(40px,calc(48 * var(--run-unit)));height:max(40px,calc(48 * var(--run-unit)));border-radius:50%;pointer-events:auto!important;font:bold 18px Georgia;cursor:pointer}
+body.is-playing #app #stageHud {
+  position:fixed;left:50%!important;transform:translateX(-50%)!important;top:var(--run-top)!important;
+  max-width:none!important;width:clamp(240px,25vw,348px);font-size:var(--run-unit);
+}
+body.is-playing #app #stageHud .stage-box {display:grid!important;grid-template-columns:1fr auto auto;gap:4px 12px!important;padding:9px 20px 10px!important;border-radius:12px 12px 28px 28px}
+body.is-playing #stageHud #stageHudName,body.is-playing #stageHud #stageHudGoal,body.is-playing #stageHud #runRaid {color:#fff3e8!important;font:700 13px/1.1 system-ui!important;text-shadow:0 1px 2px #340d2b}
+body.is-playing #stageHud #stageHudName {font:bold 16px Georgia!important}
+#stageHud #stageHudName:after {content:none}
+#stageHud #runStarsV0931 {grid-column:3;grid-row:1;color:#ffcf73;font-size:17px;letter-spacing:1px;text-shadow:0 0 6px #eb8236;white-space:nowrap;margin:0}
+#runProgress {grid-column:1/3;align-self:center;background:#160e24;border-radius:6px;overflow:hidden;height:6px}
+#runProgress i {display:block;height:100%;width:var(--progress);background:linear-gradient(90deg,#fd628f,#ffdc9a);transition:width .25s}
+body.is-playing #stageHud #runRaid {color:#ffd3b2!important;font-size:11px!important;text-align:right}
+#stageHud.cr-training :is(#stageHudGoal,#runProgress,#runRaid,#runStarsV0931){display:none!important}
+#stageHud.cr-training .stage-box {text-align:center;grid-template-columns:1fr!important}
+#runBuffs {position:absolute;left:0;top:88em;display:flex;max-width:320em;flex-wrap:wrap;gap:3px}
+#runBuffs span {font:600 max(9px,calc(11 * var(--run-unit))) system-ui;background:#2e122fcd;color:#ffebbe;border-radius:10px;padding:3px 7px}
+#runBuffs #runTimed {color:#b4f4ff}
+#runBuffs span[hidden]{display:none}
+#runBuild {position:fixed;display:flex;gap:4px;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:62vw;flex-wrap:wrap;justify-content:center}
+#runBuild span {position:relative;width:clamp(28px,3.8vw,48px);aspect-ratio:1;border:1px solid #ffc999;background:var(--run-glass);border-radius:24%;box-shadow:0 2px 5px #2e122f88}
+#runBuild img {width:100%;height:100%;object-fit:contain}
+#runBuild b {position:absolute;right:-2px;bottom:-3px;background:#401731;color:#ffe8b6;font:bold 11px Georgia;border-radius:10px;padding:1px 4px}
+#runHit {position:fixed;inset:0;opacity:0;background:linear-gradient(var(--hit-angle),transparent 79%,var(--hit-color))}
+/* The full-screen hit flash and every noninteractive overlay must pass touches through. */
+body.is-playing #app #hud #runHit,
+body.is-playing #app #hud :is(.hud-bars,.run-box,.cr-portrait,#runBuffs),
+body.is-playing #app #hud :is(.hud-bars,.run-box,.cr-portrait,#runBuffs) *,
+body.is-playing #app #stageHud * {pointer-events:none!important}
+@media(pointer:coarse){body.is-playing #app #hud #runBuild,body.is-playing #app #hud #runBuild *{pointer-events:none!important}}
+body.is-playing #app #skill {
+  position:fixed;bottom:max(26px,env(safe-area-inset-bottom))!important;right:var(--run-edge)!important;
+  width:calc(104 * var(--run-unit));height:calc(104 * var(--run-unit));border-radius:50%;border:2px solid #ffe3b5!important;
+  padding:0;overflow:visible;background:#411d38!important;box-shadow:0 0 14px var(--affinity),inset 0 0 0 3px var(--affinity)!important;
+}
+#app #skill .skill-icon-frame-v099 {position:absolute;inset:6%;width:88%;height:88%;border-radius:50%;overflow:hidden}
+#app #skill #hudSkillIconV099 {width:100%;height:100%;object-fit:cover}
+#skill:before {content:"";position:absolute;inset:3%;border-radius:50%;background:conic-gradient(#150c26c9 var(--cd,0deg),transparent 0);z-index:2}
+#app #skill #cooldown {position:absolute;inset:0;display:grid;place-items:center;z-index:3;color:white;font:900 23px system-ui;text-shadow:0 2px 4px #210c28}
+@media(hover:hover) and (pointer:fine){
+  #runBuild span {pointer-events:auto;transition:transform .16s}
+  #runBuild span:hover {transform:translateY(-5px)}
+  #skill:after {content:attr(data-key);position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:var(--run-glass);color:#ffe7c2;border:1px solid #ffc999;border-radius:12px;padding:2px 11px;font:bold 12px system-ui;z-index:4}
+  #app #hud #pause:hover,#app #skill:hover {filter:brightness(1.17)}
+}
+body.is-playing #app #bossHudV040 {top:calc(var(--run-top) + 70px);width:min(57vw,480px);height:60px;background:url(ui/hud/cherrrift_hud_017.png) center/100% 100%;padding:0;border:0;box-shadow:none}
+#bossHudV040 .boss-name {position:absolute;left:16%;top:0;font:900 14px system-ui;text-shadow:0 1px 4px black,0 0 3px black}
+#bossHudV040 .boss-bar {position:absolute;inset:45% 7% 15% 14%;height:auto;background:#41132f;border:0;border-radius:0}
+#bossHudV040 .boss-echo,#bossHudV040 .boss-bar i {position:absolute;inset:0;display:block;width:var(--boss-life);background:#ffd891;transition:width .45s}
+#bossHudV040 .boss-bar i {transition:none;background:linear-gradient(#ff9c96,#ef3255,#bd1848)}
+#bossHudV040:after {content:attr(data-phase);position:absolute;right:9%;top:65%;transform:translateY(-50%);font:bold 13px system-ui;color:white;text-shadow:0 1px 3px #230d23}
+#bossHudV040.cr-charging {filter:drop-shadow(0 0 6px #ff5c55)}
+@keyframes cr-kick {50%{transform:scale(.91)}}
+@keyframes cr-ready {0%{filter:brightness(1.85)}}
+@keyframes cr-alert {50%{filter:drop-shadow(0 0 6px #ff3753)}}
+@media(prefers-reduced-motion:no-preference){
+  #hud.cr-low:not(.cr-still) .hp {animation:cr-alert 1.4s infinite}
+  body.is-playing:not(:has(.cr-still)) #skill:not(.cooldown){animation:cr-ready .48s ease-out}
+  body.skill-cast-v085:not(:has(.cr-still)) #skill.cooldown {animation:cr-kick .24s ease}
+}
+@media(max-width:1020px),(max-height:550px){
+  body.is-playing {--run-unit:.76px;--run-top:max(6px,env(safe-area-inset-top));--run-edge:max(9px,env(safe-area-inset-left),env(safe-area-inset-right))}
+  body.is-playing #app #stageHud .stage-box {padding:6px 12px 7px!important;gap:1px 6px!important}
+  body.is-playing #app #stageHud {width:224px}
+  body.is-playing #app #bossHudV040 {top:calc(var(--run-top) + 49px);height:47px;width:min(44vw,340px)}
+  #runShield {right:20%;top:calc(100% - 5px)}
+}
+@media(max-width:770px){
+  body.is-playing {--run-unit:.65px}
+  body.is-playing #app #stageHud {top:calc(var(--run-top) + 59px)!important;width:min(94vw,290px)}
+  #runShield {top:0;right:-20%;font-size:10px;padding:1px 3px}
+  body.is-playing #cr-preview-v3[data-collapsed] {top:auto;bottom:110px}
+  #runBuffs {top:165em;max-width:50vw}
+  body.is-playing #app #bossHudV040 {top:calc(var(--run-top) + 112px);width:min(92vw,360px)}
+  body.is-playing:has(#bossHudV040.show) #runBuffs {top:254em}
+  #runBuild {max-width:48vw}
+  #runBuild span {width:24px}
+}
+@media(max-width:470px){
+  body.is-playing #hud .run-box {flex-direction:column;gap:1px!important;height:44px;padding:0 8px;right:52px}
+  body.is-playing #hud .run-box small:last-child {font-size:10px}
+}
+@media(max-width:389px){
+  body.is-playing {--run-unit:.57px}
+  #runShield {top:96%;right:9%}
+  body.is-playing #app #stageHud {top:calc(var(--run-top) + 66px)!important}
+  body.is-playing #app #bossHudV040 {top:calc(var(--run-top) + 116px)}
+  #runBuffs {top:123px}
+  body.is-playing:has(#bossHudV040.show) #runBuffs {top:170px}
+}
+@media(max-width:340px){
+  body.is-playing {--run-unit:.53px}
+  body.is-playing #hud .run-box {padding:0 6px}
+}
+@media(prefers-reduced-motion:reduce){#hud *,#skill,#bossHudV040 *{animation:none!important;transition:none!important}}
+

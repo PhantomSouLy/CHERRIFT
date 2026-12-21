@@ -28,12 +28,14 @@
   }
   function ensureConfirm(){
     if(confirm)return;
-    confirm=el('section','bo-confirm',id('app'));confirm.id='boConfirm';confirm.hidden=true;
+    confirm=el('dialog','bo-confirm',id('app'));confirm.id='boConfirm';confirm.hidden=true;
+    confirm.addEventListener('cancel',event=>{event.preventDefault();closeConfirm();});
     confirm.setAttribute('role','alertdialog');confirm.setAttribute('aria-modal','true');confirm.setAttribute('aria-labelledby','boConfirmTitle');
     confirm.innerHTML='<div class="bo-confirm-stack"><h2 id="boConfirmTitle"></h2><div class="bo-confirm-card"><p></p><div class="bo-actions"><button type="button" data-bo-cancel></button><button type="button" data-bo-accept></button></div></div></div>';
   }
   function closeConfirm(restore=true){
     if(!confirm)return;
+    if(confirm.open){if(window.CHERRIFT_UI)window.CHERRIFT_UI.close(confirm);else confirm.close();}
     confirm.hidden=true;pending=null;
     const modal=id('pauseModal');if(modal)modal.inert=false;
     for(const name of ['gameOver','stageClearModal'])if(id(name))id(name).inert=false;
@@ -47,13 +49,31 @@
     set(confirm.querySelector('[data-bo-cancel]'),copy('Mégse','Cancel'));
     set(confirm.querySelector('[data-bo-accept]'),retry?copy('Újra','Retry'):copy('Vissza a lobbyba','Return to Lobby'));
     for(const name of ['pauseModal','gameOver','stageClearModal'])if(shown(id(name)))id(name).inert=true;
-    confirm.hidden=false;confirm.querySelector('[data-bo-cancel]').focus({preventScroll:true});
+    confirm.hidden=false;
+    if(!confirm.open){
+      if(window.CHERRIFT_UI)window.CHERRIFT_UI.open(confirm,closeConfirm);
+      else confirm.showModal?.();
+    }
+    confirm.querySelector('[data-bo-cancel]').focus({preventScroll:true});
   }
-  async function retry(){
+  function nextChapter(game) {
+    if(game.stage?.training || game.mode!=='stageclear')return;
+    const stages=window.CHERRIFT_V040?.stages||[];
+    const {world,index}=game.stage;
+    const next=stages.find(s=>!s.training && +s.world===+world && +s.index===+index+1)
+      || stages.find(s=>!s.training && +s.world===+world+1 && +s.index===1);
+    if(next && window.CHERRIFT_PREBETA?.isStageUnlocked?.(next,game.save))return next;
+  }
+  async function retry(nextStage=null){
     const game=window.UI?.game;if(!game?.stage||busy)return;
+    if(nextStage && nextChapter(game)!==nextStage)return;
     busy=true;
-    const old=game.save.selectedStageId, wasPaused=game.mode==='paused';
-    const stage=game.stage;
+    const buttons=['resume','pauseSettings','pauseRetry','retry','replayStageBtn','quit','toMenu','stageClearToMenuBtn','rsNext'].map(id).filter(b=>b&&!b.disabled);
+    for(const button of buttons)button.disabled=true;
+    const retryButton=buttons.find(b=>b.id===(game.mode==='stageclear'?'replayStageBtn':game.mode==='gameover'?'retry':'pauseRetry'));
+    retryButton?.setAttribute('aria-busy','true');
+    const originalSave=game.save,old=originalSave.selectedStageId, wasPaused=game.mode==='paused';
+    const stage=nextStage||game.stage;
     try{
       game.save.selectedStageId=stage.id;
       // Preserve the native start guard and checkpoint rollback contract.
@@ -65,10 +85,21 @@
         window.CHERRIFT_V0931?.rollbackUnsecured?.(game);
       }
       const result=await game.start();
-      if(result===false){game.save.selectedStageId=old;if(wasPaused&&game.__runEscrowV0931?.rolledBack)window.UI?.quit?.();return;}
+      if(result===false){
+        if(game.mode==='menu' && game.save!==originalSave)return;
+        game.save.selectedStageId=old;
+        if(wasPaused&&game.__runEscrowV0931?.rolledBack)window.UI?.quit?.();
+        else window.UI?.toast?.(copy('Az újraindítás nem sikerült. Ellenőrizd az energiát és a kapcsolatot.','Retry failed. Check your energy and connection.'));
+        return;
+      }
       if(game.mode==='playing')for(const name of ['pauseModal','gameOver','stageClearModal'])id(name)?.classList.add('hidden');
     }catch(error){game.save.selectedStageId=old;if(wasPaused&&game.mode==='paused'&&game.__runEscrowV0931?.rolledBack)window.UI?.quit?.();console.error('[Battle overlay] Retry failed',error);window.UI?.toast?.(copy('Az újraindítás nem sikerült.','Retry failed.'));}
-    finally{busy=false;schedule();}
+    finally{
+      busy=false;
+      retryButton?.removeAttribute('aria-busy');
+      for(const button of buttons)button.disabled=false;
+      schedule();
+    }
   }
   function labels(){
     const p=id('pauseModal'),v=id('stageClearModal'),d=id('gameOver');
@@ -82,6 +113,7 @@
     const game = window.UI?.game;
     baseline = game ? {
       items:window.CHERRIFT_OBTAINED?.snapshot?.(game.save),
+      best:game.save.stageStats?.[game.stage?.id]?.bestTime,
       xp:num(game.save?.account?.totalXp)
     } : null;
   }
@@ -143,6 +175,9 @@
     for (const item of items) {
       const card = el('article','bo-reward',grid);
       card.dataset.rarity = item.rarity || '';
+      window.CHERRIFT_UI?.decorateCard(card,item);
+      card.classList.add('cu-reveal');
+      card.style.setProperty('--reward-index',grid.childElementCount-1);
       const icon = el('div','bo-reward-icon',card);
       const asset = rewardAsset(item);
       if (/^(?:\.\/)?assets\//.test(asset)) {
@@ -153,8 +188,12 @@
         icon.textContent = item.glyph || '◇';
         icon.setAttribute('aria-hidden','true');
       }
-      el('span','bo-reward-name',card).textContent = item.name;
-      el('b','bo-reward-count',card).textContent = '× ' + num(item.amount).toLocaleString();
+      const name = el('span','bo-reward-name',card);
+      name.textContent = item.name;
+      if (/\S{10,}/.test(item.name)) name.dataset.long = '';
+      if (item.description) window.CHERRIFT_UI?.hint(card,item.description);
+      else card.title = [item.name,item.rarity,item.subtitle].filter(Boolean).join(' · ');
+      el('b','bo-reward-count',card).textContent = '× ' + (window.CHERRIFT_UI?.format(num(item.amount)) ?? num(item.amount).toLocaleString());
     }
   }
 
@@ -167,11 +206,20 @@
   function renderResult(modal, game, receipt) {
     const scroll = modal.querySelector('.bo-scroll');
     scroll.replaceChildren();
+    scroll.classList.add("cu-scroll");
     const counts = new Map();
+    const inventory=new Map((game.save.inventory||[]).filter(item=>item?.id!=null).map(item=>[String(item.id),item]));
     for (const item of receipt.items) {
-      const entry = counts.get(item.key);
+      // Only group gear when the full underlying rolls match, excluding instance id.
+      let key=item.key;
+      const gear=key?.startsWith('gear:') && inventory.get(key.slice(5));
+      if(gear){
+        const {id:instance,...attributes}=gear;
+        key=JSON.stringify([item.name,item.rarity,item.description,attributes]);
+      }
+      const entry = counts.get(key);
       if (entry) entry.amount += num(item.amount);
-      else counts.set(item.key,{...item,amount:num(item.amount)});
+      else counts.set(key,{...item,amount:num(item.amount)});
     }
     const items = [...counts.values()];
     const firstItems = splitFirstReward(items,receipt.firstClear && game.stage?.firstClearReward);
@@ -213,11 +261,14 @@
     if (!intro || !intro.hidden) return;
     introStarted = performance.now();
     intro.textContent = win ? 'Victory' : 'Defeat';
+    intro.setAttribute('data-outcome',win?'win':'loss');
     intro.hidden = false;
   }
 
   function clearResult() {
     if (result?.timer) clearTimeout(result.timer);
+    if (result?.watchdog) clearTimeout(result.watchdog);
+    if (result?.waiting) result.waiting.disabled=false;
     result = null;
     const intro = id('battleResultIntro');
     if (intro) intro.hidden = true;
@@ -229,16 +280,45 @@
     const entry = result = {stageState:game.stageState, mode:win ? 'stageclear' : 'gameover', timer:0};
     const modal = id(win ? 'stageClearModal' : 'gameOver');
     window.UI?.hideLevelUp?.();
-    const reveal = receipt => {
+    const reveal = (receipt,waiting=false) => {
       if (result !== entry || game.stageState !== entry.stageState || game.mode !== entry.mode) return;
+      if(!waiting)clearTimeout(entry.watchdog);
       const paint = () => {
         if (result !== entry || game.stageState !== entry.stageState || game.mode !== entry.mode) return;
+        const alreadyVisible=shown(modal);
         renderResult(modal,game,receipt);
+        const next=win && !waiting && receipt.confirmed && nextChapter(game);
+        if(win)id('rsNext')?.remove();
+        if(next){
+          const button=el('button','menu-btn center',modal.querySelector('.bo-actions'));
+          button.id='rsNext';button.type='button';
+          button.textContent=copy('Következő','Next stage')+' ›';
+          button.title=next.title||next.name;
+          button.addEventListener('click',()=>{
+            if(result===entry && game.stageState===entry.stageState && !pending)void retry(next);
+          });
+        }
+        window.CHERRIFT_RUN_SCENE?.result(modal,game,receipt,baseline?.best);
+        const retryButton=id(win?'replayStageBtn':'retry');
+        if(waiting){
+          const status=modal.querySelector('.bo-result-status');
+          if(status)status.textContent=copy('A jutalmak visszaigazolása még folyamatban van. Visszaléphetsz a lobbyba.','Rewards are still pending. You can return to the lobby.');
+          entry.waiting=retryButton;
+          retryButton.disabled=true;
+        }else if(entry.waiting){
+          entry.waiting.disabled=false;
+          entry.waiting=null;
+        }
+        // A late receipt must not dismiss a lobby confirmation or steal focus.
+        if(alreadyVisible&&modal.open)return;
         decorate(modal);
+        closeConfirm(false);
+        modal.inert=false;
         modal.classList.remove('hidden');
+        if(!modal.open)modal.showModal?.();
         const intro = id('battleResultIntro');
         if (intro) intro.hidden = true;
-        modal.querySelector('button')?.focus({preventScroll:true});
+        modal.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
       };
       const remaining = introDuration - (performance.now() - introStarted);
       if (remaining > 0) entry.timer = setTimeout(paint,remaining);
@@ -248,6 +328,8 @@
     queueMicrotask(() => {
       const online = game.__cherriftBattleReceipt;
       if (online?.stageState === entry.stageState) {
+        if(result!==entry)return;
+        entry.watchdog=setTimeout(()=>reveal(emptyReceipt(),true),8000);
         online.promise.then(receipt => reveal(receipt || emptyReceipt()),() => reveal(emptyReceipt()));
       } else if (window.CHERRIFT_AUTH?.getState?.()?.onlinePolicy) {
         reveal(emptyReceipt());
@@ -272,7 +354,10 @@
       if(changed)window.CHERRIFT_DESKTOP_WORLD?.sync?.();
     }
     for(const modal of [p,v,d])decorate(modal);
+    // Legacy routes dismiss results by class. Release native modal input capture too.
+    for(const modal of [v,d])if(modal?.open&&!shown(modal))modal.close();
     labels();
+    if(game.mode==='paused'&&shown(p))window.CHERRIFT_RUN_SCENE?.pause(game,p);
     const settings=document.body.classList.contains('ingame-settings-open')&&game.mode==='paused';
     if(p){p.inert=!!settings||!!(confirm&&!confirm.hidden);if(settings&&p.classList.contains('hidden'))p.classList.remove('hidden');}
     if(!settings && game.mode!=='paused' && confirm&&!confirm.hidden && !shown(v)&&!shown(d))closeConfirm(false);
@@ -281,6 +366,16 @@
   }
   function schedule(){if(!scheduled){scheduled=true;queueMicrotask(sync);}}
   function install(){
+    function resultLobbyButton(){
+      const mode=window.UI?.game?.mode;
+      if(mode==='stageclear'&&shown(id('stageClearModal')))return id('stageClearToMenuBtn');
+      if(mode==='gameover'&&shown(id('gameOver')))return id('toMenu');
+    }
+    for(const name of ['stageClearModal','gameOver'])id(name)?.addEventListener('cancel',event=>{
+      event.preventDefault();
+      const button=resultLobbyButton();
+      if(button&&!pending&&!busy)ask('lobby',button);
+    });
     for(const name of ['pauseModal','stageClearModal','gameOver','settings']){
       const node=id(name);if(node)new MutationObserver(schedule).observe(node,{attributes:true,attributeFilter:['class']});
     }
@@ -304,7 +399,12 @@
     },true);
     window.addEventListener('keydown',event=>{
       if(event.key==='Tab'&&confirm&&!confirm.hidden){const buttons=Array.from(confirm.querySelectorAll('button'));event.preventDefault();buttons[document.activeElement===buttons[0]?1:0]?.focus();return;}
-      if(event.key==='Escape'&&confirm&&!confirm.hidden){event.preventDefault();event.stopImmediatePropagation();closeConfirm();}
+      if(event.key==='Escape'&&(pending||resultLobbyButton())){
+        event.preventDefault();event.stopImmediatePropagation();
+        if(event.repeat||busy)return;
+        if(pending)closeConfirm();
+        else ask('lobby',resultLobbyButton());
+      }
       else if(event.key==='Escape'&&document.body.classList.contains('ingame-settings-open')){event.preventDefault();event.stopImmediatePropagation();window.CHERRIFT_RUNTIME?.closeInGameSettings?.();if(document.body.classList.contains('ingame-settings-open'))id('settingsBackAction')?.click();}
     },true);
     schedule();

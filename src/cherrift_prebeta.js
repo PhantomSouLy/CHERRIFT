@@ -338,8 +338,31 @@
     const proto=window.CherriftGame?.prototype; if(!proto||proto.__prebeta095)return; proto.__prebeta095=true;
     const start=proto.start; proto.start=async function(...args){ if(!startRunAllowed(this))return false; const result=await start.apply(this,args);if(this.player){const bonus=titleStats(this.save),hpBonus=bonus.maxHp+bonus.allStats;this.player.damage+=bonus.damage+bonus.allStats;this.player.maxHp+=hpBonus;this.player.hp+=hpBonus;this.player.speed+=bonus.allStats;if(this.player.skin==="mage_cherry"&&Number.isFinite(Number(this.player.regen)))this.player.regen+=hpBonus*.01;if(Number.isFinite(Number(this.player.armor)))this.player.armor+=bonus.allStats;}return result; };
     // The canonical runtime owns every installed world; keep its real identity.
-    const spawn=proto.spawnEnemy; if(spawn) proto.spawnEnemy=function(...args){ const before=this.enemies?.length||0,result=spawn.apply(this,args),world=B.worlds?.[stageWorld(this.stage)]||B.worlds?.[1]; for(const enemy of (this.enemies||[]).slice(before)){ const chapter=1+(stageIndex(this.stage)-1)*.09; const elite=enemy.eliteV088?1.65:1; enemy.hp*=world.hp*chapter*elite; enemy.maxHp*=world.hp*chapter*elite; enemy.speed*=world.speed; } return result; };
-    const updateEnemies=proto.updateEnemies; if(updateEnemies) proto.updateEnemies=function(dt){ const hp=Number(this.player?.hp); const result=updateEnemies.call(this,dt); const lost=hp-Number(this.player?.hp); const mult=B.worlds?.[stageWorld(this.stage)]?.damage||1; if(lost>0&&this.player)this.player.hp=Math.max(0,this.player.hp-lost*(mult-1)); return result; };
+    const spawn=proto.spawnEnemy; if(spawn) proto.spawnEnemy=function(...args){ const before=this.enemies?.length||0,result=spawn.apply(this,args),world=B.worlds?.[stageWorld(this.stage)]||B.worlds?.[1]; for(const enemy of (this.enemies||[]).slice(before)){ const chapter=1+(stageIndex(this.stage)-1)*.09; enemy.hp*=world.hp*chapter; enemy.maxHp*=world.hp*chapter; enemy.speed*=world.speed; } return result; };
+    // Contact, projectiles and area attacks share one post-armor damage pass.
+    const updateEnemies=proto.updateEnemies;
+    if(updateEnemies) proto.updateEnemies=function resolveEnemyDamage(dt){
+      const p=this.player, hp=Number(p?.hp);
+      this.__hitSource=null;
+      const result=updateEnemies.call(this,dt);
+      if(!p || this.player!==p || !(hp>p.hp))return result;
+      const incoming=(hp-p.hp)*(B.worlds?.[stageWorld(this.stage)]?.damage||1);
+      window.CHERRIFT_ELEMENTAL?.incomingHit?.(this,incoming,this.__hitSource);
+      const absorbed=Math.min(incoming,Math.max(0,Number(p.soulShield)||0));
+      if(absorbed)p.soulShield-=absorbed;
+      p.hp=Math.max(0,hp-(incoming-absorbed));
+      const broken=absorbed>0 && p.soulShield<=0;
+      if(broken || !(p.__nextHitFx>this.t)){
+        p.__nextHitFx=this.t+.21;
+        const src=this.__hitSource;
+        const angle=src?.type==="enemyProjectile"?Math.atan2(-src.vy,-src.vx):
+          Math.atan2((src?.y??p.y)-p.y,(src?.x??p.x)-p.x);
+        this.effects.push({type:"playerHitV088",x:p.x,y:p.y,angle,absorbed,broken,t:0,life:.32});
+        window.CHERRIFT_HUD?.hurt(this,angle,absorbed>0 && p.hp===hp);
+      }
+      this.__hitSource=null;
+      return result;
+    };
     const stageClear=proto.stageClear; if(stageClear) proto.stageClear=function(...args){
       const stage=this.stage||this.getSelectedStage?.();
       const already=!!this.stageState?.cleared;
@@ -399,7 +422,11 @@
 
   function showFrameModal(selection=null){const save=normalizeSave(UI.save),owned=new Set(ownedFrames(save));state.frameSelection=selection||save.profile.frameId;let modal=id("prebetaFrameModal");if(!modal){modal=document.createElement("section");modal.id="prebetaFrameModal";modal.className="prebeta-frame-modal hidden";document.body.appendChild(modal);}modal.innerHTML=`<article class="prebeta-frame-dialog prebeta-card"><header><h2>Profile Frames</h2><button class="prebeta-button" data-prebeta-close>×</button></header><div class="prebeta-frame-grid">${B.frames.map(frame=>`<button class="prebeta-frame-option ${owned.has(frame.id)?"":"locked"} ${frame.id===state.frameSelection?"active":""}" ${owned.has(frame.id)?`data-prebeta-frame="${frame.id}"`:"disabled"}><img src="${frame.asset}" alt=""><span><b>${escapeHtml(frame.name)}</b><small>${owned.has(frame.id)?"Owned":"Locked"}</small></span></button>`).join("")}</div><div class="prebeta-frame-actions"><button class="prebeta-button" data-prebeta-close>Back</button><button class="prebeta-button primary" data-prebeta-frame-equip>Equip</button></div></article>`;modal.classList.remove("hidden");}
   function refreshFrameImages(){if(!window.UI?.save?.profile)return;const frame=B.frames.find(frame=>frame.id===UI.save.profile.frameId)||B.frames[0];qa(".prebeta-avatar-frame").forEach(image=>{if(image.getAttribute("src")!==frame.asset)image.src=frame.asset;if(image.parentElement.dataset.frameId!==frame.id)image.parentElement.dataset.frameId=frame.id;});}
-  function showPlayerProfile(profile){let modal=id("prebetaPlayerProfileModal");if(!modal){modal=document.createElement("section");modal.id="prebetaPlayerProfileModal";modal.className="prebeta-frame-modal hidden";document.body.appendChild(modal);}modal.innerHTML=`<article class="prebeta-frame-dialog prebeta-card prebeta-public-profile"><header><h2>Player Profile</h2><button class="prebeta-button" data-prebeta-close>×</button></header>${avatarMarkup(profile,"large")}<h3>${escapeHtml(profile?.display_name||"Cherry Player")}</h3><p>${escapeHtml(profile?.public_code||"")}</p><div><article class="prebeta-card"><small>LEVEL</small><b>${n(profile?.level)||1}</b></article><article class="prebeta-card"><small>POWER</small><b>${n(profile?.power)}</b></article><article class="prebeta-card"><small>BEST WEEKLY</small><b>${n(profile?.best_weekly_rank)?`#${n(profile.best_weekly_rank)}`:"—"}</b></article></div><button class="prebeta-button primary" data-prebeta-close>Back</button></article>`;modal.classList.remove("hidden");}
+  function showPlayerProfile(profile){
+    const portrait=document.createElement('template');
+    portrait.innerHTML=avatarMarkup(profile,"large");
+    if(window.CHERRIFT_DESKTOP_PROFILE?.showPublic?.(profile,portrait.content.firstElementChild))return;
+    let modal=id("prebetaPlayerProfileModal");if(!modal){modal=document.createElement("section");modal.id="prebetaPlayerProfileModal";modal.className="prebeta-frame-modal hidden";document.body.appendChild(modal);}modal.innerHTML=`<article class="prebeta-frame-dialog prebeta-card prebeta-public-profile"><header><h2>Player Profile</h2><button class="prebeta-button" data-prebeta-close>×</button></header>${avatarMarkup(profile,"large")}<h3>${escapeHtml(profile?.display_name||"Cherry Player")}</h3><p>${escapeHtml(profile?.public_code||"")}</p><div><article class="prebeta-card"><small>LEVEL</small><b>${n(profile?.level)||1}</b></article><article class="prebeta-card"><small>POWER</small><b>${n(profile?.power)}</b></article><article class="prebeta-card"><small>BEST WEEKLY</small><b>${n(profile?.best_weekly_rank)?`#${n(profile.best_weekly_rank)}`:"—"}</b></article></div><button class="prebeta-button primary" data-prebeta-close>Back</button></article>`;modal.classList.remove("hidden");}
 
   function decorateProfile(){if(!window.UI?.save?.profile)return;const avatar=q(".profile-avatar-bf");if(avatar&&!avatar.dataset.prebeta){avatar.dataset.prebeta="1";avatar.innerHTML=avatarMarkup({avatarUrl:accountAvatar(q("img",avatar)?.src),frameId:UI.save.profile.frameId},"large");avatar.style.cursor="pointer";avatar.onclick=()=>showFrameModal();}qa(".profile-avatar-v082").forEach(node=>{if(!node.dataset.prebeta){node.dataset.prebeta="1";node.innerHTML=avatarMarkup({avatarUrl:accountAvatar(q("img",node)?.src),frameId:UI.save.profile.frameId},"large");}node.style.cursor="pointer";node.onclick=()=>showFrameModal();});qa(".mobile-profile-v0932").forEach(node=>{if(node.dataset.prebeta)return;const image=q(":scope > img",node);if(!image)return;node.dataset.prebeta="1";image.insertAdjacentHTML("beforebegin",avatarMarkup({avatarUrl:accountAvatar(image.src),frameId:UI.save.profile.frameId},"menu"));image.remove();});qa("#railProfileIconV082,#railProfileIconV060").forEach(node=>{node.dataset.prebeta="1";if(q(".prebeta-avatar",node))return;node.innerHTML=avatarMarkup({avatarUrl:accountAvatar(q("img",node)?.src),frameId:UI.save.profile.frameId},"rail");});syncPlayerAvatars();}
 
@@ -485,8 +512,26 @@
       <aside class="rk-summary"><div class="rk-emblem" aria-hidden="true"></div><h3>${tr("Jelenlegi helyezésed","Your current rank")}</h3><strong class="rk-position">—</strong><p class="rk-detail"></p><div class="rk-rewards" hidden><h3>${tr("Heti ranglistajutalmak","Weekly ranking rewards")}</h3><div class="rk-reward-grid"></div><p class="rk-gate"></p><button class="rk-reward-button" type="button" aria-expanded="false">${tr("Ranglista jutalmak","Ranking rewards")}</button><div class="rk-reward-details" hidden></div></div></aside></div>
     </div>`;
     q(".rk-back",panel).addEventListener("click",returnFromRanking);
+    // Own achievement rank is available even when weekly data is offline.
+    const ranks=window.CHERRIFT_RANK_ART;
+    const score=window.CHERRIFT_DESKTOP_ACHIEVEMENTS.summarize(UI.save).score;
+    const rank=ranks.progress(score), emblem=q(".rk-emblem",panel);
+    emblem.removeAttribute("aria-hidden");
+    const trophy=document.createElement("img");
+    trophy.src=ranks.art(rank.tier,true);
+    trophy.alt=rank.name;
+    emblem.append(trophy);
+    const caption=document.createElement("p");
+    caption.className="rk-next-rank";
+    caption.textContent=tr(`${score} achievement-pont`,`${score} achievement points`)+" · "+ranks.describe(rank,tr);
+    emblem.after(caption);
     const list=q(".rk-list",panel),own=q(".rk-own",panel),position=q(".rk-position",panel),detail=q(".rk-detail",panel),period=q(".rk-period",panel),pager=q(".rk-pager",panel);
-    const message=value=>{list.textContent="";const p=document.createElement("p");p.className="rk-message";p.textContent=value;list.append(p);};
+    const message=(value,kind="empty")=>{
+      const p=window.CHERRIFT_UI?.state(kind,value)||document.createElement("p");
+      p.classList.add("rk-message");
+      if(!p.textContent)p.textContent=value;
+      list.replaceChildren(p);
+    };
     let rows=[],page=0;
     function drawRow(row,isOwn=false){
       const rank=n(row.rank);
@@ -507,12 +552,12 @@
     for(const button of qa("[data-rk-board]",panel))button.addEventListener("click",()=>{if(button.dataset.rkBoard!==board.id)renderRanking(button.dataset.rkBoard);});
     for(const button of qa("[data-rk-page]",panel))button.addEventListener("click",()=>{page+=Number(button.dataset.rkPage);drawPage();});
     if(!board.action){message(tr("Ez a ranglista egy későbbi frissítésben nyílik meg.","This ranking opens in a future update."));detail.textContent=tr("Hamarosan","Coming soon");return;}
-    message(tr("Betöltés…","Loading…"));
+    message(tr("Betöltés…","Loading…"),"loading");
     const data=await api(board.action,{limit:50});
     if(!current())return;
     if(data.error||!Array.isArray(data.ranking)){
-      message(tr("A ranglista jelenleg nem érhető el.","Ranking is currently unavailable."));
-      const retry=document.createElement("button");retry.className="rk-reward-button";retry.textContent=tr("Újrapróbálás","Retry");retry.addEventListener("click",()=>renderRanking(board.id));list.append(retry);return;
+      message(tr("A ranglista jelenleg nem érhető el.","Ranking is currently unavailable."),"error");
+      const retry=document.createElement("button");retry.className="rk-reward-button cu-action";retry.textContent=tr("Újrapróbálás","Retry");retry.addEventListener("click",()=>renderRanking(board.id));list.append(retry);return;
     }
     rows=data.ranking.map((row,i)=>({...row,rank:n(row.rank)||i+1}));
     state.ranking=rows;
@@ -556,7 +601,6 @@
   async function bootstrapOnline(){if(!window.CHERRIFT_LIVE_SERVICES?.session?.user)return;const data=await api("bootstrap_profile",{version:VERSION});if(data.entitlements){state.entitlements=data.entitlements;UI.save.prebeta.entitlements={...data.entitlements};}if(data.profile){UI.save.profile.publicCode=data.profile.public_code;UI.save.profile.frameId=data.profile.frame_id||UI.save.profile.frameId;UI.save.economy.bestWeeklyRank=n(data.profile.best_weekly_rank);}normalizeSave(UI.save);UI.save.power=calculatePower(UI.save);CherriftStorage.save(UI.save);installPlaceholderStages();UI.refreshMenu?.();const rank=await api("ranking_submit",{power:UI.save.power,level:UI.save.account.level,frame_id:UI.save.profile.frameId});if(rank.best_weekly_rank)UI.save.economy.bestWeeklyRank=n(rank.best_weekly_rank);UI.save.economy.activePlayers=n(rank.active_players);evaluateTitles(UI.save);CherriftStorage.save(UI.save);}
 
   function bindCapture(){window.addEventListener("keydown",rankingEscape,true);window.addEventListener("click",async event=>{const target=event.target?.closest?.("[data-prebeta-open],[data-prebeta-close],[data-prebeta-refill],[data-prebeta-drink],[data-prebeta-frame],[data-prebeta-frame-equip],[data-prebeta-social-tab],[data-prebeta-search],[data-prebeta-friend-add],[data-prebeta-friend-accept],[data-prebeta-friend-delete],[data-prebeta-block],[data-prebeta-unblock],[data-prebeta-view-player]");if(!target)return;event.preventDefault();event.stopImmediatePropagation();if(target.dataset.prebetaOpen){id("mobileMenuV082")?.classList.add("hidden");return UI.open(target.dataset.prebetaOpen);}if(target.dataset.prebetaClose!==undefined)return target.closest(".prebeta-frame-modal")?.classList.add("hidden");if(target.dataset.prebetaRefill)return refillEnergy(target.dataset.prebetaRefill);if(target.dataset.prebetaDrink)return useEnergyDrink(target.dataset.prebetaDrink);if(target.dataset.prebetaFrame)return showFrameModal(target.dataset.prebetaFrame);if(target.dataset.prebetaFrameEquip!==undefined){if(ownedFrames(UI.save).includes(state.frameSelection)){UI.save.profile.frameId=state.frameSelection;CherriftStorage.save(UI.save);await api("sync_profile",{frame_id:state.frameSelection});q("#prebetaFrameModal")?.classList.add("hidden");decorateProfile();refreshFrameImages();}return;}if(target.dataset.prebetaSocialTab)return renderSocial(target.dataset.prebetaSocialTab);if(target.dataset.prebetaSearch!==undefined){const query=String(id("prebetaSocialSearch")?.value||"").trim();if(query.length<2)return UI.toast?.("Írj be legalább 2 karaktert.");const data=await api("social_search",{query});state.socialTab="search";state.socialRows=data.players||[];return renderSocialRows();}const actions=[["prebetaFriendAdd","friend_request","target_user_id"],["prebetaFriendAccept","friend_accept","request_id"],["prebetaFriendDelete","friend_delete","target_user_id"],["prebetaBlock","block_player","target_user_id"],["prebetaUnblock","unblock_player","target_user_id"]];for(const [key,action,param]of actions)if(target.dataset[key]){await api(action,{[param]:target.dataset[key]});return renderSocial(state.socialTab);}if(target.dataset.prebetaViewPlayer){const data=await api("player_profile",{target_user_id:target.dataset.prebetaViewPlayer});if(data.profile)showPlayerProfile(data.profile);else UI.toast?.("Profil nem érhető el.");}},true);
-    window.addEventListener("click",event=>{const button=event.target?.closest?.("[data-v082-bulk-sell],[data-v070-salvage]");if(!button)return;const ids=qa("[data-v0560-item-id].selected,[data-v0560-item-id][aria-selected=true]").map(card=>card.dataset.v0560ItemId);if(ids.length&&dismantleSelected(ids)){event.preventDefault();event.stopImmediatePropagation();}},true);
   }
 
   function start(){if(!window.UI?.save||!window.CherriftStorage)return setTimeout(start,100);patchUi();installPlaceholderStages();normalizeSave(UI.save);bindCapture();addNavigation();updateEnergyUi();decorateProfile();setInterval(()=>{if(UI.save){refreshEnergy(UI.save);updateEnergyUi();}},60000);window.CHERRIFT_LIVE_SERVICES?.onChange?.(event=>{if(event.type==="session"||event.type==="ready")bootstrapOnline();});state.ready=true;window.__CHERRIFT_PREBETA_READY__=true;window.dispatchEvent(new CustomEvent("cherrift:prebeta-ready"));bootstrapOnline();console.info(`[CHERRIFT] ${VERSION} progression, balance, energy, titles, frames, social and ranking loaded.`);}

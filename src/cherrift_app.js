@@ -49,6 +49,24 @@
     const panel = document.getElementById(id);
     return !!panel && !panel.hidden && !panel.classList.contains("hidden");
   }
+  // Home and Gear use the native hidden class. Avoid flushing the entire
+  // inventory's styles from each observer while these panels are opening.
+  // Ambiguous transitions and overlays retain the existing visibility checks.
+  function desktopScreen() {
+    if (window.CHERRIFT_LAYOUT?.isPhone || !window.CHERRIFT_LAYOUT?.isDesktop?.() ||
+        !document.body.classList.contains("crystal-desktop") ||
+        document.body.classList.contains("is-playing")) return null;
+    const app = document.getElementById("app");
+    if (!app) return null;
+    let active = null;
+    for (const node of app.children) {
+      if (node.hidden || node.classList.contains("hidden") ||
+          !(node.classList.contains("panel") || node.classList.contains("screen"))) continue;
+      if (active || (node.id !== "gear" && node.id !== "menu") || node.style.display === "none") return null;
+      active = node;
+    }
+    return active;
+  }
   // Preserve native controls, focus and presentation decorators on identical
   // renders. A replaced marker invalidates the cache, even on the same host.
   const renderedMarkup = new WeakMap();
@@ -60,7 +78,7 @@
     renderedMarkup.set(host,{markup,selector,marker:host.querySelector(selector)});
     return true;
   }
-  window.CHERRIFT_UI_LIFECYCLE = Object.freeze({after, schedule, cancel, shown, replaceMarkup});
+  window.CHERRIFT_UI_LIFECYCLE = Object.freeze({after, schedule, cancel, shown, desktopScreen, replaceMarkup});
 })();
 /* SWIFT_BLOOM_UI_LIFECYCLE_END */
 
@@ -306,6 +324,11 @@ window.CHERRIFT_GEAR_REWORK = createGearProgression();
    */
   if (!window.__CHERRIFT_MENU_OBSERVER_GUARD__ && typeof window.MutationObserver === "function") {
     const NativeMutationObserver = window.MutationObserver;
+    // Local desktop route visibility must commit before paint. Decorative
+    // observers still use the batched class below.
+    if (window.CHERRIFT_PREVIEW && location.hostname === "127.0.0.1" && !window.CHERRIFT_LAYOUT?.isPhone) {
+      window.CHERRIFT_LOCAL_ROUTE_OBSERVER = NativeMutationObserver;
+    }
     const observedRoots = new WeakMap();
     const isAndroid = () => window.CHERRIFT_LAYOUT?.isAndroid || document.documentElement.classList.contains("android-lobby-device");
     const perf = window.CHERRIFT_PERF;
@@ -982,7 +1005,8 @@ class CherriftGame {
     p.invuln = Math.max(0, (p.invuln || 0) - dt);
     if (p.regen) p.hp = Math.min(p.maxHp, p.hp + p.regen * dt);
 
-    const mv = this.input.getMoveVector();
+    const rawMove = this.input.getMoveVector();
+    const mv = window.CHERRIFT_ENCOUNTER?.steer(this,rawMove,dt) || rawMove;
     p.moving = !!(Math.abs(mv.x) > .04 || Math.abs(mv.y) > .04);
     if (p.moving) {
       p.lastDir = p.skin === "mage_cherry"
@@ -1031,11 +1055,12 @@ class CherriftGame {
     const half = CHERRIFT_CONFIG.worldSize / 2 - 200;
     const tryMove = (dx, dy) => {
       if (!dx && !dy) return;
+      const x=p.x,y=p.y;
       p.x = Math.max(-half, Math.min(half, p.x + dx));
       p.y = Math.max(-half, Math.min(half, p.y + dy));
       if (this.hitObstacle()) {
-        p.x -= dx;
-        p.y -= dy;
+        p.x = x;
+        p.y = y;
       }
     };
     tryMove(mv.x * p.speed * dt, 0);
@@ -1082,10 +1107,11 @@ class CherriftGame {
     let best = null;
     let bd = range;
     for (const e of this.enemies) {
+      if (e.dead || e.hp<=0) continue;
       const d = Math.hypot(e.x - this.player.x, e.y - this.player.y);
       if (d < bd) { bd = d; best = e; }
     }
-    return best;
+    return window.CHERRIFT_ENCOUNTER?.target(this,best,bd,range) || best;
   }
 
   autoFire() {
@@ -1111,7 +1137,7 @@ class CherriftGame {
         if (general ? general.overlaps(this,b,e) : Math.hypot(b.x - e.x, b.y - e.y) < b.r + e.r) {
           b.dead = true;
           let dmg = b.dmg;
-          if (Math.random() < this.player.crit) { dmg *= this.player.critDamage; this.effects.push({ type:"crit", x:e.x, y:e.y, t:0, life:.35 }); }
+          if (Math.random() < this.player.crit) { e.__criticalHit = true; dmg *= this.player.critDamage; this.effects.push({ type:"crit", x:e.x, y:e.y, t:0, life:.35 }); }
           const keep = general ? general.damageBullet(this,b,e,dmg) : (this.damageEnemy(e,dmg),false);
           this.hitFx = (this.hitFx % 3) + 1;
           this.effects.push(b.style === "base_petal_trace"
@@ -1134,12 +1160,14 @@ class CherriftGame {
       this.pickups.push({ type:"xp", x:e.x, y:e.y, value:e.xp, r:e.xp >= 5 ? 13 : 10 });
       if (Math.random() < .18) this.pickups.push({ type:"coin", x:e.x + (Math.random() - .5) * 24, y:e.y + (Math.random() - .5) * 24, value:1, r:8 });
       if (Math.random() < .018) this.pickups.push({ type:"key", x:e.x, y:e.y, value:1, r:11 });
-      this.effects.push({ type:"death", x:e.x, y:e.y, t:0, life:.34 });
+      this.effects.push({ type:"death", family:e.enemyType || e.type, x:e.x, y:e.y, t:0, life:.34 });
     }
   }
 
   updateEnemies(dt) {
     const p = this.player;
+    const encounter=window.CHERRIFT_ENCOUNTER;
+    encounter?.prepare(this);
     for (const e of this.enemies) {
       if (e.dead) continue;
       e.hit = Math.max(0, e.hit - dt);
@@ -1147,10 +1175,15 @@ class CherriftGame {
       const dx = p.x - e.x;
       const dy = p.y - e.y;
       const l = Math.hypot(dx, dy) || 1;
-      e.x += dx/l * e.speed * dt;
-      e.y += dy/l * e.speed * dt;
-      if (l < e.r + p.r && !(p.invuln > 0)) {
+      let contact=encounter?.advance(this,e,dt,dx,dy,l);
+      if (contact==null) {
+        e.x += dx/l * e.speed * dt;
+        e.y += dy/l * e.speed * dt;
+        contact=l < e.r + p.r;
+      }
+      if (contact && !(p.invuln > 0)) {
         const raw = 16 * dt;
+        this.__hitSource = e;
         p.hp -= Math.max(2 * dt, raw * (100 / (100 + p.armor * 4)));
       }
     }
@@ -1162,9 +1195,11 @@ class CherriftGame {
     for (const o of this.pickups) {
       const d = Math.hypot(o.x - p.x, o.y - p.y);
       if (d < p.pickup) {
-        const sp = 260 + (1 - d / p.pickup) * 520;
-        o.x += (p.x - o.x) / (d || 1) * sp * dt;
-        o.y += (p.y - o.y) / (d || 1) * sp * dt;
+        if(!window.CHERRIFT_ENCOUNTER?.attract(this,o,d,dt)){
+          const sp = 260 + (1 - d / p.pickup) * 520;
+          o.x += (p.x - o.x) / (d || 1) * sp * dt;
+          o.y += (p.y - o.y) / (d || 1) * sp * dt;
+        }
       }
       if (d < p.r + o.r + 6) {
         o.dead = true;
@@ -1200,6 +1235,7 @@ class CherriftGame {
   applyUpgrade(up) {
     if (this.mode !== "level" || this.stageState?.victoryPending || this.stageState?.cleared) return;
     up.apply(this.player);
+    window.CHERRIFT_HUD?.learn(this, up);
     this.mode = "playing";
     UI.hideLevelUp();
   }
@@ -1409,18 +1445,6 @@ class CherriftGame {
     const a = 1 - e.t / e.life;
     const x = e.x, y = e.y;
 
-    if (e.type === "hit") {
-      const img = e.imgKey ? this.assets.get(e.imgKey) : null;
-      if (img) {
-        c.save();
-        c.globalAlpha = Math.max(0, a);
-        const size = 74 * (1 + (1 - a) * .18);
-        c.drawImage(img, x - size / 2, y - size / 2, size, size);
-        c.restore();
-        return;
-      }
-    }
-
     if (e.type === "burst") {
       const img = this.assets.get("burst");
       if (img) {
@@ -1435,13 +1459,7 @@ class CherriftGame {
 
     c.save();
     c.globalAlpha = Math.max(0, a);
-    if (["hit", "death", "crit", "burst", "dash"].includes(e.type)) {
-      c.strokeStyle = e.type === "crit" ? "#fff176" : "#ff8ccc";
-      c.lineWidth = e.type === "dash" ? 6 : 4;
-      c.beginPath();
-      c.arc(x, y, (1-a) * (e.type === "dash" ? 80 : 55) + 8, 0, Math.PI*2);
-      c.stroke();
-    }
+    window.CHERRIFT_FEEL?.effect(this,c,e);
     c.restore();
   }
 }
@@ -1855,7 +1873,14 @@ window.UI = {
     el = document.createElement("section");
     el.id = "bootPreloaderV040";
     el.className = "boot-preloader-v040";
-    el.innerHTML = '<div class="boot-card-v040"><img class="loading-logo cherrift-logo-full-v099" src="assets/ui/cherrift_logo.png" alt="CHERRIFT"><div class="boot-bar-v040"><i id="bootFillV040"></i></div><div id="bootTextV040" class="boot-text-v040">Preparing assets...</div></div><div class="cherrift-loading-companion-v099 stage-loading-companion-v099" aria-hidden="true"><span class="cherrift-loading-label-v099"><span class="cherrift-loading-word-v099"><i style="--i:0">L</i><i style="--i:1">o</i><i style="--i:2">a</i><i style="--i:3">d</i><i style="--i:4">i</i><i style="--i:5">n</i><i style="--i:6">g</i></span><span class="cherrift-loading-dots-v099"><i>.</i><i>.</i><i>.</i></span></span><span class="cherrift-loading-sprite-bob-v099"><span class="cherrift-loading-sprite-v099"></span></span></div>';
+    el.innerHTML = `
+      <div class="asset-intro">
+        <img class="asset-logo" src="assets/ui/cherrift_logo.png" alt="CHERRIFT">
+        <div class="asset-meter" aria-hidden="true">
+          <i id="bootFillV040"><span class="cherrift-loading-sprite-v099"></span></i>
+        </div>
+        <div id="bootTextV040" role="status"></div>
+      </div>`;
     document.body.appendChild(el);
     return el;
   }
@@ -1935,8 +1960,15 @@ window.UI = {
       this.renderWorldPanel();
       document.body.classList.add("preloading-v040");
       createBoot();
-      setBootProgress(20, "Loading CHERRIFT assets...");
-      Promise.all([game.assetReady]).then(()=>{ setBootProgress(100, "Ready!"); setTimeout(hideBoot, 180); }).catch(()=>{ setBootProgress(100, "Ready with missing optional assets"); setTimeout(hideBoot, 250); });
+      const english = UI.save?.settings?.language === "en";
+      setBootProgress(20, english ? "Preparing the world…" : "A világ előkészítése…");
+      Promise.resolve(game.assetReady).then(() => {
+        setBootProgress(100, english ? "Ready!" : "Minden készen áll!");
+        setTimeout(hideBoot, 180);
+      }, () => {
+        setBootProgress(100, english ? "Some optional assets are missing" : "Néhány kiegészítő elem hiányzik");
+        setTimeout(hideBoot, 250);
+      });
     };
 
     UI.bind = function(){
@@ -2054,10 +2086,16 @@ window.UI = {
       const raidActive = game.stageState?.raidBannerTimer > 0;
       raid.classList.toggle("show", raidActive);
       if (raidActive) {
+        const wave = !game.stageState.raidBoss;
+        if (wave && !raid.dataset.wave) raid.dataset.wave = "true";
+        if (!wave && raid.dataset.wave) delete raid.dataset.wave;
         const title = raid.querySelector("b");
         const message = raid.querySelector("small");
-        const titleText = game.stageState.raidBoss ? "MINI BOSS" : "RAID INCOMING";
-        const messageText = game.stageState.raidText || "Wave approaching";
+        const hu = wave && game.save?.settings?.language === "hu";
+        const titleText = game.stageState.raidBoss ? "MINI BOSS" :
+          window.CHERRIFT_ENCOUNTER?.title(game,hu) || (hu ? "RAJTAÜTÉS" : "RAID INCOMING");
+        const raw = game.stageState.raidText || "Wave approaching";
+        const messageText = hu ? raw.replace(/^Raid wave · (\d+) enemies$/, "$1 ellenfél közeledik") : raw;
         if (title.textContent !== titleText) title.textContent = titleText;
         if (message.textContent !== messageText) message.textContent = messageText;
       }
@@ -2073,8 +2111,7 @@ window.UI = {
       const p=game.player; if(!p) return;
       id("hpFill").style.width=`${Math.max(0,p.hp/p.maxHp*100)}%`;
       const shield = Math.max(0, Number(p.soulShield) || 0);
-      const totalHp = Math.ceil(Math.max(0, Number(p.hp) || 0) + shield);
-      setText("hpText", `HP ${totalHp}/${Math.ceil(Number(p.maxHp) || 0)}`);
+      setText("hpText", `HP ${Math.ceil(Math.max(0,p.hp))}/${Math.ceil(p.maxHp)}`);
       id("xpFill").style.width=`${Math.min(100,p.xp/p.xpNext*100)}%`; setText("xpText",`LV ${p.level} XP ${p.xp}/${p.xpNext}`);
       setText("timer",this.fmt(game.time)); setText("runCoins",game.runCoins);
       const coolingDown = p.skillTimer > 0;
@@ -2085,7 +2122,17 @@ window.UI = {
     UI.showLevelUp = function(game){ const list=id("upgrades"); if(!list) return; list.innerHTML=""; [...CHERRIFT_DATA.upgrades].sort(()=>Math.random()-.5).slice(0,3).forEach(up=>{ const btn=document.createElement("button"); btn.className="upgrade-card"; btn.innerHTML=`<strong>${up.name}</strong><span>${up.desc}</span>`; bindClick(btn,()=>game.applyUpgrade(up)); list.appendChild(btn); }); id("levelModal")?.classList.remove("hidden"); };
     UI.hideLevelUp = function(){ id("levelModal")?.classList.add("hidden"); };
     UI.pause = function(){ if(this.game.mode!=="playing") return; this.game.mode="paused"; document.body.classList.remove("is-playing"); id("pauseModal")?.classList.remove("hidden"); };
-    UI.resume = function(){ if(this.game.mode!=="paused") return; this.game.mode="playing"; document.body.classList.add("is-playing"); document.body.classList.remove("settings-from-pause"); id("pauseModal")?.classList.add("hidden"); id("settings")?.classList.add("hidden"); id("hud")?.classList.remove("hidden"); id("skill")?.classList.remove("hidden"); id("stageHud")?.classList.remove("hidden"); applyViewportClass(); };
+    UI.resume = function(){
+      if(this.game.mode!=="paused") return;
+      this.game.mode="playing";
+      document.body.classList.add("is-playing");
+      document.body.classList.remove("settings-from-pause");
+      id("pauseModal")?.classList.add("hidden");
+      id("settings")?.classList.add("hidden");
+      for (const name of ["hud","skill","stageHud"]) id(name)?.classList.remove("hidden");
+      applyViewportClass();
+      window.CHERRIFT_RUN_SCENE?.resume(this.game);
+    };
     UI.quit = function(){ this.game.mode="menu"; this.game.player=null; document.body.classList.remove("is-playing"); this.open("menu"); };
     UI.fullscreen = function(){ const root=document.documentElement; const active=document.fullscreenElement||document.webkitFullscreenElement; const req=root.requestFullscreen||root.webkitRequestFullscreen; const exit=document.exitFullscreen||document.webkitExitFullscreen; const done=active?exit?.call(document):req?.call(root); Promise.resolve(done).finally(()=>setTimeout(()=>{applyViewportClass();this.game.resize();this.game.render();},180)); };
   }
@@ -2140,7 +2187,7 @@ window.UI = {
         if (fairy && !enemy.dead) enemy.fairyStunnedUntil = (this.t || 0) + 1.5;
       }
     };
-    proto.damageEnemy=function(enemy,damage){ const was=enemy.dead; if(UI.save?.settings?.damageNumbers!==false&&damage>0) this.effects.push({type:"damageText",x:enemy.x+(Math.random()-.5)*18,y:enemy.y-enemy.r-8,value:Math.max(1,Math.ceil(damage)),t:0,life:.48,big:damage>(this.player?.damage||20)*1.45}); baseDamageEnemy.call(this,enemy,damage); if(!was&&enemy.dead) this.effects.push({type:"deathPop",x:enemy.x,y:enemy.y,r:enemy.r||24,t:0,life:.28}); };
+    proto.damageEnemy=function(enemy,damage){ if(UI.save?.settings?.damageNumbers!==false&&damage>0) this.effects.push({type:"damageText",x:enemy.x+(Math.random()-.5)*18,y:enemy.y-enemy.r-8,value:Math.max(1,Math.ceil(damage)),t:0,life:.48,big:damage>(this.player?.damage||20)*1.45}); baseDamageEnemy.call(this,enemy,damage); };
     proto.updateEnemies=function(dt){ baseUpdateEnemies.call(this,dt); };
     proto.drawWorld=function(c){ c.fillStyle="#1f7d45"; c.fillRect(0,0,this.w,this.h); this.zoom=computeZoom(this); const zoom=this.zoom; c.save(); c.translate(this.w/2,this.h/2); c.scale(zoom,zoom); c.translate(-this.camera.x,-this.camera.y); this.drawGround(c,zoom); const ground=this.obstacles.filter(o=>o.kind==="flowers"||o.kind==="mushroom"), solid=this.obstacles.filter(o=>!(o.kind==="flowers"||o.kind==="mushroom")); for(const o of ground) this.drawObstacle(c,o); const drawables=[...solid,...this.pickups,...this.enemies,...(this.player?[this.player]:[]),...this.bullets,...this.effects]; drawables.sort((a,b)=>(a.y||0)-(b.y||0)); for(const o of drawables) this.drawObj(c,o); c.restore(); };
     proto.drawObj=function(c,o){ if(o===this.player) return this.drawPlayer(c,o); if(o?.kind) return this.drawObstacle(c,o); if(o?.type==="xp"||o?.type==="coin"||o?.type==="key") return this.drawPickup(c,o); if(o?.hp!==undefined) return this.drawEnemy(c,o); if(o?.style) return this.drawBullet(c,o); if(o?.type) return this.drawEffect(c,o); };
@@ -2149,7 +2196,7 @@ window.UI = {
     proto.drawObstacle=function(c,o){ const draw=(key,x,y,w,h)=>this.drawImageCentered(c,key,x,y,w,h); if(o.kind==="treeBig"&&draw("treeBig",o.x,o.y-16,190,190))return; if(o.kind==="treeSmall"&&draw("treeSmall",o.x,o.y-12,150,150))return; if(o.kind==="bush1"&&draw("bush1",o.x,o.y,116,98))return; if(o.kind==="bush2"&&draw("bush2",o.x,o.y,118,100))return; if(o.kind==="log"&&draw("log",o.x,o.y,132,82))return; if(o.kind==="rockBig"&&draw("rockBig",o.x,o.y,88,70))return; if(o.kind==="rockSmall"&&draw("rockSmall",o.x,o.y,96,76))return; if(o.kind==="mushroom"&&draw("mushroom",o.x,o.y,72,62))return; if(o.kind==="flowers"){const key=o.variant||(Math.floor((o.x+o.y)/64)%2?"flower2":"flower1"); if(draw(key,o.x,o.y,54,54))return;} };
     proto.drawEnemy=function(c,e){ const pulse=1+Math.sin(this.t*6+e.phase)*.035; c.save(); if(e.hit>0)c.globalAlpha=.66; if(e.visualStyle==="slimeSprite"||e.visualStyle==="bossSlime"){ const img=this.assets.get("slime"); if(img){ const cfg=CHERRIFT_CONFIG.slime, frame=Math.floor((this.t+e.phase)*7)%cfg.columns, row=cfg.rows.move||1, dw=(e.isBoss?142:cfg.displayWidth)*pulse, dh=(e.isBoss?142:cfg.displayHeight)*pulse; c.drawImage(img,frame*cfg.frameWidth,row*cfg.frameHeight,cfg.frameWidth,cfg.frameHeight,e.x-dw/2,e.y-dh/2,dw,dh); c.restore(); return; } } c.fillStyle=e.color||"#ff70b8"; c.beginPath(); c.ellipse(e.x,e.y,e.r*1.15*pulse,e.r*.82*pulse,0,0,Math.PI*2); c.fill(); c.fillStyle="rgba(0,0,0,.78)"; c.beginPath(); c.arc(e.x-e.r*.35,e.y-e.r*.16,Math.max(2,e.r*.09),0,Math.PI*2); c.fill(); c.beginPath(); c.arc(e.x+e.r*.35,e.y-e.r*.16,Math.max(2,e.r*.09),0,Math.PI*2); c.fill(); if(e.hp<e.maxHp){c.fillStyle="rgba(0,0,0,.35)";c.fillRect(e.x-e.r,e.y+e.r+8,e.r*2,4);c.fillStyle="#ff8ccc";c.fillRect(e.x-e.r,e.y+e.r+8,e.r*2*Math.max(0,e.hp/e.maxHp),4);} c.restore(); };
     proto.drawPlayer=function(c,p){ const skin=this.activeSkinConfig(), cfg=CHERRIFT_CONFIG.player, skill=(p.skillCastTimer||0)>0, attack=!skill&&(p.attackCastTimer||0)>0&&skin.states?.attack, dir=skill?(p.skillDir||p.lastDir||"down"):attack?(p.attackDir||p.lastDir||"down"):(p.lastDir||"down"), stateName=skill?"skill":attack?"attack":(p.moving?"walk":"idle"), state=skin.states?.[stateName], img=this.assets.get(`player_${p.skin}_${stateName}_${dir}`); if(!img||!state){c.fillStyle="#ff87c6";c.beginPath();c.arc(p.x,p.y,24,0,Math.PI*2);c.fill();return;} const real=Math.max(1,Math.floor(img.width/cfg.frameWidth)), count=Math.max(1,Math.min(state.frames||real,real)); let frame=0; if(stateName==="skill"){const elapsed=Math.max(0,(p.skillCastDuration||state.duration||.4)-(p.skillCastTimer||0)); frame=Math.min(count-1,Math.floor(elapsed*(state.fps||12)));} else if(stateName==="attack"){const elapsed=Math.max(0,(p.attackCastDuration||state.duration||.34)-(p.attackCastTimer||0)); frame=Math.min(count-1,Math.floor(elapsed*(state.fps||18)));} else frame=Math.floor(this.t*(state.fps||6))%count; const scale=.95,dw=(cfg.displayWidth||116)*scale,dh=(cfg.displayHeight||116)*scale,dx=Math.round(p.x-dw/2),dy=Math.round(p.y+34-dh),flip=p.skin==="fairy_cherry"&&stateName==="walk"&&dir==="right"; c.save(); c.globalAlpha=.22; c.fillStyle="#000"; c.beginPath(); c.ellipse(p.x,p.y+25,27,9,0,0,Math.PI*2); c.fill(); c.restore(); c.save(); if(flip){c.translate(dx+dw/2,0);c.scale(-1,1);c.drawImage(img,frame*cfg.frameWidth,0,cfg.frameWidth,cfg.frameHeight,-dw/2,dy,dw,dh);} else c.drawImage(img,frame*cfg.frameWidth,0,cfg.frameWidth,cfg.frameHeight,dx,dy,dw,dh); c.restore(); };
-    proto.drawEffect=function(c,e){ if(e.type==="damageText"){const a=Math.max(0,1-e.t/e.life);c.save();c.globalAlpha=a;c.font=`${e.big?24:18}px system-ui, sans-serif`;c.textAlign="center";c.lineWidth=4;c.strokeStyle="rgba(0,0,0,.65)";c.fillStyle=e.big?"#ffd76c":"#fff4fb";const y=e.y-(1-a)*28;c.strokeText(String(e.value),e.x,y);c.fillText(String(e.value),e.x,y);c.restore();return;} if(e.type==="deathPop"){const a=Math.max(0,1-e.t/e.life);c.save();c.globalAlpha=a;c.strokeStyle="rgba(255,210,233,.85)";c.lineWidth=3;c.beginPath();c.arc(e.x,e.y,(e.r||24)*(1.1+(1-a)*.75),0,Math.PI*2);c.stroke();c.restore();return;} if(e.type==="slash"){const a=Math.max(0,1-e.t/e.life);c.save();c.globalAlpha=a;c.strokeStyle="#fff1f8";c.lineWidth=8;c.beginPath();c.arc(e.x,e.y,e.r*(.52+(1-a)*.20),e.a-.7,e.a+.7);c.stroke();c.strokeStyle="#ff5bac";c.lineWidth=4;c.stroke();c.restore();return;} return baseDrawEffect.call(this,c,e); };
+    proto.drawEffect=function(c,e){ if(e.type==="damageText"){const a=Math.max(0,1-e.t/e.life);c.save();c.globalAlpha=a;c.font=`${e.big?24:18}px system-ui, sans-serif`;c.textAlign="center";c.lineWidth=4;c.strokeStyle="rgba(0,0,0,.65)";c.fillStyle=e.big?"#ffd76c":"#fff4fb";const y=e.y-(1-a)*28;c.strokeText(String(e.value),e.x,y);c.fillText(String(e.value),e.x,y);c.restore();return;} if(e.type==="slash"){const a=Math.max(0,1-e.t/e.life);c.save();c.globalAlpha=a;c.strokeStyle="#fff1f8";c.lineWidth=8;c.beginPath();c.arc(e.x,e.y,e.r*(.52+(1-a)*.20),e.a-.7,e.a+.7);c.stroke();c.strokeStyle="#ff5bac";c.lineWidth=4;c.stroke();c.restore();return;} return baseDrawEffect.call(this,c,e); };
     window.addEventListener("resize",()=>applyViewportClass());
     window.addEventListener("orientationchange",()=>setTimeout(()=>applyViewportClass(),160),{passive:true});
     document.addEventListener("fullscreenchange",()=>setTimeout(()=>applyViewportClass(),160),{passive:true});
@@ -3180,19 +3227,6 @@ window.UI = {
     if (this.mode !== "playing" || !this.player || !this.stage) return;
     trimToRemaining(this);
 
-    const p = this.player;
-    for (const fx of this.effects) {
-      if (fx.type !== "enemyProjectile") continue;
-      fx.x += fx.vx * dt;
-      fx.y += fx.vy * dt;
-      if (Math.hypot(fx.x - p.x, fx.y - p.y) < (fx.r || 8) + p.r && !(p.invuln > 0)) {
-        const raw = fx.dmg || 10;
-        p.hp -= Math.max(3, raw * (100 / (100 + (p.armor || 0) * 4)));
-        p.invuln = Math.max(p.invuln || 0, .10);
-        fx.t = fx.life;
-        this.effects.push({ type:"enemyProjectileHit", x:p.x, y:p.y, r:26, t:0, life:.22, color:fx.color || "#ff6a59" });
-      }
-    }
 
     if ((this.kills || 0) >= goal(this) && !this.stageState.cleared && typeof this.stageClear === "function") {
       this.enemies = [];
@@ -3200,26 +3234,7 @@ window.UI = {
     }
   };
 
-  const oldUpdateEnemies = proto.updateEnemies;
-  proto.updateEnemies = function updateEnemiesV041c(dt) {
-    oldUpdateEnemies.call(this, dt);
-    if (!this.player || this.mode !== "playing") return;
-    const p = this.player;
-    for (const e of this.enemies) {
-      if (!e || e.dead || e.fairyStunnedUntil > this.t) continue;
-      const spec = e.spec || specFor(e.enemyType || e.type);
-      e.spec = spec;
-      if (!spec.ranged) continue;
-      e.shootTimer = Math.max(0, (e.shootTimer || 0) - dt);
-      const dx = p.x - e.x, dy = p.y - e.y, dist = Math.hypot(dx, dy) || 1;
-      if (dist <= (spec.shootRange || 520) && e.shootTimer <= 0) {
-        e.shootTimer = spec.shootCooldown || 2.4;
-        const speed = spec.projectileSpeed || 260;
-        this.effects.push({ type:"enemyProjectile", x:e.x, y:e.y - 12, vx:dx / dist * speed, vy:dy / dist * speed, r:8, dmg:spec.projectileDamage || 10, t:0, life:3.2, color:"#ff6a59" });
-        this.effects.push({ type:"mushroomCast", x:e.x, y:e.y, r:e.r + 18, t:0, life:.28 });
-      }
-    }
-  };
+  // Enemy shooting and projectile travel are owned by updateEnemiesV041e.
 
   function drawSheetEnemy(game, c, e, sheet) {
     const img = enemyImages[e.sheetId] || game.assets?.get?.(sheet.key);
@@ -3272,41 +3287,6 @@ window.UI = {
     return oldDrawEnemy.call(this, c, e);
   };
 
-  const oldDrawEffect = proto.drawEffect;
-  proto.drawEffect = function drawEffectV041c(c, fx) {
-    if (fx.type === "enemyProjectile") {
-      c.save();
-      c.translate(fx.x, fx.y);
-      c.rotate(Math.atan2(fx.vy || 0, fx.vx || 1));
-      c.fillStyle = fx.color || "#ff6a59";
-      c.shadowColor = fx.color || "#ff6a59";
-      c.shadowBlur = 12;
-      c.beginPath(); c.ellipse(0, 0, 12, 7, 0, 0, Math.PI * 2); c.fill();
-      c.fillStyle = "rgba(255,255,255,.76)";
-      c.beginPath(); c.arc(3, -2, 2.4, 0, Math.PI * 2); c.fill();
-      c.restore();
-      return;
-    }
-    if (fx.type === "enemyProjectileHit") {
-      c.save();
-      c.globalAlpha = Math.max(0, 1 - fx.t / fx.life);
-      c.strokeStyle = fx.color || "#ff6a59";
-      c.lineWidth = 3;
-      c.beginPath(); c.arc(fx.x, fx.y, fx.r * (fx.t / fx.life), 0, Math.PI * 2); c.stroke();
-      c.restore();
-      return;
-    }
-    if (fx.type === "mushroomCast") {
-      c.save();
-      c.globalAlpha = Math.max(0, .38 * (1 - fx.t / fx.life));
-      c.strokeStyle = "#ff6a59";
-      c.lineWidth = 2;
-      c.beginPath(); c.arc(fx.x, fx.y, fx.r * (1 + fx.t / fx.life * .55), 0, Math.PI * 2); c.stroke();
-      c.restore();
-      return;
-    }
-    return oldDrawEffect.call(this, c, fx);
-  };
 
   const oldDrawObj = proto.drawObj;
   proto.drawObj = function drawObjV041c(c, o) {
@@ -3674,7 +3654,8 @@ window.UI = {
       st.spawnTimer = Math.max(.20, .78 / pressure);
       let count = Math.min(aliveSlots, remainingSpawn, 1 + Math.floor(this.time / 50));
 
-      if (this.kills >= (st.nextRaidAt || 99999) && this.kills < g - 5) {
+      const raid=this.kills >= (st.nextRaidAt || 99999) && this.kills < g - 5;
+      if (raid) {
         st.nextRaidAt += this.stage.raidEvery || 99999;
         count = Math.min(aliveSlots, remainingSpawn, this.stage.raidCount || 8);
         st.raidText = `Raid wave · ${count} enemies`;
@@ -3682,9 +3663,11 @@ window.UI = {
         st.raidBannerTimer = 1.5;
       }
 
+      const first=this.enemies.length;
       for (let i = 0; i < count; i++) {
         if (!this.spawnEnemy()) break;
       }
+      window.CHERRIFT_ENCOUNTER?.formation(this,first,raid);
     }
   };
 
@@ -3695,8 +3678,21 @@ window.UI = {
   proto.updateEnemies = function updateEnemiesV041e(dt) {
     oldUpdateEnemies.call(this, dt);
     if (!this.player || this.mode !== "playing") return;
-
     const p = this.player;
+    // Simulate each existing projectile once, inside the enemy damage pass.
+    for (const fx of this.effects) {
+      if (fx.type !== "enemyProjectile" || fx.t >= fx.life) continue;
+      fx.x += fx.vx * dt;
+      fx.y += fx.vy * dt;
+      if (Math.hypot(fx.x - p.x, fx.y - p.y) < (fx.r || 8) + p.r && !(p.invuln > 0)) {
+        this.__hitSource = fx;
+        const raw = fx.dmg || 10;
+        p.hp -= Math.max(3, raw * (100 / (100 + (p.armor || 0) * 4)));
+        p.invuln = Math.max(p.invuln || 0, .10);
+        fx.t = fx.life;
+        this.effects.push({ type:"enemyProjectileHit", x:p.x, y:p.y, r:26, t:0, life:.22, color:fx.color || "#ff6a59" });
+      }
+    }
     for (const e of this.enemies) {
       if (!e || e.dead || e.fairyStunnedUntil > this.t) continue;
       const spec = e.spec || specFor(e.enemyType || e.type);
@@ -3705,10 +3701,12 @@ window.UI = {
 
       e.shootTimer = Math.max(0, (e.shootTimer || 0) - dt);
       const dx = p.x - e.x, dy = p.y - e.y, dist = Math.hypot(dx, dy) || 1;
+      const aim=window.CHERRIFT_ENCOUNTER?.aim(this,e,dist);
       if (dist <= (spec.shootRange || 520) && e.shootTimer <= 0) {
+        if(aim && !aim.ready)continue;
         e.shootTimer = spec.shootCooldown || 2.4;
         const speed = spec.projectileSpeed || 260;
-        this.effects.push({ type:"enemyProjectile", x:e.x, y:e.y - 12, vx:dx / dist * speed, vy:dy / dist * speed, r:8, dmg:spec.projectileDamage || 10, t:0, life:3.2, color:"#ff6a59" });
+        this.effects.push({ type:"enemyProjectile", source:e, x:e.x, y:e.y - 12, vx:(aim?.ux ?? dx/dist)*speed, vy:(aim?.uy ?? dy/dist)*speed, r:8, dmg:spec.projectileDamage || 10, t:0, life:3.2, color:"#ff6a59" });
         this.effects.push({ type:"mushroomCast", x:e.x, y:e.y, r:e.r + 18, t:0, life:.28 });
       }
     }
@@ -3720,20 +3718,6 @@ window.UI = {
     if (this.mode !== "playing" || !this.player || !this.stage) return;
 
     trim(this);
-    const p = this.player;
-
-    for (const fx of this.effects) {
-      if (fx.type !== "enemyProjectile") continue;
-      fx.x += fx.vx * dt;
-      fx.y += fx.vy * dt;
-      if (Math.hypot(fx.x - p.x, fx.y - p.y) < (fx.r || 8) + p.r && !(p.invuln > 0)) {
-        const raw = fx.dmg || 10;
-        p.hp -= Math.max(3, raw * (100 / (100 + (p.armor || 0) * 4)));
-        p.invuln = Math.max(p.invuln || 0, .10);
-        fx.t = fx.life;
-        this.effects.push({ type:"enemyProjectileHit", x:p.x, y:p.y, r:26, t:0, life:.22, color:fx.color || "#ff6a59" });
-      }
-    }
 
     if ((this.kills || 0) >= goal(this) && !this.stageState.cleared && typeof this.stageClear === "function") {
       this.stageClear();
@@ -3742,36 +3726,8 @@ window.UI = {
 
   const oldDrawEffect = proto.drawEffect;
   proto.drawEffect = function drawEffectV041e(c, fx) {
-    if (fx.type === "enemyProjectile") {
-      c.save();
-      c.translate(fx.x, fx.y);
-      c.rotate(Math.atan2(fx.vy || 0, fx.vx || 1));
-      c.fillStyle = fx.color || "#ff6a59";
-      c.shadowColor = fx.color || "#ff6a59";
-      c.shadowBlur = 10;
-      c.beginPath(); c.ellipse(0, 0, 12, 7, 0, 0, Math.PI * 2); c.fill();
-      c.fillStyle = "rgba(255,255,255,.76)";
-      c.beginPath(); c.arc(3, -2, 2.4, 0, Math.PI * 2); c.fill();
-      c.restore();
-      return;
-    }
-    if (fx.type === "enemyProjectileHit") {
-      c.save();
-      c.globalAlpha = Math.max(0, 1 - fx.t / fx.life);
-      c.strokeStyle = fx.color || "#ff6a59";
-      c.lineWidth = 3;
-      c.beginPath(); c.arc(fx.x, fx.y, fx.r * (fx.t / fx.life), 0, Math.PI * 2); c.stroke();
-      c.restore();
-      return;
-    }
-    if (fx.type === "mushroomCast") {
-      c.save();
-      c.globalAlpha = Math.max(0, .35 * (1 - fx.t / fx.life));
-      c.strokeStyle = "#ff6a59";
-      c.lineWidth = 2;
-      c.beginPath(); c.arc(fx.x, fx.y, fx.r * (1 + fx.t / fx.life * .55), 0, Math.PI * 2); c.stroke();
-      c.restore();
-      return;
+    if (fx.type === "enemyProjectile" || fx.type === "mushroomCast" || fx.type === "enemyProjectileHit") {
+      return window.CHERRIFT_FEEL?.effect(this,c,fx);
     }
     return oldDrawEffect.call(this, c, fx);
   };
@@ -3905,6 +3861,7 @@ window.UI = {
 
     const state = this.stageState = this.stageState || {};
     state.victoryPending = true;
+    window.CHERRIFT_ENCOUNTER?.finish(this);
     // Lock gameplay immediately, not after the victory animation.
     this.mode = "stageclear";
     UI.hideLevelUp();
@@ -4184,8 +4141,8 @@ window.UI = {
     oldUpdate.call(this, dt);
     if (isNightStage(currentStage(this))) {
       // Avoid effect/pickup buildup in World 2.
-      if (this.effects?.length > 70) this.effects = this.effects.slice(-70);
-      if (this.pickups?.length > 90) this.pickups = this.pickups.slice(-90);
+      // Keep collectible value and live projectiles. Only trim visual debris.
+      this.trimCosmetics?.(70);
     }
     repairFinalEnemy(this);
   };
@@ -4211,17 +4168,7 @@ window.UI = {
       }
     }
 
-    if (remaining <= 3) {
-      const p = game.player;
-      game.enemies.forEach((e, i) => {
-        const dist = Math.hypot(e.x - p.x, e.y - p.y);
-        if (dist > 520) {
-          const a = (Math.PI * 2 / Math.max(1, game.enemies.length)) * i + game.t;
-          e.x = p.x + Math.cos(a) * 310;
-          e.y = p.y + Math.sin(a) * 310;
-        }
-      });
-    }
+    if (remaining <= 3) window.CHERRIFT_ENCOUNTER?.recover(game);
   }
 
 
@@ -5921,7 +5868,7 @@ function advanceNinjaSpin(game, player) {
       const turn = angle / NINJA_SPIN_TURN;
       if (distance > 0 && (turn > phase + 1e-8 || turn < cast.phase - 1e-8)) continue;
       cast.hits.add(enemy);
-      game.damageEnemy(enemy,cast.damage);
+      (game.basicMeleeHit || game.damageEnemy).call(game,enemy,cast.damage);
       game.applyNinjaPoison(enemy);
       game.effects.push({type:"ninjaEpicHit",x:enemy.x,y:enemy.y,angle:start+angle,t:0,life:.24});
     }
@@ -6049,6 +5996,7 @@ proto.updateBullets = function updateBulletsV0553(dt) {
       bullet.hitIds.add(enemy);
       let damage = bullet.dmg;
       if (Math.random() < this.player.crit) {
+        enemy.__criticalHit = true;
         damage *= this.player.critDamage;
         this.effects.push({type:"crit",x:enemy.x,y:enemy.y,t:0,life:.35});
       }
@@ -6091,20 +6039,11 @@ proto.updateEnemies = function updateEnemiesV0553(dt) {
     if (enemy.dead || !(enemy.poisonTimeV0553 > 0)) continue;
     const elapsed = Math.min(dt, enemy.poisonTimeV0553);
     enemy.poisonTimeV0553 -= elapsed;
-    this.damageEnemy(enemy, enemy.maxHp * .02 * elapsed / NINJA_POISON_SECONDS);
+    enemy.__poisonTick = true;
+    try { this.damageEnemy(enemy, enemy.maxHp * .02 * elapsed / NINJA_POISON_SECONDS); } finally { enemy.__poisonTick = false; }
   }
 
-  const p = this.player;
-  const hpBefore = p?.hp || 0;
-  oldUpdateEnemies.call(this,dt);
-
-  if (p && p.soulShield > 0 && p.hp < hpBefore) {
-    const incoming = hpBefore-p.hp;
-    const absorbed = Math.min(incoming,p.soulShield);
-    p.hp += absorbed;
-    p.soulShield -= absorbed;
-    if (absorbed > 0) this.effects.push({type:"shield_block",x:p.x,y:p.y,t:0,life:.25});
-  }
+  return oldUpdateEnemies.call(this,dt);
 };
 
 const oldDrawBullet = proto.drawBullet;
@@ -6438,7 +6377,7 @@ function hitNinjaKatana(game,player,combo,side){
     if(enemy.dead) continue;
     const dx=enemy.x-player.x,dy=enemy.y-player.y,distance=Math.hypot(dx,dy);
     if(distance>145+enemy.r || (distance>0 && (dx*nx+dy*ny)/distance<NINJA_SLASH_DOT)) continue;
-    game.damageEnemy(enemy,player.damage*.625);
+    (game.basicMeleeHit || game.damageEnemy).call(game,enemy,player.damage*.625);
     game.applyNinjaPoison(enemy);
   }
 }
@@ -6917,6 +6856,7 @@ proto.updateBullets = function updateBulletsV0556(dt) {
 
       let damage = bullet.dmg;
       if (Math.random() < this.player.crit) {
+        enemy.__criticalHit = true;
         damage *= this.player.critDamage;
         this.effects.push({
           type: "crit",
@@ -7237,7 +7177,7 @@ function swordAttack(game,target) {
     const dot=(ex/d)*nx+(ey/d)*ny;
     const cone=Math.cos(((cfg.meleeCone || 105)/2)*Math.PI/180);
     if (dot<cone) continue;
-    game.damageEnemy(enemy,p.damage*(cfg.meleeDamageMult || 1.18));
+    (game.basicMeleeHit || game.damageEnemy).call(game,enemy,p.damage*(cfg.meleeDamageMult || 1.18));
   }
 
   game.effects.push({
@@ -8245,10 +8185,17 @@ function bindStaticEvents() {
   q(".gear-modal-close-v0560")?.addEventListener("click", closeModal);
 
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-      hideTooltip();
-      closeModal();
-    }
+    if (event.key !== "Escape" || event.defaultPrevented || event.repeat ||
+        document.querySelector("dialog[open],#obtainedOverlayV098.open") || id("gear")?.classList.contains("hidden")) return;
+    if (!id("gearModalV0560")?.classList.contains("hidden")) {
+      hideTooltip(); closeModal();
+    } else if (id("gearBulkToolsV082")?.querySelector(".gear-selection-actions-v096:not(.hidden)")) {
+      window.CHERRIFT_V082?.clearGearSelection?.();
+    } else if (!document.querySelector(".modal:not(.hidden),.prebeta-frame-modal:not(.hidden),[role=dialog][aria-modal=true]:not(.hidden):not(#obtainedOverlayV098):not([hidden])")) {
+      UI.open("menu");
+    } else return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
   });
 
   document.addEventListener("pointermove", handlePointerMove, { passive:false });
@@ -8372,6 +8319,17 @@ function bindItemElement(element, item, source) {
   element.draggable = false;
   element.dataset.v0560ItemId = item.id;
   element.dataset.v0560Source = source;
+  window.CHERRIFT_UI?.decorateCard(element,{
+    name:window.CHERRIFT_GEAR_REWORK.identity(item)?.name || item.name || item.slot,
+    rarity:item.rarity,level:item.itemLevel || 1,locked:item.locked,equipped:source!=="inventory",
+    stars:RARITY_ORDER[item.rarity]+1
+  });
+  element.addEventListener("focus",()=>{
+    if(!element.matches(":focus-visible") || !hasHover())return;
+    const rect=element.getBoundingClientRect(),current=liveItem();
+    if(current)showTooltip(current,source,rect.right,rect.top);
+  });
+  element.addEventListener("blur",hideTooltip);
   const liveItem=()=>source==="inventory"?inventoryItemById(item.id):equippedItemById(item.id);
 
   element.addEventListener("click", event => {
@@ -8436,6 +8394,9 @@ function renderSlots() {
       `gear-slot-v0560 slot-${slot.toLowerCase()} ` +
       `${item ? rarityClass(item) : "empty"}`;
     button.innerHTML = slotMarkup(slot, item);
+    if (!item) {
+      for (const key of ["aria-label","data-cu-equipped","data-cu-locked","data-cu-rarity"]) button.removeAttribute(key);
+    }
 
     const replacement = button.cloneNode(true);
     replacement.__cherriftSlotItem = item;
@@ -8468,17 +8429,23 @@ function visibleInventory() {
     ? inventory
     : inventory.filter(item => item.slot === view.filter);
 
+  // Power is immutable for one sort. Do not recalculate it for every comparison.
+  const powers = new Map();
+  function power(item) {
+    if (!powers.has(item)) powers.set(item, itemPower(item));
+    return powers.get(item);
+  }
   filtered.sort((a, b) => {
     if (view.sort === "rarity") {
       return (RARITY_ORDER[b.rarity] || 0) -
         (RARITY_ORDER[a.rarity] || 0) ||
-        itemPower(b) - itemPower(a);
+        power(b) - power(a);
     }
     if (view.sort === "level") {
       return (b.itemLevel || 1) - (a.itemLevel || 1) ||
-        itemPower(b) - itemPower(a);
+        power(b) - power(a);
     }
-    return itemPower(b) - itemPower(a);
+    return power(b) - power(a);
   });
 
   return filtered;
@@ -8500,7 +8467,7 @@ function renderInventory() {
   const count = id("gearInventoryCountV0560");
   const countText = `${total} / 80`;
   if (count && count.textContent !== countText) count.textContent = countText;
-  const signature = JSON.stringify([view.filter, view.sort, inventory]);
+  const signature = JSON.stringify([view.filter, view.sort, UI.save.settings?.language, inventory]);
   // Identical save snapshots must not replace live DOM nodes or restart artwork.
   if (grid.__cherriftInventorySignature === signature &&
       grid.children.length === Math.max(1, inventory.length)) return;
@@ -8510,7 +8477,7 @@ function renderInventory() {
   if (!inventory.length) {
     grid.innerHTML = `
       <div class="gear-inventory-empty-v0560">
-        Nincs ${view.filter === "all" ? "" : escapeHtml(view.filter)} item ebben a listában.
+        ${UI.save.settings?.language === "en" ? "No equipment in this list." : "Nincs felszerelés a listában."}
       </div>`;
     return;
   }
@@ -8525,6 +8492,8 @@ function renderInventory() {
   for (const node of Array.from(grid.children)) {
     if (!wanted.has(node.dataset.v0560ItemId)) node.remove();
   }
+  // Batch initial population. Subsequent updates preserve focus and live cards.
+  const initial = grid.firstElementChild ? null : document.createDocumentFragment();
   let cursor = grid.firstElementChild;
   for (const item of inventory) {
     const key = String(item.id);
@@ -8543,9 +8512,11 @@ function renderInventory() {
       } else if (button) button.remove();
       button = replacement;
     }
-    if (button !== cursor) grid.insertBefore(button, cursor);
+    if (initial) initial.appendChild(button);
+    else if (button !== cursor) grid.insertBefore(button, cursor);
     cursor = button.nextElementSibling;
   }
+  if (initial) grid.appendChild(initial);
 }
 
 function renderSummary() {
@@ -8555,17 +8526,14 @@ function renderSummary() {
   const stats = UI.totalGearStats?.(save) || {};
   const skin = currentSkinData();
 
-  if (id("gearPowerV0560")) {
-    id("gearPowerV0560").textContent = Math.round(totalPower());
-  }
-  if (id("gearHpV0560")) {
-    id("gearHpV0560").textContent = Math.ceil(100 + (stats.maxHp || 0));
-  }
-  if (id("gearAtkV0560")) {
-    id("gearAtkV0560").textContent = Math.ceil(20 + (stats.damage || 0));
-  }
-  if (id("gearSkinNameV0560")) {
-    id("gearSkinNameV0560").textContent = skin?.name || "Cherry";
+  for (const [key,value] of [
+    ["gearPowerV0560", Math.round(totalPower())],
+    ["gearHpV0560", Math.ceil(100 + (stats.maxHp || 0))],
+    ["gearAtkV0560", Math.ceil(20 + (stats.damage || 0))],
+    ["gearSkinNameV0560", skin?.name || "Cherry"]
+  ]) {
+    const label = id(key);
+    if (label && label.textContent !== String(value)) label.textContent = value;
   }
 
   updateSkinAnimation();
@@ -8630,13 +8598,14 @@ function itemDetailsMarkup(item, source, withActions) {
         ? `<button type="button" class="danger" data-v0560-action="sell" ${item.locked ? "disabled" : ""}>Sell</button>
            <button type="button" class="danger" data-v0560-action="dismantle" ${item.locked ? "disabled" : ""}>Dismantle</button>`
         : ""}
-      <button type="button" data-v0560-action="lock" aria-pressed="${Boolean(item.locked)}">
+      <button type="button" data-v0560-action="lock" aria-pressed="${Boolean(item.locked)}" ${source === "inventory" ? "" : "disabled"}>
         ${item.locked ? "Unlock" : "Lock"}
       </button>
+      ${source === "inventory" ? "" : '<small class="gear-lock-help">' + (UI.save?.settings?.language === "en" ? "Unequip before changing the lock." : "A zárolás módosításához előbb vedd le a tárgyat.") + '</small>'}
     </div>`;
 
   return `
-    <header class="gear-detail-head-v0560">
+    <header class="gear-detail-head-v0560" data-gear-detail-slot="${slot}">
       <div class="gear-detail-icon-v0560 ${rarityClass(item)}">
         ${gearEmoji(item)}
       </div>
@@ -8722,34 +8691,20 @@ function openModal(item, source) {
     button.onclick = async () => {
       const action = button.dataset.v0560Action;
 
-      if (action === "equip") {
-        UI.equipGear(item.id);
-        closeModal();
-      }
-
-      if (action === "unequip") {
-        UI.unequipGear(item.slot);
-        closeModal();
-      }
-
-      if (action === "sell") {
-        UI.sellGear(item.id);
-        closeModal();
-      }
-
-      if (action === "dismantle" || action === "lock") {
-        button.disabled = true;
-        try {
-          const result = await (action === "lock"
-            ? UI.toggleGearLockV050?.(item.id)
-            : window.CHERRIFT_ONLINE.perform("dismantle", { item_id: item.id }));
-          if (!result || !button.isConnected || view.modalItemId !== item.id) return;
-          const refreshed = anyItemById(item.id);
-          if (refreshed) openModal(refreshed, sourceForItem(refreshed));
-          else closeModal();
-        } finally {
-          button.disabled = false;
-        }
+      if (button.disabled || view.modalItemId !== item.id || !button.isConnected) return;
+      const current = anyItemById(item.id);
+      if (!current || sourceForItem(current) !== source) return;
+      const controls = qa("[data-v0560-action]:not(:disabled)",body);
+      controls.forEach(control=>control.disabled=true);
+      try {
+        const result = await window.CHERRIFT_ONLINE.perform(action,
+          action === "unequip" ? {slot:current.slot} : {item_id:current.id});
+        if (!result || !button.isConnected || view.modalItemId !== item.id) return;
+        const refreshed = anyItemById(item.id);
+        if (action === "lock" && refreshed) openModal(refreshed, sourceForItem(refreshed));
+        else closeModal();
+      } finally {
+        controls.forEach(control=>control.disabled=false);
       }
     };
   });
@@ -9425,7 +9380,7 @@ function resolveSakuraStrike(game, player, attack) {
     const distance = Math.hypot(dx, dy);
     if (distance > config.meleeRange + (enemy.r || 0)) continue;
     if (distance && (dx * normalX + dy * normalY) / distance < coneDot) continue;
-    game.damageEnemy(enemy, attack.damage);
+    (game.basicMeleeHit || game.damageEnemy).call(game,enemy, attack.damage, attack);
   }
 
   game.effects.push({
@@ -10175,6 +10130,12 @@ function ensureMenuDashboard() {
   if (id("menuDashboardV060")) return;
   const menu = id("menu");
   if (!menu) return;
+  // The Sakura news card also reads this copy.
+  preparePatchCard(menu);
+  if (window.CHERRIFT_PREVIEW && location.hostname === "127.0.0.1" && !window.CHERRIFT_LAYOUT?.isPhone) {
+    menu.dataset.localCrystalHome = "";
+    return;
+  }
   const dashboard = document.createElement("section");
   dashboard.id = "menuDashboardV060";
   dashboard.className = "menu-dashboard-v060";
@@ -10195,7 +10156,9 @@ function ensureMenuDashboard() {
       <button type="button" data-v060-open="settings"><i>⚙</i><span><b>Settings</b><small>Game &amp; account</small></span></button>
     </nav>`;
   menu.appendChild(dashboard);
+}
 
+function preparePatchCard(menu) {
   const patchCard = q(".patch-card", menu);
   if (patchCard) {
     patchCard.tabIndex = 0;
@@ -10229,6 +10192,7 @@ function ensureSettingsLayout() {
           <header><small>GENERAL</small><h3>Game preferences</h3><p>Saved automatically on this device.</p></header>
           <label class="setting-line-v060"><span><b>Language</b><small>Interface language</small></span><select id="languageV060"><option value="hu">Magyar</option><option value="en">English</option></select></label>
           <label class="setting-line-v060"><span><b>Preload artwork</b><small>Load skin icons and splash art before the menu appears</small></span><input id="preloadArtworkV060" type="checkbox" checked></label>
+          <label class="setting-line-v060"><span><b>Countdown on resume</b><small>Count down from 3 before returning to combat</small></span><input id="resumeCountdown" type="checkbox"></label>
           <div class="setting-info-v060"><i>✦</i><p>The new loader prevents the old menu from flashing before current data and critical images are ready.</p></div>
         </section>
         <section class="settings-page-v060" data-v060-settings-page="audio">
@@ -10522,6 +10486,11 @@ function bindSettings() {
 
   bindSaved("languageV060", "language", element => element.value);
   bindSaved("preloadArtworkV060", "preloadArtwork");
+  // This device preference must also survive a save refresh during a run.
+  id("resumeCountdown")?.addEventListener("change", event => {
+    try { localStorage.setItem("cherrift.resumeCountdown",event.target.checked ? "1" : "0"); }
+    catch { /* The checkbox still works for the open session. */ }
+  });
   bindSaved("reducedMotionV060", "reducedMotion");
   bindSaved("highContrastV060", "highContrast");
 
@@ -10553,6 +10522,10 @@ function selectSettingsTab(tab = "general") {
   for(const page of qa("[data-v060-settings-page]",settings)){
     const active=page.dataset.v060SettingsPage===tab;
     if(page.classList.contains("active")!==active)page.classList.toggle("active",active);
+    if(active && tab==="account")window.CHERRIFT_MENU_UI?.account(page);
+  }
+  if(window.CHERRIFT_LAYOUT?.isPhone && !window.CHERRIFT_LAYOUT.phoneDesktop){
+    settings.querySelector('[data-v060-settings].active')?.scrollIntoView?.({block:"nearest",inline:"nearest"});
   }
 }
 
@@ -10567,6 +10540,10 @@ function syncSettings() {
 
   if (id("languageV060")) id("languageV060").value = settings.language;
   if (id("preloadArtworkV060")) id("preloadArtworkV060").checked = settings.preloadArtwork !== false;
+  if (id("resumeCountdown")) {
+    try { id("resumeCountdown").checked = localStorage.getItem("cherrift.resumeCountdown") === "1"; }
+    catch { /* Retain the current session value. */ }
+  }
   if (id("reducedMotionV060")) id("reducedMotionV060").checked = !!settings.reducedMotion;
   if (id("highContrastV060")) id("highContrastV060").checked = !!settings.highContrast;
   if (id("compactHud")) id("compactHud").checked = settings.compactHud !== false;
@@ -10999,9 +10976,10 @@ function finishBoot() {
 
 function diagnostics() {
   const requiredIds = [
-    "globalRailV060", "menuDashboardV060", "settingsShellV060", "gachaV060",
+    "globalRailV060", "settingsShellV060", "gachaV060",
     "openChest", "chestResult", "gearCherryStableV060"
   ];
+  if (!id("menu")?.hasAttribute("data-local-crystal-home")) requiredIds.push("menuDashboardV060");
   return {
     version: VERSION,
     missingElements: requiredIds.filter(name => !id(name)),
@@ -11094,6 +11072,7 @@ const pairs = [
   ["Compact objective HUD", "Kompakt cél-HUD"], ["Use the smaller stage objective display", "Kisebb pályacél-kijelzés használata"],
   ["Damage numbers", "Sebzésszámok"], ["Show damage dealt above enemies", "Sebzés megjelenítése az ellenfelek fölött"],
   ["Reduce motion", "Mozgások csökkentése"], ["Minimize decorative movement and reveal effects", "A dekoratív mozgások és felfedési effektek csökkentése"],
+  ["Countdown on resume", "Visszaszámlálás folytatáskor"], ["Count down from 3 before returning to combat", "A harc három másodperc után folytatódik."],
   ["High contrast UI", "Nagy kontrasztú felület"], ["Increase text and control contrast", "A szövegek és vezérlők kontrasztjának növelése"],
   ["Load skin icons and splash art before the menu appears", "A kinézetikonok és illusztrációk betöltése a menü előtt"],
   ["The new loader prevents the old menu from flashing before current data and critical images are ready.", "Az új betöltő megvárja az adatokat és a fontos képeket, így nem villan fel a régi menü."],
@@ -12504,7 +12483,7 @@ function ensureMainMenuEnhancements() {
       </div>`);
   }
 
-  const runCard = q(".dashboard-run-v060", dashboard);
+  const runCard = dashboard?.querySelector(".dashboard-run-v060");
   if (runCard && !id("mainStatsV063")) {
     runCard.insertAdjacentHTML("afterend", `<section id="mainStatsV063" class="main-stats-v063">${statMarkup("main")}</section>`);
   }
@@ -12580,6 +12559,11 @@ function updateStats() {
 function updateMailBadges() {
   const count = unreadCount();
   qa("[data-v063-mail-count]").forEach(badge => {
+    if(window.CHERRIFT_UI){
+      window.CHERRIFT_UI.badge(count,c("unread"),badge,9);
+      badge.classList.toggle("hidden",count<1);
+      return;
+    }
     badge.textContent = count > 9 ? "9+" : String(count);
     badge.classList.toggle("hidden", count < 1);
     badge.setAttribute("aria-label", `${count} ${c("unread")}`);
@@ -13487,8 +13471,9 @@ function patchUi() {
         if (!state || q(".arsenal-badge-v070", button)) return;
         button.insertAdjacentHTML("beforeend", `<i class="arsenal-badge-v070">A${state.level} · ${state.stars}★</i>`);
       });
+      const byId = new Map((this.save?.inventory || []).filter(Boolean).map(item=>[String(item.id),item]));
       qa("#gearInventoryGridV0560 [data-v0560-item-id]").forEach(button => {
-        const item = [...(this.save?.inventory || []), ...Object.values(this.save?.equipped || {})].find(entry => entry?.id === button.dataset.v0560ItemId);
+        const item = byId.get(button.dataset.v0560ItemId);
         if (!item || q(".arsenal-item-badge-v070", button)) return;
         button.insertAdjacentHTML("beforeend", `<i class="arsenal-item-badge-v070">Lv.${item.itemLevel || 1}</i>`);
       });
@@ -13991,7 +13976,12 @@ function foodCard(key,food,save,usable){
 }
 function renderBuffs(save){
   const totals=aggregateBuffs(save);const permanent=[{id:"coinBloom",name:"Treasure Hunter I",effect:"+3% Coin",condition:"5 Achievements"},{id:"treasureTrail",name:"World Explorer",effect:"+2% Item Drop",condition:"10 Stage Clears"},{id:"veteranFocus",name:"Veteran Focus",effect:"+1% Crit",condition:"Player Lv.25"}];
-  return `<section class="buff-summary-v080"><h2>${escapeHtml(t("accountBonus"))}</h2><div>${Object.entries(totals).filter(([,value])=>value>0).map(([key,value])=>`<span>${escapeHtml(EFFECT_LABELS[key]||key)} <b>+${Math.ceil(Number((value*100).toPrecision(12)))}%</b></span>`).join("")||"—"}</div></section><section class="bag-section-v080"><header><h2>${escapeHtml(t("temporary"))}</h2></header><div class="active-buffs-v080">${save.buffs.active.length?save.buffs.active.map(entry=>{const food=FOOD_CATALOG[entry.id];return `<article>${imageOrFallback(food.asset,food.icon,food.name)}<div><small>${escapeHtml(t("active"))}</small><h3>${escapeHtml(food.name)}</h3><p>+${Math.round((entry.value||food.value)*100)}% ${escapeHtml(EFFECT_LABELS[food.effect])} · ${entry.runs} ${escapeHtml(t("runs"))}</p></div></article>`;}).join(""):`<p class="empty-v080">${escapeHtml(t("noItems"))}</p>`}</div></section><section class="bag-section-v080"><header><h2>${escapeHtml(t("permanent"))}</h2></header><div class="permanent-grid-v080">${permanent.map(buff=>{const unlocked=!!save.buffs.permanent[buff.id];return `<article class="${unlocked?"unlocked":"locked"}"><span>${unlocked?"✓":"🔒"}</span><div><h3>${escapeHtml(buff.name)}</h3><p>${escapeHtml(buff.effect)}</p><small>${escapeHtml(buff.condition)} · ${escapeHtml(unlocked?t("completed"):t("locked"))}</small></div></article>`;}).join("")}<article class="supporter-v080 ${save.buffs.external.supporter?.verified?"unlocked":"locked"}"><span>💜</span><div><h3>${escapeHtml(t("supporter"))}</h3><p>+5% Coin · +3% XP · +3% Chest Drop</p><small>${escapeHtml(save.buffs.external.supporter?.verified?t("completed"):t("supporterPending"))}</small></div></article></div></section>`;
+  const hu=language()==="hu";
+  const labels=hu?{coin:"Érme",chestDrop:"Ládaesély",itemDrop:"Tárgyesély",damage:"Sebzés",attackSpeed:"Támadási sebesség",crit:"Kritikus esély",moveSpeed:"Mozgási sebesség",maxHp:"Max. HP",cooldown:"Töltési idő",bundle:"Érme, láda és tárgyesély",xp:"XP"}:EFFECT_LABELS;
+  const conditions={coinBloom:"5 eredmény",treasureTrail:"10 teljesített pálya",veteranFocus:"25. játékosszint"};
+  const effects={coinBloom:"+3% érme",treasureTrail:"+2% tárgyesély",veteranFocus:"+1% kritikus esély"};
+  const empty=message=>`<p class="empty-v080">${escapeHtml(message)}</p>`;
+  return `<section class="buff-summary-v080"><h2>${escapeHtml(hu?"Aktív bónuszok":t("accountBonus"))}</h2><div>${Object.entries(totals).filter(([,value])=>value>0).map(([key,value])=>`<span>${escapeHtml(labels[key]||key)} <b>+${Math.ceil(Number((value*100).toPrecision(12)))}%</b></span>`).join("")||empty(hu?"Nincs aktív bónusz.":"No active bonuses.")}</div></section><section class="bag-section-v080"><header><h2>${escapeHtml(hu?"Ideiglenes buffok":t("temporary"))}</h2></header><div class="active-buffs-v080">${save.buffs.active.length?save.buffs.active.map(entry=>{const food=FOOD_CATALOG[entry.id];return `<article>${imageOrFallback(food.asset,food.icon,food.name)}<div><small>${escapeHtml(t("active"))}</small><h3>${escapeHtml(food.name)}</h3><p>+${Math.round((entry.value||food.value)*100)}% ${escapeHtml(labels[food.effect])} · ${entry.runs} ${escapeHtml(t("runs"))}</p></div></article>`;}).join(""):empty(hu?"Nincs aktív ideiglenes buff.":"No temporary buffs active.")}</div></section><section class="bag-section-v080"><header><h2>${escapeHtml(hu?"Állandó buffok":t("permanent"))}</h2></header><div class="permanent-grid-v080">${permanent.map(buff=>{const unlocked=!!save.buffs.permanent[buff.id];return `<article class="${unlocked?"unlocked":"locked"}"><span>${unlocked?"✓":"🔒"}</span><div><h3>${escapeHtml(buff.name)}</h3><p>${escapeHtml(hu?effects[buff.id]:buff.effect)}</p><small>${escapeHtml(hu?conditions[buff.id]:buff.condition)} · ${escapeHtml(unlocked?t("completed"):t("locked"))}</small></div></article>`;}).join("")}<article class="supporter-v080 ${save.buffs.external.supporter?.verified?"unlocked":"locked"}"><span>💜</span><div><h3>${escapeHtml(t("supporter"))}</h3><p>${hu?"+5% érme · +3% XP · +3% ládaesély":"+5% Coin · +3% XP · +3% Chest Drop"}</p><small>${escapeHtml(save.buffs.external.supporter?.verified?t("completed"):hu?"Discord-előfizetés ellenőrzésére vár.":t("supporterPending"))}</small></div></article></div></section>`;
 }
 function shopPriceMarkup(price) {
   const gems = Math.max(0, Number(price?.gems) || 0);
@@ -14000,10 +13990,10 @@ function shopPriceMarkup(price) {
   const amount = gem ? gems : coins;
   const asset = gem ? "assets/ui/currency/medium/bloom-shard.webp" : "assets/ui/currency/medium/ccoin.webp";
   const label = gem ? "Blossom Gem" : "Coin";
-  return `<span class="shop-price-v098"><img src="${asset}" alt="${label}"><b>${amount}</b></span>`;
+  return `<span class="shop-price-v098"><img src="${asset}" alt="${label}"><b>${window.CHERRIFT_UI?.format(amount) ?? amount}</b></span>`;
 }
 function essencePriceMarkup(amount) {
-  return `<span class="shop-price-v098"><img src="assets/ui/currency/medium/rift-essence.webp" alt="Sakura Essence"><b>${Math.max(0,Number(amount)||0)}</b></span>`;
+  return `<span class="shop-price-v098"><img src="assets/ui/currency/medium/rift-essence.webp" alt="Sakura Essence"><b>${window.CHERRIFT_UI?.format(Math.max(0,Number(amount)||0)) ?? Math.max(0,Number(amount)||0)}</b></span>`;
 }
 function shopRarity(value) {
   return String(value || "Common").toLowerCase().replaceAll("+","-plus").replace(/[^a-z0-9-]+/g,"-");
@@ -14017,7 +14007,8 @@ function shopItemArt(asset, fallback, label, skin=false) {
 }
 function shopItemCard({kind,key,name,asset,fallback,rarity="Common",priceMarkup,buyAttribute,buyValue,disabled=false,buyLabel,skin=false}) {
   const rarityToken=shopRarity(rarity);
-  return `<article class="shop-item-v098 rarity-${rarityToken} ${skin?"shop-skin-v098":""}">
+  const short=disabled && buyLabel!==t("owned");
+  return `<article class="shop-item-v098 rarity-${rarityToken} ${skin?"shop-skin-v098":""}" data-cu-rarity="${rarityToken}" ${short?'data-cu-short=""':""}>
     <button type="button" class="shop-item-info-hit-v098" data-v098-shop-info="${escapeHtml(kind)}" data-v098-shop-key="${escapeHtml(key)}" aria-label="${escapeHtml(name)} info">
       ${shopItemArt(asset,fallback,name,skin)}<h3>${escapeHtml(name)}</h3>${priceMarkup}
     </button>
@@ -14840,6 +14831,31 @@ function ensurePlayerUpgrade(){
     <aside id="skillInfoV096" class="skill-info-v096" hidden aria-live="polite"></aside>`;
   bindTreeScroller();
 }
+// Both the native cards and desktop graph use the same gate and value calculations.
+function skillCardValues(save,node){
+  const state=playerSkillNodeState(save,node.id),rank=state.rank;
+  const amount=r=>Math.round(((node.base||0)+r*node.value)*10000)/10000;
+  const current=node.unit==="%"?formatPercent(amount(rank)):Math.ceil(amount(rank));
+  const next=node.unit==="%"?formatPercent(amount(Math.min(node.max,rank+1))):Math.ceil(amount(Math.min(node.max,rank+1)));
+  const gateText=state.levelLocked?`${language()==="hu"?"Szükséges szint":"Required level"}: ${state.unlock}`:state.sequenceLocked?t("previousNode"):"";
+  const disabled=state.maxed||state.levelLocked||state.sequenceLocked||save.account.skillPoints<1;
+  return {state,rank,current,next,gateText,disabled};
+}
+function skillTreeSnapshot(){
+  const save=UI.save;
+  if(!save?.account?.skillTreeV082?.ranks)return null;
+  const branches=SKILL_BRANCHES.map(({id,nameHu,nameEn,color,icon})=>({
+    id,name:language()==="hu"?nameHu:nameEn,color,icon
+  }));
+  const nodes=SKILL_BRANCHES.flatMap(branch=>branch.nodes.map((id,index)=>{
+    const node=SKILL_NODES[id];
+    const {state,rank,current,next,gateText,disabled}=skillCardValues(save,node);
+    return {id,index,branch:branch.id,color:branch.color,name:nodeName(node),desc:nodeDesc(node),
+      current:String(current),next:String(next),unlock:state.unlock,rank,max:node.max,
+      status:state.name,disabled,gate:gateText,icon:window.CHERRIFT_ITEM_ASSETS?.skills?.[id]||"",glyph:node.icon||branch.icon};
+  }));
+  return {branches,nodes};
+}
 function renderSkillTree(){
   ensurePlayerUpgrade();if(!UI.save)return;
   const save=normalize(UI.save),ranks=save.account.skillTreeV082.ranks,level=save.account.level;
@@ -14855,12 +14871,7 @@ function renderSkillTree(){
   const tabs=id("skillBranchTabsV096");
   if(tabs)tabs.innerHTML=SKILL_BRANCHES.map(branch=>`<button type="button" class="${branch.id===selectedBranch.id?"active":""}" data-v096-skill-branch="${branch.id}" aria-pressed="${branch.id===selectedBranch.id}" style="--skill-branch:${branch.color};--skill-glow:${branch.glow}"><span>${branch.icon}</span><b>${escapeHtml(language()==="hu"?branch.nameHu:branch.nameEn)}</b></button>`).join("");
   const nodeMarkup=(node,index)=>{
-    const state=playerSkillNodeState(save,node.id),rank=state.rank;
-    const amount=r=>Math.round(((node.base||0)+r*node.value)*10000)/10000;
-    const current=node.unit==="%"?formatPercent(amount(rank)):Math.ceil(amount(rank));
-    const next=node.unit==="%"?formatPercent(amount(Math.min(node.max,rank+1))):Math.ceil(amount(Math.min(node.max,rank+1)));
-    const gateText=state.levelLocked?`${language()==="hu"?"Szükséges szint":"Required level"}: ${state.unlock}`:state.sequenceLocked?t("previousNode"):"";
-    const disabled=state.maxed||state.levelLocked||state.sequenceLocked||save.account.skillPoints<1;
+    const {state,rank,current,next,gateText,disabled}=skillCardValues(save,node);
     return `${index&&!selectedBranch.independent?'<i class="skill-chain-connector-v100">↓</i>':""}<article class="skill-node-v082 skill-node-chain-v100 ${state.name}" role="group" data-v096-skill-card data-v096-name="${escapeHtml(nodeName(node))}" data-v096-desc="${escapeHtml(nodeDesc(node))}" data-v096-current="${escapeHtml(String(current))}" data-v096-next="${escapeHtml(String(next))}" data-v096-unlock="${state.unlock}" data-v096-rank="${rank}/${node.max}">
       <button type="button" class="skill-node-action-v100" data-v082-skill="${node.id}" aria-label="${escapeHtml(nodeName(node))}: ${state.maxed?t("max"):"+"}" ${disabled?"disabled":""}>
         <img class="skill-node-frame-v100" src="${SKILL_NODE_FRAMES[state.name]}" alt="">
@@ -14952,17 +14963,24 @@ function decorateGearSelection(){
   qa("[data-v0560-item-id]",grid).forEach(card=>{
     const selected=runtime.selectedGear.has(card.dataset.v0560ItemId);
     card.classList.toggle("selected-v082",selected);
+    if(card.getAttribute("aria-pressed")!==String(selected))card.setAttribute("aria-pressed",String(selected));
     card.classList.toggle("selection-mode-v082",runtime.selectionMode);
     if(!q(".gear-select-mark-v082",card))card.insertAdjacentHTML("beforeend",'<i class="gear-select-mark-v082">✓</i>');
   });
   const tools=id("gearBulkToolsV082");
   if(tools){
     qa(".gear-selection-picks-v096,.gear-selection-actions-v096",tools).forEach(group=>group.classList.toggle("hidden",!runtime.selectionMode));
-    const first=q("[data-v082-select-mode]",tools);if(first)first.textContent=runtime.selectionMode?t("cancel"):t("select");
+    const first=q("[data-v082-select-mode]",tools),label=runtime.selectionMode?t("cancel"):t("select");
+    if(first&&first.textContent!==label)first.textContent=label;
   }
   if(id("gearSelectedCountV082")){
+    const selected=selectedGearIds();
+    const visible=new Set(qa("[data-v0560-item-id]:not(.cg-filtered)",grid).map(card=>card.dataset.v0560ItemId));
+    const hidden=selected.filter(key=>!visible.has(String(key))).length;
     const selectable=(UI.save?.inventory||[]).filter(item=>item&&!item.locked).length;
-    id("gearSelectedCountV082").textContent=`${runtime.selectedGear.size} / ${selectable}`;
+    const counter=id("gearSelectedCountV082"),label=selected.length+" / "+selectable+
+      (hidden?" · "+hidden+(UI.save?.settings?.language==="en"?" hidden":" rejtett"):"");
+    if(counter.textContent!==label)counter.textContent=label;
   }
 }
 function toggleSelectionMode(){
@@ -14970,10 +14988,20 @@ function toggleSelectionMode(){
   if(!runtime.selectionMode)runtime.selectedGear.clear();
   decorateGearSelection();
 }
+function clearGearSelection(){
+  runtime.selectedGear.clear();
+  runtime.selectionMode=false;
+  decorateGearSelection();
+}
+function selectedGearIds(){
+  if(!runtime.selectionMode)return [];
+  return (UI.save?.inventory||[]).filter(item=>item&&!item.locked&&runtime.selectedGear.has(String(item.id))).map(item=>item.id);
+}
+window.addEventListener("cherrift:run-enter",clearGearSelection);
 function inventoryItem(itemId){return UI.save?.inventory?.find(item=>item?.id===itemId);}
 function selectVisibleGearRarities(rarities){
   const grid=id("gearInventoryGridV0560");if(!grid||!runtime.selectionMode)return;
-  const visible=new Set(qa("[data-v0560-item-id]",grid).map(card=>card.dataset.v0560ItemId));
+  const visible=new Set(qa("[data-v0560-item-id]:not(.cg-filtered)",grid).map(card=>card.dataset.v0560ItemId));
   const allowed=new Set(rarities);
   for(const item of UI.save?.inventory||[]){
     if(!item||!visible.has(String(item.id)))continue;
@@ -15125,7 +15153,7 @@ function renderStatSummary(){
   ensureCustomPanels();
   const panel=id("statSummaryV082"),body=q(".v082-panel-body",panel);if(!body||!UI.save)return;
   const save=normalize(UI.save),stats=estimateStats(save),tree=skillBonuses(save),buff=window.CHERRIFT_V080.aggregateBuffs(save),gear=UI.totalGearStats?.(save)||{};
-  const markup = `${panelHeader(t("statSummary"),t("estimated"),runtime.route==="profileV082"?"profileV082":"playerUpgrade")}
+  const markup = `${panelHeader(t("statSummary"),t("estimated"),panel.dataset.fromProfile==="true"||runtime.route==="profileV082"?"profileV082":"playerUpgrade")}
     <main class="stat-summary-v082">
       <section class="stat-final-grid-v082">
         <article><small>${escapeHtml(t("power"))}</small><b>${Math.ceil(Number(Number(stats.power).toPrecision(12)))}</b></article>
@@ -15218,6 +15246,7 @@ function patchNavigation(){
       result=previousOpen("libraryV0551",...args);
       prepareCollection();
     }else if(["profileV082","weeklyV082","socialV082","statSummaryV082"].includes(panel)){
+      if(panel==="statSummaryV082"&&id(panel))id(panel).dataset.fromProfile=String(!!id("profileBugfixV0941")?.offsetWidth);
       previousOpen("menu");showCustom(panel);result=undefined;
     }else{
       result=previousOpen(panel,...args);
@@ -15258,7 +15287,7 @@ function patchGameplay(){
   proto.damageEnemy=function damageEnemyV082(enemy,damage,...args){
     const b=this.__v082Bonuses||skillBonuses(this.save);let amount=Number(damage||0);
     if(enemy?.isBoss)amount*=1+(b.bossDamage||0);
-    else if(enemy?.isElite||enemy?.elite)amount*=1+(b.eliteDamage||0);
+    else if(enemy?.eliteV088||enemy?.isElite||enemy?.elite)amount*=1+(b.eliteDamage||0);
     return damageEnemy.call(this,enemy,amount,...args);
   };
   const stageClear=proto.stageClear;
@@ -15433,9 +15462,9 @@ bindEvents();
 updateVersion();
 
 window.CHERRIFT_V082={
-  version:VERSION,displayVersion:DISPLAY_VERSION,normalize,skillBonuses,renderSkillTree,
+  version:VERSION,displayVersion:DISPLAY_VERSION,normalize,skillBonuses,renderSkillTree,skillTreeSnapshot,
   compactArsenal,renderProfile,renderWeekly,renderStatSummary,profileStatSnapshot:()=>UI.save?estimateStats(JSON.parse(JSON.stringify(UI.save))):null,refresh:refreshAll,
-  bindMenuTools,openMenuTool,setActiveRoute:updateActiveRoute,selectVisibleGearRarities
+  bindMenuTools,openMenuTool,setActiveRoute:updateActiveRoute,selectVisibleGearRarities,selectedGearIds,clearGearSelection,reconcileGearSelection:decorateGearSelection
 };
 console.info("[CHERRIFT] v0.8.2 Systems, navigation, Arsenal, Gear and Skill Tree rework loaded.");
 })();
@@ -16152,7 +16181,7 @@ function obtainedCard(item,index=0) {
 function ensureObtainedOverlay() {
   let overlay = id("obtainedOverlayV098");
   if (overlay) return overlay;
-  overlay = document.createElement("section");
+  overlay = document.createElement(window.CHERRIFT_UI ? "dialog" : "section");
   overlay.id = "obtainedOverlayV098";
   overlay.className = "obtained-overlay-v098";
   overlay.setAttribute("role", "dialog");
@@ -16192,9 +16221,17 @@ function renderObtainedBatch(batch) {
   const claim = id("obtainedClaimV098");
   if (title) title.textContent = batch.title || obtainedHeadingCopy();
   if (claim) claim.textContent = rewardClaimCopy();
-  if (list) list.innerHTML = batch.items.map(obtainedCard).join("");
+  if (list) {
+    list.classList.add("cu-scroll");
+    list.innerHTML = batch.items.map(obtainedCard).join("");
+    Array.from(list.children).forEach((card,i)=>window.CHERRIFT_UI?.decorateCard(card,{rarity:batch.items[i].rarity}));
+  }
   overlay.classList.add("open");
   document.body.classList.add("obtained-open-v098");
+  if (window.CHERRIFT_UI && overlay.showModal) {
+    window.CHERRIFT_UI.open(overlay,closeCurrentObtained);
+    claim?.focus({preventScroll:true});
+  }
   state.active = true;
   playRewardSound();
 }
@@ -16211,7 +16248,9 @@ function showObtained(items, options = {}) {
 function closeCurrentObtained() {
   window.clearTimeout(state.queueTimer);
   state.queueTimer = 0;
-  id("obtainedOverlayV098")?.classList.remove("open");
+  const overlay=id("obtainedOverlayV098");
+  if(overlay?.open)window.CHERRIFT_UI.close(overlay);
+  overlay?.classList.remove("open");
   document.body.classList.remove("obtained-open-v098");
   state.active = false;
   if (!state.queue.length) return;
@@ -16298,7 +16337,9 @@ function resetObtained() {
   state.queue.length = 0;
   state.autoQueue.length = 0;
   state.active = false;
-  id("obtainedOverlayV098")?.classList.remove("open");
+  const overlay=id("obtainedOverlayV098");
+  if(overlay?.open)window.CHERRIFT_UI.close(overlay);
+  overlay?.classList.remove("open");
   document.body.classList.remove("obtained-open-v098");
   syncObtainedBaseline();
 }
@@ -16374,15 +16415,17 @@ function patchVersion() {
   { const nextText = label; if (boot && boot.textContent !== nextText) boot.textContent = nextText; }
   const menu = id("menuBuildVersion");
   { const nextText = label; if (menu && menu.textContent !== nextText) menu.textContent = nextText; }
-  qa(".version-badge-v063,[data-v063-version]").forEach(element => { element.textContent = label; });
+  qa(".version-badge-v063,[data-v063-version]").forEach(element => { if(element.textContent!==label) element.textContent=label; });
 }
 
 function bindGlobalEvents() {
-  document.addEventListener("keydown", event => {
-    if (!state.active || ![" ", "Escape"].includes(event.key)) return;
+  window.addEventListener("keydown", event => {
+    if (!state.active || ![" ", "Escape"].includes(event.key) || document.querySelector("dialog[open]:not(#obtainedOverlayV098)")) return;
+    if(event.key===" " && event.target.closest?.(".obtained-item-v098"))return;
     event.preventDefault();
-    closeCurrentObtained();
-  });
+    event.stopImmediatePropagation();
+    if(!event.repeat)closeCurrentObtained();
+  },true);
   window.addEventListener("cherrift:languagechange", () => {
     const title = id("obtainedTitleV098");
     const button = id("obtainedClaimV098");
@@ -16468,9 +16511,9 @@ const COPY = {
     reportSent: "A jelentés megérkezett Discordra.", reportCopied: "A küldés nem sikerült; a jelentést a vágólapra másoltuk.",
     reportMissing: "Adj meg címet és leírást.", reportSetup: "A Discord beküldés még nincs beállítva a Supabase-ben.",
     low: "Apró kellemetlenség", medium: "Zavaró", high: "Komoly hiba", blocker: "Nem tudok tovább játszani",
-    skillEmpty: "Még nincs aktív Skill Tree bónusz.", buffEmpty: "Még nincs aktív account buff.", gearEmpty: "Nincs felszerelésből származó bónusz.",
+    skillEmpty: "A képességfa még nem ad bónuszt.", buffEmpty: "Nincs aktív buff.", gearEmpty: "Nincs felszerelésből származó bónusz.",
     power: "Erő", damage: "Sebzés", hp: "HP", move: "Mozgás", crit: "Kritikus esély", critDamage: "Kritikus sebzés",
-    attackSpeed: "Támadási sebesség", reduction: "Sebzéscsökkentés", skillTree: "Képességfa", accountBuff: "Account buff", gear: "Felszerelés"
+    attackSpeed: "Támadási sebesség", reduction: "Sebzéscsökkentés", skillTree: "Képességfa", accountBuff: "Buffok", gear: "Felszerelés"
   },
   en: {
     all: "All", enhancement: "Enhancement", stones: "Stones", cores: "Cores", buffs: "Buffs", chests: "Chests",
@@ -16551,7 +16594,7 @@ function patchVersion() {
   { const nextText = label; if (boot && boot.textContent !== nextText) boot.textContent = nextText; }
   const menu = id("menuBuildVersion");
   { const nextText = label; if (menu && menu.textContent !== nextText) menu.textContent = nextText; }
-  qa(".version-badge-v063,[data-v063-version]").forEach(element => { element.textContent = label; });
+  qa(".version-badge-v063,[data-v063-version]").forEach(element => { if(element.textContent!==label) element.textContent=label; });
 }
 
 function decorateWalletCounter(counterId, asset, label) {
@@ -16598,7 +16641,7 @@ function decorateSkillTree() {
 }
 
 const STAT_LABEL_MAP_HU = {
-  coin: "Coin bevétel", chestDrop: "Láda drop", itemDrop: "Item drop", damage: "Sebzés", attackSpeed: "Támadási sebesség",
+  coin: "Érme", chestDrop: "Ládaesély", itemDrop: "Tárgyesély", damage: "Sebzés", attackSpeed: "Támadási sebesség",
   crit: "Kritikus esély", moveSpeed: "Mozgási sebesség", maxHp: "Max HP", cooldown: "Skill cooldown", bundle: "Coin / Láda / Item luck",
   armor: "Páncél", regen: "Regeneráció", pickup: "Felvételi távolság", critDamage: "Kritikus sebzés"
 };
@@ -16666,7 +16709,8 @@ function renderBagInventory() {
   if (selected && !filtered.some(item => item.id === selected.id)) selected = filtered[0] || selected;
   if (selected) state.bagSelected = selected.id;
   const categories = [["all",t("all")],["enhancement",t("enhancement")],["stones",t("stones")],["cores",t("cores")],["buffs",t("buffs")],["chests",t("chests")]];
-  const cards = filtered.length ? filtered.map(item => `<button type="button" class="bag-item-v084 rarity-${String(item.rarity).toLowerCase()} ${item.id===selected?.id?"active":""}" data-v084-bag-item="${escapeHtml(item.id)}" data-cr-item-name="${escapeHtml(item.name)}" data-cr-item-rarity="${escapeHtml(item.rarity)}" data-cr-item-description="${escapeHtml(item.description)}" aria-label="${escapeHtml(`${item.name}, ${item.count}`)}">
+  const switched = q(".bag-tabs-v084 .active",body)?.dataset.v084BagCategory;
+  const cards = filtered.length ? filtered.map(item => `<button type="button" aria-haspopup="dialog" class="bag-item-v084 rarity-${String(item.rarity).toLowerCase()} ${item.id===selected?.id?"active":""}" data-v084-bag-item="${escapeHtml(item.id)}" data-bag-action="${escapeHtml(item.action || "")}" data-cr-item-name="${escapeHtml(item.name)}" data-cr-item-rarity="${escapeHtml(item.rarity)}" data-cr-item-description="${escapeHtml(item.description)}" aria-label="${escapeHtml(`${item.name}, ${item.count}`)}">
     <span class="bag-item-art-v084">${image(item.asset,item.name)}</span><b class="bag-item-name-v098">${escapeHtml(item.name)}</b><em>×${item.count}</em>
   </button>`).join("") : `<div class="bag-empty-v084"><p>${escapeHtml(t("noItems"))}</p><div class="bag-empty-slots-v092" aria-hidden="true">${Array.from({length:9},()=>'<span class="bag-empty-slot-v092"></span>').join("")}</div></div>`;
   const action = !selected ? "" : selected.action === "use" ? `<button type="button" class="primary" data-v084-bag-use="${escapeHtml(selected.itemId)}" ${selected.count<1?"disabled":""}>${escapeHtml(t("use"))}</button>` : selected.action === "gacha" ? `<button type="button" class="primary" data-v084-bag-gacha="${escapeHtml(selected.chestType)}">${escapeHtml(t("openGacha"))}</button>` : "";
@@ -16678,6 +16722,21 @@ function renderBagInventory() {
       <dl><div><dt>${escapeHtml(t("obtainedFrom"))}</dt><dd>${escapeHtml(selected.source)}</dd></div></dl>${action}
     </aside>`:""}</div>
   </section>`;
+  const shared=window.CHERRIFT_UI;
+  if(shared){
+    const grid=q(".bag-grid-v084",body);
+    grid.classList.add("cu-scroll");
+    if(switched && switched!==state.bagCategory)shared.animate(grid,"tab");
+    for(const card of grid.querySelectorAll("[data-v084-bag-item]")){
+      shared.decorateCard(card,{rarity:card.dataset.crItemRarity});
+      shared.hint(card,card.dataset.crItemDescription);
+    }
+    const empty=q(".bag-empty-v084",grid);
+    if(empty)empty.dataset.cuState="empty";
+    for(const tab of body.querySelectorAll("[data-v084-bag-category]")){
+      tab.setAttribute("aria-pressed",String(tab.classList.contains("active")));
+    }
+  }
 }
 
 function decorateShop() {
@@ -16824,6 +16883,9 @@ function closeCollectionModal(){id("collectionModalV084")?.classList.add("hidden
 
 function mountResourceBar() {
   const bar=id("resourceBarV082"),tools=id("menuToolsV082");if(!bar)return;
+  // Both desktop screens have their own wallet. Do not move the hidden
+  // legacy wallet between them or force a layout to find its destination.
+  if(window.CHERRIFT_UI_LIFECYCLE.desktopScreen())return;
   if(isMobile()){
     if(bar.parentElement!==document.body)document.body.appendChild(bar);
     if(tools&&tools.parentElement!==id("menu"))id("menu")?.appendChild(tools);
@@ -16847,12 +16909,12 @@ function decorateSupport() {
   const panel=id("supportV063"),body=id("supportBodyV063");if(!panel||!body||!visible(panel))return;
   const bug=!!q('[data-v063-support-type="bug"].active',body);
   const primary=q("footer .primary",body);
-  if(primary){primary.removeAttribute("data-v063-open-issue");primary.dataset.v084SubmitReport=bug?"bug":"feedback";primary.textContent=bug?t("sendBug"):t("sendFeedback");}
+  if(primary){primary.removeAttribute("data-v063-open-issue");primary.dataset.v084SubmitReport=bug?"bug":"feedback";const caption=bug?t("sendBug"):t("sendFeedback");if(primary.textContent!==caption)primary.textContent=caption;}
   if(!bug)return;
   const steps=q('[data-v063-field="steps"]',body),expected=q('[data-v063-field="expected"]',body)?.closest("label"),actual=q('[data-v063-field="actual"]',body)?.closest("label");
-  if(steps){const label=steps.closest("label");const span=q("span",label);if(span)span.textContent=t("bugDescription");steps.rows=8;steps.placeholder=t("bugDescriptionHint");}
+  if(steps){const label=steps.closest("label");const span=q("span",label);if(span&&span.textContent!==t("bugDescription"))span.textContent=t("bugDescription");steps.rows=8;steps.placeholder=t("bugDescriptionHint");}
   if(expected)expected.hidden=true;if(actual)actual.hidden=true;
-  const severity=q('[data-v063-field="severity"]',body);if(severity)Array.from(severity.options).forEach(option=>{if(COPY[language()][option.value])option.textContent=t(option.value);});
+  const severity=q('[data-v063-field="severity"]',body);if(severity)Array.from(severity.options).forEach(option=>{if(COPY[language()][option.value]&&option.textContent!==t(option.value))option.textContent=t(option.value);});
   if(!id("reportAttachmentsV084")){
     const details=q(".support-diagnostics-v063",body);const block=document.createElement("section");block.id="reportAttachmentsV084";block.className="report-attachments-v084";
     block.innerHTML=`<label><span>${escapeHtml(t("attachments"))}</span><small>${escapeHtml(t("attachmentHint"))}</small><input type="file" accept="image/png,image/jpeg,image/webp" multiple data-v084-report-files></label><div id="reportFilePreviewV084"></div>`;
@@ -16996,6 +17058,20 @@ function ensureSettings() {
   if (id("cameraMotionV085")) id("cameraMotionV085").value = settings.cameraMotion;
   if (id("screenShakeV085")) id("screenShakeV085").value = settings.screenShake;
   if (id("combatSoundsV085")) id("combatSoundsV085").checked = settings.combatSounds !== false;
+  const labels = {
+    combatSoundsV085:["Harci hangok","Támadások, találatok, képességek és tárgyfelvétel hangjai","Combat sounds","Attack, hit, skill and pickup sounds"],
+    cameraMotionV085:["Kameramozgás","Gyorsítás, kitérés és előretekintés","Camera motion","Speed zoom, dash and look-ahead"],
+    screenShakeV085:["Kamerarázkódás","Találatok visszajelzése a kezelőfelület elmozdítása nélkül","Screen shake","Impact feedback without moving the HUD"]
+  };
+  for (const [key,words] of Object.entries(labels)) {
+    const row=id(key)?.closest(".setting-line-v060");
+    if(!row)continue;
+    const offset=settings.language==="en"?2:0;
+    for(const [index,selector] of ["span b","span small"].entries()){
+      const node=row.querySelector(selector);
+      if(node && node.textContent!==words[offset+index])node.textContent=words[offset+index];
+    }
+  }
 }
 
 function saveSetting(key, value) {
@@ -17085,6 +17161,17 @@ proto.start = async function startV085(...args) {
   return result;
 };
 
+// Cosmetic limits must never remove attacks, pickups or danger indicators.
+const debris = new Set(["damageText","motionTrailV085","pickupBurstV085","skillPulseV085","death","crit","hit","mushroomCast","enemyProjectileHit","shield_block","eliteBreakV088","playerHitV088"]);
+proto.trimCosmetics = function(cap) {
+  let excess = this.effects.length - cap;
+  if (excess <= 0) return;
+  this.effects = this.effects.filter(fx => {
+    if (excess <= 0 || !debris.has(fx.type)) return true;
+    excess--;
+    return false;
+  });
+};
 const previousUpdate = proto.update;
 proto.update = function updateV085(dt) {
   if (this.__hitStopV085 > 0) {
@@ -17122,31 +17209,45 @@ proto.update = function updateV085(dt) {
   this.__trailTimerV085 = Math.max(0, (this.__trailTimerV085 || 0) - dt);
   if (!["cherry_default", "succubus_cherry"].includes(player.skin) && (speed > player.speed * .75 || player.dashTimer > 0) && this.__trailTimerV085 <= 0) {
     this.__trailTimerV085 = .075 / Math.max(.35, quality(this));
-    this.effects.push({type:"motionTrailV085", x:player.x-dx*2, y:player.y-dy*2, t:0, life:.28, dash:player.dashTimer>0});
+    this.effects.push({type:"motionTrailV085", x:player.x-dx*2, y:player.y-dy*2, t:0, life:.28, angle:Math.atan2(dy,dx), dash:player.dashTimer>0});
   }
   const cap = Math.round(58 + quality(this) * 72);
-  if (this.effects.length > cap) this.effects.splice(0, this.effects.length - cap);
-  if (this.bullets.length > 180) this.bullets = this.bullets.slice(-180);
+  this.trimCosmetics(cap);
   return result;
 };
 
 const previousDamageEnemy = proto.damageEnemy;
 proto.damageEnemy = function damageEnemyV085(enemy, damage) {
   const beforeEffects = this.effects?.length || 0;
+  const critical = !!enemy?.__criticalHit;
+  if (critical) {
+    enemy.__criticalHit = false;
+    if (this.runStatsV089 && !enemy.dead) this.runStatsV089.criticals++;
+  }
+  const poison = !!enemy?.__poisonTick;
   const wasDead = !!enemy?.dead;
   const result = previousDamageEnemy.call(this, enemy, damage);
   const recent = (this.effects || []).slice(beforeEffects);
   const text = recent.find(effect => effect.type === "damageText");
-  const critical = recent.some(effect => effect.type === "crit") || damage > (this.player?.damage || 20) * 1.42;
-  if (text) text.kindV085 = enemy?.poisonTimeV0553 > 0 ? "poison" : critical ? "crit" : "damage";
-  const meaningful = damage >= (this.player?.damage || 20) * .28 && !(enemy?.poisonTimeV0553 > 0);
-  if (meaningful) {
-    const force = critical ? 1 : .58;
-    this.__shakeV085 = Math.max(this.__shakeV085 || 0, force * motionLevel(this, "screenShake"));
-    if ((this.__hitStopCooldownV085 || 0) <= performance.now()) {
-      this.__hitStopV085 = Math.max(this.__hitStopV085 || 0, critical ? .032 : .016);
-      this.__hitStopCooldownV085 = performance.now() + 48;
+  if (text) {
+    text.kindV085 = poison ? "poison" : critical ? "crit" : "damage";
+    window.CHERRIFT_ENCOUNTER?.label(this,text,enemy);
+    if (poison) {
+      // Accumulate DoT ticks into a single readable amount per target.
+      const last = enemy.__poisonLabel;
+      if (last && last.t < .32 && this.effects.includes(last)) {
+        last.total += damage;
+        last.value = Math.ceil(last.total);
+        this.effects.splice(this.effects.indexOf(text),1);
+      } else {
+        text.total = damage;
+        enemy.__poisonLabel = text;
+      }
     }
+  }
+  const meaningful = !poison && damage >= (this.player?.damage || 20) * .28;
+  if (meaningful) {
+    if (!wasDead) window.CHERRIFT_FEEL?.impact(this,enemy,critical);
     playCue(this, critical ? "crit" : "hit");
   }
   if (!wasDead && enemy?.dead) {
@@ -17228,10 +17329,14 @@ proto.drawEffect = function drawEffectV085(context, effect) {
     context.save();
     context.globalAlpha = alpha;
     context.textAlign = "center";
-    context.font = `800 ${effect.kindV085 === "crit" ? 25 : 18}px system-ui,sans-serif`;
+    const crowd=this.enemies?.length>20;
+    const crit=effect.kindV085==="crit";
+    const pop=crit&&!this.save?.settings?.reducedMotion?Math.max(0,1-effect.t/.15)*4:0;
+    context.font = `800 ${crit ? 25+pop : crowd ? 15 : 18}px system-ui,sans-serif`;
     context.lineWidth = 4;
     context.strokeStyle = "rgba(18,5,22,.78)";
     context.fillStyle = colors[effect.kindV085] || colors.damage;
+    if(crit){context.strokeStyle="#742535";context.lineWidth=5;}
     const label = `${effect.kindV085 === "crit" ? "✦ " : ""}${effect.value}`;
     const y = effect.y - (1 - alpha) * 30;
     context.strokeText(label, effect.x, y);
@@ -17242,25 +17347,7 @@ proto.drawEffect = function drawEffectV085(context, effect) {
   if (!["motionTrailV085", "pickupBurstV085", "skillPulseV085"].includes(effect?.type)) {
     return previousDrawEffect.call(this, context, effect);
   }
-  const alpha = clamp(1 - effect.t / effect.life, 0, 1);
-  context.save();
-  context.globalAlpha = alpha * (effect.type === "motionTrailV085" ? .28 : .8);
-  context.translate(effect.x, effect.y);
-  if (effect.type === "motionTrailV085") {
-    context.fillStyle = effect.dash ? "#ffe3f5" : "#ff91c9";
-    context.shadowColor = "#ff5ab0";
-    context.shadowBlur = 12;
-    context.beginPath();
-    context.ellipse(0, 0, 12 + (1-alpha)*9, 5 + (1-alpha)*4, 0, 0, Math.PI*2);
-    context.fill();
-  } else {
-    context.strokeStyle = effect.type === "skillPulseV085" ? "#ff7dc5" : "#fff1a6";
-    context.lineWidth = effect.type === "skillPulseV085" ? 5 : 3;
-    context.beginPath();
-    context.arc(0, 0, 10 + (1-alpha) * (effect.type === "skillPulseV085" ? 62 : 28), 0, Math.PI*2);
-    context.stroke();
-  }
-  context.restore();
+  window.CHERRIFT_FEEL?.effect(this,context,effect);
 };
 
 function visible(object, minX, maxX, minY, maxY, margin) {
@@ -17275,7 +17362,7 @@ proto.drawWorld = function drawWorldV085(context) {
   const zoom = clamp(this.__cameraZoomV085 || (isMobile() ? (innerHeight >= innerWidth ? 1.12 : 1.08) : 1.34), 1.05, 1.72);
   this.zoom = zoom;
   const viewWidth = this.w / zoom, viewHeight = this.h / zoom;
-  const shake = (this.__shakeV085 || 0) * (isMobile() ? 4 : 6);
+  const shake = window.CHERRIFT_FEEL ? 0 : (this.__shakeV085 || 0) * (isMobile() ? 4 : 6);
   const shakeX = shake ? (Math.random() - .5) * shake : 0;
   const shakeY = shake ? (Math.random() - .5) * shake : 0;
   const minX = this.camera.x - viewWidth / 2, maxX = this.camera.x + viewWidth / 2;
@@ -17671,6 +17758,7 @@ proto.updateBullets = function updateBulletsV087(dt) {
       bullet.hitIds.add(enemy);
       let damage=bullet.dmg;
       if (Math.random()<(this.player.crit||0)) {
+        enemy.__criticalHit = true;
         damage*=this.player.critDamage||1.5;
         this.effects.push({type:"crit",x:enemy.x,y:enemy.y,t:0,life:.35});
       }
@@ -18216,9 +18304,8 @@ proto.updateEnemies=function updateEnemiesV088(dt) {
           const distance=Math.hypot(player.x-enemy.x,player.y-enemy.y);
           if (distance<165+(player.r||18)&&!(player.invuln>0)) {
             const raw=20+(this.stage?.world||1)*4;
+            this.__hitSource=enemy;
             player.hp-=Math.max(4,raw*(100/(100+(player.armor||0)*4)));
-            this.effects.push({type:"playerHitV088",x:player.x,y:player.y,t:0,life:.36});
-            this.__shakeV085=Math.max(this.__shakeV085||0,1);
           }
         }
       }
@@ -18252,7 +18339,10 @@ proto.drawEnemy=function drawEnemyV088(context,enemy) {
 
 const previousDrawEffect=proto.drawEffect;
 proto.drawEffect=function drawEffectV088(context,effect) {
-  if (!["bossTelegraphV088","bossPhaseV088","playerHitV088","eliteBreakV088"].includes(effect?.type)) {
+  if (effect?.type==="playerHitV088" || effect?.type==="eliteBreakV088") {
+    return window.CHERRIFT_FEEL?.effect(this,context,effect);
+  }
+  if (!["bossTelegraphV088","bossPhaseV088"].includes(effect?.type)) {
     return previousDrawEffect.call(this,context,effect);
   }
   const alpha=Math.max(0,1-effect.t/effect.life);
@@ -18267,12 +18357,6 @@ proto.drawEffect=function drawEffectV088(context,effect) {
   } else if (effect.type==="bossPhaseV088") {
     context.strokeStyle="#ff78b8";context.lineWidth=8;context.shadowColor="#ff4b9f";context.shadowBlur=18;
     context.beginPath();context.arc(0,0,28+(1-alpha)*115,0,Math.PI*2);context.stroke();
-  } else if (effect.type==="playerHitV088") {
-    context.strokeStyle="#ff436e";context.lineWidth=6;
-    context.beginPath();context.arc(0,0,18+(1-alpha)*45,0,Math.PI*2);context.stroke();
-  } else {
-    context.fillStyle="#ffe07b";context.shadowColor="#ffc74f";context.shadowBlur=14;
-    for(let i=0;i<10;i++){const a=i/10*Math.PI*2;context.beginPath();context.arc(Math.cos(a)*(16+(1-alpha)*42),Math.sin(a)*(12+(1-alpha)*34),4,0,Math.PI*2);context.fill();}
   }
   context.restore();
 };
@@ -18311,7 +18395,6 @@ proto.damageEnemy=function damageEnemyV089(enemy,damage){
   const result=previousDamageEnemy.call(this,enemy,damage);
   if(this.runStatsV089){
     this.runStatsV089.damage+=Math.min(hpBefore,Math.max(0,Number(damage)||0));
-    if(damage>(this.player?.damage||20)*1.42)this.runStatsV089.criticals++;
     if(!wasDead&&enemy?.dead&&enemy.eliteV088)this.runStatsV089.elites++;
     if(!wasDead&&enemy?.dead&&enemy.isBoss)this.runStatsV089.bosses++;
   }
@@ -20475,7 +20558,7 @@ function renderWorldSelect() {
       </header>
       <div class="world-hero-v093" style='background-image:${art}'>
         <div><small>WORLD ${state.world}</small><h3>${escapeHtml(t(`${worldKey}.name`))}</h3><p>${escapeHtml(t(`${worldKey}.desc`))}</p></div>
-        ${worldReady ? "" : `<span class="world-lock-v093">🔒 ${escapeHtml(state.world === 7 ? t("common.comingSoon") : t("common.locked"))}</span>`}
+        ${worldReady ? "" : `<span class="world-lock-v093" data-cu-state="${state.world===7?"soon":"unavailable"}">🔒 ${escapeHtml(state.world === 7 ? t("common.comingSoon") : t("common.locked"))}</span>`}
       </div>
       <nav class="chapter-list-v093" aria-label="Chapters">
         ${worldStages(state.world).map(stage => {
@@ -21712,6 +21795,7 @@ function patchHud() {
         shieldFill.classList.toggle("show", shield > .01);
       }
       updateHudStars(game);
+      window.CHERRIFT_HUD?.sync(game);
       return result;
     };
   }
@@ -22073,7 +22157,8 @@ function patchSkinScroll() {
   // Window capture runs before the selector's document handler rebuilds the list.
   window.addEventListener("click", event => {
     const control = event.target?.closest?.("#skins [data-v093-skin],#skins [data-v093-skin-view],#skins [data-v093-preview-direction],#skins [data-v093-preview-animation],#skins [data-v093-equip]");
-    if (!control) return;
+    // Desktop maintains the roster position and reveals picks from the full list.
+    if (!control || document.body.classList.contains("sakura-skins")) return;
     const list = q("#skins .skin-list-v093");
     const snapshot = list
       ? {top:list.scrollTop,left:list.scrollLeft,valid:true,restoring:false}
@@ -22123,6 +22208,7 @@ function decorateGearRecommendations() {
     const equipped = UI.save.equipped?.[item.slot];
     const delta = equipped?.id === item.id ? 0 : gearScore(item) - (equipped ? gearScore(equipped) : 0);
     const better = !equipped || delta > .001;
+    if(card.hasAttribute("data-cu-better")!==better)card.toggleAttribute("data-cu-better",better);
     let arrow = q(".gear-upgrade-arrow-v0932", card);
     if (better) {
       if (!arrow) {
@@ -22183,9 +22269,9 @@ function gearStatsMarkup(item, source, statsMarkup) {
     const current=(a?.count||0)+"/4";
     return equipped
       ? `<p>${escapeHtml(setName)}: ${current} · ${fmt(a)}</p>`
-      : `<p>${escapeHtml(setName)}: ${current} → ${b?.count||0}/4 · ${fmt(a)} → ${fmt(b)}</p>`;
+      : `<p>${escapeHtml(setName)}: ${current} → ${b?.count||0}/4 ${fmt(a)===fmt(b)?(b?.two?"· "+fmt(b):""):"· "+fmt(a)+" → "+fmt(b)}</p>`;
   }).join("");
-  const sets = setsMarkup ? `<section class="gear-set-comparison"><h4>Armor set</h4>${setsMarkup}</section>` : "";
+  const sets = setsMarkup ? `<section class="gear-set-comparison"><h4>${language()==="en"?"Armor set":"Páncélszett"}</h4>${setsMarkup}</section>` : "";
   return `<section class="gear-comparison-v0932"><header><h4>Stats</h4></header>${stats}${sets}</section>`;
 }
 function decorateGearUi() {
@@ -22563,6 +22649,8 @@ function panelVisible(panelId) {
   return !!panel && !panel.classList.contains("hidden") && getComputedStyle(panel).display !== "none";
 }
 function detectRoute() {
+  const activeScreen = window.CHERRIFT_UI_LIFECYCLE.desktopScreen();
+  if (activeScreen) return activeScreen.id;
   if (panelVisible("menu")) return "menu";
   const candidates = [
     "gachaChestOnlyV12", "worlds", "skins", "gear", "arsenalV070", "playerUpgrade",
@@ -22680,7 +22768,9 @@ function renderDesktopChrome() {
 }
 
 function patchUiLifecycle() {
-  for(const key of ['init','open','refreshMenu']) {
+  // The subnav depends on the route and language. Save-only refreshes do
+  // not change either, and panel visibility has its own observer below.
+  for(const key of ['init','open']) {
     const previous=UI[key]?.bind(UI);
     if(previous)UI[key]=function(...args){const result=previous(...args);scheduleRefresh();return result;};
   }
@@ -23257,6 +23347,7 @@ function patchGame() {
 
   const previousUpdatePickups = proto.updatePickups;
   proto.updatePickups = function updatePickupsV094(dt) {
+    window.CHERRIFT_ENCOUNTER?.gather(this);
     const hpPickups = (this.pickups || []).filter(pickup => pickup.type === "hp");
     if (!hpPickups.length) return previousUpdatePickups.call(this, dt);
     this.pickups = this.pickups.filter(pickup => pickup.type !== "hp");
@@ -23264,7 +23355,7 @@ function patchGame() {
     const player = this.player;
     for (const pickup of hpPickups) {
       const distance = Math.hypot(pickup.x-player.x, pickup.y-player.y);
-      if (distance < player.pickup) {
+      if (distance < player.pickup && !window.CHERRIFT_ENCOUNTER?.attract(this,pickup,distance,dt)) {
         const speed = 260 + (1-distance/player.pickup)*520;
         pickup.x += (player.x-pickup.x)/(distance||1)*speed*dt;
         pickup.y += (player.y-pickup.y)/(distance||1)*speed*dt;
@@ -23283,6 +23374,7 @@ function patchGame() {
 
   const previousDrawObj = proto.drawObj;
   proto.drawObj = function drawObjV094(context, object) {
+    if (object === this.player && window.CHERRIFT_RUN_SCENE?.drawCherry(this,context,object)) return;
     if (object?.type === "hp") return this.drawPickup(context, object);
     return previousDrawObj.call(this, context, object);
   };
@@ -23454,6 +23546,7 @@ function patchGame() {
   const previousDrawEffect = proto.drawEffect;
   proto.drawEffect = function drawEffectV094(context, effect) {
     if (effect?.type === "gearDropText") {
+      if(window.CHERRIFT_ENCOUNTER_ART?.gear(this,context,effect))return;
       const life = Math.max(.01, Number(effect.life) || 1.35);
       const progress = Math.max(0, Math.min(1, (Number(effect.t) || 0) / life));
       const fadeIn = Math.min(1, progress / .10);
@@ -24984,8 +25077,8 @@ function removeHeaderExplanations() {
     ".v082-custom-panel > .panel-head p"
   ];
   document.querySelectorAll(selectors.join(",")).forEach(element => {
-    element.hidden = true;
-    element.setAttribute("aria-hidden", "true");
+    if (!element.hidden) element.hidden = true;
+    if (element.getAttribute("aria-hidden") !== "true") element.setAttribute("aria-hidden", "true");
   });
 }
 
@@ -25012,7 +25105,7 @@ function polishGearInventory() {
     card.classList.toggle("theme-selected-item-v5", selected);
     card.classList.toggle("theme-unselected-item-v5", selectionMode && !selected);
     const mark = card.querySelector(".gear-select-mark-v082");
-    if (mark) mark.hidden = !selected;
+    if (mark && mark.hidden === selected) mark.hidden = !selected;
   });
 }
 
@@ -25699,6 +25792,7 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
   UI.toast = function toastCleanRuntime14(message, ...args) {
     if (document.body.classList.contains("is-playing")) {
       const text = String(message || "");
+      if (window.CHERRIFT_RUN_SCENE?.pickup(text)) return;
       const critical = /inventory full|converted|error|failed|connection|offline/i.test(text);
       if (!critical) return;
     }
@@ -25962,7 +26056,7 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
       const dot = dx / distance * Math.cos(angle) + dy / distance * Math.sin(angle);
       if (dot < threshold) continue;
       const damage = player.damage * (phase === 0 ? .52 : .60);
-      game.damageEnemy(enemy, damage);
+      (game.basicMeleeHit || game.damageEnemy).call(game,enemy, damage);
       applyDrainV095(game, damage, .05);
       addEffect(game, "succubus_claw_mark_v095", {
         x:enemy.x,
@@ -26242,6 +26336,7 @@ console.info("[CHERRIFT] Clean Runtime 1.4.0 loaded from src/cherrift_app.js: fl
           bullet.hitIds.add(enemy);
           let damage = bullet.dmg;
           if (Math.random() < (this.player?.crit || 0)) {
+            enemy.__criticalHit = true;
             damage *= this.player?.critDamage || 1.5;
             addEffect(this, "crit", {x:enemy.x, y:enemy.y, life:.35});
           }

@@ -125,7 +125,8 @@
     // Draw the sub-curve itself. Non-scaling SVG strokes and normalized dashes
     // disagree in Chromium when this very wide path is stretched responsively.
     const endX = 20 + 960 * t, endY = 16 + 164 * t * (1 - t);
-    line.setAttribute('d', `M20 16 Q${20 + 480 * t} ${16 + 82 * t} ${endX} ${endY}`);
+    const curve=`M20 16 Q${20 + 480 * t} ${16 + 82 * t} ${endX} ${endY}`;
+    if (line.getAttribute('d')!==curve) line.setAttribute('d',curve);
     line.style.strokeDasharray = 'none';
     const x = `${point ? point.x / 10 : 2 + 96 * t}%`, y = `${(point ? point.y : 16 + 164 * t * (1 - t)) / 85 * 100}%`;
     if (runner.style.left !== x) runner.style.left = x;
@@ -134,7 +135,8 @@
     progress.classList.toggle('sakura-path-ready', ready);
     progress.hidden = boot && root.dataset.bootPhase !== 'loading';
     const active = !document.hidden && !root.hidden && !root.classList.contains('hidden') && !root.classList.contains('done');
-    const status = active && !reduced.matches ? 'running' : 'paused';
+    const quiet = window.UI?.save?.settings?.reducedMotion || document.documentElement.dataset.crystalQuality==='low';
+    const status = active && !reduced.matches && !quiet ? 'running' : 'paused';
     if (scenery.dataset.motion !== status) {
       scenery.dataset.motion = status;
       const water = q('.sakura-water', scenery);

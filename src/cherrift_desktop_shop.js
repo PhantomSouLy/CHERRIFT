@@ -105,7 +105,15 @@
       else if(b.dataset.crystalTool)window.CHERRIFT_V082?.openMenuTool?.(b.dataset.crystalTool);
       else if(b.hasAttribute('data-crystal-energy'))window.CHERRIFT_PREBETA?.showEnergyModal?.();
     }
-    if(b.hasAttribute('data-be-purchase')){const native=purchaseNode(root);if(native&&!native.disabled){native.click();q('#shopInfoModalV098')?.classList.add('hidden');schedule();}}
+    if(b.hasAttribute('data-be-purchase')){
+      const native=purchaseNode(root);
+      if(native&&!native.disabled){
+        native.click();
+        // Online purchases close on acknowledgement, not on opening the review.
+        if(!window.CHERRIFT_ONLINE)q('#shopInfoModalV098')?.classList.add('hidden');
+        schedule();
+      }
+    }
   }, true);
   document.addEventListener('keydown', event => {
     if (!active || !desktop() || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;

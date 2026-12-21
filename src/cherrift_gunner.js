@@ -69,11 +69,12 @@
     return result;
   };
 
-  function spawn(game, angle, damage, skill = false, lateral = 0) {
+  function spawn(game, angle, damage, skill = false, lateral = 0, muzzle = null) {
     const p = game.player;
     const speed = (p.bulletSpeed || 560) * 1.25;
     game.bullets.push({
-      gunner:true, skill, style:"gunner_bullet", x:p.x + Math.cos(angle)*18 - Math.sin(angle)*lateral,
+      gunner:true, skill, gunnerGold:!skill && p.gunnerShotCount===0, gunnerMuzzle:muzzle,
+      style:"gunner_bullet", x:p.x + Math.cos(angle)*18 - Math.sin(angle)*lateral,
       y:p.y-10 + Math.sin(angle)*18 + Math.cos(angle)*lateral,
       vx:Math.cos(angle)*speed, vy:Math.sin(angle)*speed,
       r:4, dmg:damage, life:1.15
@@ -97,10 +98,11 @@
     if (!p.moving) p.lastDir = p.gunnerFacing = p.attackDir;
     p.gunnerHand = -(p.gunnerHand || 1);
     p.gunnerShotCount = ((p.gunnerShotCount || 0) + 1) % 5;
+    const muzzle = window.CHERRIFT_GUNNER_VFX?.fire(p,angle);
     const damage = p.damage * (p.gunnerShotCount === 0 ? 2 : 1);
     const count = Math.max(1, Math.floor(p.projectileCount || 1));
     for (let i=0;i<count;i++) {
-      spawn(this, angle+(i-(count-1)/2)*(p.projectileSpread || .13), damage, false, p.gunnerHand*8);
+      spawn(this, angle+(i-(count-1)/2)*(p.projectileSpread || .13), damage, false, p.gunnerHand*8, muzzle);
     }
   };
 
@@ -124,7 +126,10 @@
   proto.update = function updateGunner(dt) {
     const p = this.player;
     const advancing = p?.skin === ID && this.mode === "playing" && p.hp > 0 && !(this.__hitStopV085 > 0);
-    if (advancing) p.gunnerAttackSpeedTime = Math.max(0, (p.gunnerAttackSpeedTime || 0) - dt);
+    if (advancing) {
+      p.gunnerAttackSpeedTime = Math.max(0, (p.gunnerAttackSpeedTime || 0) - dt);
+      window.CHERRIFT_GUNNER_VFX?.tick(p,dt);
+    }
     if (advancing && p.gunnerSpin) {
       const cast = p.gunnerSpin;
       cast.elapsed = Math.min(SPIN_DURATION, cast.elapsed + Math.max(0,dt));
@@ -165,7 +170,9 @@
         for(const enemy of general.candidates(this,b)){
           if(!general.overlaps(this,b,enemy))continue;
           const crit=Math.random()<(this.player.crit||0);
+          if(crit)enemy.__criticalHit=true;
           const keep=general.damageBullet(this,b,enemy,b.dmg*(crit?this.player.critDamage||1.5:1));
+          window.CHERRIFT_GUNNER_VFX?.impact(this,b,enemy,crit);
           if(crit)this.effects.push({type:'crit',x:enemy.x,y:enemy.y,t:0,life:.35});
           if(!keep){b.dead=true;break;}
         }
@@ -184,7 +191,9 @@
       if (hit) {
         const crit=Math.random()<(this.player.crit||0);
         const damage=b.dmg*(crit ? this.player.critDamage||1.5 : 1);
+        if(crit)hit.__criticalHit=true;
         const keep=general?general.damageBullet(this,b,hit,damage):(this.damageEnemy(hit,damage),false);
+        window.CHERRIFT_GUNNER_VFX?.impact(this,b,hit,crit);
         if (crit) this.effects.push({type:"crit",x:hit.x,y:hit.y,t:0,life:.35});
         b.dead=!keep;
       }
@@ -195,6 +204,7 @@
   const drawBullet = proto.drawBullet;
   proto.drawBullet = function drawBulletGunner(ctx,b) {
     if (!b.gunner) return drawBullet.call(this,ctx,b);
+    if (window.CHERRIFT_GUNNER_VFX) return window.CHERRIFT_GUNNER_VFX.bullet(this,ctx,b);
     ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(Math.atan2(b.vy,b.vx));
     ctx.shadowColor="#ff70b9"; ctx.shadowBlur=8;
     ctx.fillStyle="#ffb6d8"; ctx.beginPath(); ctx.ellipse(0,0,7,3,0,0,Math.PI*2); ctx.fill();
@@ -223,12 +233,12 @@
     const elapsed = casting ? p.skillCastDuration - p.skillCastTimer
       : shooting ? p.attackCastDuration - p.attackCastTimer : name === "idle2" ? idleTime - IDLE_WAIT : this.t || 0;
     const phase = !casting && p.moving ? (p.gunnerStride || 0) * anim.fps : Math.max(0, elapsed) * anim.fps;
-    let frame;
+    let frame, turn;
     if (casting) {
       // Use the same clock as the volley, including its wind-up and recovery.
       const turnTime = (p.gunnerSpin?.elapsed ?? elapsed) - SPIN_START;
-      const progress = Math.max(0, Math.min(1, turnTime / (SPIN_END - SPIN_START)));
-      frame = (turnIndex(direction) + Math.round(progress * anim.frames)) % anim.frames;
+      turn = Math.max(0, Math.min(1, turnTime / (SPIN_END - SPIN_START)));
+      frame = (turnIndex(direction) + Math.round(turn * anim.frames)) % anim.frames;
     } else {
       frame = shooting && !p.moving ? Math.min(anim.frames - 1, Math.floor(phase)) : Math.floor(phase) % anim.frames;
     }
@@ -236,8 +246,13 @@
     const height = (CHERRIFT_CONFIG.player.displayHeight || 116) * .95;
     ctx.save(); ctx.globalAlpha *= .2; ctx.fillStyle="#000";
     ctx.beginPath(); ctx.ellipse(p.x,p.y+25,26,8,0,0,Math.PI*2); ctx.fill(); ctx.restore();
+    const fx = window.CHERRIFT_GUNNER_VFX;
+    fx?.casing(this,ctx,p);
+    if (casting && p.gunnerSpin) fx?.ballet(this,ctx,p,turn,false);
     ctx.drawImage(image, frame * CELL, 0, CELL, CELL,
       Math.round(p.x - PIVOT.x * width / CELL), Math.round(p.y + 30 - PIVOT.y * height / CELL), width, height);
+    if (casting && p.gunnerSpin) fx?.ballet(this,ctx,p,turn,true);
+    fx?.foreground(this,ctx,p,width/CELL,height/CELL);
   };
   window.CHERRIFT_GUNNER = Object.freeze({id:ID,spinDuration:SPIN_DURATION,spinBullets:SPIN_PAIRS*2});
 })();

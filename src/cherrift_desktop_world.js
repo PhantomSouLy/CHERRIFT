@@ -265,7 +265,7 @@
     const enabled = !document.hidden && !reduced();
     const canvases = enabled ? qa('.rg-hero-effects', screen).filter(canvas => {
       const slot = canvas.closest('[data-rift-tier]');
-      return slot && visible(slot);
+      return slot && !slot.classList.contains('rg-side') && visible(slot);
     }) : [];
     const voidCanvas = enabled ? q('.rg-void-canvas', screen) : null;
     const profile = voidCanvas ? voidProfile(screen, quality) : null;
@@ -363,6 +363,11 @@
       screen = make('section', 'rg-screen', root);
       screen.setAttribute('aria-labelledby', 'riftGalleryHeading');
       screen.innerHTML = `
+        <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+          <filter id="rg-chapter-detail" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+            <feConvolveMatrix order="3" kernelMatrix="0 -0.22 0 -0.22 1.88 -0.22 0 -0.22 0" divisor="1" preserveAlpha="true"/>
+          </filter>
+        </svg>
         <div class="rg-void-scene" aria-hidden="true">
           <div class="rg-void-drift"></div><div class="rg-void-mist"></div><div class="rg-void-pulse"></div>
           <canvas class="rg-void-canvas"></canvas><div class="rg-void-vignette"></div>
@@ -407,7 +412,14 @@
       text(q('.rg-play', screen), copy('Fejezet indítása', 'Play Chapter'));
       renderChapterSummary(q('.wg-summary', screen), entry.summary);
 
+      const center = q('.rg-active', screen);
+      const oldIndex = Number(center.dataset.chapter);
+      const switching = Number.isFinite(oldIndex) && oldIndex !== entry.index;
+      const landscape = q('.rg-hero-landscape', center);
+      const oldArt = landscape.style.backgroundImage;
+      center.dataset.chapter = entry.index;
       const previous = state.data[position - 1], next = state.data[position + 1];
+      q('.rg-active', screen).toggleAttribute('data-compact-art', !!entry.compactArt && !entry.locked);
       for (const [slot, chapter] of [
         [q('[data-position="previous"]', screen), previous],
         [q('.rg-active', screen), entry],
@@ -451,7 +463,33 @@
       }
       const motion = `chapter:${world}:${entry.index}`;
       if (state.motion !== motion) {
-        animate(q('.rg-hero-landscape', screen), [{ opacity: .68 }, { opacity: 1 }], 285);
+        const hero = q('.rg-hero', center);
+        const direction = entry.index > oldIndex ? 1 : -1;
+        const closed = 'rotate(-34deg) scaleY(.055) rotate(34deg)';
+        // Only cancel gallery transitions. A rapid reversal must leave the latest art visible.
+        for (const slot of qa('.rg-rift .rg-hero', screen)) {
+          for (const a of slot.getAnimations?.() || []) if (animations.has(a)) a.cancel();
+        }
+        q('.rg-outgoing', center)?.remove();
+        if (switching && !reduced() && oldArt && !entry.locked) {
+          const outgoing = landscape.cloneNode(false);
+          outgoing.classList.add('rg-outgoing');
+          outgoing.style.backgroundImage = oldArt;
+          landscape.after(outgoing);
+          const fade = outgoing.animate?.([{opacity:1},{opacity:0}], 112);
+          if (fade) fade.finished.then(() => outgoing.remove(), () => outgoing.remove());
+          else outgoing.remove();
+        }
+        animate(hero, [
+          { transform: switching ? 'none' : closed },
+          { transform: 'translateX(' + (-direction * 5) + '%) ' + closed, offset:.22 },
+          { transform: 'translateX(' + (direction * 7) + '%) ' + closed, offset:.35 },
+          { transform:'none' }
+        ], 500);
+        if (switching) for (const side of qa('.rg-side .rg-hero', screen)) {
+          animate(side, [{ transform:'translateX(' + (direction * 24) + '%)', opacity:.35 },
+            { transform:'none', opacity:1 }], 420);
+        }
         state.motion = motion;
       }
       state.rendered = state.key;

@@ -20,11 +20,45 @@ function fixture(width=1920,height=1080,touch=false){
  w.eval(source);w.dispatchEvent(new w.Event('cherrift:runtime-clean-ready'));
  return{w,root,before,save,calls,render,resolve:value=>resolve(value),current:()=>current,close:()=>{observers.forEach(o=>o.disconnect());w.close();}};
 }
+test('desktop graph reads all branches without clicking through native tabs or changing scroll',()=>{
+ const f=fixture();
+ try {
+  const {w,root}=f;
+  const scroll=root.querySelector('#skillTreeScrollV082');
+  scroll.scrollTop=32;
+  let clicks=0;
+  root.addEventListener('click',e=>{if(e.target.closest('[data-v096-skill-branch]'))clicks++;});
+  const branches=['attack','defense'].map(id=>({id,name:id,icon:'✦',color:'#f00'}));
+  w.CHERRIFT_V082={skillTreeSnapshot:()=>({branches,nodes:branches.map(({id,color})=>({
+   id:id+'0',branch:id,index:0,color,name:id,desc:'Skill',status:'available',unlock:1,
+   rank:w.UI.save.account.skillTreeV082.ranks[id]||0,max:3,disabled:false,glyph:'✦',current:'0',next:'1',gate:'',icon:''
+  }))})};
+  for(const rank of [1,2]){
+   w.UI.save.account.skillTreeV082.ranks.defense=rank;
+   w.CHERRIFT_DESKTOP_UPGRADE.sync();
+   assert.equal(root.querySelector('[data-cc-select="defense0"] small').textContent,rank+'/3');
+  }
+  assert.equal(clicks,0);
+  assert.equal(f.current(),'attack');
+  assert.equal(scroll.scrollTop,32);
+ } finally {f.close();}
+});
 test('phone and coarse landscape upgrade screens retain original markup and save',()=>{for(const args of [[390,844,true],[844,390,true],[820,1180,false]]){const f=fixture(...args);try{assert.equal(f.root.innerHTML,f.before);assert.equal(JSON.stringify(f.w.UI.save),f.save);}finally{f.close();}}});
 test('all branches come from native renders; their original selection and save are preserved',()=>{const f=fixture();try{assert.equal(f.root.querySelectorAll('[data-cc-select]').length,6);assert.equal(f.current(),'attack');assert.equal(JSON.stringify(f.w.UI.save),f.save);assert.match(f.root.querySelector('.cc-description').textContent,/Actual description/);f.w.CHERRIFT_DESKTOP_UPGRADE.sync();assert.equal(f.root.querySelectorAll('.cc-map').length,1);}finally{f.close();}});
 test('locked nodes remain inspectable and cannot submit an upgrade',()=>{const f=fixture();try{f.root.querySelector('[data-cc-select="attack1"]').click();assert.equal(f.root.querySelector('.cc-detail h2').textContent,'attack1');assert(f.root.querySelector('[data-cc-upgrade]').disabled);assert.match(f.root.querySelector('.cc-status').textContent,/Previous node/);f.root.querySelector('[data-cc-upgrade]').click();assert.equal(f.calls.length,0);}finally{f.close();}});
 test('one pending upgrade uses the existing operation, prevents repeat submissions and handles failure',async()=>{const f=fixture();try{const b=f.root.querySelector('[data-cc-upgrade]');b.click();b.click();assert.deepEqual(JSON.parse(JSON.stringify(f.calls)),[{operation:'upgrade_skill',params:{node_id:'attack0'}}]);assert(b.disabled);f.resolve(null);await new Promise(r=>setTimeout(r,20));assert.equal(JSON.stringify(f.w.UI.save),f.save);assert(!f.root.querySelector('[data-cc-upgrade]').disabled);}finally{f.close();}});
-test('branch filter and native reset remain available without introducing game data',()=>{const f=fixture();try{f.root.querySelector('[data-cc-branch="defense"]').click();assert.equal(f.root.querySelector('.cc-detail h2').textContent,'defense0');assert.equal(f.root.querySelectorAll('.cc-node.cc-muted').length,4);f.root.querySelector('[data-cc-reset]').click();assert.equal(f.calls.at(-1),'native-reset');assert.equal(JSON.stringify(f.w.UI.save),f.save);}finally{f.close();}});
+test('all branches stay accessible without filters and native reset remains available',()=>{
+ const f=fixture();
+ try{
+  assert.equal(f.root.querySelector('[data-cc-branch]'),null);
+  assert.equal(f.root.querySelectorAll('.cc-node:not(:disabled)').length,6);
+  f.root.querySelector('[data-cc-select="defense0"]').click();
+  assert.equal(f.root.querySelector('.cc-detail h2').textContent,'defense0');
+  f.root.querySelector('[data-cc-reset]').click();
+  assert.equal(f.calls.at(-1),'native-reset');
+  assert.equal(JSON.stringify(f.w.UI.save),f.save);
+ }finally{f.close();}
+});
 test('desktop-to-mobile removes every added element and exactly restores native DOM',()=>{const f=fixture();try{f.w.innerWidth=390;f.w.CHERRIFT_DESKTOP_UPGRADE.sync();assert.equal(f.root.innerHTML,f.before);f.w.innerWidth=1920;f.w.CHERRIFT_DESKTOP_UPGRADE.sync();assert.equal(f.root.querySelectorAll('[data-cc-select]').length,6);}finally{f.close();}});
 test('original Elemental Resonance mode remains reachable and the constellation returns on Player mode',()=>{const f=fixture();try{f.root.querySelector('[data-cc-resonance]').click();f.w.CHERRIFT_DESKTOP_UPGRADE.sync();assert.equal(f.root.querySelectorAll('[data-cc-owned]').length,0);assert(f.root.classList.contains('resonance-mode-v095'));f.root.querySelector('[data-elemental-mode="player"]').click();f.w.CHERRIFT_DESKTOP_UPGRADE.sync();assert.equal(f.root.querySelectorAll('.cc-map').length,1);}finally{f.close();}});
 

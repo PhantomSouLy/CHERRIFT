@@ -3,6 +3,24 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../src/cherrift_prebeta.js',import.meta.url),'utf8');
 const css=readFileSync(new URL('../assets/cherrift_ranking.css',import.meta.url),'utf8');
+test('rank and trophy artwork resolves standard tiers only, at each quality',()=>{
+ const code=readFileSync(new URL('../src/cherrift_rank_art.js',import.meta.url),'utf8');
+ const window={},dataset={};
+ new Function('window','document',code)(window,{documentElement:{dataset}});
+ const {art}=window.CHERRIFT_RANK_ART;
+ for(const quality of ['low','medium','high']){
+  dataset.crystalQuality=quality;
+  for(const kind of ['Rank','Tropy']){
+   for(const name of 'copper bronze silver gold rose_gold platinum rose_quartz jade emerald diamond sovereign divine eternity nexus unique'.split(' ')){
+    const path='assets/ui/ranks/'+kind+'/'+quality+'/'+name+'.webp';
+    const file=readFileSync(new URL('../'+path,import.meta.url));
+    assert.equal(file.toString('ascii',8,12),'WEBP');
+    assert.equal(art(name,kind==='Tropy'),name==='unique'?'':path);
+   }
+  }
+  assert.equal(art('Rose Quartz'),art('rose_quartz'));
+ }
+});
 const helpers=source.slice(source.indexOf('  const RANKING_BOARDS='),source.indexOf('  async function renderRanking('));
 const {boards,rankPage,rankDeadline}=new Function(helpers+';return {boards:RANKING_BOARDS,rankPage,rankDeadline}')();
 test('ranking registry separates active and future boards',()=>{assert.equal(boards.length,5);assert.deepEqual(boards.filter(b=>b.action).map(b=>b.id),['power']);assert.equal(boards[0].action,'ranking_list')});

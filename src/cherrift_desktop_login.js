@@ -51,7 +51,7 @@
   function chrome(root) {
     if (q('.lr-chrome', root)) return;
     const header = own('header', 'lr-chrome', root);
-    header.innerHTML = '<img src="assets/ui/cherrift_logo.png" alt="CHERRIFT"><div><small>CHERRIFT · CRYSTAL CALENDAR</small><h1>LOGIN REWARDS</h1></div><button type="button" data-lr-back></button>';
+    header.innerHTML = '<img src="assets/ui/cherrift_logo.png" alt="CHERRIFT"><div><small></small><h1></h1></div><button type="button" data-lr-back></button>';
     own('div', 'lr-calendar-frame', root).setAttribute('aria-hidden', 'true');
     const footer = own('footer', 'lr-footer', root);
     footer.innerHTML = '<div><small data-lr-current></small><p data-lr-note></p></div><div class="lr-action"></div>';
@@ -111,7 +111,7 @@
     if (active && firstDay !== currentFirst) { firstDay = currentFirst; window.UI?.open?.('loginRewards'); schedule(); return; }
     firstDay = currentFirst; calendarDay = dayKey(); active = true;
     if(!document.body.classList.contains('crystal-login'))document.body.classList.add('crystal-login');
-    if(localPreview)document.body.classList.add('lr-local');
+    if(localPreview&&!document.body.classList.contains('lr-local'))document.body.classList.add('lr-local');
     window.CHERRIFT_DESKTOP_MENU?.sync?.();
     for (const node of modified.keys()) if (!node.isConnected) modified.delete(node);
     if (moved && !moved.parent.isConnected) returnButton();
@@ -143,6 +143,8 @@
       attr(currentButton, 'data-lr-label', currentButton.disabled ? copy('MA MÁR ÁTVETTED','ALREADY CLAIMED TODAY') : copy('JUTALOM ÁTVÉTELE','CLAIM REWARD'));
       attr(currentButton, 'aria-label', currentButton.getAttribute('data-lr-label'));
     }
+    text(q('.lr-chrome h1',root),copy('BELÉPÉSI JUTALMAK','LOGIN REWARDS'));
+    text(q('.lr-chrome small',root),copy('CHERRIFT · KRISTÁLYNAPTÁR','CHERRIFT · CRYSTAL CALENDAR'));
     text(q('[data-lr-back]', root), copy('‹ FŐMENÜ','‹ LOBBY'));
     text(q('[data-lr-current]', root), today < 0 ? copy('HETI JUTALMAK','WEEKLY REWARDS') : copy(`MA: ${today + 1}. NAP`,`TODAY: DAY ${today + 1}`));
     text(q('[data-lr-note]', root), copy('Hétnapos, ismétlődő jutalomsorozat.', 'A seven-day repeating reward track.'));

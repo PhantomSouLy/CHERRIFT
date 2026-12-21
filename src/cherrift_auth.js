@@ -872,7 +872,11 @@
     document.body.classList.add("auth-gated-v064");
     renderGate();
     dispatchGate(true, "gate");
-    window.setTimeout(() => id("authDiscordV064")?.focus(), 0);
+    window.setTimeout(() => {
+      if (!runtime.gateVisible) return;
+      const discord = id("authDiscordV064");
+      (discord?.disabled ? id("authGuestV064") : discord)?.focus();
+    }, 0);
     return true;
   }
 
@@ -954,8 +958,11 @@
           : ""
       ].join("");
       if(page.__cherriftAccountMarkup!==markup || !page.querySelector(".auth-account-v064")) {
+        const extras=page.querySelector("#settingsAccountBugfixV0941");
         page.innerHTML=markup;
+        if (extras) page.append(extras);
         page.__cherriftAccountMarkup=markup;
+        window.CHERRIFT_MENU_UI?.account(page);
       }
     }
   }
@@ -1117,6 +1124,27 @@
       renderGate();
       return false;
     }
+  }
+
+  let reviewingSignOut = false;
+  async function confirmSignOut() {
+    if (reviewingSignOut || runtime.mode !== "discord") return;
+    const owner = accountContext();
+    const hu = language()==="hu";
+    reviewingSignOut = true;
+    try {
+      const confirmed = await window.CHERRIFT_UI.popup({
+        title:hu?"Kijelentkezés":"Sign out",
+        message:hu?"Ezen az eszközön vendégként folytatod.":"You’ll continue as a guest on this device.",
+        warning:runtime.pendingSave || !runtime.cloudReady
+          ? (hu?"Lehetnek még nem szinkronizált változások.":"Some changes may not have synced yet."):"",
+        cancel:hu?"Mégse":"Cancel", accept:text("signOut")
+      });
+      if (confirmed && runtime.mode==="discord" && isCurrentAccount(owner)) await signOut();
+    } catch (error) {
+      console.warn("[CHERRIFT Auth] Sign-out unavailable.",error);
+      window.UI?.toast?.(hu?"A kijelentkezés nem sikerült.":"Sign-out failed.");
+    } finally { reviewingSignOut = false; }
   }
 
   async function signOut() {
@@ -1405,7 +1433,7 @@
     const action = actionButton.dataset.authAction;
     if (action === "guest") continueAsGuest();
     else if (action === "discord") signInWithDiscord();
-    else if (action === "signout") signOut();
+    else if (action === "signout") void confirmSignOut();
     else if (action === "open") openGate();
     else if (action === "recovery") downloadRecovery();
   });

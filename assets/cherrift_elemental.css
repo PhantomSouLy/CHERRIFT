@@ -201,3 +201,184 @@
   .elemental-node-v095>button{width:72px;height:72px}
   .elemental-node-v095>button>b{inset:18px 12px;font-size:7px}
 }
+
+/* Sakura Resonance */
+#playerUpgrade.resonance-mode-v095>#skillBranchTabsV096{display:none!important}
+#elementalResonanceV095 .elemental-affinity-tabs-v095{grid-template-columns:repeat(7,minmax(118px,1fr));overflow:auto}
+.er-tree{display:grid;grid-template-columns:36% minmax(0,1fr);align-items:start;gap:2%;padding:16px;border:1px solid #ffc1df45;border-radius:22px;background:radial-gradient(ellipse at 18% 30%,color-mix(in srgb,var(--tone) 16%,transparent),transparent 50%),linear-gradient(120deg,#331930ec,#140f20f5);color:#fff3fa;font:500 14px/1.45 system-ui}
+.er-tree aside{position:sticky;top:10px;text-align:center;padding:clamp(10px,2vw,30px)}
+.er-tree aside strong{font:600 clamp(21px,2vw,32px) Georgia,serif;color:var(--light)}
+.er-tree aside b,.er-tree small{display:block;color:var(--light);margin-top:5px}
+.er-tree aside small{margin-top:15px;color:#ffdaeb}
+.er-seal{position:relative;display:grid;place-items:center;width:min(78%,220px,29vh);aspect-ratio:1;margin:10px auto 28px;border-radius:50%;background:radial-gradient(circle,#24112a 67%,transparent 68%),conic-gradient(var(--tone) var(--arc),#ffffff22 0);box-shadow:0 0 42px color-mix(in srgb,var(--tone) 25%,transparent)}
+.er-seal img{width:80%;filter:drop-shadow(0 0 13px var(--tone))}
+.er-seal:before,.er-seal:after{content:"";position:absolute;inset:-6%;border-radius:50%;border:1px dashed var(--light);opacity:.6;animation:er-orbit 42s linear infinite}
+.er-seal:after{inset:7%;border:2px solid transparent;border-inline-color:var(--tone);animation:er-orbit 12s linear infinite reverse}
+@keyframes er-orbit{to{transform:rotate(360deg)}}
+.er-tree article{display:grid;align-items:center;grid-template-columns:48px 1fr 40px;gap:10px;padding:11px 6px;border-bottom:1px solid #ffd9ed22}
+.er-tree article img{width:100%}
+.er-tree article p{margin:2px 0;color:#ead8e6;font-size:13px}
+.er-tree article button{width:40px;height:40px;min-width:0;padding:0;border-radius:50%;border:1px solid var(--tone);background:#411f3b;color:var(--light);font-size:21px}
+.er-tree article button:enabled{box-shadow:0 0 12px var(--tone);cursor:pointer}
+.er-tree .locked small,.er-tree button:disabled{opacity:.72}
+.er-tree .maxed strong{color:var(--light)}
+@media(max-width:740px),(max-height:490px){
+.er-tree{display:block;padding:8px}.er-tree aside{position:static}.er-seal{width:100px;margin-bottom:16px}
+.er-tree article{grid-template-columns:30px 1fr 40px;gap:6px}
+}
+@media(prefers-reduced-motion:reduce){.er-seal:before,.er-seal:after{animation:none}}
+
+html body.crystal-desktop #app>#playerUpgrade.resonance-mode-v095>.panel-head{display:none!important}
+#elementalResonanceV095 .elemental-resonance-head-v095{min-height:0;padding:10px 16px}
+#elementalResonanceV095 .elemental-resonance-head-v095 h2{font-size:clamp(20px,2vw,28px)}
+#elementalResonanceV095 .elemental-resonance-head-v095>div>small{display:none}
+html body #app #elementalResonanceV095 .elemental-affinity-tabs-v095 button,
+html body #app #elementalResonanceV095 .er-tree button{background-image:none!important;background-color:#211428!important}
+html body #app #elementalResonanceV095 .elemental-affinity-tabs-v095 button.active{background-color:color-mix(in srgb,var(--element) 20%,#201023)!important}
+@media(max-width:740px){
+#elementalResonanceV095 .elemental-resonance-head-v095 aside{display:grid;grid-template-columns:1fr 1.25fr;gap:4px}
+#elementalResonanceV095 .elemental-resonance-head-v095 aside>*{min-width:0;padding:4px;font-size:12px}
+#elementalResonanceV095 .elemental-affinity-tabs-v095{grid-template-columns:repeat(4,1fr);gap:3px}
+#elementalResonanceV095 .elemental-affinity-tabs-v095 button{flex-direction:column;justify-content:center;min-width:0;padding:4px 0;gap:1px;font-size:10px}
+#elementalResonanceV095 .elemental-affinity-tabs-v095 img{height:24px;width:24px}
+}
+@media(max-height:490px){
+html body #app>#playerUpgrade.resonance-mode-v095>.panel-head{display:none!important}
+#playerUpgrade.resonance-mode-v095 #elementalUpgradeTabsV095 button{min-height:32px;padding:2px}
+.er-tree{display:grid}.er-tree aside{position:sticky}
+}
+/* Astral Resonance. A native modal keeps lobby controls out of the focus order. */
+#astralResonance{
+ position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;padding:0;margin:0;
+ background:#0e0923 url(ui/elemental_resonance/astral/sky.webp) center/cover no-repeat;
+ border:0;color:#ffefdd;overflow:auto;overscroll-behavior:contain;
+}
+#astralResonance::backdrop{background:#100c21}
+#astralResonance .ar-stage{
+ --gold:#ffd3a1;--unit:min(1vw,1.88dvh);
+ position:relative;height:100%;width:100%;isolation:isolate;
+ font:500 calc(var(--unit)*1.5)/1.18 Georgia,"Times New Roman",serif;text-shadow:0 2px 6px #10071f;
+ background:radial-gradient(ellipse at 45% 49%,#170e2f80,transparent 58%);
+}
+#astralResonance .ar-stage *{box-sizing:border-box}
+#astralResonance :where(.ar-stage) button{
+ all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;
+ -webkit-tap-highlight-color:transparent;transition:filter .18s,box-shadow .18s;touch-action:manipulation;
+}
+#astralResonance .ar-stage button:focus-visible{outline:2px solid #fff4bc;outline-offset:3px}
+#astralResonance .ar-stage button:hover:enabled{filter:brightness(1.23)}
+#astralResonance .ar-stage button:disabled{cursor:default}
+#astralResonance .ar-header{
+ height:7.4%;padding:0 2.4%;display:flex;gap:1em;align-items:center;
+ background:linear-gradient(90deg,#241431b8,#100a21b5,#140b20d9);border-bottom:1px solid #e6a98880;
+}
+#astralResonance .ar-header strong{font:italic 600 1.46em Georgia,serif;color:#ffdebf}
+#astralResonance .ar-header button:first-child{width:1.55em;height:1.55em;rotate:45deg;border:1px solid #feba8c;background:#30182a;box-shadow:0 0 .45em #ff8155,inset 0 0 .45em #ff8155}
+#astralResonance .ar-header button:first-child span{rotate:-45deg;color:var(--gold)}
+#astralResonance .ar-points{white-space:nowrap;display:flex;align-items:center;gap:.45em;margin-left:auto;font-weight:bold}
+#astralResonance .ar-points img,#astralResonance .ar-buy img{width:1.48em;height:1.48em;object-fit:contain}
+#astralResonance .ar-header button:last-child{border-left:1px solid #ffd3af80;padding-left:1em;gap:.35em;min-height:1.5em}
+#astralResonance .ar-elements{
+ position:absolute;left:2%;top:48%;transform:translateY(-50%);width:17%;background:linear-gradient(90deg,#150c29eb,#140d2770,transparent);
+ border-left:1px solid #c17f65;border-radius:.9em;padding:.35em 0;
+}
+#astralResonance .ar-elements button{
+ width:100%;height:min(10.3dvh,5.75vw);gap:.5em;position:relative;
+ justify-content:flex-start;padding-left:8%;font-weight:bold;font-size:1.06em;
+}
+#astralResonance .ar-elements button:after{content:"";position:absolute;inset:auto 10% 0;background:linear-gradient(90deg,transparent,#fcbe8d,transparent);height:1px}
+#astralResonance .ar-elements button:last-child:after{display:none}
+#astralResonance .ar-elements button[aria-pressed=true]:before{
+ content:"";position:absolute;inset:6% 1% 6% 0;z-index:-1;
+ background:linear-gradient(90deg,#241127 2%,color-mix(in srgb,var(--tone) 48%,#38152e),#4a1f3a);
+ border:2px solid var(--light);box-shadow:inset 0 0 .7em var(--tone);
+ clip-path:polygon(0 0,88% 0,100% 50%,88% 100%,0 100%);
+}
+#astralResonance .ar-elements img{display:block;width:24%;height:82%;scale:1.28;object-fit:contain;filter:drop-shadow(0 0 .22em #130720)}
+#astralResonance .ar-wheel{
+ position:absolute;left:45.1%;top:51%;transform:translate(-50%,-50%);width:min(51vw,90dvh);aspect-ratio:1;
+ background:url(ui/elemental_resonance/astral/dial.svg) center/contain no-repeat;container-type:inline-size;
+}
+#astralResonance .ar-orbit{
+ position:absolute;inset:11%;border-radius:50%;border:2px solid #fff1be;
+ box-shadow:0 0 .4em var(--tone),inset 0 0 .4em var(--tone),0 0 .12em white;
+ clip-path:polygon(0 0,100% 0,100% 100%,91% 100%,50% 50%,0 73%);
+}
+#astralResonance .ar-center{position:absolute;inset:24% 26% 28%;flex-direction:column;gap:1cqw}
+#astralResonance .ar-center strong{font:italic bold 5.3cqw Georgia,serif;margin-top:-3.5cqw}
+#astralResonance .ar-center b{color:#ffdc95;font-size:3.85cqw;line-height:1}
+#astralResonance .ar-center i{width:56%;min-height:1px;height:1px;background:linear-gradient(90deg,transparent,#ffe3a2,transparent);margin:.45cqw}
+#astralResonance .ar-center i:before{content:"✧";display:block;color:#ffcc82;line-height:0}
+#astralResonance .ar-sheet{
+ display:block;width:83%;aspect-ratio:1;flex:none;mix-blend-mode:screen;background-size:800% 600%;background-repeat:no-repeat;
+ animation:arColumn .32s steps(8,end) infinite, arRow 1.92s steps(6,end) infinite;
+}
+@keyframes arColumn{from{background-position-x:0%}to{background-position-x:114.2857142857%}}
+@keyframes arRow{from{background-position-y:0%}to{background-position-y:120%}}
+#astralResonance .ar-glyph{display:block;object-fit:contain;mix-blend-mode:screen;filter:hue-rotate(var(--hue));pointer-events:none}
+#astralResonance .ar-node{
+ position:absolute;width:14.6%;aspect-ratio:1;translate:-50% -50%;
+ border-radius:50%;border:.29cqw solid #ffdb9c;background:radial-gradient(circle,#331f2f 32%,#170d20 68%);
+ box-shadow:0 0 1.6cqw var(--tone),0 0 .42cqw #fff,inset 0 0 1.4cqw var(--tone);
+}
+#astralResonance .ar-node:before{content:"";position:absolute;inset:4%;border:1px solid #fbb876a8;border-radius:50%}
+#astralResonance .ar-node img{position:absolute;inset:8.5%;width:83%;height:83%}
+#astralResonance .ar-node[aria-pressed=true]{border-color:white;outline:.28cqw solid var(--light);outline-offset:.7cqw;box-shadow:0 0 1cqw #fff,0 0 3cqw 1cqw var(--tone),inset 0 0 2cqw var(--tone)}
+#astralResonance .ar-node[aria-pressed=true]:after{
+ content:"";position:absolute;inset:-22%;background:#fffadc;filter:drop-shadow(0 0 .4em var(--tone));
+ clip-path:polygon(50% 0,54% 10%,50% 20%,46% 10%,50% 0,50% 100%,46% 90%,50% 80%,54% 90%,50% 100%,50% 50%,0 50%,10% 46%,20% 50%,10% 54%,0 50%,100% 50%,90% 46%,80% 50%,90% 54%,100% 50%,50% 50%);
+}
+#astralResonance .ar-locked{background:#19122af5;border-color:#bb8769;box-shadow:inset 0 0 1em #21122f}
+#astralResonance .ar-locked i{position:relative;width:28%;height:22%;border-radius:12%;background:#ae929f;margin-top:12%}
+#astralResonance .ar-locked i:before{content:"";position:absolute;bottom:80%;left:10%;width:80%;height:85%;border:.52cqw solid #ae929f;border-bottom:0;border-radius:50% 50% 0 0}
+#astralResonance .ar-locked i:after{content:"";position:absolute;top:24%;left:42%;width:16%;height:50%;background:#311832;border-radius:40%}
+#astralResonance .ar-detail{
+ position:absolute;right:2%;top:50.5%;transform:translateY(-50%);width:25.2%;height:min(81%,45.5vw);
+ display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:space-evenly;
+ background:radial-gradient(ellipse at 50% 27%,#361d4285,transparent 58%),linear-gradient(#130b22eb,#1c1031da 52%,#291633ee);
+ border:1px solid #eeac83;box-shadow:0 0 0 4px #271734,0 0 0 5px #ca886c,inset 0 0 1.5em #53213790;
+ border-radius:.9em;padding:1% 1.25%;
+}
+#astralResonance .ar-detail:before{content:"";position:absolute;inset:5px;border:1px solid #efae8370;pointer-events:none;clip-path:polygon(0 0,17% 0,17% 100%,83% 100%,83% 0,100% 0,100% 100%,0 100%)}
+#astralResonance .ar-detail>img{width:85%;height:34%;object-fit:contain}
+#astralResonance .ar-detail strong{font:italic 600 1.47em/1.1 Georgia,serif;color:#ffdfc8}
+#astralResonance .ar-detail strong:after,#astralResonance .ar-value:after{
+ content:"✧";display:block;width:100%;margin:.46em auto .15em;line-height:1px;color:var(--gold);font-size:.83em;
+ background:linear-gradient(90deg,transparent,#e9aa81 40%,transparent 48%,transparent 52%,#e9aa81 60%,transparent);
+}
+#astralResonance .ar-rank{color:#ffdc94;font-weight:bold;letter-spacing:.08em;border-block:1px solid #d99d6f;padding:.08em 1.15em;background:linear-gradient(90deg,transparent,#45213b,transparent)}
+#astralResonance .ar-detail p{font:inherit;margin:0;font-size:.96em;text-wrap:pretty}
+#astralResonance .ar-value{width:100%;padding:.3em .2em;border-block:1px solid #f4ae795c;background:linear-gradient(90deg,transparent,#100a21b8,transparent);font-size:.95em}
+#astralResonance .ar-value b{color:#ffce80;font-size:1.16em}
+#astralResonance .ar-value:after{display:none}
+#astralResonance .ar-detail .ar-buy{
+ position:relative;gap:.32em;font-weight:600;width:98%;min-height:2.72em;padding:.35em .6em;
+ color:#fff9dd;text-shadow:0 1px 3px #340d09;background:linear-gradient(#ffebae,#d2873c 15%,#9e441d 53%,#bc5119 75%,#ffd677);
+ box-shadow:inset 0 0 0 .11em #ffdda0,inset 0 0 .5em #fff7cf;clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%);
+ filter:drop-shadow(0 0 .5em var(--tone));
+}
+#astralResonance .ar-buy:before{content:"";position:absolute;inset:.19em .25em;border:1px solid #ffe4a0;clip-path:inherit;background:#7d320d25;z-index:-1}
+#astralResonance .ar-detail .ar-buy:disabled{background:linear-gradient(#46304c,#241731);box-shadow:none;filter:none;color:#ebcdb6;font-size:.86em}
+#astralResonance .ar-gm{position:absolute;bottom:.6%;left:50%;translate:-50%;background:#170921c9;color:#ffdc90;padding:.25em .7em;font:600 max(10px,.72vw) system-ui;width:max-content;max-width:95%}
+@media (max-aspect-ratio: 6/5){
+ #astralResonance .ar-stage{height:auto;min-height:100%;display:flex;flex-direction:column;align-items:center;gap:1.35vh;padding-bottom:2vh;font-size:clamp(14px,3.8vw,22px)}
+ #astralResonance .ar-header{height:auto;min-height:54px;width:100%;gap:.6em;padding:.6em 4%}
+ #astralResonance .ar-header strong{font-size:1.06em}
+ #astralResonance .ar-header button:last-child{padding-left:.45em;font-size:1.25em}
+ #astralResonance .ar-header button:last-child span{display:none}
+ #astralResonance .ar-elements{position:static;transform:none;width:98%;display:flex;padding:0;border:0;background:#160e28b5}
+ #astralResonance .ar-elements button{flex-direction:column;height:auto;gap:.1em;padding:.42em 0;font-size:min(2.64vw,16px);min-width:0}
+ #astralResonance .ar-elements button[aria-pressed=true]:before{inset:0;clip-path:none;border-radius:8px}
+ #astralResonance .ar-elements button{isolation:isolate}
+ #astralResonance .ar-elements img{scale:1;width:3.1em;height:3.1em}
+ #astralResonance .ar-wheel{position:relative;left:auto;top:auto;transform:none;width:min(99vw,55dvh);min-width:min(330px,94vw)}
+ #astralResonance .ar-detail{position:relative;transform:none;right:auto;top:auto;width:92%;height:auto;display:grid;grid-template-columns:24% 1fr auto;gap:.58em .3em;padding:1em;font-size:1em}
+ #astralResonance .ar-detail>img{height:auto;width:100%;grid-row:1/3}
+ #astralResonance .ar-detail strong{font-size:1.22em}
+ #astralResonance .ar-detail strong:after{display:none}
+ #astralResonance .ar-detail p{grid-column:2/-1}
+ #astralResonance .ar-value,#astralResonance .ar-detail .ar-buy{grid-column:1/-1}
+ #astralResonance .ar-rank{padding:.1em .45em}
+ #astralResonance .ar-gm{position:static;translate:none}
+}
+@media(prefers-reduced-motion:reduce){#astralResonance .ar-sheet{animation:none}}

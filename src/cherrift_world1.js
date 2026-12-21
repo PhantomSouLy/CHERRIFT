@@ -1,9 +1,82 @@
-/* World 1: Sunlit Meadow. Owns only its art, generation and rendering.
+/* Meadow maps and shared static terrain rendering.
  * Combat, enemy AI, progression and rewards remain with the shared game.
  */
 (() => {
   'use strict';
   if (window.CHERRIFT_WORLD1) return;
+  // Bake curved sections once per run. Keep the texture coordinates continuous across joins.
+  function drawTrail(c,layout,im,left,right,top,bottom) {
+    const {height,phase,tiles}=layout;
+    const span=128,strip=8;
+    for(let x=Math.floor(left/span)*span;x<right;x+=span){
+      const mid=Math.round(height(x+span/2));
+      if(mid+176<top||mid-176>bottom)continue;
+      if(!tiles.has(x)){
+        const tile=document.createElement('canvas');
+        let extent=0;
+        for(let i=0;i<=span;i+=strip)extent=Math.max(extent,Math.abs(height(x+i)-mid));
+        const radius=Math.ceil(extent)+102;
+        tile.width=span;tile.height=2*radius;
+        const ctx=tile.getContext('2d');
+        // Follow the local slope in strips instead of submitting one draw per pixel.
+        for(let i=0;i<span;i+=strip){
+          const u=x+i,step=Math.floor(u/640),v=u-step*640,flip=step%2!==0;
+          const h=162+27*Math.sin(u/97+phase)+13*Math.cos(u/39);
+          const slope=(height(u+strip)-height(u))/strip;
+          const start=flip?strip:0,sign=flip?-1:1;
+          ctx.setTransform(sign,sign*slope,0,1,i+start,
+            radius+height(u)-mid+slope*start);
+          ctx.globalAlpha=.94+.06*Math.sin(u/124+phase);
+          ctx.drawImage(im,(flip?640-strip-v:v)*im.width/640,0,strip*im.width/640,im.height,
+            0,-h/2,strip,h);
+        }
+        tiles.set(x,tile);
+        if(tiles.size>Math.max(32,Math.ceil((right-left)/span)+8))tiles.delete(tiles.keys().next().value);
+      }
+      const tile=tiles.get(x),h=tile.height;
+      c.drawImage(tile,x,mid-h/2,span+.5,h);
+    }
+  }
+  // Compose opaque sections once. Moving the camera only samples the visible
+  // parts of the finished ground; flowers, shadows and actors stay live.
+  function drawTerrainFloor(c,layout,turf,trail,left,top,right,bottom) {
+    const size=512;
+    if(layout.turf!==turf||layout.trail!==trail){
+      layout.turf=turf;layout.trail=trail;
+      layout.floor=new Map();layout.tiles?.clear();
+    }
+    const floor=layout.floor;
+    const limit=Math.max(24,(Math.ceil((right-left)/size)+2)*(Math.ceil((bottom-top)/size)+2));
+    for(let y=Math.floor(top/size)*size;y<bottom;y+=size){
+      for(let x=Math.floor(left/size)*size;x<right;x+=size){
+        const key=x+','+y;
+        let tile=floor.get(key);
+        if(!tile){
+          tile=document.createElement('canvas');
+          // One pixel of shared scenery on each edge covers fractional zoom.
+          tile.width=tile.height=size+2;
+          const ctx=tile.getContext('2d',{alpha:false});
+          ctx.translate(1-x,1-y);
+          const x0=layout.dx+Math.floor((x-1-layout.dx)/1024)*1024;
+          const y0=layout.dy+Math.floor((y-1-layout.dy)/1024)*1024;
+          for(let ty=y0;ty<y+size+1;ty+=1024)for(let tx=x0;tx<x+size+1;tx+=1024)
+            ctx.drawImage(turf,tx,ty,1024,1024);
+          if(trail)drawTrail(ctx,layout,trail,x-1,x+size+1,y-1,y+size+1);
+        }
+        floor.delete(key);floor.set(key,tile);
+        c.drawImage(tile,x-1,y-1);
+      }
+    }
+    while(floor.size>limit)floor.delete(floor.keys().next().value);
+  }
+  // Each world loads only its own compact artwork. Original tier sprites remain
+  // available for unmapped objects and as a fallback for failed decodes.
+  function classicArt(root,image,trail=false,count=4){
+    const keys=['turf',...Array.from({length:count},(_,i)=>'prop'+i)];
+    if(trail)keys.push('trail');
+    return keys.map(key=>image(root+'classic/'+key+'.webp').then(im=>[key,im],()=>[key,null]));
+  }
+  window.CHERRIFT_TERRAIN=Object.freeze({drawFloor:drawTerrainFloor,classicArt});
   function createMeadow(worldId, ROOT) {
   const night=worldId===2;
   const SPLASH = `${ROOT}splash.webp`;
@@ -23,7 +96,7 @@
   const objects = Object.freeze(Object.fromEntries(Object.entries(RAW).map(([key,[sw,sh,h,count,rx=0,ry=0]]) => [key,Object.freeze({
     src:`${ROOT}high/${key}.webp`,w:Math.round(h*sw/sh),h,count,
     anchor:key.startsWith('tree')?.89:.83,solid:rx>0,rx,ry,r:Math.max(rx,ry),
-    reactive:/bush|flower|grass|mushroom/.test(key)
+    reactive:/bush|flower|grass/.test(key)
   })])));
   const spec = Object.freeze({ground:`${ROOT}high/ground.webp`,objects,tint:null});
   const cache = new Map();
@@ -54,7 +127,13 @@
   function load(tier) {
     if (!Object.hasOwn(PROFILES,tier)) tier='medium';
     if (!cache.has(tier)) {
-      const work=Promise.all(['ground',...Object.keys(objects)].map(async key=>[key,await image(`${ROOT}${tier}/${key}.webp`)]))
+      const base=['ground',...Object.keys(objects)].map(async key=>[key,await image(`${ROOT}${tier}/${key}.webp`)]);
+      if(night)base.push(...classicArt(ROOT,image,true));
+      if(worldId===1)for(const key of ['turf','trail','sakura','pink','white','gold']){
+        // Use the compact meadow pack at every tier, including High.
+        base.push(image(`${ROOT}spring/classic/${key}.webp`).then(im=>[key,im],()=>[key,null]));
+      }
+      const work=Promise.all(base)
         .then(entries=>({tier,images:new Map(entries),patterns:new WeakMap()}))
         .catch(error=>{if(cache.get(tier)===work)cache.delete(tier);throw error;});
       cache.set(tier,work);
@@ -85,13 +164,19 @@
   function lane(x,y) {
     return Math.abs(y-145*Math.sin(x/540))<86 || Math.abs(x-125*Math.sin(y/610))<86;
   }
+  function springLayout(seed) {
+    const rand=randomFor('spring:'+seed);
+    const phase=rand()*Math.PI*2,offset=(rand()-.5)*140,slope=(rand()<.5?-1:1)*(.18+rand()*.23);
+    const height=x=>offset+slope*x+94*Math.sin(x/260+phase)+24*Math.sin(x/105+phase);
+    return {height,phase,dx:Math.floor(rand()*1024),dy:Math.floor(rand()*1024),tiles:new Map()};
+  }
   function build(game,seed=game.__meadowSeed) {
     seed ??= (game.__meadowSeed=freshSeed());
     game.__meadowSeed=seed;
     // Chapter-independent candidates let the preview compare density without
     // moving the existing objects. Fresh runs still receive fresh seeds.
     const random=randomFor(`${seed}:${worldId===1?'world_1_1':game.stage?.id || 'world_1'}`),half=boundary();
-    const result=[],solid=[];
+    const result=[],solid=[],spring=springLayout(night?'moon:'+seed:seed);
     function add(key,x,y,exterior=false) {
       const s=objects[key],scale=.88+random()*.24,h=s.h*scale,w=s.w*scale;
       const o={__cherriftCleanWorld:true,cherriftMapObject:true,meadow:true,worldId,
@@ -104,8 +189,10 @@
     for(const [key,s] of Object.entries(objects).filter(([,s])=>s.solid)) {
       for(let i=0;i<(worldId===1?Math.ceil(s.count*(key.startsWith('tree')?2:1.35)):s.count);i++) {
         for(let tries=0;tries<120;tries++) {
-          const x=(random()*2-1)*(half-140),y=(random()*2-1)*(half-140);
-          if(Math.hypot(x,y)<340 || lane(x,y))continue;
+          const openingTree=night&&key==='tree1'&&i===0&&tries<12;
+          const x=openingTree?(random()<.5?-1:1)*(360+random()*110):(random()*2-1)*(half-140);
+          const y=openingTree?random()*360-135:(random()*2-1)*(half-140);
+          if(Math.hypot(x,y)<340 || lane(x,y) || (spring&&Math.abs(y-spring.height(x))<89))continue;
           // Conservative expanded circles guarantee gaps between player obstacles.
           if(solid.some(o=>Math.hypot(x-o.x,y-o.y)<s.r*1.12+o.r+76))continue;
           add(key,x,y);break;
@@ -131,6 +218,33 @@
     const active=worldId===1?selectChapterObjects(result,densityFor(game)):result;
     game.obstacles=active;game.__cherriftCleanSolidObjects=worldId===1?active.filter(o=>o.solid):solid;
     game.__cherriftCleanWorld=worldId;game.__meadow={seed,patches,worldId,chapter:chapterFor(game),density:densityFor(game)};
+    if(night){
+      game.__meadow.moon=spring;
+      const artRandom=randomFor('moonlit:'+seed);
+      for(const o of result){
+        const key=o.objectKey;
+        if(key==='tree1'||key==='tree3'){
+          o.terrainKey='prop0';o.drawH*=1.22;o.drawW=o.drawH*1.125;
+        }else if(key==='mushroom'||key==='flower1'){
+          o.terrainKey='prop1';o.drawW=44+artRandom()*25;o.drawH=o.drawW*.73;
+        }else if(key==='log'){
+          o.terrainKey='prop2';o.drawW=114;o.drawH=54;
+        }else if(key==='bush1'||key==='bush3'||key==='grass'){
+          o.terrainKey='prop3';o.drawW=key==='grass'?60:114;o.drawH=o.drawW*.54;
+        }
+      }
+    }else{
+      game.__meadow.spring=spring;
+      const rand=randomFor('blossoms:'+seed);
+      // Assign variants to the full pool so later chapters retain earlier trees.
+      const trees=result.filter(o=>o.solid&&o.objectKey.startsWith('tree'));
+      const closest=trees.reduce((a,b)=>Math.hypot(a.x,a.y)<Math.hypot(b.x,b.y)?a:b);
+      for(const tree of trees)if(tree===closest||rand()<.16)tree.springKey='sakura';
+      for(const o of result)if(o.objectKey.startsWith('flower')){
+        o.springKey=['pink','white','gold'][Number(o.objectKey.slice(-1))-1];
+        o.drawW=78+rand()*74;o.drawH=o.drawW*.42;
+      }
+    }
     game.__meadow.fireflies=night?Array.from({length:900},()=>({
       x:(random()*2-1)*(half+450),y:(random()*2-1)*(half+450),
       phase:random()*Math.PI*2,speed:.10+random()*.13,rank:random(),radius:28+random()*32
@@ -149,26 +263,30 @@
     return Math.abs(o.x-camera.x)<game.w/zoom/2+margin && Math.abs(o.y-camera.y)<game.h/zoom/2+margin;
   }
   function drawGround(game,c,zoom=1) {
-    const art=game.__meadowArt,im=art?.images.get('ground');
+    const art=game.__meadowArt,spring=night?game.__meadow?.moon:game.__meadow?.spring,turf=spring&&art?.images.get('turf');
+    const im=art?.images.get('ground');
     const vw=game.w/zoom,vh=game.h/zoom,x=game.camera.x-vw/2-8,y=game.camera.y-vh/2-8;
     c.save();
-    if(im) {
+    // Bilinear sampling for the full-screen grass layer. Restore actor filtering below.
+    if(spring)c.imageSmoothingQuality='low';
+    if(turf){
+      drawTerrainFloor(c,spring,turf,art.images.get('trail'),x,y,x+vw+16,y+vh+16);
+    }else if(im) {
       let pattern=art.patterns.get(c);
       if(!pattern) {
-        // Mirrored 2x2 repeat joins identical edge pixels; the world tile size
-        // stays 384 units regardless of texture export resolution.
         const tile=document.createElement('canvas');tile.width=im.width*2;tile.height=im.height*2;
         const t=tile.getContext('2d');
         for(let row=0;row<2;row++)for(let col=0;col<2;col++) {
           t.save();t.translate(col?im.width*2:0,row?im.height*2:0);t.scale(col?-1:1,row?-1:1);t.drawImage(im,0,0);t.restore();
         }
         pattern=c.createPattern(tile,'repeat');
-        pattern?.setTransform?.({a:384/im.width,b:0,c:0,d:384/im.height,e:0,f:0});
+        const scale=384/im.width;
+        pattern?.setTransform?.({a:scale,b:0,c:0,d:scale,e:0,f:0});
         art.patterns.set(c,pattern);
       }
       c.fillStyle=pattern||(night?'#24484f':'#a4b656');
     } else c.fillStyle=(night?'#24484f':'#a4b656');
-    c.fillRect(x,y,vw+16,vh+16);
+    if(!turf)c.fillRect(x,y,vw+16,vh+16);
     // Quiet worn earth patches; no extra texture or collision layer is needed.
     for(const p of game.__meadow?.patches||[])if(inView(game,p,p.r*2)) {
       c.save();c.translate(p.x,p.y);c.scale(1.5,.62);
@@ -183,7 +301,8 @@
   }
   function drawObject(game,c,o) {
     if(!o?.meadow || !inView(game,o) || !shouldDraw(game,o))return;
-    const im=game.__meadowArt?.images.get(o.objectKey);if(!im)return;
+    const images=game.__meadowArt?.images;
+    const im=images?.get(o.terrainKey||o.springKey)||images?.get(o.objectKey);if(!im)return;
     const left=o.x-o.drawW/2,top=o.y-o.drawH*o.anchor;
     let hides=false;
     if(game.player&&o.objectKey.startsWith('tree')){
@@ -191,9 +310,12 @@
       hides=behind(game.player)||(game.enemies||[]).some(behind);
     }
     c.save();c.globalAlpha=hides?.40:1;
-    if (environmentEnabled(game) && /^(tree|bush|flower|grass)/.test(o.objectKey)) {
-      drawWindObject(game,c,o,im,left,top);
-    } else c.drawImage(im,Math.round(left),Math.round(top),o.drawW,o.drawH);
+    if(o.springKey||o.terrainKey)c.imageSmoothingQuality='low';
+    const variant=o.terrainKey||o.springKey;
+    c.translate(o.x,o.y);
+    if(!window.CHERRIFT_VEGETATION?.draw(game,c,o,im,variant && images.get(variant)?variant:null)){
+      c.drawImage(im,Math.round(left)-o.x,Math.round(top)-o.y,o.drawW,o.drawH);
+    }
     c.restore();
   }
   function drawEdge(game,c) {
@@ -214,7 +336,7 @@
   }
   function drawWorld(game,c) {
     const zoom=Math.max(1.05,Math.min(1.72,Number(game.__cameraZoomV085)||Number(game.zoom)||1.14));game.zoom=zoom;
-    const shake=(game.__shakeV085||0)*(profile(game)==='low'?2:5);
+    const shake=window.CHERRIFT_FEEL?0:(game.__shakeV085||0)*(profile(game)==='low'?2:5);
     c.save();c.translate(game.w/2+(Math.random()-.5)*shake,game.h/2+(Math.random()-.5)*shake);
     c.scale(zoom,zoom);c.translate(-game.camera.x,-game.camera.y);
     drawGround(game,c,zoom);
@@ -226,14 +348,21 @@
       (o.meadow&&/^(flower|grass|mushroom|rockSmall)/.test(o.objectKey)?floor:sorted).push(o);
     };
     for(const list of [game.obstacles,game.pickups,game.enemies,game.bullets,game.effects])for(const o of list||[])gather(o);
+    window.CHERRIFT_ELEMENTAL?.gatherVisuals?.(game,gather);
     if(game.player)gather(game.player);
     for(const o of floor)game.drawObstacle(c,o);
     window.CHERRIFT_SAKURA_DANCE_VFX?.drawFootsteps(game,c);
+    const art=window.CHERRIFT_ENCOUNTER_ART;
+    art?.floor(game,c);
     sorted.sort((a,b)=>(a.y||0)-(b.y||0));
-    for(const o of sorted)game.drawObj(c,o);
-    if(worldId===1)drawEnvironment(game,c);
-    if(night)drawFireflies(game,c);
-    drawEdge(game,c);c.restore();
+    for(const o of sorted)if(!art?.topLayer(o))game.drawObj(c,o);
+    if(!window.CHERRIFT_RUN_SCENE?.arriving(game)){
+      if(worldId===1)drawEnvironment(game,c);
+      if(night)drawFireflies(game,c);
+    }
+    drawEdge(game,c);
+    art?.overlay(game,c,sorted);
+    c.restore();
   }
   // World anchored particles use gameplay time, so pausing also freezes them.
   // Analytic motion is smooth and independent of frame rate and quality changes.
@@ -294,32 +423,6 @@
     return (.48+.62*gust)*(Math.sin(t*1.35-x*.003+y*.001)*.72+
       Math.sin(t*2.17+x*.0017+y*.0023)*.28)+.20*gust;
   }
-  function drawWindObject(game,c,o,im,left,top) {
-    const wind=windAt(game.t,o.x,o.y),phase=Number(o.phase)||0;
-    const ripple=Math.sin((Number(game.t)||0)*1.8+phase)*.12;
-    if(o.objectKey.startsWith('tree')) {
-      // Horizontal affine bands bend only the crown. The lower 36% is unchanged.
-      // This reuses the original RGBA art with no generated replacement or colour filter.
-      const bands=profile(game)==='low'?6:10;
-      const bend=(wind+ripple)*o.drawH*.046;
-      const shift=y=>bend*Math.max(0,1-y/.64)**1.65;
-      for(let i=0;i<bands;i++) {
-        const sy=Math.round(i*im.height/bands),ey=Math.round((i+1)*im.height/bands);
-        const a=sy/im.height,b=ey/im.height,dy=a*o.drawH,dh=(b-a)*o.drawH;
-        const dx=shift(a),slope=(shift(b)-dx)/dh;
-        c.save();c.transform(1,0,slope,1,left+dx,top+dy);
-        // Sample the whole image behind overlapping clips. Cropping the source
-        // into strips produces visible horizontal seams with scaled textures.
-        c.beginPath();c.rect(-8,-.65,o.drawW+16,dh+1.30);c.clip();
-        c.drawImage(im,0,-dy,o.drawW,o.drawH);c.restore();
-      }
-      return;
-    }
-    const bush=o.objectKey.startsWith('bush');
-    const angle=(wind+ripple)*(bush?.050:.110);
-    c.translate(o.x,o.y);c.rotate(angle);c.transform(1,0,(wind+ripple)*(bush?.024:.045),1,0,0);
-    c.drawImage(im,-o.drawW/2,-o.drawH*o.anchor,o.drawW,o.drawH);
-  }
   function buildEnvironment(game,random,objects) {
     const trees=objects.filter(o=>o.objectKey.startsWith('tree')&&!o.exterior);
     // Fixed-size records are generated once. No per-frame spawning or allocation.
@@ -369,10 +472,31 @@
     }
   }
 
+  // Only react to sustained missed frames during active play, never a single load stall.
+  function adaptResolution(game,now,interval) {
+    const layout=game.__meadow?.spring;
+    if(!layout||game.w<1000||!game.canvas||!game.ctx)return;
+    const elapsed=now-layout.lastFrame;
+    layout.lastFrame=now;
+    if(!(elapsed>0&&elapsed<500)){layout.samples=0;layout.total=0;return;}
+    layout.samples++;layout.total+=elapsed;
+    if(layout.samples<12||layout.total<1600)return;
+    const avg=layout.total/layout.samples,scale=layout.scale||1;
+    layout.samples=layout.total=0;
+    if(avg>interval*1.35){
+      layout.fast=0;
+      layout.scale=(avg>interval*2||scale<1) ? .75 : .88;
+    }else if(avg<interval*1.06&&scale<1){
+      layout.fast=(layout.fast||0)+1;
+      if(layout.fast>=5){layout.scale=scale<.88 ? .88 : 1;layout.fast=0;}
+    }else layout.fast=0;
+    if(layout.scale&&layout.scale!==scale)applyResolution(game);
+  }
   function applyResolution(game) {
     if(!isWorld(game)||!game.canvas||!game.ctx)return;
     const qualityDpr=PROFILES[profile(game)].dpr;
     game.dpr=game.getRenderDpr?.(qualityDpr) ?? Math.max(1,Math.min(window.devicePixelRatio||1,qualityDpr));
+    if(worldId===1&&game.w>=1000)game.dpr*=game.__meadow?.spring?.scale||1;
     const width=Math.floor(game.w*game.dpr),height=Math.floor(game.h*game.dpr);
     if(game.canvas.width!==width)game.canvas.width=width;
     if(game.canvas.height!==height)game.canvas.height=height;
@@ -388,7 +512,7 @@
   }
   document.addEventListener('change',settingsChanged);
   return Object.freeze({version:night?'1.0-moonlit-meadow':'1.0-sunlit-meadow',spec,splash:SPLASH,profiles:PROFILES,profile,isWorld,boundary,
-    load,prepare,releaseCache,selectArt,build,collides,drawGround,drawObject,drawWorld,applyResolution,shouldDraw,lane,fireflyPosition,drawFireflies,environmentEnabled,windAt,drawEnvironment,leafPosition,chapterFor,densityFor});
+    load,prepare,releaseCache,selectArt,build,collides,drawGround,drawObject,drawWorld,applyResolution,adaptResolution,shouldDraw,lane,fireflyPosition,drawFireflies,environmentEnabled,windAt,drawEnvironment,leafPosition,chapterFor,densityFor});
   }
   window.CHERRIFT_CREATE_MEADOW=createMeadow;
   window.CHERRIFT_WORLD1=createMeadow(1,'assets/map/world1/meadow/');

@@ -3,6 +3,14 @@
 #crystalDesktopMenu{display:none}
 #crystalDesktopMenu[hidden]{display:none!important}
 @media(min-width:821px){
+ /* PC Local owns the home surface even between route changes. Keep legacy
+    data sources available to the game but never paint their controls. */
+ html body #app > #menu[data-local-crystal-home] > :not(#crystalDesktopMenu),
+ html body #app > #menu[data-local-crystal-home]::before,
+ html body #app > #menu[data-local-crystal-home]::after,
+ html body:has(#app > #menu[data-local-crystal-home]:not(.hidden)) :is(#globalRailV060,#desktopSubnavV0933,#resourceBarV082,#crDesktopEnergy) {
+   display:none!important;
+ }
  body.crystal-desktop.crystal-lobby #menu{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;padding:0!important;background:#100b1b!important;overflow:hidden!important}
  body.crystal-desktop.crystal-lobby #menu::before,body.crystal-desktop.crystal-lobby #menu::after{display:none!important}
  body.crystal-desktop.crystal-lobby #menu>:not(#crystalDesktopMenu){display:none!important}
@@ -235,18 +243,6 @@
    layer take precedence over the older per-route panel and button rules. */
 @layer cherrift-desktop-topbar {
   @media (min-width:821px) {
-    html:has(#crystalDesktopMenu[data-sakura-art="ready"]) {
-      --crystal-mail-art:url("ui/sakura-elegance/high/icons/icon-round-mail.webp");
-      --crystal-settings-art:url("ui/sakura-elegance/high/icons/icon-round-settings.webp");
-    }
-    html:has(#crystalDesktopMenu[data-sakura-art="ready"][data-quality="medium"]) {
-      --crystal-mail-art:url("ui/sakura-elegance/medium/icons/icon-round-mail.webp");
-      --crystal-settings-art:url("ui/sakura-elegance/medium/icons/icon-round-settings.webp");
-    }
-    html:has(#crystalDesktopMenu[data-sakura-art="ready"][data-quality="low"]) {
-      --crystal-mail-art:url("ui/sakura-elegance/low/icons/icon-round-mail.webp");
-      --crystal-settings-art:url("ui/sakura-elegance/low/icons/icon-round-settings.webp");
-    }
     html:not(.android-lobby-device) body.crystal-desktop .crystal-topbar {
       position:absolute!important;
       top:2.1%!important; right:3.1%!important;
@@ -287,20 +283,16 @@
     html:not(.android-lobby-device) body.crystal-desktop .crystal-topbar .crystal-tool {
       width:clamp(25px,2.3vw,40px)!important; height:clamp(25px,2.3vw,40px)!important;
       min-width:0!important; min-height:0!important; padding:0!important;
-      border:1px solid #e3a8c6!important; border-radius:50%!important;
-      background:linear-gradient(180deg,#291b3fef 0%,#51334ce8 65%,#98617bbf 100%)!important;
+      border:0!important; background:none!important; box-shadow:none!important;
       color:#fff0fa!important; text-shadow:none!important;
       font:clamp(13px,1.2vw,20px)/1 system-ui,sans-serif!important;
     }
-    html:not(.android-lobby-device):has(#crystalDesktopMenu[data-sakura-art="ready"])
-      body.crystal-desktop .crystal-topbar .crystal-tool:is([data-crystal-tool="mail"],[data-crystal-route="settings"]) {
-      background:var(--crystal-tool-art) center/contain no-repeat!important;
-      color:transparent!important; border:0!important;
+    body.crystal-desktop .crystal-topbar .crystal-tool > img {
+      display:block; width:88%!important; height:88%!important; margin:auto;
+      object-fit:contain; pointer-events:none;
     }
-    body.crystal-desktop .crystal-topbar .crystal-tool[data-crystal-tool="mail"] {--crystal-tool-art:var(--crystal-mail-art);}
-    body.crystal-desktop .crystal-topbar .crystal-tool[data-crystal-route="settings"] {--crystal-tool-art:var(--crystal-settings-art);}
     html:not(.android-lobby-device) body.crystal-desktop .crystal-topbar .mail-badge-v063 {
-      position:absolute!important; top:0!important; right:0!important;
+      position:absolute!important; top:-12%!important; right:-12%!important;
       font-size:9px!important; color:#fff!important; max-width:100%!important; overflow:hidden!important;
     }
   }

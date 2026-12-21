@@ -195,9 +195,11 @@
       // Petal Trace replaces the old common artwork; combat semantics stay intact.
       if (!attack.fired && attack.elapsed >= 2.5 / FPS.attack) {
         attack.fired = true;
-        const target = attack.target;
+        const target = attack.target && !attack.target.dead && this.enemies.includes(attack.target)
+          ? attack.target : this.nearest(760);
         if (target && !target.dead) {
           const dx = target.x - p.x, dy = target.y - p.y;
+          p.attackDir = direction(dx,dy,p.baseFacing);
           const length = Math.hypot(dx, dy) || 1;
           this.bullets.push({x:p.x, y:p.y - 10, vx:dx / length * p.bulletSpeed,
             vy:dy / length * p.bulletSpeed, r:8, dmg:p.damage, life:1.45,

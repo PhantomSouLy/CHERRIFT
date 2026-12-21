@@ -1,0 +1,140 @@
+/* Keep in-game gestures on the active control. Text fields remain selectable. */
+body.cr-run-active #app,body.cr-run-active #app :is(button,.battle-overlay,.rs-scene,#levelModal,#boConfirm,#hud,#stageHud,#settings) *,
+body.cr-run-active #cuHint{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.cr-run-active #app :is(input,textarea,[contenteditable="true"]){-webkit-user-select:text!important;user-select:text!important}
+body.cr-run-active #app img{-webkit-user-drag:none}
+body.cr-run-active :is(.bo-scroll,.settings-page-v060,.settings-content-v060,.cu-tip){scrollbar-width:none!important}
+body.cr-run-active :is(.bo-scroll,.settings-page-v060,.settings-content-v060,.cu-tip)::-webkit-scrollbar{display:none!important}
+/* Stage titles and combat cues reuse the selected Sakura asset quality. */
+.encounter-finish{
+  position:fixed;translate:-50% -50%;width:min(440px,65vw);aspect-ratio:1;pointer-events:none!important;z-index:214729;
+  background:radial-gradient(ellipse 50% 3%,#fff5cd,transparent),radial-gradient(ellipse 4% 34%,#ffe8b7,transparent),radial-gradient(closest-side,#fff5c3,#ffa36655 36%,transparent);
+}
+#app #raidWarningV040.show[data-wave] b{white-space:nowrap}
+/* Pause drops is-playing while the same run is still active on mobile. */
+html:root body.cr-run-active #app #menu.hidden,
+html:root body.cr-run-active #app #menu.hidden .mobile-home-v031{display:none!important;visibility:hidden!important}
+html body #app .rs-scene{
+  position:fixed;inset:0;z-index:214721;pointer-events:auto!important;touch-action:none;
+  color:#fff6ef;text-align:center;font-family:Georgia,serif;text-shadow:0 2px 4px #210e2f;
+  background:linear-gradient(#180d32a8,transparent 36%,transparent 65%,#170b2ba8);
+}
+html body #app .rs-skip{
+  position:absolute;bottom:max(15px,env(safe-area-inset-bottom));right:max(15px,env(safe-area-inset-right));
+  width:135px;height:44px;background:var(--bo-dark) center/100% 100% no-repeat!important;
+  border:none!important;color:#fff4ea;font:bold 15px Georgia;cursor:pointer;pointer-events:auto!important;
+}
+#app .rs-skip:is(:hover,:focus-visible){filter:brightness(1.35)}
+.rs-heading,.rs-goal,.rs-count{position:absolute;inset-inline:0;margin:auto;display:grid;place-content:center}
+.rs-heading{top:5%;width:min(96vw,610px);height:clamp(62px,16vh,120px);background:var(--bo-darkbanner) center/100% 100% no-repeat;gap:3px}
+.rs-heading small{font:bold clamp(11px,2vh,17px) Georgia;letter-spacing:.16em;text-transform:uppercase;color:#ffdca5}
+.rs-heading strong{font:600 clamp(17px,min(5.5vw,4.6vh),39px)/1.07 Georgia;letter-spacing:.025em}
+.rs-goal{bottom:max(68px,12%);background:var(--bo-dark) center/100% 100% no-repeat;width:min(88vw,400px);height:clamp(42px,8vh,62px);font:600 clamp(14px,2.4vh,20px) Georgia}
+.rs-count{inset-block:0;font:italic bold min(23vw,16vh) Georgia;color:#fff3dd;text-shadow:0 2px 6px #34182d,0 0 25px #e559af}
+html body.rs-arriving.is-playing #app :is(#hud,#stageHud,#skill,#skillBuilderButtonV095){opacity:0!important;pointer-events:none!important}
+html body.rs-counting #app #skill{pointer-events:none!important}
+#app #runStarsV0931 span,.bo-stars span{display:inline-block}
+html body.is-playing #app #raidWarningV040.show[data-wave]{
+  position:fixed!important;top:clamp(80px,17vh,155px)!important;left:50%!important;transform:translateX(-50%)!important;
+  min-width:0!important;width:min(550px,72vw)!important;height:clamp(78px,13vh,124px);background:none!important;border:none!important;
+  padding:0!important;display:grid!important;place-content:center;box-shadow:none!important;pointer-events:none!important;
+  color:#ffe4a0!important;text-shadow:0 2px 3px #340414;isolation:isolate;text-align:center;animation:none;
+}
+#app #raidWarningV040.show[data-wave]:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bo-darkbanner) center/100% 100% no-repeat;filter:hue-rotate(35deg) saturate(2.6) brightness(1.2)}
+#app #raidWarningV040.show[data-wave] b{font:bold clamp(20px,min(4.2vh,3.8vw),32px) Georgia;letter-spacing:.075em;color:#ffe4a0}
+#app #raidWarningV040.show[data-wave] small{font:600 clamp(14px,2.1vh,20px) Georgia;color:#fff4df}
+#app #raidWarningV040.show[data-wave] b{display:flex;align-items:center;justify-content:center;gap:.45em;text-shadow:0 2px 3px #540410,0 0 12px #fb670f}
+#app #raidWarningV040.show[data-wave] b:before,#app #raidWarningV040.show[data-wave] b:after{
+  content:"";width:1.04em;height:.69em;background:linear-gradient(90deg,#ff8429,#fff6ad);clip-path:polygon(0 0,28% 0,56% 50%,28% 100%,0 100%,28% 50%,0 0,44% 0,72% 0,100% 50%,72% 100%,44% 100%,72% 50%,44% 0)}
+#app #raidWarningV040.show[data-wave] b:after{scale:-1 1}
+#app #raidWarningV040.show[data-wave]:after{content:"";position:absolute;inset:auto 10% 12%;height:4px;
+  background:linear-gradient(90deg,transparent,#ff902d,#fff3ae,#ff902d,transparent);filter:drop-shadow(0 0 5px #ff4313)}
+.rs-feed{position:fixed;z-index:214680;right:max(16px,env(safe-area-inset-right));top:max(120px,24%);display:grid;gap:5px;justify-items:end;pointer-events:none!important}
+body:not(.is-playing) .rs-feed,.rs-arriving .rs-feed,.rs-counting .rs-feed,
+body:has(#levelModal:not(.hidden),#battleResultIntro:not([hidden])) .rs-feed{display:none}
+.rs-note{display:flex;align-items:center;gap:6px;padding:4px 17px 4px 8px;max-width:min(36vw,280px);
+  background:linear-gradient(95deg,#231432cf,#411f3fe8);border:1px solid #ffc8e570;border-radius:20px 6px 6px 20px;
+  color:#fff4ef;font:600 clamp(11px,1.6vh,15px)/1.12 Georgia;text-shadow:0 1px 3px #1f0924}
+.rs-note img{width:24px;height:24px;object-fit:contain}
+.rs-checkpoint,.rs-coins,.rs-record,.rs-stars{color:#ffdc95}
+.rs-heal{color:#abf2bf}.rs-shield{color:#a7eaff}.rs-loot{color:#efc5ff}
+.rs-flight,.rs-flare{position:fixed;inset:0 auto auto 0;z-index:214700;width:48px;height:48px;pointer-events:none!important;filter:drop-shadow(0 0 7px #ffe4a0)}
+.rs-flare{inset:0;margin:auto;z-index:0;width:min(80vw,460px);height:min(75vh,460px);background:radial-gradient(ellipse,#fff7cecf,#ffbb4e70 22%,transparent 68%);animation:rs-glint .54s ease-out both}
+#levelModal.cr-skill-select .modal-card{position:relative;z-index:1}
+#levelModal.cr-skill-select #upgrades .cr-skill-select-card:not(:disabled):is(:hover,:focus-visible){filter:brightness(1.12) drop-shadow(0 0 8px var(--skill-accent))}
+.rs-stat-change{display:block;color:var(--skill-accent);margin-top:.35em;font-weight:700}
+html:root body #app #pauseModal.battle-overlay>.modal-card{
+  width:min(94vw,486px)!important;gap:clamp(4px,1vh,11px)!important;padding:clamp(14px,3.2vh,34px) clamp(22px,6vw,42px)!important;
+  max-height:94dvh!important;overflow:visible!important;
+}
+.rs-summary{font:500 clamp(13px,1.85vh,17px)/1.22 Georgia;color:#ffe2ee;display:grid;gap:3px;flex-shrink:0}
+.rs-summary strong{font-size:1.16em;color:#fff9ed}
+.rs-stars{font-size:1.25em;letter-spacing:.14em}
+.rs-build{display:grid;gap:3px;grid-column:1/-1;min-width:0;padding:5px 0 0;border-top:1px solid #ffc8df4d;margin-top:3px}
+.rs-group{--tint:#ffe3cb;display:grid;grid-template-columns:clamp(60px,19%,82px) minmax(0,1fr);align-items:center;
+  gap:5px;background:linear-gradient(90deg,#260f27a8,#36193544);border-radius:8px;padding:3px 6px}
+.rs-group strong{text-align:left;color:var(--tint);font:bold clamp(12px,1.85vh,16px) Georgia}
+.rs-unique{--tint:#e4b7ff}.rs-elemental{--tint:#97eff0}
+.rs-icons{display:flex;align-items:center;gap:3px;min-width:0}
+.rs-badge{position:relative;width:min(clamp(26px,4.8vh,44px),calc((100% + 3px)/var(--count) - 3px));aspect-ratio:1;
+  background:radial-gradient(#623957,#220f25);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint) 48%,transparent);border-radius:25%;cursor:help;transition:filter .15s}
+.rs-badge:is(:focus-visible,:hover){filter:brightness(1.3) drop-shadow(0 0 4px var(--tint))}
+.rs-badge img{display:block;width:94%;height:94%;margin:3%;object-fit:contain;pointer-events:none}
+.rs-badge b{position:absolute;right:-1px;bottom:-1px;background:#301931ed;border-radius:4px;padding:0 2px;color:var(--tint);font:bold clamp(10px,1.44vh,13px)/1.12 Georgia}
+@media(min-height:501px) and (max-height:610px){
+  html:root body #app #pauseModal.battle-overlay>.modal-card{gap:4px!important;padding-block:12px!important}
+  html:root body #app #pauseModal.battle-overlay>.modal-card>button{padding-block:3px!important;min-height:34px!important}
+}
+html body #app #battleResultIntro[data-outcome]{background:radial-gradient(ellipse,#d069a345,#261031bf 72%),linear-gradient(transparent,#46163099,transparent);text-shadow:0 2px 8px #2c071b,0 0 28px #ffcf91;color:#fff2d6;pointer-events:none}
+html body #app #battleResultIntro[data-outcome="loss"]{background:radial-gradient(ellipse,#49162da3,#160812eb);text-shadow:0 2px 9px #260916;color:#efcdd2}
+html body:has(#battleResultIntro[data-outcome="loss"]:not([hidden]),#gameOver[open]) #game{filter:saturate(.28) brightness(.77)}
+html body #app #gameOver.battle-overlay>.modal-card>h2{background:var(--bo-darkbanner) center/100% 100% no-repeat!important;filter:hue-rotate(28deg) saturate(.78)}
+html body #app #gameOver.battle-overlay:not(.hidden){background:#240914b8!important}
+html body #app .battle-overlay .bo-stats.bo-performance{grid-template-columns:repeat(4,minmax(0,1fr))}
+html body #app .battle-overlay .bo-reward-name[data-long]{font-size:min(1em,13.4cqi);line-height:1.12}
+.bo-reward[data-rarity="Rare"]{--rs-glow:#62bbff}
+.bo-reward[data-rarity^="Epic"]{--rs-glow:#c082ff}
+.bo-reward:is([data-rarity^="Legendary"],[data-rarity="Extreme"],[data-rarity="Mythical"]){--rs-glow:#ffbd5b}
+.bo-reward-icon{filter:drop-shadow(0 0 5px var(--rs-glow,transparent))}
+html body #app #stageClearModal .bo-actions:has(#rsNext) button{padding-inline:6px!important;font-size:clamp(11px,1.65vw,19px)!important;line-height:1.1!important;white-space:normal!important}
+@keyframes rs-glint{from{opacity:0;scale:.65}30%{opacity:1}to{opacity:0;scale:1.1}}
+@keyframes rs-entry{from{opacity:0;translate:0 -7px}to{opacity:1;translate:0 0}}
+@keyframes rs-camera{from{scale:1.12}to{scale:1}}
+@keyframes rs-raid{0%{opacity:0;translate:0 -16px;filter:brightness(2)}13%,83%{opacity:1;translate:0;filter:drop-shadow(0 0 9px #ad123d91)}44%{filter:brightness(1.28) drop-shadow(0 0 17px #e22537)}100%{opacity:0;translate:0 -5px}}
+@keyframes rs-warn{from{transform:translateX(-22%)}to{transform:translateX(7%)}}
+@keyframes rs-drain{from{scale:1 1}to{scale:0 1}}
+@keyframes rs-title{0%,100%{opacity:0}16%,78%{opacity:1}}
+@keyframes rs-finish{from{scale:1}to{scale:1.055}}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.v060-reduced-motion,.rs-no-motion).rs-arriving #game{animation:rs-camera 1.9s ease-out both}
+  .rs-arriving .rs-scene:not(.rs-static){animation:rs-title 1.9s ease-in-out both}
+  body.is-playing:not(.v060-reduced-motion) #app :is(#hud,#skill,#stageHud){transition:opacity .24s ease}
+  body:not(.v060-reduced-motion) :is(.rs-note,.battle-overlay:not(.hidden)>.modal-card,#battleResultIntro:not([hidden])){animation:rs-entry .24s ease-out}
+  html body.is-playing:not(.v060-reduced-motion) #app #raidWarningV040.show[data-wave]{animation:rs-raid 1.5s ease both}
+  body:not(.v060-reduced-motion) #raidWarningV040.show[data-wave] b:before,body:not(.v060-reduced-motion) #raidWarningV040.show[data-wave] b:after{animation:rs-warn .46s ease-in-out infinite alternate}
+  body:not(.v060-reduced-motion) #raidWarningV040.show[data-wave]:after{animation:rs-drain 1.5s linear both}
+  body:not(.v060-reduced-motion):has(#battleResultIntro:not([hidden])) #game{animation:rs-finish 1.2s ease-out both}
+  html body:not(.v060-reduced-motion) #app .battle-overlay .bo-reward{animation:rs-entry .25s ease-out backwards;animation-delay:min(.5s,calc(var(--reward-index)*55ms))}
+}
+body.v060-reduced-motion #app :is(.bo-reward,.bo-flower,.cr-skill-select-card),#levelModal.rs-static #upgrades .cr-skill-select-card{animation:none!important;transition:none!important}
+@media(max-height:500px){
+  .rs-heading{top:1%;height:54px}.rs-goal{bottom:3%;width:48vw;font-size:12px}
+  html body #app .rs-skip{width:22vw;bottom:3%;font-size:12px}
+  html body.is-playing #app #raidWarningV040.show[data-wave]{top:62px!important;height:62px;width:min(64vw,370px)!important}
+  html:root body #app #pauseModal.battle-overlay>.modal-card{display:grid!important;grid-template-columns:1fr 1fr;width:min(92vw,600px)!important;align-items:center}
+  html:root body #app #pauseModal.battle-overlay>.modal-card{padding-block:3vh!important;gap:1vh 10px!important}
+  html:root body #app #pauseModal.battle-overlay>.modal-card>h2{min-height:32px!important;padding:4px!important;margin:0!important}
+  #pauseModal .rs-summary{font-size:clamp(10px,3.3vh,14px);gap:1px}
+  .rs-group{padding-block:1px}.rs-badge{max-width:7.8vh}
+  .rs-build{margin:0;padding-top:3px;gap:2px}
+  html:root body #app #pauseModal.battle-overlay>.modal-card>button{min-height:28px!important;height:10vh!important;font-size:14px!important;padding:2px!important}
+}
+@media(max-width:520px){
+  html body.is-playing #app #raidWarningV040.show[data-wave]{top:124px!important;height:72px;width:92vw!important}
+  #app #raidWarningV040.show[data-wave] b{font-size:clamp(17px,5.2vw,22px)}
+  #app #raidWarningV040.show[data-wave] small{font-size:13px}
+  .rs-feed{top:max(204px,25%)}
+  .rs-feed{right:6px}.rs-note{padding:3px 7px}.rs-note img{width:19px;height:19px}
+  html body #app .battle-overlay .bo-stats.bo-performance{grid-template-columns:1fr 1fr}
+  html body #app #stageClearModal .bo-actions:has(#rsNext){gap:2px!important}
+}

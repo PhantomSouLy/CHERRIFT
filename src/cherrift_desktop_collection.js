@@ -9,7 +9,7 @@
   const desktop = () => window.CHERRIFT_DESKTOP_MENU?.isDesktop?.() ??
     (innerWidth >= 821 && !((navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches) && innerHeight <= 600));
   const copy = (hu, en) => window.UI?.save?.settings?.language === 'en' ? en : hu;
-  const reduced = () => !!window.UI?.save?.settings?.reducedMotion || matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const reduced = () => window.UI?.save?.settings?.effectQuality==='low' || !!window.UI?.save?.settings?.reducedMotion || matchMedia('(prefers-reduced-motion:reduce)').matches;
   const tabs = ['skins', 'gear', 'enemies', 'worlds'];
   const state = { started: false, active: false, queued: false, tab: '', selected: {}, filter: 'all', rarity: 'all', attrs: new Map(), entries: [], pass: false, modal: false, signature: '', returnFocus: null, scroll: {}, list: null, animations: new Set() };
   function visible(n) {
@@ -34,7 +34,7 @@
   }
   function restoreAttrs(n, values) { for (const [key, value] of values) { if (value === null) n.removeAttribute(key); else n.setAttribute(key, value); } }
   function animate(n) {
-    if (!n || reduced()) return;
+    if (!n || document.hidden || reduced()) return;
     const a = n.animate?.([{ opacity: .2, transform: 'translate3d(14px,0,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }], { duration: 260, easing: 'ease-out' });
     if (a) { state.animations.add(a); a.finished?.catch(() => {}).finally(() => state.animations.delete(a)); }
   }
@@ -52,7 +52,7 @@
       own('div', 'rg-scenery', root).setAttribute('aria-hidden', 'true');
       if (localPreview) own('div', 'rg-workspace', root).setAttribute('aria-hidden', 'true');
       bar = own('header', 'rg-chrome', root);
-      bar.innerHTML = '<img src="assets/ui/cherrift_logo.png" alt="CHERRIFT"><div><small>COLLECTION · RIFT GALLERY</small><h1></h1></div><button type="button" data-rg-back></button>';
+      bar.innerHTML = '<img src="assets/ui/cherrift_logo.png" alt="CHERRIFT"><div><small></small><h1></h1></div><button type="button" data-rg-back></button>';
       const filters = own('nav', 'rg-filters', root);
       for (const key of ['all', 'owned', 'locked']) { const b = document.createElement('button'); b.type = 'button'; b.dataset.rgFilter = key; filters.append(b); }
       const rarityLabel = document.createElement('label'); rarityLabel.innerHTML = '<span class="rg-sr-only"></span><select data-rg-rarity></select>'; filters.append(rarityLabel);
@@ -60,6 +60,7 @@
       const hint = own('p', 'rg-empty', root); hint.setAttribute('role', 'status');
       const detail = own('aside', 'rg-showcase', root); detail.setAttribute('aria-label', copy('Gyűjtemény részletei', 'Collection details'));
     }
+    text(q('small',bar),copy('GYŰJTEMÉNY · RIFT GALÉRIA','COLLECTION · RIFT GALLERY'));
     text(q('h1', bar), copy('GYŰJTEMÉNY', 'COLLECTION')); text(q('[data-rg-back]', bar), copy('‹ FŐMENÜ', '‹ LOBBY'));
     for (const [key, hu, en] of [['all', 'ÖSSZES', 'ALL'], ['owned', state.tab === 'worlds' ? 'TELJESÍTVE' : 'MEGSZERZETT', state.tab === 'worlds' ? 'COMPLETE' : 'COLLECTED'], ['locked', state.tab === 'worlds' ? 'FOLYAMATBAN' : 'ZÁROLT', state.tab === 'worlds' ? 'IN PROGRESS' : 'LOCKED']]) {
       const b = q(`[data-rg-filter=${key}]`, root); text(b, copy(hu, en)); b.setAttribute('aria-pressed', String(state.filter === key));
@@ -100,7 +101,11 @@
       if (state.tab === 'skins') {
         const skin = skins[index]; entry.data = skin; entry.rarity = entry.owned ? skin?.rarity || '' : '';
         entry.key = `skins:${skin?.id || index}`;
-        if (entry.owned && skin) entry.source = window.CHERRIFT_SKIN_UI?.assetsForSkin?.(skin)?.splash || skin.splash || skin.icon || '';
+        if (entry.owned && skin) {
+          const assets=window.CHERRIFT_SKIN_UI?.assetsForSkin?.(skin);
+          entry.source=assets?.splash || skin.splash || skin.icon || '';
+          entry.thumb=assets?.thumbnail || assets?.cutout || entry.source;
+        }
       } else if (state.tab === 'enemies') {
         entry.data = enemies[index]?.[1]; entry.key = `enemies:${enemies[index]?.[0] || index}`;
       } else if (state.tab === 'gear') {
@@ -122,7 +127,15 @@
       attr(e.card, 'aria-pressed', String(state.selected[state.tab] === e.key));
       if (!q('.rg-status', e.card)) { const badge = own('span', 'rg-status', e.card); badge.setAttribute('aria-hidden', 'true'); }
       text(q('.rg-status', e.card), e.owned ? '✓' : '◇');
-      if (e.source && !q('.rg-card-art', e.card)) { const image = own('img', 'rg-card-art', e.card); image.src = e.source; image.alt = ''; image.draggable = false; image.loading = 'lazy'; image.decoding = 'async'; }
+      if (e.source && !q('.rg-card-art', e.card)) {
+        const image=own('img','rg-card-art',e.card);
+        image.alt='';image.draggable=false;image.loading='lazy';image.decoding='async';
+        image.onerror=()=>{
+          if(image.getAttribute('src')!==e.source)image.src=e.source;
+          else {image.onerror=null;image.hidden=true;}
+        };
+        image.src=e.thumb||e.source;
+      }
       if (!e.selectable && !q('.rg-lock', e.card)) { const lock = own('span', 'rg-lock', e.card); lock.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M12 14v4"/></svg>'; lock.setAttribute('aria-hidden', 'true'); }
     }
     q('.rg-empty', root).hidden = matched > 0;
@@ -146,7 +159,12 @@
     if (selected.source) {
       const image = document.createElement('img');
       const cutout = state.tab === 'skins' ? window.CHERRIFT_SKIN_UI?.assetsForSkin?.(selected.data)?.cutout : null;
-      image.src = cutout || selected.source; image.alt = selected.title; image.draggable = false; image.className = cutout ? 'rg-cutout' : 'rg-splash'; art.append(image);
+      image.onerror=()=>{
+        if(image.getAttribute('src')!==selected.source){
+          image.className='rg-splash';image.src=selected.source;
+        }else{image.onerror=null;image.hidden=true;art.textContent='✧';}
+      };
+      image.decoding='async';image.src = cutout || selected.source; image.alt = selected.title; image.draggable = false; image.className = cutout ? 'rg-cutout' : 'rg-splash'; art.append(image);
     } else {
       const nativeArt = q('canvas,span', selected.card);
       if (nativeArt?.tagName === 'CANVAS') {
@@ -192,7 +210,7 @@
     if (!desktop() || !visible(root)) { if (state.active) restore(); return; }
     const first = !state.active; state.active = true;
     if (!document.body.classList.contains('rift-gallery')) document.body.classList.add('rift-gallery');
-    if (localPreview) document.body.classList.add('rg-local');
+    if(localPreview&&!document.body.classList.contains('rg-local'))document.body.classList.add('rg-local');
     for (const [n, values] of state.attrs) if (!n.isConnected) { restoreAttrs(n, values); state.attrs.delete(n); }
     let tab = q('[data-library-tab].active', root)?.dataset.libraryTab;
     if (!tabs.includes(tab)) { q('[data-library-tab=skins]', root)?.click(); tab = 'skins'; }

@@ -65,7 +65,7 @@
     .cr-preview-window [data-preview-fold]{padding:3px 7px;touch-action:none}
     .cr-preview-window[data-collapsed] header{padding:3px}
     .cr-preview-window[data-collapsed] :is([data-preview-body],[data-preview-drag]){display:none!important}
-    #cr-preview-v3{top:12px;right:12px}
+    #cr-preview-v3{top:max(86px,11vh);right:12px}
     #cr-preview-v3 header{flex-wrap:wrap}
     #cr-preview-v3 [data-preview-body]{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
     #cr-preview-v3 [data-preview-status]{white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
@@ -95,12 +95,12 @@
     const fold = node.querySelector('[data-preview-fold]');
     const key = 'CHERRIFT_PREVIEW_WINDOW_' + id;
     let position = null;
-    let collapsed = false;
+    let collapsed = toolbar;
     let drag = null;
     let ignoreClickUntil = 0;
     try {
       const saved = JSON.parse(localStorage.getItem(key));
-      collapsed = saved?.collapsed === true;
+      collapsed = toolbar || saved?.collapsed === true;
       if (Number.isFinite(saved?.x) && Number.isFinite(saved?.y)) position = {x:saved.x,y:saved.y};
     } catch {}
 
@@ -111,7 +111,8 @@
     function place() {
       if (!position || node.hidden || !node.isConnected) return;
       const x = Math.max(4, Math.min(position.x, innerWidth - node.offsetWidth - 4));
-      const y = Math.max(4, Math.min(position.y, innerHeight - node.offsetHeight - 4));
+      const top = toolbar ? Math.max(86,innerHeight*.11) : 4;
+      const y = Math.max(4, Math.min(Math.max(top,position.y), innerHeight - node.offsetHeight - 4));
       Object.assign(node.style, {left:x+'px', top:y+'px', right:'auto', bottom:'auto'});
     }
 

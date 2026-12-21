@@ -50,3 +50,14 @@ test('server rejection leaves the original button available and grants nothing',
 test('native disabled state updates while its unchanged button lives in the footer',async()=>{const f=fixture();try{f.native.disabled=true;await tick();assert.equal(f.q('[data-lr-day="3"]').dataset.lrState,'claimed');assert.equal(f.q('.lr-action button'),f.native)}finally{f.close()}});
 test('changing accounts with a different first day requests the native calendar renderer',async()=>{const f=fixture();try{f.w.UI.save.login={firstDay:'2026-01-01',claimed:{}};f.sync();await tick();assert.deepEqual(f.calls,[['route','loginRewards']]);assert.equal(f.w.document.querySelectorAll('.lr-chrome').length,1);assert.equal(f.w.document.querySelectorAll('[data-login-day]').length,7)}finally{f.close()}});
 test('UTC midnight requests native date eligibility instead of enabling an old day locally',async()=>{const f=fixture();try{const Original=f.w.Date,now=Date.now();f.w.Date=class extends Original{constructor(...args){super(...(args.length?args:[now+86400000]))}static now(){return now+86400000}};f.timer();await tick();assert(f.calls.some(c=>c[0]==='route'&&c[1]==='loginRewards'));assert.equal(JSON.stringify(f.w.UI.save),f.save)}finally{f.close()}});
+
+test('calendar heading follows language changes without replacing the claim action',()=>{
+ const f=fixture({localPreview:true});
+ try{
+  const header=f.q('.lr-chrome h1'),claim=f.q('.lr-action button');
+  assert.equal(header.textContent,'LOGIN REWARDS');
+  f.w.UI.save.settings.language='hu';f.sync();
+  assert.equal(header.textContent,'BELÉPÉSI JUTALMAK');
+  assert.equal(f.q('.lr-action button'),claim);
+ }finally{f.close();}
+});

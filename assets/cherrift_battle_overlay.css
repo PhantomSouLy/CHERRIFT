@@ -6,6 +6,16 @@ html body #app :is(#pauseModal,#gameOver,#stageClearModal).battle-overlay:not(.h
  position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:clamp(12px,3vh,28px)!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:rgba(30,14,44,.48)!important;backdrop-filter:blur(7px)!important;-webkit-backdrop-filter:blur(7px)!important;z-index:214710!important;
 }
 html body #app :is(#pauseModal,#gameOver,#stageClearModal).battle-overlay.hidden{display:none!important}
+html body #app dialog:is(.battle-overlay,#boConfirm){
+  border:0!important;margin:0!important;max-width:none!important;max-height:none!important;
+  width:100%!important;height:100dvh!important;pointer-events:auto;
+}
+html body #app dialog:is(.battle-overlay,#boConfirm)::backdrop{background:transparent}
+#gearModalV0560 .gear-lock-help{flex:1 0 100%;text-align:center;color:#ffdce7;font-size:14px}
+#gearModalV0560 button[data-v0560-action]:disabled{opacity:.55;cursor:default}
+#actionProgress{position:fixed;bottom:8vh;left:50%;transform:translateX(-50%);z-index:2147483600;
+  background:#331c34;color:#fff4fa;border:1px solid #d497ad;border-radius:24px;padding:10px 24px;
+  pointer-events:none;font:600 15px system-ui}
 html body #app .battle-overlay>.modal-card{
  position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:clamp(8px,1.8vh,19px)!important;width:min(35vw,550px)!important;min-width:min(320px,92vw)!important;max-width:92vw!important;max-height:88dvh!important;height:auto!important;box-sizing:border-box!important;margin:0!important;padding:clamp(20px,4.4vh,48px) clamp(20px,3vw,54px)!important;border:0!important;border-image:none!important;border-radius:20px!important;background:var(--bo-panel) center/100% 100% no-repeat!important;box-shadow:none!important;color:#ffe9f5!important;text-align:center!important;overflow:visible!important;
 }
@@ -52,19 +62,17 @@ html body #app .battle-overlay .bo-reward{
   box-sizing:border-box;flex:0 1 var(--tile-size);min-width:0;min-height:var(--tile-size);
   display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;gap:3px;
   padding:6px;color:#ffeaf7;font:clamp(10px,1.6vh,15px)/1.15 Georgia,serif;
-  border:1px solid var(--rarity-edge,#97819a);border-radius:8px;
+  border:1px solid var(--sr-color,#97819a);border-radius:8px;
   background:var(--bo-card) center/100% 100% no-repeat,#301c38;
 }
-html body #app .battle-overlay .bo-reward[data-rarity="Common"]{--rarity-edge:#84c872}
-html body #app .battle-overlay .bo-reward[data-rarity="Rare"]{--rarity-edge:#71bafa}
-html body #app .battle-overlay .bo-reward[data-rarity^="Epic"]{--rarity-edge:#cd91fa}
-html body #app .battle-overlay .bo-reward[data-rarity^="Legendary"]{--rarity-edge:#ffc57c}
 html body #app .battle-overlay .bo-reward-icon{
   width:var(--icon-size);height:var(--icon-size);display:grid;place-items:center;
   font:700 clamp(15px,2.4vh,24px)/1 Georgia,serif;
 }
 html body #app .battle-overlay .bo-reward img{width:100%;height:100%;object-fit:contain}
-html body #app .battle-overlay .bo-reward-name{overflow-wrap:anywhere;max-width:100%}
+html body #app .battle-overlay .bo-reward-name{overflow-wrap:anywhere;max-width:100%;text-align:center;text-wrap:balance;font-size:min(1em,19cqi)}
+html body #app .battle-overlay .bo-reward{container-type:inline-size}
+html body #app .battle-overlay .bo-reward-name[data-long]{font-size:min(1em,16cqi)}
 html body #app .battle-overlay .bo-reward-count{font-size:1.12em;color:#fff0df}
 html body #app .battle-overlay .bo-result-status{margin:0;color:#f1cee5;font-size:clamp(11px,1.6vh,15px)}
 html body #app :is(#stageClearModal,#gameOver) .bo-actions{

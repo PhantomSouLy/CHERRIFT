@@ -1,0 +1,240 @@
+/* Shared Sakura controls. Opt in per control, never reset unrelated screens. */
+:root {
+  --cu-ink:var(--game-text,#fff2f6); --cu-muted:var(--game-muted,#e6c6d8); --cu-gold:#ffe1ad; --cu-rose:#f6a1be;
+  --cu-glass:var(--game-surface-2,#321b33); --cu-line:#cf86a580; --cu-danger:#ffbbc6; --cu-ok:#c2e8c1;
+  --cu-title:Georgia,"Times New Roman",serif; --cu-copy:system-ui,sans-serif;
+  --cu-size:clamp(15px,1.5vw,17px); --cu-hit:46px; --cu-gap:12px;
+  --cu-pad:clamp(16px,3vh,30px); --cu-round:18px;
+  --cu-shadow:0 12px 32px #130a1d6b,inset 0 0 0 4px #33162d,inset 0 0 0 5px var(--cu-line);
+  --cu-motion:160ms; --cu-cycle:running;
+}
+:root {
+  --cu-confirm:url("ui/sakura-elegance/high/buttons/button-confirm.webp");
+  --cu-primary:url("ui/sakura-elegance/high/buttons/button-long-blossom.webp");
+  --cu-secondary:url("ui/sakura-elegance/high/buttons/button-long-dark.webp");
+  --cu-close:url("ui/sakura-elegance/high/navigation/nav-close.webp");
+  --cu-back:url("ui/sakura-elegance/high/navigation/nav-back.webp");
+  --cu-icon:url("ui/sakura-elegance/high/icons/icon-circle-empty.webp");
+  --cu-tab:url("ui/sakura-elegance/high/tabs/tab-inactive.webp");
+  --cu-active:url("ui/sakura-elegance/high/tabs/tab-active.webp");
+  --cu-plain:url("ui/sakura-elegance/high/panels/panel-plain.webp");
+  --cu-ornate:url("ui/sakura-elegance/high/popups/popup-ornate.webp");
+  --cu-info:url("ui/sakura-elegance/high/popups/popup-notice.webp");
+  --cu-item:url("ui/sakura-elegance/high/panels/panel-card.webp");
+  --cu-banner:url("ui/sakura-elegance/high/banners/banner-crystal.webp");
+  --cu-blossom:url("ui/sakura-elegance/high/icons/icon-round-blossom.webp");
+  --cu-counter:url("ui/sakura-elegance/high/badges/badge-counter.webp");
+  --cu-check-on:url("ui/sakura-elegance/high/controls/checkbox-on.webp");
+  --cu-check-off:url("ui/sakura-elegance/high/controls/checkbox-off.webp");
+  --cu-track:url("ui/sakura-elegance/high/controls/progress-track.webp");
+  --cu-fillArt:url("ui/sakura-elegance/high/controls/progress-fill.webp");
+}
+html[data-crystal-quality="medium"] {
+  --cu-confirm:url("ui/sakura-elegance/medium/buttons/button-confirm.webp");
+  --cu-primary:url("ui/sakura-elegance/medium/buttons/button-long-blossom.webp");
+  --cu-secondary:url("ui/sakura-elegance/medium/buttons/button-long-dark.webp");
+  --cu-close:url("ui/sakura-elegance/medium/navigation/nav-close.webp");
+  --cu-back:url("ui/sakura-elegance/medium/navigation/nav-back.webp");
+  --cu-icon:url("ui/sakura-elegance/medium/icons/icon-circle-empty.webp");
+  --cu-tab:url("ui/sakura-elegance/medium/tabs/tab-inactive.webp");
+  --cu-active:url("ui/sakura-elegance/medium/tabs/tab-active.webp");
+  --cu-plain:url("ui/sakura-elegance/medium/panels/panel-plain.webp");
+  --cu-ornate:url("ui/sakura-elegance/medium/popups/popup-ornate.webp");
+  --cu-info:url("ui/sakura-elegance/medium/popups/popup-notice.webp");
+  --cu-item:url("ui/sakura-elegance/medium/panels/panel-card.webp");
+  --cu-banner:url("ui/sakura-elegance/medium/banners/banner-crystal.webp");
+  --cu-blossom:url("ui/sakura-elegance/medium/icons/icon-round-blossom.webp");
+  --cu-counter:url("ui/sakura-elegance/medium/badges/badge-counter.webp");
+  --cu-check-on:url("ui/sakura-elegance/medium/controls/checkbox-on.webp");
+  --cu-check-off:url("ui/sakura-elegance/medium/controls/checkbox-off.webp");
+  --cu-track:url("ui/sakura-elegance/medium/controls/progress-track.webp");
+  --cu-fillArt:url("ui/sakura-elegance/medium/controls/progress-fill.webp");
+}
+html[data-crystal-quality="low"] {
+  --cu-confirm:url("ui/sakura-elegance/low/buttons/button-confirm.webp");
+  --cu-primary:url("ui/sakura-elegance/low/buttons/button-long-blossom.webp");
+  --cu-secondary:url("ui/sakura-elegance/low/buttons/button-long-dark.webp");
+  --cu-close:url("ui/sakura-elegance/low/navigation/nav-close.webp");
+  --cu-back:url("ui/sakura-elegance/low/navigation/nav-back.webp");
+  --cu-icon:url("ui/sakura-elegance/low/icons/icon-circle-empty.webp");
+  --cu-tab:url("ui/sakura-elegance/low/tabs/tab-inactive.webp");
+  --cu-active:url("ui/sakura-elegance/low/tabs/tab-active.webp");
+  --cu-plain:url("ui/sakura-elegance/low/panels/panel-plain.webp");
+  --cu-ornate:url("ui/sakura-elegance/low/popups/popup-ornate.webp");
+  --cu-info:url("ui/sakura-elegance/low/popups/popup-notice.webp");
+  --cu-item:url("ui/sakura-elegance/low/panels/panel-card.webp");
+  --cu-banner:url("ui/sakura-elegance/low/banners/banner-crystal.webp");
+  --cu-blossom:url("ui/sakura-elegance/low/icons/icon-round-blossom.webp");
+  --cu-counter:url("ui/sakura-elegance/low/badges/badge-counter.webp");
+  --cu-check-on:url("ui/sakura-elegance/low/controls/checkbox-on.webp");
+  --cu-check-off:url("ui/sakura-elegance/low/controls/checkbox-off.webp");
+  --cu-track:url("ui/sakura-elegance/low/controls/progress-track.webp");
+  --cu-fillArt:url("ui/sakura-elegance/low/controls/progress-fill.webp");
+}
+@media (pointer:coarse) {
+  :root { --cu-hit:50px; --cu-gap:14px }
+}
+@media (max-height:480px) {
+  :root { --cu-pad:12px; --cu-gap:8px; --cu-hit:44px }
+}
+.cu-scroll {
+  overflow:auto; overscroll-behavior:contain;
+  scrollbar-color:#ce839f #32192d; scrollbar-width:thin;
+}
+.cu-scroll::-webkit-scrollbar { width:9px; height:9px }
+.cu-scroll::-webkit-scrollbar-track { background:#32192d; border-radius:8px }
+.cu-scroll::-webkit-scrollbar-thumb { background:linear-gradient(#efb2c2,#b56c91); border-radius:8px }
+.cu-panel,dialog.cu-popup,.cu-tip {
+  box-sizing:border-box; color:var(--cu-ink); padding:var(--cu-pad); overflow-wrap:anywhere;
+  border:1px solid #db9bb0; border-radius:var(--cu-round); box-shadow:var(--cu-shadow);
+  background:radial-gradient(ellipse at top,#64375260,#29172f80),var(--cu-surface,var(--cu-plain)) center/100% 100% no-repeat,var(--cu-glass);
+  font:var(--cu-size)/1.45 var(--cu-copy);
+}
+[data-cu-panel="ornate"] { --cu-surface:var(--cu-ornate) }
+[data-cu-panel="info"] { --cu-surface:var(--cu-info) }
+[data-cu-panel="item"] { --cu-surface:var(--cu-item) }
+[data-cu-panel="notice"] { padding:10px 24px; border-radius:30px }
+.cu-title {
+  color:var(--cu-ink); font:700 clamp(20px,3.8vh,30px)/1.2 var(--cu-title);
+  margin:0 0 var(--cu-gap); text-align:center; text-shadow:0 2px 3px #371229;
+}
+.cu-button {
+  --cu-face:var(--cu-primary);
+  display:inline-flex; align-items:center; justify-content:center;
+  box-sizing:border-box; min-height:var(--cu-hit); min-width:var(--cu-hit);
+  padding:8px 18px; border:0; border-radius:24px;
+  background:var(--cu-face) center/100% 100% no-repeat;
+  color:var(--cu-ink); font:700 var(--cu-size)/1.15 var(--cu-title);
+  text-shadow:0 1px 3px #321125; cursor:pointer; touch-action:manipulation;
+  transition:filter var(--cu-motion),scale var(--cu-motion); overflow-wrap:anywhere;
+}
+.cu-button[data-cu-button="secondary"] { --cu-face:var(--cu-secondary) }
+.cu-button[data-cu-button="danger"] { --cu-face:linear-gradient(#983c55,#64142e); box-shadow:inset 0 0 0 2px #f4a19a }
+.cu-button[data-cu-button="tab"] { --cu-face:var(--cu-tab) }
+.cu-button[data-cu-button="tab"][aria-pressed="true"] { --cu-face:var(--cu-active); color:var(--cu-gold) }
+.cu-button[data-cu-button="icon"] { --cu-face:var(--cu-icon) }
+.cu-button[data-cu-button="close"] { --cu-face:var(--cu-close) }
+.cu-button[data-cu-button="back"] { --cu-face:var(--cu-back) }
+.cu-button:is([data-cu-button="icon"],[data-cu-button="close"],[data-cu-button="back"]) { padding:0; width:var(--cu-hit); aspect-ratio:1 }
+@media (hover:hover) {
+  .cu-button:enabled:hover,button.cu-card:enabled:hover { filter:brightness(1.13) }
+}
+.cu-button:enabled:active,button.cu-card:enabled:active { scale:.975 }
+.cu-button:disabled { opacity:.58; cursor:default; filter:saturate(.55) }
+.cu-button[aria-busy="true"] { opacity:.85; cursor:progress }
+:is(.cu-button,.cu-scroll,[data-cu-rarity],[data-cu-tip],.cu-action):focus-visible {
+  outline:2px solid var(--cu-gold); outline-offset:2px;
+}
+dialog.cu-popup {
+  position:fixed; inset:0; margin:auto; width:min(94vw,540px);
+  max-width:94vw; max-height:92dvh; text-align:center; --cu-surface:var(--cu-info);
+  border:0; border-radius:0; box-shadow:none;
+  background:var(--cu-surface) center/100% 100% no-repeat;
+  padding:clamp(22px,4vw,36px);
+}
+dialog.cu-popup[open],.cu-enter { animation:cu-in var(--cu-motion) ease-out }
+dialog.cu-popup::backdrop { background:#110919c4 }
+.cu-popup .cu-title { background:var(--cu-banner) center/100% 100% no-repeat; padding:.45em 10% }
+.cu-popup .cu-title { margin-bottom:var(--cu-gap) }
+.cu-popup ul { list-style:none; padding:0; max-height:35dvh; margin:0 }
+.cu-popup li { text-wrap:balance; padding:7px; border-bottom:1px solid var(--cu-line) }
+.cu-popup p { margin:var(--cu-gap) 0 4px; color:var(--cu-gold); font-weight:600 }
+.cu-popup strong,.cu-popup[data-cu-popup="error"] p,[data-cu-short] { color:var(--cu-danger) }
+.cu-popup footer { display:flex; gap:var(--cu-gap); margin-top:var(--cu-gap); flex-wrap:wrap }
+dialog.cu-popup footer .cu-button { flex:1 1 124px; min-width:0 }
+dialog.cu-popup footer { margin-inline:2% }
+dialog.cu-popup .cu-button:focus-visible { outline:2px solid var(--cu-gold); outline-offset:-3px }
+@media (max-height:480px) {
+  dialog.cu-popup { padding:16px 24px }
+  .cu-popup ul { max-height:23dvh }
+  .cu-popup .cu-title { padding-block:5px; margin-bottom:12px }
+}
+.cu-tip {
+  position:fixed; z-index:2147483646; max-width:min(310px,100vw - 16px);
+  max-height:calc(100dvh - 16px); pointer-events:none; padding:13px 18px;
+  white-space:pre-line; background:#30182ff7; font-size:15px; text-align:left;
+}
+dialog#obtainedOverlayV098:not([open]) { display:none!important }
+dialog#obtainedOverlayV098[open] {
+  margin:0; border:0; box-sizing:border-box; width:100%; max-width:none;
+  height:100dvh; max-height:none;
+}
+dialog#obtainedOverlayV098::backdrop { background:transparent }
+html:root body #app .shop-item-v098[data-cu-short] .shop-price-v098 b { color:var(--cu-danger)!important }
+html.cherrift-phone-desktop .cu-popup {
+  --cu-hit:calc(44px * var(--cu-scale)); --cu-size:calc(15px * var(--cu-scale));
+  width:min(94vw,calc(470px * var(--cu-scale))); padding:calc(18px * var(--cu-scale));
+}
+html.cherrift-phone-desktop .cu-popup .cu-title { font-size:calc(20px * var(--cu-scale)); padding-block:.25em }
+html.cherrift-phone-desktop .cu-popup ul { max-height:25dvh }
+html.cherrift-phone-desktop .cu-tip { font-size:calc(14px * var(--cu-scale)); max-width:min(90vw,calc(270px * var(--cu-scale))) }
+html:root body.obtained-open-v098 dialog#obtainedOverlayV098 .obtained-claim-v098 {
+  min-height:calc(44px * var(--cu-scale,1))!important;
+}
+/* Reuse the Sakura rarity atlas and existing slot palettes. */
+[data-cu-rarity="uncommon"] { --sr-x:0%; --sr-color:#d5c6cf }
+[data-cu-rarity="common"] { --sr-x:25%; --sr-color:#b3d4a3 }
+[data-cu-rarity="rare"] { --sr-x:50%; --sr-color:#a8c9f1 }
+[data-cu-rarity^="epic"] { --sr-x:75%; --sr-color:#dda7eb }
+[data-cu-rarity^="legendary"] { --sr-x:100%; --sr-color:#efca8d }
+[data-cu-rarity="mythical"] { --sr-x:100%; --sr-color:#ef98b5 }
+[data-cu-rarity="extreme"] { --sr-x:100%; --sr-color:#ff987c }
+.cu-card {
+  position:relative; box-sizing:border-box; display:grid; justify-items:center; align-content:center;
+  gap:4px; padding:12px; min-width:0; border-radius:12px;
+  color:var(--cu-ink); font:600 15px/1.2 var(--cu-title);
+  border:1px solid var(--sr-color,var(--cu-line)); background:var(--cu-item) center/100% 100% no-repeat,var(--cu-glass);
+}
+.cu-card .cu-icon { width:clamp(38px,6vh,64px); aspect-ratio:1; object-fit:contain; text-align:center }
+.cu-card .cu-meta { color:var(--cu-gold); font-variant-numeric:tabular-nums }
+.cu-card .cu-name { max-width:100%; overflow-wrap:anywhere; text-align:center; text-wrap:balance }
+.cu-card .cu-flags { position:absolute; inset:6px 6px auto auto; color:var(--cu-ok); text-shadow:0 1px 3px black }
+.cu-card[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--cu-gold) }
+button.cu-card { cursor:pointer; touch-action:manipulation }
+[data-cu-rarity^="legendary"]:is(:hover,:focus-visible) { animation:cu-glint .65s ease-out }
+.cu-state,[data-cu-state] { color:var(--cu-muted); text-align:center }
+.cu-state { display:grid; gap:var(--cu-gap); justify-items:center; padding:var(--cu-pad) }
+[data-cu-state="loading"]::before,.cu-button[aria-busy=true]::before {
+  content:""; display:inline-block; width:1.55em; height:1.55em; vertical-align:middle; margin-right:6px;
+  background:var(--cu-blossom) center/contain no-repeat; animation:cu-spin 3s linear infinite;
+  animation-play-state:var(--cu-cycle);
+}
+[data-cu-state="success"] { color:var(--cu-ok) }
+[data-cu-state="error"] { color:var(--cu-danger) }
+[data-cu-state="locked"]::before { content:"🔒 "; font-size:.9em }
+.sb-no-match { grid-column:1/-1 }
+[data-cu-state="soon"] { color:var(--cu-gold) }
+.crystal-topbar .mail-badge-v063:not(.hidden):not([hidden]) {
+  display:grid; place-items:center; background:var(--cu-counter) center/100% 100% no-repeat;
+  min-width:22px; min-height:22px; font-variant-numeric:tabular-nums;
+}
+.cu-badge:not([hidden]) {
+  display:inline-grid; place-items:center; box-sizing:border-box; min-width:28px; min-height:28px; padding:4px;
+  font:700 13px var(--cu-copy); background:var(--cu-counter) center/100% 100% no-repeat; color:var(--cu-ink);
+}
+.cu-progress { height:12px; overflow:hidden; background:var(--cu-track) center/100% 100% no-repeat }
+.cu-progress>i { display:block; height:100%; background:var(--cu-fillArt) center/100% 100% no-repeat; transition:width .26s ease-out }
+.cu-reveal { animation:cu-in .2s ease-out backwards; animation-delay:calc(min(var(--reward-index,0),6) * 28ms) }
+@keyframes cu-in { from { opacity:.4; translate:0 5px } }
+@keyframes cu-spin { to { rotate:360deg } }
+@keyframes cu-glint { 45% { filter:brightness(1.13) drop-shadow(0 0 4px #fbb66170) } }
+html[data-cu-paused] { --cu-cycle:paused }
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-crystal-quality="low"]) body:not(.v060-reduced-motion) .cu-progress>i {
+    animation:cu-progress-in .28s ease-out;
+  }
+}
+@keyframes cu-progress-in { from { scale:0 1 } }
+.cu-progress>i { transform-origin:left }
+
+html[data-crystal-quality="medium"] { --cu-motion:125ms }
+html[data-crystal-quality="low"],body.v060-reduced-motion { --cu-motion:0ms }
+:is(html[data-crystal-quality="low"],body.v060-reduced-motion,html[data-cu-paused])
+  :is(.cu-button,.cu-popup,.cu-reveal,.cu-enter,.cu-progress>i,[data-cu-rarity]),
+:is(html[data-crystal-quality="low"],body.v060-reduced-motion) :is(.cu-button,[data-cu-state])::before {
+  animation:none!important; transition:none!important;
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(.cu-button,.cu-popup,.cu-reveal,.cu-enter,.cu-progress>i,[data-cu-rarity]),
+  :is(.cu-button,[data-cu-state])::before { animation:none!important; transition:none!important }
+}

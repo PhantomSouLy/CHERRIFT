@@ -5,7 +5,6 @@ body.v060-booting #bootPreloaderV040{visibility:hidden!important;opacity:0!impor
 #bootV060 .boot-stage-v096{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(520px,84vw)!important;bottom:clamp(68px,12vh,130px)!important}
 #bootV060 .boot-loading-companion-v099{position:absolute!important;left:50%!important;right:auto!important;bottom:calc(clamp(68px,12vh,130px) + 68px)!important;transform:translateX(-50%)!important;display:flex;align-items:center!important;justify-content:center!important;width:240px!important;min-height:90px!important;gap:12px!important}
 #bootV060:not([data-boot-phase="loading"]) .boot-loading-companion-v099{display:none!important}
-.cherrift-loading-sprite-v099{display:block!important;position:relative!important;width:84px!important;height:84px!important;overflow:hidden!important;background-image:url("player/skins/base_cherry/base_cherry_walk_right.png")!important;background-size:600% 100%!important;background-repeat:no-repeat!important;animation:cherriftLoadingSpriteFramesV099 .75s steps(1,end) infinite!important}
 .cherrift-loading-sprite-v099::before,.cherrift-loading-sprite-v099::after{content:none!important;display:none!important}
 #bootV060 .cherrift-loading-sprite-bob-v099{width:84px!important;height:84px!important;animation:none!important}
 #bootV060 .cherrift-loading-label-v099{font-size:18px!important;padding:0!important;letter-spacing:.1em;color:#ffe2f0!important}

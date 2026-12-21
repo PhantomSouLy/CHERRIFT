@@ -62,3 +62,17 @@ test('collection uses each available cutout and preserves the splash of legacy s
  f.q('[data-v084-skin=base]').click();assert.equal(f.q('.rg-hero img').getAttribute('src'),f.w.CHERRIFT_DATA.skins[0].splash);assert(f.q('.rg-hero img').classList.contains('rg-splash'));
  }finally{f.close();}
 });
+
+test('missing showcase cutouts fall back once to the skin illustration',()=>{
+ const f=fixture();
+ try{
+  f.w.CHERRIFT_SKIN_UI={assetsForSkin:()=>({cutout:'missing.webp',splash:'portrait.webp'})};
+  f.q('[data-v084-skin=archer]').click();
+  const image=f.q('.rg-hero img');
+  image.dispatchEvent(new f.w.Event('error'));
+  assert.equal(image.getAttribute('src'),'portrait.webp');
+  assert(image.classList.contains('rg-splash'));
+  image.dispatchEvent(new f.w.Event('error'));
+  assert(image.hidden);assert.equal(image.onerror,null);
+ }finally{f.close();}
+});

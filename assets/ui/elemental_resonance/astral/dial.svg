@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000">
+<defs>
+ <g id="star" fill="#36213a" stroke="#ffd19e" stroke-width="1.5"><path d="M0 -43Q3 -3 32 0Q3 3 0 43Q-3 3 -32 0Q-3 -3 0 -43Z"/><path fill="#fff1bc" d="M0 -13L5 0L0 13L-5 0Z"/></g>
+ <g id="quarter"><path d="M0 -477V-252M-13 -472L0 -484L13 -472L0 -460Z"/><use href="#star" y="-480"/><use href="#star" y="-258"/><path d="M0 -441L-9 -424L0 -432L9 -424Z" fill="#ffc48e"/><path d="M0 -479L184 -444L339 -339L444 -184L479 0" opacity=".34"/></g>
+ <g id="eighth"><path d="M0 -476V-459M0 -264V-247" stroke-width="2"/><path d="M-12 -461L0 -469L12 -461L0 -453Z" fill="#542d40"/><path d="M0 -456V-271" opacity=".3"/></g>
+ <g id="pair"><use href="#quarter"/><use href="#eighth" transform="rotate(45)"/></g>
+</defs>
+<g fill="none" stroke="#e9a47e">
+ <g opacity=".58"><circle r="473"/><circle r="463" stroke-width="10" stroke-dasharray="1 9.101"/><circle r="458"/><circle r="478" stroke-width="13" stroke-dasharray="1.5 40.213"/><circle r="433" stroke-width=".6"/><circle r="427" stroke-dasharray="1 7"/>
+ <circle r="347" opacity=".35"/><circle r="300" opacity=".26"/><circle r="276" stroke-width="8" stroke-dasharray="1 5.02"/><circle r="270" stroke-width="1.5"/><circle r="262"/><circle r="252" stroke-width="1.5"/><circle r="240" stroke-width=".65"/>
+ </g>
+ <use href="#pair"/><use href="#pair" transform="rotate(90)"/><use href="#pair" transform="rotate(180)"/><use href="#pair" transform="rotate(270)"/>
+</g></svg>

@@ -56,7 +56,10 @@ function mapFixture() {
   const dom=new JSDOM('<body></body>',{runScripts:'outside-only'}),w=dom.window,requests=[],calls=[];
   w.CHERRIFT_CONFIG={worldSize:4200};
   w.Image=class{width=384;height=384;set src(v){this._src=v;requests.push(v);queueMicrotask(()=>this.onload?.());}get src(){return this._src;}decode(){return Promise.resolve();}};
-  const c=new Proxy({createPattern:()=>({setTransform:m=>calls.push(['pattern',m.a])})},{get:(o,k)=>k in o?o[k]:(...a)=>calls.push([k,...a])});
+  const c=new Proxy({
+    createPattern:()=>({setTransform:m=>calls.push(['pattern',m.a])}),
+    createLinearGradient:()=>({addColorStop:(at,color)=>calls.push(['colorStop',at,color])})
+  },{get:(o,k)=>k in o?o[k]:(...a)=>calls.push([k,...a])});
   w.HTMLCanvasElement.prototype.getContext=()=>c;w.eval(read('src/cherrift_rework_maps.js'));
   const g={stage:{id:'world_3_1',world:3},save:{settings:{effectQuality:'medium'}},camera:{x:0,y:0},zoom:1.14,w:390,h:844,
     player:{x:0,y:0,r:18},enemies:[],pickups:[],bullets:[],effects:[],drawObj(_c,o){calls.push(['actor',o]);},resize(){}};

@@ -254,3 +254,23 @@ test('Void renders with the shared RAF and stops for reduced motion',async()=>{
   assert.equal(pending.size,0);
  }finally{f.close();}
 });
+
+test('chapter transition closes and reopens the central hero and respects reduced motion',()=>{
+ const f=fixture();
+ try{
+  f.show('chapter');f.sync();
+  const root=f.roots.chapter,hero=root.querySelector('.rg-active .rg-hero');
+  f.w.matchMedia=()=>({matches:false});
+  f.w.HTMLCanvasElement.prototype.getContext=()=>null;
+  const transitions=[];
+  hero.animate=(frames,options)=>{transitions.push({frames,options});};
+  root.querySelector('[data-wg-step="1"]').click();
+  assert.equal(transitions.length,1);
+  assert.match(transitions[0].frames[1].transform,/scaleY/);
+  assert.equal(transitions[0].frames.at(-1).transform,'none');
+  f.w.UI.save.settings.reducedMotion=true;
+  root.querySelector('[data-wg-step="-1"]').click();
+  assert.equal(f.selected().chapter,0);
+  assert.equal(transitions.length,1);
+ }finally{f.close();}
+});

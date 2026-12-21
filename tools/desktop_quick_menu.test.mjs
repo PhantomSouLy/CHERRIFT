@@ -44,6 +44,22 @@ test('click keeps the current screen in place and exposes all grouped destinatio
   } finally {f.close();}
 });
 
+test('opening the drawer scrolls only its list, never the sliding dialog', () => {
+  const f = fixture();
+  try {
+    const scrolls = [];
+    f.w.HTMLElement.prototype.scrollIntoView = function (options) {
+      scrolls.push([this.dataset.qmRoute, options?.container, options?.behavior]);
+    };
+    f.w.document.body.dataset.crScreen = 'settings';
+    f.launcher.click();
+    assert.deepEqual(scrolls, [['settings', 'nearest', 'instant']]);
+    assert.equal(f.w.document.activeElement, f.$('[data-qm-close]'));
+    const css = readFileSync(new URL('../assets/cherrift_quick_menu.css', import.meta.url), 'utf8');
+    assert.match(css, /#cherriftQuickMenu\[open\]\s*\{[^}]*overflow:\s*clip\b/);
+  } finally {f.close();}
+});
+
 test('Escape closes only the drawer, suppresses repeats and leaves later Escape handling to the active screen', () => {
   const f = fixture();
   try {
@@ -106,3 +122,18 @@ test('tiles delegate once to the proper native routes after closing the drawer',
 });
 
 test('glass drawer uses CSS surfaces and retains all native icon images and route tiles',()=>{const css=readFileSync(new URL('../assets/cherrift_quick_menu.css',import.meta.url),'utf8');assert(!css.includes('--qm-frame'));assert(!css.includes('--qm-banner'));assert(!css.includes('--qm-tile'));assert.match(css,/\.qm-sheet\s*\{[\s\S]*?border-radius:24px/);assert.match(css,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);const f=fixture();try{f.launcher.click();const tiles=[...f.dialog().querySelectorAll('.qm-tile')];assert.equal(tiles.length,22);for(const tile of tiles)assert(tile.querySelector('img')?.getAttribute('src')?.endsWith('.webp'));assert.deepEqual(f.calls,[])}finally{f.close()}});
+
+test('wheel on the pinned header scrolls only overflowing sections, preserving browser zoom',()=>{
+  const f=fixture();
+  try{
+    f.launcher.click();
+    const list=f.$('.qm-sections'),header=f.$('.qm-header');
+    Object.defineProperties(list,{scrollHeight:{value:710},clientHeight:{value:560}});
+    const wheel=ctrlKey=>header.dispatchEvent(new f.w.WheelEvent('wheel',{deltaY:52,ctrlKey,bubbles:true,cancelable:true}));
+    assert.equal(wheel(false),false);
+    assert.equal(list.scrollTop,52);
+    assert.equal(wheel(true),true);
+    assert.equal(list.scrollTop,52);
+    assert.equal(f.$('#cherriftQuickMenu').scrollTop,0);
+  }finally{f.close();}
+});

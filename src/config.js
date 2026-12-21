@@ -82,8 +82,8 @@ window.CHERRIFT_CONFIG = {
   slime: {
     // Enemy assets are now grouped by the World where the enemy first appears.
     src: "assets/enemies/world_1/slime_sprite_sheet.png",
-    frameWidth: 384,
-    frameHeight: 384,
+    frameWidth: 128,
+    frameHeight: 128,
     columns: 4,
     rows: { idle: 0, move: 1, death: 2 },
     displayWidth: 76,

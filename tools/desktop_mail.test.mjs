@@ -51,3 +51,24 @@ test('PC Local keeps filters and the empty state inside the inbox through native
   assert.equal(f.q('.cm-filters'),null);
  }finally{f.close();}
 });
+
+test('mail checkbox changes keep scroll, DOM and reward deletion rules',async t=>{
+ const dom=new JSDOM('<main id="app"></main>',{runScripts:'outside-only'});
+ const w=dom.window,q=s=>w.document.querySelector(s);
+ t.after(()=>w.close());
+ w.UI={save:{settings:{language:'hu'}}};
+ w.CHERRIFT_V063={mailCatalog:[{id:'one',title:'Első'},{id:'two',title:'Második',attachments:{coins:5}}]};
+ w.eval(readFileSync(new URL('../src/cherrift_account_mail.js',import.meta.url),'utf8'));
+ await w.CHERRIFT_ACCOUNT_MAIL.openMail();
+ const list=q('.mail-list-bf'),first=q('[data-mail-select]'),remove=q('[data-mail-delete-selected]');
+ list.scrollTop=180;
+ first.focus();first.click();
+ assert.equal(w.document.activeElement,first);
+ assert.equal(remove.disabled,false);assert.equal(remove.textContent,'Törlés (1)');
+ q('[data-mail-select-all]').click();
+ assert.equal(remove.disabled,true);assert.equal(remove.textContent,'Törlés (2)');
+ assert.equal(q('[data-mail-select-all]').textContent,'Kijelölés törlése');
+ q('[data-mail-select-all]').click();
+ assert.equal(q('[data-mail-select]:checked'),null);
+ assert.equal(q('.mail-list-bf'),list);assert.equal(list.scrollTop,180);
+});

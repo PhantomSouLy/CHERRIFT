@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
+import { JSDOM } from "jsdom";
 import { readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import {
@@ -456,7 +457,13 @@ function onlineHarness() {
     update(){} stageClear(){} gameOver(){}
     getSelectedStage(){return {id:"world_1_1"};}
   }
-  const UI={save:{settings:{language:"en"},security:{}},toast:message=>messages.push(message),quit(){}};
+  const UI={save:{coins:1000,settings:{language:"en"},security:{}},toast:message=>messages.push(message),quit(){}};
+  const {document,HTMLDialogElement}=new JSDOM().window;
+  HTMLDialogElement.prototype.showModal=function(){
+    this.open=true;
+    this.querySelector("button:last-child").click();
+  };
+  HTMLDialogElement.prototype.close=function(){this.open=false;};
   const window={UI,CherriftGame:Game,CherriftStorage:{save:()=>true},
     addEventListener:(name,handler)=>listeners.set(name,handler),dispatchEvent(){},
     CHERRIFT_AUTH:{getState:()=>current,captureAccount:()=>account,isCurrentAccount:context=>context===account,
@@ -464,12 +471,38 @@ function onlineHarness() {
       gameAction:async (operation,params)=>{requests.push({operation,params});return {save_data:{security:{online:{run:{id:"ticket"}}}}};}
     }
   };
+  vm.runInNewContext(readFileSync("src/cherrift_ui.js","utf8"),{window,document});
   vm.runInNewContext(readFileSync("src/cherrift_online.js","utf8"),{
-    window,UI,document:{getElementById:()=>null},CustomEvent:class {},console,setTimeout
+    window,UI,document,CustomEvent:class {},console,setTimeout,clearTimeout
   });
   listeners.get("cherrift:runtime-clean-ready")();
   return {window,current,messages,requests,Game,switchAccount:()=>{account="b";}};
 }
+
+for(const confirmed of [false,true])test("pause retry waits for the previous run to close (confirmed="+confirmed+")",async()=>{
+  const {window,current,Game}=onlineHarness();
+  current.onlinePolicy=true;
+  const calls=[];
+  window.CHERRIFT_AUTH.gameAction=async(operation,params)=>{
+    calls.push({operation,params});
+    const run={id:"previous",ended:operation==="end_run" && confirmed};
+    return {save_data:{security:{online:{run}}}};
+  };
+  const game=new Game();
+  assert.equal(await game.start(),true);
+  game.stage={id:"world_1_1",goalKills:120};
+  game.stageState={};
+  game.kills=64;
+  game.mode="paused";
+  game.__runEscrowV0931={currentStar:2,rolledBack:false};
+  assert.equal(await game.start(),false);
+  assert.equal(calls.length,1);
+  game.__runEscrowV0931.rolledBack=true;
+  assert.equal(await game.start(),confirmed);
+  assert.deepEqual(calls.map(c=>c.operation),confirmed?["start_run","end_run","start_run"]:["start_run","end_run"]);
+  assert.equal(calls[1].params.star,2);
+  assert.equal(calls[1].params.run_id,"previous");
+});
 
 test("legacy-server purchases explain the server mismatch and background saves never repeat the toast",async()=>{
   const {window,messages,requests}=onlineHarness();

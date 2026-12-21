@@ -85,6 +85,46 @@
     </section>`).join('');
   }
 
+  function markCurrent() {
+    // Shared containers expose the actual destination through their route attribute.
+    const panel = document.querySelector('#app > .panel:not(.hidden):not([hidden])');
+    const page = document.body.classList.contains('sakura-arsenal')?'arsenalV070':
+      panel?.id || document.body.dataset.crScreen || 'menu';
+    const economy = {bag:'bagV082',shop:'shopV082',gacha:'gachaV082'};
+    const route = (page === 'chests' && economy[panel?.dataset.themeEconomyRoute]) ||
+      ({profileBugfixV0941:'profileV082',mailBugfixV0941:'mail',worldSelectorV0942:'worlds',
+        loginRewardsV063:'loginRewards',gachaChestOnlyV12:'gachaV082',libraryV0551:'collectionV082'})[page] || page;
+    const tiles = dialog.querySelectorAll('[data-qm-route]');
+    for (const tile of tiles) {
+      if (tile.dataset.qmRoute === route) tile.setAttribute('aria-current','page');
+      else tile.removeAttribute('aria-current');
+    }
+    const mail=dialog.querySelector('[data-qm-route="mail"]');
+    const unread=document.querySelector('[data-v063-mail-count]:not(.hidden):not([hidden])');
+    const count=unread?.textContent?.trim();
+    if(count && count !== '0') {
+      mail.dataset.qmUnread=count;
+      mail.setAttribute('aria-label',copy('Posta','Mail')+' · '+(unread.getAttribute('aria-label')||count));
+    } else {
+      delete mail.dataset.qmUnread;
+      mail.removeAttribute('aria-label');
+    }
+  }
+
+  function moveFocus(event) {
+    if (!dialog?.open || dialog.dataset.closing || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    const tiles=Array.from(dialog.querySelectorAll('[data-qm-route]'));
+    const index=tiles.indexOf(document.activeElement);
+    const columns=getComputedStyle(dialog.querySelector('.qm-grid')).gridTemplateColumns.split(' ').length;
+    const step={ArrowUp:-columns,ArrowDown:columns,ArrowLeft:-1,ArrowRight:1};
+    const target=event.key==='Home'?0:event.key==='End'?tiles.length-1:
+      index<0?Math.max(0,tiles.findIndex(tile=>tile.hasAttribute('aria-current'))):index+step[event.key];
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    tiles[Math.max(0,Math.min(tiles.length-1,target))]?.focus();
+  }
+
   function removeOpenerState() {
     const original = opener;
     opener = null;
@@ -103,7 +143,7 @@
 
   function dismiss() {
     if (!dialog?.open || dialog.dataset.closing) return;
-    if (reducedMotion.matches || window.UI?.save?.settings?.reducedMotion) {
+    if (reducedMotion.matches || window.UI?.save?.settings?.reducedMotion || dialog.hasAttribute('data-qm-reduced')) {
       closeImmediately();
       return;
     }
@@ -122,9 +162,18 @@
       <nav class="qm-sections" aria-labelledby="qm-heading"></nav>
     </div>`;
     sheet = dialog.querySelector('.qm-sheet');
+    // The header stays pinned, but wheel input there still moves the list.
+    const list = dialog.querySelector('.qm-sections');
+    dialog.querySelector('.qm-sheet').addEventListener('wheel', event => {
+      if (event.ctrlKey || !event.deltaY) return;
+      event.stopPropagation();
+      if (list.contains(event.target) || list.scrollHeight <= list.clientHeight) return;
+      event.preventDefault();
+      list.scrollTop += event.deltaY * (event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? list.clientHeight : 1);
+    }, { passive:false });
     dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
-    sheet.addEventListener('animationend', event => {
-      if (event.target === sheet && event.animationName === 'qm-slide-out' && dialog.dataset.closing) closeImmediately();
+    sheet.addEventListener('transitionend', event => {
+      if (event.target === sheet && event.propertyName === 'transform' && dialog.dataset.closing) closeImmediately();
     });
     document.body.append(dialog);
   }
@@ -144,11 +193,16 @@
     restoreFocus = true;
     backdropPress = false;
     paint();
+    markCurrent();
+    window.CHERRIFT_UI?.hideTip();
     position();
-    dialog.toggleAttribute('data-qm-reduced', !!window.UI.save.settings?.reducedMotion);
+    dialog.toggleAttribute('data-qm-reduced', !!window.UI.save.settings?.reducedMotion || document.documentElement.dataset.crystalQuality==='low');
     dialog.showModal();
     window.CHERRIFT_MENU_AUDIO?.play?.('click');
-    dialog.querySelector('.qm-sections').scrollTop = 0;
+    const sections=dialog.querySelector('.qm-sections');
+    sections.classList.add('cu-scroll');
+    sections.scrollTop=0;
+    sections.querySelector('[aria-current="page"]')?.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant',container:'nearest'});
     button.setAttribute('aria-expanded','true');
     dialog.querySelector('[data-qm-close]').focus({preventScroll:true});
   }
@@ -160,6 +214,7 @@
     escapeHeld = true;
     dismiss();
   }, true);
+  window.addEventListener('keydown',moveFocus,true);
   window.addEventListener('keyup', event => { if (event.key === 'Escape') escapeHeld = false; }, true);
   window.addEventListener('blur', () => { escapeHeld = false; });
   window.addEventListener('pointerdown', event => {
@@ -177,6 +232,7 @@
       window.CHERRIFT_MENU_AUDIO?.play?.('click');
       if (button.hasAttribute('data-qm-close')) dismiss();
       else if (button.dataset.qmRoute) {
+        if (button.hasAttribute('aria-current')) { closeImmediately(); return; }
         closeImmediately(false);
         routeTo(button.dataset.qmRoute);
       }

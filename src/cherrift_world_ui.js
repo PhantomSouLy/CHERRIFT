@@ -141,6 +141,8 @@
   function patchGear() {
     const gear = id("gear");
     if (!gear || gear.classList.contains("hidden")) return;
+    // The desktop inventory owns the toolbar and character positioning.
+    if (document.body.classList.contains("celestial-gear")) return;
     qa('.gear-stage-rune-v0560,.gear-character-floor-v0560,[class*="pedestal"],[class*="stage-base"],[class*="ground-shadow"]', gear).forEach(element => element.remove());
     const cherry = id("gearCherryStableV060") || id("gearCherryCanvasV0560");
     if (cherry) {
@@ -332,8 +334,10 @@
     const stars = stageStars(stage);
     const label = `${copy("Fejezet","Chapter")} ${index}`;
     const world = state.selectedWorld;
-    const art = world >= 1 && world <= 6 && index >= 1 && index <= 5
-      ? `assets/ui/world/rift-gallery/world-${world}-chapter-${index}.webp`
+    const galleryArt = world >= 1 && world <= 6 && index >= 1 && index <= 5;
+    const hasScene = [1, 2, 6].includes(Number(world)) && index <= 4;
+    const art = galleryArt
+      ? `assets/ui/world/rift-gallery/${hasScene ? 'scenes/' : ''}world-${world}-chapter-${index}.webp`
       : stage.splash || stage.splashArt || stage.art || stage.image || worldArt(world);
     const title = stage.title || label;
     const locked = !stageUnlocked(stage);
@@ -350,7 +354,8 @@
       {kind:"power",label:copy("AJÁNLOTT","RECOMMENDED"),value:`Lv.${level} · ${power} Power`}
     ];
     return {index:position, badge:position + 1, title, subtitle:label,
-      locked, art, stars:"★".repeat(stars) + "☆".repeat(3-stars), starsLabel:copy(`${stars}/3 csillag`, `${stars}/3 stars`), summary,
+      locked, art, compactArt:galleryArt && !hasScene,
+      stars:"★".repeat(stars) + "☆".repeat(3-stars), starsLabel:copy(`${stars}/3 csillag`, `${stars}/3 stars`), summary,
       note:locked ? chapterLockText(stage, list) : ""};
   }
 
@@ -594,7 +599,12 @@
     document.addEventListener("fullscreenchange", () => setTimeout(patchVisible, 80));
     document.addEventListener("webkitfullscreenchange", () => setTimeout(patchVisible, 80));
     window.visualViewport?.addEventListener("resize", patchVisible);
-    window.addEventListener("cherrift:savechange", patchVisible);
+    // Viewport metrics are maintained by the resize/fullscreen handlers.
+    // Reading visualViewport.height here flushes layout during save hydration.
+    window.addEventListener("cherrift:savechange", () => {
+      patchGear();
+      patchHome();
+    });
   }
 
   function start() {

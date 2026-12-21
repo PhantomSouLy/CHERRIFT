@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
-const code=readFileSync(new URL('../src/cherrift_desktop_achievements.js',import.meta.url),'utf8');
+const code=['cherrift_rank_art','cherrift_desktop_achievements'].map(name=>readFileSync(new URL('../src/'+name+'.js',import.meta.url),'utf8')).join('\n');
 function fixture(width=1920,height=1080,touch=false,unique=false){
  const dom=new JSDOM('<style>.hidden{display:none}</style><body><main id="app"><section id="achievements"></section><section id="menu" class="hidden"></section></main></body>',{runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window,q=s=>w.document.querySelector(s),calls=[],observers=[];let closed=false,filter='all',account='a';
@@ -115,5 +115,28 @@ test('generated rank medals occupy the left achievement icon slot, without a sec
    assert.equal(f.q('[data-tg-count='+tier+'] img').getAttribute('src'),src);
   }
   assert.equal(JSON.stringify(f.w.UI.save),f.save);
+ }finally{f.close()}
+});
+
+test('only the large rank emblem uses achievement rank art',()=>{
+ const f=fixture();try{
+  const emblem=f.q('.tg-rank .tg-trophy');
+  assert.equal(emblem.alt,'Copper');
+  assert.equal(f.q('.tg-next-rank').textContent,'Bronze · 10 points to go');
+  f.w.UI.save.fixAchievementsClaimed.push('a1');f.sync();
+  assert.equal(emblem.getAttribute('src'),'assets/ui/ranks/Rank/medium/bronze.webp');
+  assert.equal(f.w.document.querySelectorAll('img[src*="/ui/ranks/"]').length,1);
+  f.w.UI.save.fixAchievementsClaimed=[];f.sync();
+  assert.equal(emblem.alt,'Unranked');
+  assert.equal(f.q('.tg-next-rank').textContent,'Copper · 5 points to go');
+  const {progress,describe}=f.w.CHERRIFT_RANK_ART;
+  const scores=[0,5,15,25,40,55,70,90,110,130,155,180,205,235,265];
+  for(const [i,score] of scores.entries()){
+    const rank=progress(score);
+    if(i)assert.equal(progress(score-1).next,rank.name);
+    assert.equal(rank.remaining,(scores[i+1]??score)-score);
+  }
+  assert.equal(progress(265).name,'Nexus');
+  assert.equal(describe(progress(300),hu=>hu),'Legmagasabb rang');
  }finally{f.close()}
 });

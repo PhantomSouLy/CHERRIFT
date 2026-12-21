@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="metal" x2="0.35" y2="1"><stop stop-color="#fff4d8"/><stop offset=".19" stop-color="#98e8c1"/><stop offset=".5" stop-color="#fff1d2"/><stop offset=".78" stop-color="#98e8c1"/><stop offset="1" stop-color="#fff2c0"/></linearGradient>
+ <g id="crest" stroke="url(#metal)" fill="#153f38" stroke-width="2.8" stroke-linejoin="round"><path d="M0 9Q-31 6 -22 -21Q-5 -19 0 9Q5 -19 22 -21Q31 6 0 9Q23 3 12 17Q5 21 0 9Q-5 21 -12 17Q-23 3 0 9"/></g>
+ <g id="corner" fill="none" stroke="url(#metal)" stroke-width="3">
+   <path d="M4 98Q9 30 36 36Q30 9 98 4"/>
+   <path d="M11 132L16 97L11 65Q21 39 36 62Q20 78 21 41M132 11L97 16L65 11Q39 21 62 36Q78 20 41 21"/>
+   
+   
+ </g>
+</defs>
+<rect x="6" y="6" width="788" height="588" rx="22" fill="none" stroke="#153f38" stroke-width="9"/>
+<rect x="6" y="6" width="788" height="588" rx="22" fill="none" stroke="url(#metal)" stroke-width="3"/>
+<rect x="18" y="18" width="764" height="564" rx="22" fill="none" stroke="#98e8c1" stroke-width="1.5"/>
+<use href="#corner"/><use href="#corner" transform="translate(800 600) rotate(180)"/>
+<use href="#corner" transform="translate(0 600) scale(1 -1)"/>
+<use href="#crest" transform="translate(28 28)"/><use href="#crest" transform="translate(772 572)"/>
+<use href="#crest" transform="translate(28 572)"/>
+
+
+</svg>

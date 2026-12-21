@@ -113,8 +113,8 @@ html:root body.gacha-open #app>#gachaChestOnlyV12 #gcoModal .gco-modal-card.gco-
   --gco-lid:polygon(0 0,100% 0,100% 50%,27% 42%,0 42%);
   --gco-base:polygon(0 42%,27% 42%,100% 50%,100% 100%,0 100%);
   position:relative!important;display:grid!important;place-items:center!important;
-  width:100%!important;height:100%!important;max-width:none!important;max-height:90dvh!important;
-  min-height:0!important;padding:0!important;border:0!important;background:none!important;
+  width:100%!important;height:100%!important;max-width:none!important;max-height:100dvh!important;
+  min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;
   box-shadow:none!important;overflow:hidden!important;isolation:isolate;animation:none!important;
 }
 html:root body.gacha-open #app>#gachaChestOnlyV12 #gcoModal .gco-cinematic-opening.rare{
@@ -149,8 +149,8 @@ html:root body.gacha-open #app>#gachaChestOnlyV12 #gcoModal .gco-cinematic-openi
 @keyframes gco-wait{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes gco-cinematic-motion{0%{transform:scale(.92)}20%{transform:scale(1)}42%{transform:scale(.99)}54%{transform:translateY(-4px) scale(1.025)}72%,100%{transform:none}}
 @keyframes gco-epic-motion{0%{transform:scale(.9)}24%{transform:scale(1.01)}42%{transform:translateX(-2px) scale(1.02)}48%{transform:translateX(3px) scale(1.025)}53%{transform:translate(-3px,-6px) scale(1.045)}60%{transform:translateX(2px) scale(1.015)}75%,100%{transform:none}}
-@keyframes gco-closed-out{0%,47%{opacity:1}55%,100%{opacity:0}}
-@keyframes gco-base-in{0%,47%{opacity:0}55%,75%{opacity:1}80%,100%{opacity:0}}
+@keyframes gco-closed-out{0%,49%{opacity:1}51%,100%{opacity:0}}
+@keyframes gco-base-in{0%,48%{opacity:0}50%,75%{opacity:1}80%,100%{opacity:0}}
 @keyframes gco-lid-open{0%,47%{opacity:0;transform:scaleY(.25) rotateX(-35deg)}53%{opacity:1;transform:scaleY(.48) rotateX(-25deg)}68%,75%{opacity:1;transform:none}80%,100%{opacity:0;transform:none}}
 @keyframes gco-open-final{0%,72%{opacity:0}80%,100%{opacity:1}}
 /* Obtained: spacious, muted ink-like overlay and compact rarity-colored item tiles. */
@@ -204,15 +204,15 @@ html:root body.gacha-open #app>#gachaChestOnlyV12 #gcoModal .gco-cinematic>.gco-
 }
 html:root body.gacha-open #app>#gachaChestOnlyV12 #gcoModal .gco-vfx-sheet>.gco-vfx-frame{
   position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
-  background-image:var(--gco-fx-atlas)!important;background-repeat:no-repeat!important;
+  background-repeat:no-repeat!important;
   background-size:400% 200%!important;pointer-events:none!important;
   transform:none!important;filter:none!important;box-shadow:none!important;border:0!important;
 }
 #gachaChestOnlyV12 #gcoModal .gco-vfx-even{background-position:0 0;opacity:1}
 #gachaChestOnlyV12 #gcoModal .gco-vfx-odd{background-position:33.333333% 0;opacity:0}
-#gachaChestOnlyV12 #gcoModal .common .gco-vfx-sheet{--sheet-strength:.68}
-#gachaChestOnlyV12 #gcoModal .rare .gco-vfx-sheet{--sheet-strength:.92}
-#gachaChestOnlyV12 #gcoModal .epic .gco-vfx-sheet{--sheet-strength:1}
+#gachaChestOnlyV12 #gcoModal .common .gco-vfx-sheet{--sheet-strength:.8}
+#gachaChestOnlyV12 #gcoModal .rare .gco-vfx-sheet{--sheet-strength:.85}
+#gachaChestOnlyV12 #gcoModal .epic .gco-vfx-sheet{--sheet-strength:.84}
 #gachaChestOnlyV12 #gcoModal [data-opening-phase="release"] .gco-vfx-sheet{animation:gco-sheet-envelope var(--gco-duration) linear both}
 #gachaChestOnlyV12 #gcoModal [data-opening-phase="release"] .gco-vfx-even{animation:gco-sheet-even-positions var(--gco-duration) step-end both,gco-sheet-even-opacity var(--gco-duration) linear both}
 #gachaChestOnlyV12 #gcoModal [data-opening-phase="release"] .gco-vfx-odd{animation:gco-sheet-odd-positions var(--gco-duration) step-end both,gco-sheet-odd-opacity var(--gco-duration) linear both}
@@ -220,9 +220,77 @@ html:root body.gacha-open #app>#gachaChestOnlyV12 #gcoModal .gco-vfx-sheet>.gco-
 @keyframes gco-sheet-odd-positions{0%{background-position:33.333333% 0}25%{background-position:100% 0}50%{background-position:33.333333% 100%}75%,100%{background-position:100% 100%}}
 @keyframes gco-sheet-even-opacity{0%,25%,50%,75%{opacity:1}12.5%,37.5%,62.5%,87.5%,100%{opacity:0}}
 @keyframes gco-sheet-odd-opacity{0%,25%,50%,75%{opacity:0}12.5%,37.5%,62.5%,87.5%,100%{opacity:1}}
-@keyframes gco-sheet-envelope{0%{opacity:.22;transform:translateY(4%) scale(.94)}25%{opacity:calc(var(--sheet-strength)*.72)}48%,65%{opacity:var(--sheet-strength);transform:translateY(4%) scale(1.02)}85%{opacity:calc(var(--sheet-strength)*.48)}100%{opacity:0;transform:translateY(4%) scale(1.05)}}
+@keyframes gco-sheet-envelope{
+  0%{opacity:.24;transform:scale(.88)}
+  33%{opacity:calc(var(--sheet-strength)*.72);transform:translateY(-2%) scale(.96)}
+  46%{opacity:var(--sheet-strength);transform:translateY(-4%) scale(.9)}
+  54%{opacity:var(--sheet-strength);transform:translateY(-9%) scale(1.06)}
+  68%{opacity:calc(var(--sheet-strength)*.8);transform:translateY(-9%) scale(1.09)}
+  90%,100%{opacity:.22;transform:translateY(-5%) scale(1.1)}
+}
 @media(prefers-reduced-motion:reduce){
   #gachaChestOnlyV12 #gcoModal [data-opening-phase="release"] .gco-vfx-sheet{animation:none!important;opacity:.3}
   #gachaChestOnlyV12 #gcoModal [data-opening-phase="release"] .gco-vfx-even{animation:none!important;opacity:1;background-position:66.666667% 100%}
   #gachaChestOnlyV12 #gcoModal [data-opening-phase="release"] .gco-vfx-odd{animation:none!important;opacity:0}
+}
+
+/* Darken the carousel only while opening. Keep the reward controls untouched. */
+html:root body.gacha-open #app>#gachaChestOnlyV12 #gcoModal:not(.hidden):has(.gco-cinematic-opening){
+  padding:0!important;
+  background:radial-gradient(ellipse at 50% 49%,#2c1939fa,#100b1afd 70%,#090711)!important;
+}
+.gco-cinematic-opening .gco-cinematic::before{
+  content:"";position:absolute;inset:-9% -22%;z-index:0;
+  background:radial-gradient(ellipse,var(--gco-fx),transparent 68%);
+  opacity:.26;
+}
+.gco-cinematic .gco-radiance{
+  position:absolute;inset:-35%;z-index:1;opacity:0;
+  background:repeating-conic-gradient(transparent 0deg 7deg,var(--gco-fx) 10deg,transparent 11deg 18deg,
+    var(--gco-secondary) 21deg,transparent 26deg 39deg,var(--gco-fx) 42deg,transparent 43deg 60deg);
+  mask-image:radial-gradient(closest-side,#000 25%,#0007 60%,transparent 99%);
+  animation:gco-backlight var(--gco-duration) ease-out both;
+}
+@keyframes gco-backlight{
+  0%{opacity:0;transform:scale(.62) rotate(-12deg)}
+  38%{opacity:.16;transform:scale(.92) rotate(-5deg)}
+  47%{opacity:.05;transform:scale(.72) rotate(-3deg)}
+  56%{opacity:calc(.66 * var(--gco-intensity));transform:scale(1.09) rotate(2deg)}
+  100%{opacity:.08;transform:scale(1.2) rotate(14deg)}
+}
+.gco-cinematic .gco-burst{
+  position:absolute;inset:0;z-index:11;container-type:inline-size;
+}
+.gco-burst::before{
+  content:"";position:absolute;inset:32% -12%;mix-blend-mode:screen;
+  background:radial-gradient(ellipse closest-side,#fff 0%,var(--gco-secondary) 12%,transparent 75%),
+    radial-gradient(ellipse 50% 5%,#fff,var(--gco-fx) 42%,transparent);
+  animation:gco-seam var(--gco-duration) ease-out both;
+}
+@keyframes gco-seam{
+  0%,18%{opacity:0;transform:scale(.1,.04)}
+  45%{opacity:.68;transform:scale(.68,.1)}
+  52%{opacity:.9;transform:scale(1,.54)}
+  64%,100%{opacity:0;transform:scale(1.35,1.3)}
+}
+.gco-burst .gco-spark{
+  position:absolute;left:50%;top:48%;width:var(--size);aspect-ratio:1;
+  background:url('ui/main-menu-quality/lobby-fx/glint.webp') center/contain no-repeat;
+  animation:gco-spark-flight calc(var(--gco-duration) * .46) calc(var(--gco-duration) * (.47 + var(--delay))) linear both;
+}
+.gco-burst .gco-shard{background-image:url('ui/main-menu-quality/lobby-fx/shard.webp')}
+.common .gco-spark{filter:hue-rotate(86deg) saturate(.8)}
+.rare .gco-spark{filter:hue-rotate(-100deg)}
+@keyframes gco-spark-flight{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.12)}
+  15%{opacity:1}
+  40%{transform:translate(calc(var(--dx) * .61),calc(var(--rise) * -.84)) rotate(calc(var(--spin) * .45)) scale(1)}
+  65%{opacity:.95;transform:translate(calc(var(--dx) * .82),calc(-1 * var(--rise))) rotate(calc(var(--spin) * .7)) scale(.82)}
+  100%{opacity:0;transform:translate(var(--dx),calc(14cqw - var(--rise))) rotate(var(--spin)) scale(.28)}
+}
+#gachaChestOnlyV12 #gcoModal [data-gco-still] .gco-cinematic *{animation:none!important}
+#gachaChestOnlyV12 #gcoModal [data-gco-still][data-opening-phase="release"] .gco-atlas-closed{opacity:0}
+#gachaChestOnlyV12 #gcoModal [data-gco-still][data-opening-phase="release"] .gco-atlas-open{opacity:1}
+@media(prefers-reduced-motion:reduce){
+  .gco-cinematic :is(.gco-burst,.gco-radiance){display:none}
 }

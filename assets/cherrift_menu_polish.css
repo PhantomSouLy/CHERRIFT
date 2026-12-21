@@ -1,0 +1,151 @@
+/* Desktop menu finishing pass. Preserve battle overlays, touch layouts and bespoke card artwork. */
+@media (min-width:821px) and (hover:hover) and (pointer:fine) {
+  html:root body.crystal-desktop:not(.is-playing,.cr-run-active) {
+    --se-edge:#fab6ca73;
+    --se-shadow:0 12px 30px #130a1d66,inset 0 1px #ffdee658,inset 0 0 0 4px #310f2638,inset 0 0 0 5px #ffccdd26;
+    --se-surface:radial-gradient(ellipse at top left,#97436555,transparent 58%),linear-gradient(155deg,#411e38f7,#27142bf7 70%,#461f39f7);
+
+    /* Gear tiles have a stable aspect ratio. Keep the grid size and keyboard navigation. */
+    & #gearInventoryGridV0560:has(>:nth-child(60))>.gear-item-v0560 {
+      content-visibility:auto;
+    }
+    & .cu-tip {max-width:min(360px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow-wrap:anywhere;box-sizing:border-box}
+    & #mailBugfixV0941 #mailBugfixBody .mail-list-actions-bf button {
+      padding-inline:clamp(4px,.5vw,10px)!important;
+      font-size:clamp(11px,min(1vw,1.9vh),19px)!important;
+      white-space:normal!important;overflow-wrap:normal!important;
+    }
+    & #loginRewards .lr-chrome h1 {
+      text-shadow:0 2px 6px #260b1c,0 1px 14px #200b1e!important;
+      font-size:clamp(20px,min(3vw,4.7vh),56px)!important
+    }
+    /* Branding belongs on entry screens. Keep the route headings and their controls. */
+    & :is(#app,#arsenalV070) :is(.sa-logo,.sb-logo,.cc-logo,.rg-chrome>img,.lr-chrome>img,.cs-chrome>img,.cm-heading small,.event-hub>header small) {
+      display:none!important
+    }
+    & #app>#profileBugfixV0941.panel .cp-chrome .cp-back {
+      left:2.2%;right:auto;width:9%;min-height:38px!important;padding-inline:4px!important
+    }
+    & #app>#profileBugfixV0941.panel .cp-account {
+      left:11.7%;width:30%;min-height:38px
+    }
+    & #app>#profileBugfixV0941.panel .cp-account button {
+      padding-inline:4px!important;min-height:38px!important;min-width:0!important
+    }
+    /* Keep titles out of the former logo column on grid-based headers. */
+    & #app>#socialV082.panel .cs-chrome>[data-cs-back] {
+      left:2.2%!important;right:auto!important;grid-area:1 / 1;justify-self:start!important
+    }
+    & #app>#socialV082.panel .cs-chrome>div {grid-area:1 / 2 / 2 / -1}
+    & #app>#loginRewards.panel .lr-chrome>div:first-of-type,
+    & #app>#libraryV0551.panel .rg-chrome>div:first-of-type {grid-column:1 / 3;min-width:0}
+    & #app>#eventHubPrebeta.panel {
+      box-sizing:border-box!important;padding:4dvh 4vw!important;overflow:hidden!important
+    }
+    & #app>#eventHubPrebeta.panel .event-hub {
+      height:min(850px,92dvh)!important;max-height:100%;margin:auto
+    }
+    & #app>#eventHubPrebeta.panel .event-hub>header {padding:8px 14px;gap:14px}
+    & #app>#eventHubPrebeta.panel .event-hub>header h1 {
+      font:600 clamp(22px,3.8vh,46px)/1.15 var(--cu-title)!important;margin:0
+    }
+    & #app>#eventHubPrebeta.panel .event-hub>header .hub-refresh {width:auto;height:auto}
+    & #app>#chests .sb-chrome>[data-sb-back],
+    & #app>#chests .be-chrome>[data-be-back],
+    & #app>#settings .cs-footer .cs-return {
+      left:2.6%!important;bottom:2.8%!important;min-height:40px!important
+    }
+
+    /* Legacy dialogs and event panels share a quiet surface behind the content. */
+    & :is(#v082Modal>article,.event-hub.event-shell-pb,#chests .buff-summary-v080) {
+      box-sizing:border-box;box-shadow:var(--se-shadow)!important;
+      background:var(--se-surface)!important;border:1px solid var(--se-edge)!important;
+      border-radius:var(--cu-round)!important;color:var(--cu-ink)
+    }
+    & #v082Modal>article {
+      position:relative;max-width:min(94vw,780px)!important;max-height:90dvh!important;
+      padding:clamp(34px,5vh,60px) clamp(24px,3vw,54px)!important;
+      overflow:auto;overflow-wrap:anywhere
+    }
+    & :is(#v082Modal,.event-hub,#chests .buff-summary-v080) h2 {
+      font-family:var(--cu-title);color:#fff1dc;text-shadow:0 2px 6px #240e21
+    }
+    & .event-hub :is(.hub-detail,.hub-list,.hub-body) {min-height:0;min-width:0}
+    & .event-hub .hub-detail {overflow-wrap:anywhere;padding:clamp(14px,2vw,38px)}
+    & .event-hub .hub-list>button {border-radius:12px;border-color:#ffc1dd44}
+    & .event-hub :is(.hub-list,.hub-detail nav,.hub-categories)>button.active {
+      background:linear-gradient(115deg,#883961,#481e42)!important;
+      border-color:var(--cu-rose)!important;box-shadow:inset 3px 0 var(--cu-gold)
+    }
+    & :is(#v082Modal .v082-modal-x,.bf-modal .bf-modal-card>.bf-x) {
+      position:absolute!important;right:12px!important;top:12px!important;
+      width:36px!important;height:36px!important;min-width:0!important;min-height:0!important;
+      padding:0!important;display:grid;place-items:center;line-height:1!important;
+      border-radius:50%!important;border:1px solid #ffc0d6a6!important;
+      background:linear-gradient(#753357,#371932)!important;color:#ffefdf!important
+    }
+    & :is(#v082Modal .v082-confirm>div,.cu-popup footer) {
+      display:flex;flex-wrap:wrap;justify-content:center;gap:10px
+    }
+    & :is(#v082Modal .v082-confirm button,.event-hub .hub-refresh,.bf-form button[type=submit]) {
+      background:var(--cu-secondary) center/100% 100% no-repeat!important;
+      color:var(--cu-ink)!important;font:600 clamp(14px,1vw,20px)/1.2 var(--cu-title)!important;
+      border:0!important;padding:10px 24px!important;min-height:42px;min-width:120px
+    }
+    & :is(#v082ConfirmYes,.bf-form button[type=submit],.cu-popup footer:has([data-cu-button=secondary]) .cu-button[data-cu-button=primary]) {
+      background-image:var(--cu-confirm)!important;color:var(--cu-gold)!important;text-shadow:0 1px 3px #210e1d
+    }
+    & .cu-button[data-cu-button=danger] {
+      --cu-face:linear-gradient(#a63251,#64162f 65%,#8c243e);color:#ffebdb
+    }
+    & :is(.cu-popup,.bf-modal,#v082Modal,.event-hub,.cp-editor,.support-card-v063) button:disabled {
+      cursor:default;filter:saturate(.38);opacity:.58
+    }
+    & :is(#app>.panel,#arsenalV070,.bf-modal,#v082Modal,.cu-popup,#cherriftQuickMenu) button:focus-visible {
+      outline:2px solid var(--cu-gold)!important;outline-offset:-3px
+    }
+
+    /* Use the existing Scroll Element art without creating any new scroll containers. */
+    & :is(#app>.panel:not(#menu),#arsenalV070,#cherriftQuickMenu,.cu-popup,#v082Modal,.bf-modal,.prebeta-frame-modal,.cu-tip) {
+      scrollbar-color:#f3a5cc #321328;
+      & :is(.cp-options,.cp-navigation,.hub-detail,.hub-list,.bf-modal-card,.cu-scroll,.support-card-v063,.qm-sections,#v082ModalBody) {
+        overscroll-behavior:contain;scroll-padding-block:6px;max-width:100%;
+      }
+      @supports selector(::-webkit-scrollbar) {
+        &, & :is(.cp-options,.cp-navigation,.hub-detail,.hub-list,.bf-modal-card,.cu-scroll,.support-card-v063,.qm-sections,#v082ModalBody) {scrollbar-color:auto!important;scrollbar-width:auto!important}
+        &::-webkit-scrollbar,& *::-webkit-scrollbar {width:clamp(8px,.72vw,14px);height:9px}
+        &::-webkit-scrollbar-track:vertical,& *::-webkit-scrollbar-track:vertical {
+          background:transparent url("ui/sakura-elegance/high/scroll/scroll-track-vertical.webp") center/100% 100% no-repeat!important
+        }
+        &::-webkit-scrollbar-thumb:vertical,& *::-webkit-scrollbar-thumb:vertical {
+          background:transparent url("ui/sakura-elegance/high/scroll/scroll-thumb-vertical.webp") center/100% 100% no-repeat!important;
+          min-height:34px
+        }
+        & *::-webkit-scrollbar-thumb:horizontal {background:#d782ab;border-radius:12px}
+        &::-webkit-scrollbar-button,& *::-webkit-scrollbar-button {display:none}
+      }
+    }
+  }
+}
+
+@keyframes se-menu-arrive {from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+@media (min-width:821px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html:not([data-crystal-quality=low],[data-cu-paused]) body.crystal-desktop:not(.is-playing,.cr-run-active,.v060-reduced-motion) {
+    & :is(.bf-modal:not(.hidden)>.bf-modal-card,#v082Modal:not(.hidden)>article,.cp-editor[open] .cp-options>button,.cp-editor[open] .cp-navigation,.hub-detail>article,.cu-tip:not([hidden])) {
+      animation:se-menu-arrive 145ms ease-out
+    }
+    & :is(.event-hub,.bf-modal,#v082Modal,.cp-editor,.cu-popup,#app>.panel .panel-head-v063) button:not(:disabled) {
+      transition:filter 140ms ease,box-shadow 140ms ease,border-color 140ms ease,scale 90ms ease
+    }
+    @supports (transition-behavior:allow-discrete) {
+      & :is(.bf-modal:not(dialog),#v082Modal) {
+        transition:opacity 115ms ease,display 115ms allow-discrete;
+        &.hidden {opacity:0;pointer-events:none}
+      }
+    }
+    & :is(.cp-editor,.event-hub,.bf-modal,#v082Modal) button:enabled:active {scale:.98}
+    & :is(.cp-editor,.event-hub,.cu-popup) button[aria-pressed=true] {
+      box-shadow:inset 0 0 12px #ffc48430,0 0 8px #f796bb42
+    }
+  }
+}

@@ -260,6 +260,7 @@ test("menu art uses the confirmed settings and processes one image at a time", a
   const window={
     UI,CHERRIFT_LAYOUT:{isDesktop:()=>true},
     CHERRIFT_DATA:{skins:[{id:"guest",icon:"guest.webp"},{id:"active",icon:"active.webp"}]},
+    CHERRIFT_DESKTOP_SKINS:{landscapeUrl:skin=>'elemental/'+skin.id+'.webp'},
     CHERRIFT_WORLD_UI:{previewArtwork:()=>["world.webp","next.webp","world.webp"]},
     addEventListener:(event,callback)=>events.set(event,callback),
     requestIdleCallback:callback=>idle.push(callback)
@@ -287,6 +288,10 @@ test("menu art uses the confirmed settings and processes one image at a time", a
     idle.shift()();
   }
   assert.equal(images.length,10);
+  assert.equal(images[1].path,"elemental/active.webp");
+  assert.equal(window.CHERRIFT_MENU_PRELOAD.take("active.webp"),images[0]);
+  assert.equal(window.CHERRIFT_MENU_PRELOAD.take("active.webp"),undefined);
+  assert.equal(window.CHERRIFT_MENU_PRELOAD.take("elemental/active.webp"),images[1]);
   assert(images.every(image=>image.decoded));
   assert(images.some(image=>image.path.endsWith("gear-selector-pc/medium/room.webp")));
   assert.equal(images.filter(image=>image.path==="world.webp").length,1);
@@ -313,4 +318,28 @@ test("phones skip speculative menu artwork even in their desktop layout", () => 
       constructor(){assert.fail("Phone requested speculative artwork");}
     }});
   }
+});
+
+test('profile preloading waits for intent and skips low quality, data saving and hidden pages',async()=>{
+ const listeners=new Map(),idle=[],requested=[];
+ const UI={save:{settings:{effectQuality:'medium'}}};
+ const window={UI,CHERRIFT_LAYOUT:{isDesktop:()=>true},
+   CHERRIFT_DATA:{skins:[{id:'one',icon:'skin.webp'}]},
+   CHERRIFT_DESKTOP_PROFILE:{previewArtwork:()=>['scene.webp']},
+   addEventListener:(type,fn)=>listeners.set(type,fn),requestIdleCallback:fn=>idle.push(fn)};
+ const document={hidden:false,body:{classList:{contains:()=>false}},addEventListener:(type,fn)=>listeners.set(type,fn)};
+ const navigator={connection:{saveData:false}};
+ class Image {naturalWidth=1;set src(value){requested.push(value);this.onload();}}
+ const code=readFileSync(new URL('../src/cherrift_menu_preload.js',import.meta.url),'utf8');
+ vm.runInNewContext(code,{UI,window,document,navigator,Image});
+ const run=async()=>{while(idle.length){idle.shift()();await new Promise(r=>setImmediate(r));}};
+ const hover=()=>listeners.get('pointerover')({target:{closest:()=>({contains:()=>false})}});
+ listeners.get('cherrift:authgate')({detail:{mode:'guest'}});await run();
+ assert(!requested.includes('scene.webp'));
+ UI.save.settings.effectQuality='low';hover();await run();
+ UI.save.settings.effectQuality='medium';navigator.connection.saveData=true;hover();await run();
+ navigator.connection.saveData=false;document.hidden=true;hover();await run();
+ assert(!requested.includes('scene.webp'));
+ document.hidden=false;hover();hover();await run();
+ assert.equal(requested.filter(url=>url==='scene.webp').length,1);
 });

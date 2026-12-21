@@ -88,6 +88,8 @@
       thumbnail:"assets/ui/skins/cherry_ui_skins/optimized/beastclaw_cherry_thumb_1.webp"
     }),
     cake_deliver_cherry:Object.freeze({
+      cutout:"assets/ui/skins/cherry_ui_skins/optimized/cake_deliver_cherry_full.webp",
+      banner:"assets/ui/skins/cherry_ui_skins/optimized/cake_deliver_cherry_banner.webp",
       icon:"assets/player/skins/cake_deliver_cherry/cake_delivery_cherry_icon.jpg",
       splash:"assets/player/skins/cake_deliver_cherry/cake_deliver_cherry_splashart.png"
     }),
@@ -100,6 +102,8 @@
       thumbnail:"assets/ui/skins/cherry_ui_skins/optimized/fairy_cherry_thumb_1.webp"
     }),
     kimono_cherry:Object.freeze({
+      cutout:"assets/ui/skins/cherry_ui_skins/optimized/kimono_cherry_transp_1.webp",
+      banner:"assets/ui/skins/cherry_ui_skins/optimized/kimono_cherry_banner.webp",
       icon:"assets/player/skins/kimono_cherry/kimono_cherry_icon.jpg",
       splash:"assets/player/skins/kimono_cherry/kimono_cherry_splashart.png"
     }),
@@ -112,14 +116,20 @@
       thumbnail:"assets/ui/skins/cherry_ui_skins/optimized/ninja_cherry_thumb_1.webp"
     }),
     pajama_cherry:Object.freeze({
+      cutout:"assets/ui/skins/cherry_ui_skins/optimized/pajama_cherry_transp_1.webp",
+      banner:"assets/ui/skins/cherry_ui_skins/optimized/pajama_cherry_banner.webp",
       icon:"assets/player/skins/pajama_cherry/pajama_cherry_icon.jpg",
       splash:"assets/player/skins/pajama_cherry/pajama_cherry_splashart.png"
     }),
     school_uniform_cherry:Object.freeze({
+      cutout:"assets/ui/skins/cherry_ui_skins/optimized/school_uniform_cherry_transp_1.webp",
+      banner:"assets/ui/skins/cherry_ui_skins/optimized/school_uniform_cherry_banner.webp",
       icon:"assets/player/skins/school_uniform_cherry/school_uniform_cherry_icon.jpg",
       splash:"assets/player/skins/school_uniform_cherry/school_uniform_cherry_splashart.png"
     }),
     sport_cherry:Object.freeze({
+      cutout:"assets/ui/skins/cherry_ui_skins/optimized/sport_cherry_transp_1.webp",
+      banner:"assets/ui/skins/cherry_ui_skins/optimized/sport_cherry_banner.webp",
       icon:"assets/player/skins/sport_cherry/sport_cherry_icon.jpg",
       splash:"assets/player/skins/sport_cherry/sport_cherry_splashart.png"
     }),

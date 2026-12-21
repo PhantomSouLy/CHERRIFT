@@ -395,6 +395,16 @@
     if (back) back.setAttribute("aria-label", text("back"));
     id("gcoChestWallet").innerHTML = TIERS.map(tier => `<b><img src="${DEF[tier].asset}" alt=""><span>${number(save.chests[tier])}</span></b>`).join("");
     id("gcoCard").innerHTML = `<article class="gco-card ${state.tier}" data-gco-card><div class="gco-art"><img src="${def.asset}" alt="${esc(chestName(state.tier))}" onerror="this.hidden=true"><span class="gco-art-fallback" aria-hidden="true">CHEST</span></div><div class="gco-rarity">${state.tier}</div><h3>${esc(chestName(state.tier))}</h3><p class="gco-copy">${esc(chestItems(state.tier))}</p>${count < 1 ? `<p class="gco-empty-note">${esc(text("empty", chestName(state.tier)))}</p>` : ""}<section class="gco-pity"><header><span>${esc(text("guaranteed"))}</span><b>${pity} / ${def.pity}</b></header><div class="gco-track"><i style="width:${Math.min(100, pity / def.pity * 100)}%"></i></div><div class="gco-pity-meta"><span>${esc(text("opened"))}: ${opened}</span></div></section><div class="gco-actions"><button type="button" data-gco-open="1" ${count < 1 || state.busy ? "disabled" : ""}>${esc(text("openOne"))}</button><button type="button" data-gco-open="10" ${count < 10 || state.busy ? "disabled" : ""}>${esc(text("openTen"))}</button></div></article>`;
+    const shared=window.CHERRIFT_UI;
+    if(shared){
+      const card=id("gcoCard").firstElementChild;
+      shared.decorateCard(card,{rarity:state.tier});
+      shared.progress(card.querySelector('.gco-track'),pity,def.pity,text("guaranteed"));
+      if(id("gcoCard").dataset.cuTier!==state.tier){
+        id("gcoCard").dataset.cuTier=state.tier;
+        shared.animate(card,"tab");
+      }
+    }
     id("gcoDots").innerHTML = TIERS.map(tier => `<button type="button" class="${tier === state.tier ? "active" : ""}" data-gco-tier="${tier}" aria-label="${esc(chestName(tier))}"></button>`).join("");
     const tierIndex = TIERS.indexOf(state.tier);
     const previous = q('[data-gco-step="-1"]', panel);
@@ -459,6 +469,10 @@
     modal.classList.remove("hidden");
     modal.innerHTML = `<div class="gco-modal-card gco-reward-cinematic"><h3>${esc(text("obtained"))}</h3>${summaryMarkup(rewards)}<button class="gco-close" type="button">${esc(text("close"))}</button></div>`;
     window.CHERRIFT_OBTAINED?.playSound?.();
+    for(const row of modal.querySelectorAll(".gco-summary-row")){
+      window.CHERRIFT_UI?.decorateCard(row,{rarity:row.dataset.crItemRarity});
+      window.CHERRIFT_UI?.hint(row,row.dataset.crItemDescription);
+    }
     q(".gco-close", modal).onclick = () => modal.classList.add("hidden");
   }
 
@@ -484,14 +498,33 @@
 
   // Each image is an authored 4x2 flipbook. Two overlapping cells crossfade,
   // rather than drawing rays, circles, or particles at runtime.
+  function reducedOpening() {
+    return !!window.UI?.save?.settings?.reducedMotion || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
   function openingFxMarkup(tier, waiting) {
-    return `<div class="gco-vfx-sheet" data-gco-vfx="${tier}" aria-hidden="true" style="--gco-fx-atlas:url('${FX_ATLAS[tier]}')">
-      <span class="gco-vfx-frame gco-vfx-even"></span><span class="gco-vfx-frame gco-vfx-odd"></span>
-    </div>`;
+    // Keep document-relative URLs on the frames. A CSS variable consumed
+    // in the external stylesheet resolves relative to assets/ instead.
+    const frame = cls => `<span class="gco-vfx-frame ${cls}" style="background-image:url('${FX_ATLAS[tier]}')"></span>`;
+    const sheet = `<div class="gco-vfx-sheet" data-gco-vfx="${tier}">${frame('gco-vfx-even')}${frame('gco-vfx-odd')}</div>`;
+    if (waiting || reducedOpening() || window.UI?.save?.settings?.effectQuality === "low") return sheet;
+
+    // Alternate left and right arcs. Offsets scale with the chest, and
+    // timing follows the lid, independent of how long the request took.
+    const count = {common:8, rare:14, epic:22}[tier];
+    const sparks = Array.from({length:count}, (_,i) => {
+      const side = i % 2 ? 1 : -1;
+      const x = side * (21 + (i * 17 + 27) % 54);
+      const y = 19 + (i * 23 + 13) % 38;
+      const size = 4 + (i * 7) % 6;
+      const shard = tier !== "common" && i % 3 === 1;
+      return `<i class="gco-spark${shard ? ' gco-shard' : ''}" style="--dx:${x}cqw;--rise:${y}cqw;--size:${size}%;--delay:${(i % 5) * .016};--spin:${side * (shard ? 195 : 80)}deg"></i>`;
+    });
+    return `<div class="gco-radiance"></div>${sheet}<div class="gco-burst">${sparks.join('')}</div>`;
   }
 
   function openingMarkup(tier, waiting = false, duration = OPENING_MS[tier]) {
-    return `<div class="gco-modal-card gco-opening gco-cinematic-opening ${tier}" data-opening-phase="${waiting ? "request" : "release"}" style="--gco-duration:${duration}ms" role="status" aria-live="polite">
+    return `<div class="gco-modal-card gco-opening gco-cinematic-opening ${tier}" ${reducedOpening() ? 'data-gco-still' : ''} data-opening-phase="${waiting ? "request" : "release"}" style="--gco-duration:${duration}ms" role="status" aria-live="polite">
       <div class="gco-cinematic" aria-hidden="true">
         <div class="gco-chest-motion"><span class="gco-atlas-closed"></span><span class="gco-atlas-lid"></span><span class="gco-atlas-base"></span><span class="gco-atlas-open"></span></div>
         ${openingFxMarkup(tier,waiting)}
@@ -512,7 +545,7 @@
     }
     clearTimeout(state.openingTimer);
     modal.classList.remove("hidden");
-    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedMotion = reducedOpening();
     const testDuration = Number(window.__CHERRIFT_GACHA_OPENING_MS__);
     const isTest = Number.isFinite(testDuration) && testDuration >= 100;
     const openingDuration = isTest ? testDuration : reducedMotion ? 450 : OPENING_MS[tier];

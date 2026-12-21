@@ -79,6 +79,14 @@
       const result=await response.json();
       if(!response.ok || !result.ok) throw new Error(result.error || 'local_action_failed');
       applyServerSave(result.save_data);
+      // Unlike the live auth bridge, preview hydration does not call refreshMenu.
+      // The visible Gear fast path expects the bridge to refresh the native grid.
+      if (operation === 'equip' || operation === 'unequip') {
+        const panel = document.getElementById('gear');
+        if (panel && !panel.hidden && !panel.classList.contains('hidden')) {
+          window.UI?.renderGear?.();
+        }
+      }
       return result;
     });
     busy=transaction;

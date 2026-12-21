@@ -26,13 +26,20 @@
     lobby();
     const app=document.getElementById("app");
     if(!app) return;
-    const visible=Array.from(app.children).find(el => (el.classList.contains("panel") || el.classList.contains("screen")) && !el.classList.contains("hidden") && getComputedStyle(el).display !== "none");
+    const visible=window.CHERRIFT_UI_LIFECYCLE?.desktopScreen?.() ||
+      Array.from(app.children).find(el => (el.classList.contains("panel") || el.classList.contains("screen")) && !el.classList.contains("hidden") && getComputedStyle(el).display !== "none");
     const next=visible?.id || "";
     if(next===route) return;
+    const previous=route;
     route=next;
+    window.CHERRIFT_UI?.hideTip();
     document.body.dataset.crScreen=route;
     animation?.cancel();
     if(visible && !document.body.classList.contains("v060-booting") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if(window.CHERRIFT_UI) {
+        animation=window.CHERRIFT_UI.animate(visible,previous && next==="menu"?"back":"tab");
+        return;
+      }
       animation=visible.animate?.([{opacity:.35,transform:"translateY(10px)"},{opacity:1,transform:"translateY(0)"}],{duration:260,easing:"cubic-bezier(.2,.7,.2,1)"});
     }
   }

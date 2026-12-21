@@ -266,12 +266,10 @@ body.v060-booting #authGateV064 {
 .boot-loading-companion-v099 .cherrift-loading-dots-v099>i:nth-child(2){animation-name:cherriftLoadingDotTwoV099,cherriftLoadingDotBobV099;animation-duration:1.5s,.9s;animation-timing-function:steps(1,end),ease-in-out;animation-iteration-count:infinite;animation-delay:0s,.10s}
 .boot-loading-companion-v099 .cherrift-loading-dots-v099>i:nth-child(3){animation-name:cherriftLoadingDotThreeV099,cherriftLoadingDotBobV099;animation-duration:1.5s,.9s;animation-timing-function:steps(1,end),ease-in-out;animation-iteration-count:infinite;animation-delay:0s,.16s}
 .boot-loading-companion-v099 .cherrift-loading-sprite-bob-v099 { display:block; width:clamp(78px,8vw,112px); aspect-ratio:1; animation:cherriftLoadingSpriteBobV099 1.25s ease-in-out infinite; }
-.boot-loading-companion-v099 .cherrift-loading-sprite-v099 { display:block; width:100%; height:100%; background-image:url("player/skins/base_cherry/base_cherry_walk_right.png?v=0987-running-cherry"); background-repeat:no-repeat; background-size:600% 100%; background-position:0 0; animation:cherriftLoadingSpriteFramesV099 .75s steps(1,end) infinite; }
 @keyframes cherriftLoadingLetterV099 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
 @keyframes cherriftLoadingDotBobV099 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-2px)} }
 @keyframes cherriftLoadingDotTwoV099 { 0%,32%{opacity:0} 33%,100%{opacity:1} }
 @keyframes cherriftLoadingDotThreeV099 { 0%,65%{opacity:0} 66%,100%{opacity:1} }
-@keyframes cherriftLoadingSpriteFramesV099 { 0%,16.66%{background-position:0 0} 16.67%,33.32%{background-position:20% 0} 33.33%,49.99%{background-position:40% 0} 50%,66.65%{background-position:60% 0} 66.66%,83.32%{background-position:80% 0} 83.33%,100%{background-position:100% 0} }
 @keyframes cherriftLoadingSpriteBobV099 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
 
 @keyframes bootPetalsV096 { to { transform:translate3d(64px,64px,0); } }

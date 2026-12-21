@@ -177,7 +177,8 @@ body.sakura-achievements :is(.topnav-v0933,.desktop-subnav-v0933,#desktopResourc
   border-image:var(--tg-panel) var(--tg-panel-slice) fill / 16px / 0 stretch;
 }
 #achievements .tg-rank h2 {margin:0;color:#ffedf7;font:500 clamp(22px,3vw,37px)/1.16 Georgia,serif;text-align:center}
-#achievements .tg-trophy {display:block;width:min(36%,125px);max-height:15vh;min-height:44px;object-fit:contain;align-self:center}
+#achievements .tg-trophy {display:block;width:min(64%,24vh,240px);aspect-ratio:1;max-height:24vh;min-height:44px;object-fit:contain;align-self:center}
+#achievements .tg-next-rank {text-align:center;color:#ffdeeb;font:clamp(14px,1.15vw,19px)/1.35 Georgia,serif}
 #achievements .tg-rank-levels {
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
@@ -378,7 +379,8 @@ html body.sakura-achievements #app #achievements .cr-ach-action:disabled {
   #achievements .tg-counts {grid-column:2;grid-row:1 / 4}
   #achievements .tg-counts>div {padding:2px 5px}
   #achievements .tg-counts img {width:18px;height:18px}
-  #achievements .tg-trophy {display:none}
+  #achievements .tg-trophy {grid-column:1;grid-row:4;width:72px;justify-self:center}
+  #achievements .tg-next-rank {grid-column:2;grid-row:4}
   html body.sakura-achievements #app #achievements .cr-ach-grid {overflow:visible}
   #achievements .tg-empty {position:static;padding:8px;text-align:center}
 }

@@ -1,0 +1,109 @@
+/* Sakura interaction feedback. Keep the hit areas and the native button art in place. */
+@media (hover:hover) and (pointer:fine) {
+  /* Limit effects to menu surfaces. Exclude combat input, invisible hit areas and overlays. */
+  html body :is(
+    #menu, #app > .panel, #bootAuthV096, #authGateV064, #cherriftQuickMenu,
+    .crystal-topbar, .bf-modal-card, .modal-card, .bo-confirm-card, .cu-popup,
+    #gearModalV0560, #bagPopoverCardV0932, #shopInfoCardV098, #obtainedOverlayV098,
+    #resourceBarV082, #globalRailV060, #desktopSubnavV0933, .prebeta-frame-modal,
+    #arsenalV070, #gcoModal, .v082-modal
+  ) :is(button, a[href], [role="button"], [role="tab"], select, input[type="checkbox"], input[type="range"]):not(
+    :disabled, [aria-disabled="true"], [aria-busy="true"], [inert] *, [aria-busy="true"] *,
+    .disabled, .locked:not(.cc-node), [class*="backdrop"], [data-menu-sound="off"]
+  ) {
+    --hover-ink: #ff9fca9c;
+    --hover-light: brightness(1.18) saturate(1.12) drop-shadow(0 0 4px var(--hover-ink));
+
+    &:is([data-cu-rarity],.gear-item-v0560,.bag-item-v084,[data-v0560-slot]) {
+      --hover-ink: color-mix(in srgb,var(--sr-color,#ffc3df) 72%,transparent);
+    }
+    &:is(:hover,:focus-visible) {
+      cursor:pointer;
+      filter:var(--hover-light)!important;
+    }
+    &:active {
+      filter:brightness(.93) saturate(1.2)!important;
+      transition-duration:55ms!important;
+    }
+  }
+
+  /* Give the long illustrated buttons a wider, warmer halo than small controls. */
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-navigation>.crystal-button {
+    --hover-light:brightness(1.22) saturate(1.2) drop-shadow(0 0 7px #ff77baab);
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-navigation>.crystal-play {
+    --hover-light:brightness(1.12) saturate(1.15) drop-shadow(0 0 9px #ffa4cdce);
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-navigation>.crystal-button:enabled:not([aria-disabled="true"],[aria-busy="true"]):is(:hover,:focus-visible) {
+    opacity:1;
+    color:#fff1ca!important;
+    text-shadow:0 1px 3px #370c28,0 0 9px #ffbad2!important;
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu] .crystal-navigation>.crystal-play:enabled:not([aria-disabled="true"],[aria-busy="true"]):is(:hover,:focus-visible) {
+    color:#501334!important;
+    text-shadow:0 1px 3px #ffeded!important;
+  }
+  #cherriftQuickMenu .qm-tile:enabled:not([aria-disabled="true"],[aria-busy="true"]):is(:hover,:focus-visible) {
+    border-color:#ffdcb4;
+    background:linear-gradient(150deg,#914063cc,#4c2744d9);
+    color:#fff2d6;
+  }
+  html:root body.crystal-desktop #app #settings .setting-line-v060:has(:enabled):hover > span > b {
+    color:var(--cu-gold)!important;
+  }
+  html:root body.crystal-desktop #crystalDesktopMenu[data-sakura-menu][data-quality="low"] button:enabled:is(:hover,:focus-visible),
+  html:root[data-crystal-quality="low"] body :is(#menu,#app>.panel,.bf-modal-card,.cu-popup,#cherriftQuickMenu,.crystal-topbar)
+    :is(button,select,[role="button"]):is(:hover,:focus-visible) {
+    --hover-light:brightness(1.22)!important;
+  }
+
+  @media (prefers-reduced-motion:no-preference) {
+    /* Animate the label, not the whole button, so a pointer near the edge stays on target. */
+    html:not([data-crystal-quality="low"]) body:not(.v060-reduced-motion) {
+      & #crystalDesktopMenu :is(.crystal-navigation,.crystal-news,.crystal-footer,.crystal-topbar) button,
+      & :is(.cs-footer,.cp-navigation,.cu-popup,.bf-modal-card,.crystal-topbar) button {
+        transition:filter 160ms ease-out,opacity 160ms ease-out,scale 100ms ease-out;
+      }
+      & #crystalDesktopMenu .crystal-navigation>.crystal-button:not(.crystal-play) .crystal-button-copy,
+      & .settings-tabs-v060 .cs-tab-label,
+      & #cherriftQuickMenu .qm-tile img {
+        transition:translate 200ms cubic-bezier(.2,.8,.25,1),scale 180ms ease-out;
+      }
+      & #crystalDesktopMenu:not([data-quality="low"]) .crystal-navigation>.crystal-button:not(.crystal-play):enabled:not([aria-disabled="true"],[aria-busy="true"]):is(:hover,:focus-visible) .crystal-button-copy,
+      & .settings-tabs-v060 button:enabled:not([aria-disabled="true"],[aria-busy="true"]):is(:hover,:focus-visible) .cs-tab-label {
+        translate:clamp(4px,.58vw,11px) 0;
+      }
+      & #cherriftQuickMenu .qm-tile:enabled:not([aria-disabled="true"],[aria-busy="true"]):is(:hover,:focus-visible) img {
+        translate:0 -2px;
+        scale:1.12;
+      }
+      & :is(.crystal-navigation,.crystal-news,.crystal-footer,.crystal-topbar,.settings-tabs-v060,.cs-footer,.cp-navigation,.cu-popup,.bf-modal-card) button:enabled:not([aria-disabled="true"],[aria-busy="true"],[data-quality="low"] *):active {
+        scale:.978;
+      }
+
+      /* Mask the single light pass with the same WebP as the button. */
+      & #crystalDesktopMenu[data-sakura-art="ready"]:not([data-quality="low"]) {
+        & .crystal-navigation>.crystal-button { --hover-mask:var(--se-menu-long) }
+        & .crystal-navigation>.crystal-play { --hover-mask:var(--se-menu-primary) }
+        & .crystal-secondary button { position:relative; --hover-mask:var(--se-menu-shortcut) }
+        & .crystal-news button { --hover-mask:var(--se-menu-card) }
+        & .crystal-news .crystal-news-update { --hover-mask:var(--se-menu-plain) }
+      }
+      & #crystalDesktopMenu[data-sakura-menu][data-sakura-art="ready"]:not([data-quality="low"])
+        :is(.crystal-navigation,.crystal-news) button:enabled:not([aria-disabled="true"],[aria-busy="true"]):is(:hover,:focus-visible)::after {
+        content:""!important;
+        position:absolute; inset:0; z-index:2; pointer-events:none;
+        width:100%; height:100%; border:0;
+        background:linear-gradient(112deg,transparent 36%,#ffe4b629 44%,#fff5dc88 48%,#ffe7f330 49%,#fff4d85c 51%,transparent 60%) 120% 0 / 220% 100% no-repeat;
+        mask:var(--hover-mask) center / 100% 100% no-repeat;
+        animation:sakura-control-glint 570ms cubic-bezier(.24,.62,.38,1) both;
+      }
+    }
+  }
+}
+
+@keyframes sakura-control-glint {
+  from { background-position:120% 0; opacity:0 }
+  20%,70% { opacity:1 }
+  to { background-position:-20% 0; opacity:0 }
+}

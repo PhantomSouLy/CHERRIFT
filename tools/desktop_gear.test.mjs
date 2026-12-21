@@ -129,7 +129,7 @@ test('Gear shows current stats as text and updates when the save changes',async(
   stats={...stats,hp:154};
   f.w.dispatchEvent(new f.w.Event('cherrift:savechange'));
   await Promise.resolve();
-  assert.equal(panel.querySelector('h2').textContent,'Jelenlegi statisztikák');
+  assert.equal(panel.querySelector('h2').textContent,'Statisztika');
   assert.deepEqual(read('dt'),['HP','ATK','Erő','Kritikus esély']);
   assert.deepEqual(read('dd'),['154','20','194','8%']);
  }finally{f.close();}
@@ -147,5 +147,47 @@ test('opening item details does not recalculate the player stat snapshot',async(
   await new Promise(resolve=>setTimeout(resolve,0));
   assert.equal(snapshots,1);
   assert(modal.querySelector('.cg-inline-lock'));
+ }finally{f.close();}
+});
+
+test('only empty gear slots use the gray artwork',()=>{
+ const f=fixture();
+ try{
+  for(const key of ['Weapon','Helmet','Gloves','Boots','Ring','Armor','Necklace']){
+   f.slot.dataset.v0560Slot=key;
+   f.w.CHERRIFT_DESKTOP_GEAR.sync();
+   const icon=f.slot.querySelector('.cg-empty-icon');
+   const name=key==='Weapon'?'sword':key.toLowerCase();
+   assert.equal(icon.getAttribute('src'),'assets/ui/arsenal-slots/'+name+'.webp');
+   f.w.UI.save.equipped[key]='item';
+   f.w.CHERRIFT_DESKTOP_GEAR.sync();
+   assert.equal(f.slot.querySelector('.cg-empty-icon'),null);
+  }
+ }finally{f.close()}
+});
+
+test('equipment search reuses existing item names and resets the scroll when filtering',async()=>{
+ const f=fixture();
+ try{
+   const {w,root}=f,input=root.querySelector('.cg-search'),grid=root.querySelector('#gearInventoryGridV0560');
+   let reads=0;
+   w.UI.gearName=()=>{reads++;return 'Éjféli penge';};
+   for(const value of ['ej','ejfel','penge']){
+     grid.scrollTop=321;input.value=value;
+     input.dispatchEvent(new w.Event('input',{bubbles:true}));await Promise.resolve();
+     assert.equal(grid.scrollTop,0);
+     assert(!root.querySelector('[data-v0560-item-id]').classList.contains('cg-filtered'));
+   }
+   assert.equal(reads,1);
+   input.value='missing';input.dispatchEvent(new w.Event('input',{bubbles:true}));await Promise.resolve();
+   assert.equal(root.querySelector('.cg-empty-search').textContent,'No matches.');
+   const clear=root.querySelector('.cg-clear');
+   assert(!clear.hidden);
+   clear.click();await Promise.resolve();
+   assert.equal(input.value,'');
+   assert(clear.hidden);
+   assert.equal(w.document.activeElement,input);
+   assert(!root.querySelector('[data-v0560-item-id]').classList.contains('cg-filtered'));
+   assert.equal(JSON.stringify(w.UI.save),f.save);
  }finally{f.close();}
 });

@@ -56,7 +56,7 @@
       const summary=own('section','tg-summary',root);
       summary.innerHTML='<div class="tg-score"><span></span><b></b></div><div class="tg-overall"><span></span><b></b></div>';
       const rank=own('aside','tg-rank',root);
-      rank.innerHTML=`<h2></h2><img class="tg-trophy" alt=""><ol class="tg-rank-levels">${Object.keys(tiers).map(tier=>
+      rank.innerHTML=`<h2></h2><img class="tg-trophy" alt=""><div class="tg-next-rank" role="status"></div><ol class="tg-rank-levels">${Object.keys(tiers).map(tier=>
         `<li><img src="${medal(tier)}" alt=""><span>${tiers[tier].label}</span></li>`).join('')}</ol>
         <div class="tg-rank-completion"><label for="tg-collection-progress"></label><progress id="tg-collection-progress" value="0" max="1"></progress></div>
         <dl class="tg-counts">${Object.entries(tiers).map(([tier,{label}])=>
@@ -68,10 +68,8 @@
       const footer=own('footer','tg-footer',root);
       footer.innerHTML='<span class="tg-batch-status" role="status" aria-live="polite"></span><button type="button" data-tg-claim-all></button>';
     }
-    for(const [selector,path] of [['[data-tg-back] img','navigation/nav-back'],['.tg-trophy','icons/icon-square-trophy']]){
-      const img=q(selector,root), asset=sharedArt(path);
-      if(img.getAttribute('src')!==asset)img.src=asset;
-    }
+    const back=q('[data-tg-back] img',root), nav=sharedArt('navigation/nav-back');
+    if(back.getAttribute('src')!==nav)back.src=nav;
     text(q('.tg-chrome h1',root),copy('Eredmények','Achievements'));
     text(q('[data-tg-back] span',root),copy('Vissza','Back'));
     text(q('.tg-rules>span',root),copy('Pontok','Points'));
@@ -88,6 +86,11 @@
   }
 
   function renderSummary(root,summary){
+    const ranks=window.CHERRIFT_RANK_ART, rank=ranks.progress(summary.score);
+    const emblem=q('.tg-trophy',root), asset=ranks.art(rank.tier);
+    if(emblem.getAttribute('src')!==asset)emblem.src=asset;
+    if(emblem.alt!==rank.name)emblem.alt=rank.name;
+    text(q('.tg-next-rank',root),ranks.describe(rank,copy));
     text(q('.tg-score b',root),summary.score.toLocaleString(copy('hu','en')));
     text(q('.tg-overall b',root),`${summary.obtained} / ${summary.total}`);
     const progress=q('#tg-collection-progress',root);

@@ -486,13 +486,16 @@ body.rift-chapter-selector #app > #chapterSelectorV0942.panel {
 .rg-stage > [data-position="next"] { grid-column: 4; }
 .rg-stage > [data-wg-step="1"] { grid-column: 5; }
 .rg-stage > * { grid-row: 1; }
-.rg-screen .rg-arrow {
+/* Override the shared crystal navigation skin. The round icon lives on
+   ::before, so the button itself must stay clear in all interaction states. */
+#app #chapterSelectorV0942 .rg-screen .rg-stage > button.rg-arrow[data-wg-step] {
   position: relative;
   z-index: 1;
   padding: 0 !important;
   color: transparent !important;
-  text-shadow: none;
+  text-shadow: none !important;
   background: transparent !important;
+  border-radius: 50% !important;
   border: 0 !important;
   box-shadow: none !important;
 }
@@ -558,6 +561,22 @@ body.rift-chapter-selector #app > #chapterSelectorV0942.panel {
   background-size: cover;
   background-repeat: no-repeat;
   animation: rg-scenery-drift 15s ease-in-out infinite;
+}
+/* The 1152 × 653 mask only opens between x=250…853 and y=113…531.
+   Keep a small overscan for movement instead of magnifying the full card. */
+.rg-stage .rg-hero-landscape {
+  inset: 15.5% 24% 17% 20%;
+  animation-name: rg-chapter-drift;
+}
+/* Only sharpen the 286px portraits when the central opening enlarges them. */
+@container (min-width: 512px) and (min-height: 311px) {
+  .rg-screen:not([data-quality="low"]) .rg-active[data-compact-art] .rg-hero-landscape {
+    filter: url(#rg-chapter-detail);
+  }
+}
+@keyframes rg-chapter-drift {
+  0%,100% { transform: translate(-1%,.6%); }
+  50% { transform: translate(1%,-.6%) scale(1.02); }
 }
 .rg-hero-frame {
   background: url('ui/world/rift-gallery/hero-frame.webp') center / 100% 100% no-repeat;
@@ -685,3 +704,16 @@ body.rift-chapter-selector #app > #chapterSelectorV0942.panel {
   :is(.rg-screen,.rw-screen) .rg-hero-landscape { animation: none !important; }
 }
 :is(.rg-screen,.rw-screen)[data-reduced-motion] .rg-hero-landscape { animation: none !important; }
+
+/* Dormant chapters retain their hit area and progression lock. */
+.rg-stage .rg-side :is(.rg-hero-opening,.rg-hero-effects) { display:none }
+.rg-stage .rg-side .rg-hero-frame {
+  transform:rotate(-34deg) scaleY(.115) rotate(34deg);
+  opacity:.86;
+}
+.rg-stage .rg-side .rg-hero::before {
+  content:""; position:absolute; inset:48% 3%; transform:rotate(-34deg);
+  background:linear-gradient(90deg,transparent,#ff92da,#fff8fc,#c28dff,transparent);
+  clip-path:polygon(0 60%,50% 12%,100% 50%,50% 88%);
+}
+.rg-stage .rg-side:is(:hover,:focus-visible) .rg-hero-frame { opacity:1; filter:brightness(1.3) }

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="metal" x2="0.35" y2="1"><stop stop-color="#fff4d8"/><stop offset=".19" stop-color="#ffc0d0"/><stop offset=".5" stop-color="#fff1d2"/><stop offset=".78" stop-color="#ffc0d0"/><stop offset="1" stop-color="#fff2c0"/></linearGradient>
+ <g id="crest" stroke="url(#metal)" fill="#57203a" stroke-width="2.8" stroke-linejoin="round"><path d="M0 0Q-16 -15 -4 -23L0 -18L4 -23Q16 -15 0 0M0 0Q9 -20 21 -11L17 -6L23 -3Q19 11 0 0M0 0Q22 3 17 16L11 15L10 21Q-4 22 0 0M0 0Q4 22 -10 21L-11 15L-17 16Q-22 3 0 0M0 0Q-19 11 -23 -3L-17 -6L-21 -11Q-9 -20 0 0"/></g>
+ <g id="corner" fill="none" stroke="url(#metal)" stroke-width="3">
+   <path d="M4 98Q9 30 36 36Q30 9 98 4"/>
+   <path d="M11 132L16 97L11 65Q21 39 36 62Q20 78 21 41M132 11L97 16L65 11Q39 21 62 36Q78 20 41 21"/>
+   <path d="M6 197L1 144L11 119L20 97L14 56L56 14L97 20L119 11L144 1L197 6M2 194L9 203L16 194L9 175ZM194 2L203 9L194 16L175 9Z" fill="none"/>
+   <path d="M14 174Q49 124 22 107Q7 91 29 80Q43 95 18 98M174 14Q124 49 107 22Q91 7 80 29Q95 43 98 18M10 221L18 197L26 221L18 232ZM221 10L197 18L221 26L232 18Z" fill="none"/>
+ </g>
+</defs>
+<rect x="12" y="12" width="776" height="576" rx="37" fill="none" stroke="#57203a" stroke-width="9"/>
+<rect x="12" y="12" width="776" height="576" rx="37" fill="none" stroke="url(#metal)" stroke-width="5"/>
+<rect x="18" y="18" width="764" height="564" rx="37" fill="none" stroke="#ffc0d0" stroke-width="1.5"/>
+<use href="#corner"/><use href="#corner" transform="translate(800 600) rotate(180)"/>
+<use href="#corner" transform="translate(0 600) scale(1 -1)"/>
+<use href="#crest" transform="translate(28 28)"/><use href="#crest" transform="translate(772 572)"/>
+<use href="#crest" transform="translate(28 572)"/>
+<path d="M274 9L342 3L400 14L458 3L526 9L464 12L400 28L336 12Z" stroke="url(#metal)" stroke-width="2" fill="#57203a"/><use href="#crest" transform="translate(400 23) scale(.8)"/>
+<use href="#crest" transform="translate(16 300) scale(.68)"/><use href="#crest" transform="translate(784 300) scale(.68)"/>
+</svg>

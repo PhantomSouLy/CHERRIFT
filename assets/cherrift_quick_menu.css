@@ -38,6 +38,41 @@ html body .qm-tool img {
   pointer-events:none!important;
 }
 html body .qm-tool:is(:hover,[aria-expanded=true]) {border-color:#ffe0f4!important;box-shadow:0 0 11px #e77bbca0}
+/* Keep the full hit target, but let the four blossoms stand on their own. */
+html:root body #app button.qm-tool[data-qm-trigger] {
+  border:0!important;
+  background:none!important;
+  box-shadow:none!important;
+}
+html body button.qm-tool[data-qm-trigger] > img {
+  width:96%!important;
+  height:96%!important;
+}
+html body :is(.qm-tool[data-qm-trigger],.crystal-topbar .crystal-tool):is(:hover,[aria-expanded=true]) > img {
+  filter:brightness(1.13) drop-shadow(0 0 4px #ff96d0ac);
+}
+@media (prefers-reduced-motion:no-preference) {
+  :is(.qm-tool[data-qm-trigger],.crystal-topbar .crystal-tool):not(.v060-reduced-motion *) > img {
+    transition:transform 160ms ease-out,filter 160ms ease-out;
+  }
+  @media (hover:hover) {
+    :is(.qm-tool[data-qm-trigger],.crystal-topbar .crystal-tool):not(.v060-reduced-motion *):hover > img {
+      transform:translateY(-1px) scale(1.09);
+    }
+  }
+  :is(.qm-tool[data-qm-trigger],.crystal-topbar .crystal-tool):not(.v060-reduced-motion *):active > img {
+    transform:scale(.88);
+    transition-duration:65ms;
+  }
+  .qm-tool[data-qm-trigger]:not(.v060-reduced-motion *)[aria-expanded=true] > img,
+  .crystal-topbar .crystal-tool:not(.v060-reduced-motion *):active > img {
+    animation:qm-grid-open 280ms ease-out;
+  }
+}
+@keyframes qm-grid-open {
+  from { transform:scale(.88) rotate(-8deg) }
+  60% { transform:scale(1.1) rotate(3deg) }
+}
 html body #menu .android-tools>.qm-tool {width:clamp(33px,10vw,44px);height:clamp(33px,10vw,44px)}
 html body #menu .android-tools:has(>[data-qm-trigger])>[data-v082-toggle-mobile] {display:none!important}
 html body #resourceBarV082>.qm-tool {width:25px;height:27px}
@@ -65,13 +100,14 @@ html body #cherriftQuickMenu[open] {
   border:0!important;
   background:transparent!important;
   color:var(--qm-text);
-  overflow:hidden!important;
+  /* Focus and scrollIntoView must never pan the full-screen dialog during entry. */
+  overflow:clip!important;
 }
 #cherriftQuickMenu::backdrop {
   background:rgba(15,8,21,.14);
-  animation:qm-dim-in var(--qm-duration) ease-out both;
+  transition:opacity var(--qm-duration) ease-out;
 }
-#cherriftQuickMenu[data-closing]::backdrop {animation:qm-dim-out var(--qm-duration) ease-out both}
+#cherriftQuickMenu[data-closing]::backdrop {opacity:0}
 #cherriftQuickMenu .qm-sheet {
   display:flex;
   flex-direction:column;
@@ -85,7 +121,8 @@ html body #cherriftQuickMenu[open] {
   overflow:hidden;
   background:linear-gradient(145deg,rgba(56,32,62,.97),rgba(30,20,43,.96) 58%,rgba(45,23,48,.97));
   box-shadow:0 12px 36px #160b2466,inset 0 1px 0 #fbe0f224;
-  animation:qm-slide-in 220ms cubic-bezier(.18,.7,.25,1) both;
+  --qm-offset:clamp(24px,7%,50px);
+  transition:transform 220ms cubic-bezier(.22,.72,.28,1),opacity 165ms ease-out;
 }
 /* One restrained glass layer on capable desktop devices; no tile-level blur. */
 @media(min-width:821px) and (pointer:fine) {
@@ -97,14 +134,17 @@ html body #cherriftQuickMenu[open] {
     }
   }
 }
+/* A short, reversible slide keeps the drawer close to its launcher. */
+@starting-style {
+  #cherriftQuickMenu::backdrop {opacity:0}
+  #cherriftQuickMenu .qm-sheet {transform:translateX(var(--qm-offset));opacity:0}
+}
 #cherriftQuickMenu[data-closing] .qm-sheet {
   pointer-events:none;
-  animation:qm-slide-out var(--qm-duration) cubic-bezier(.4,0,.8,.25) both;
+  transform:translateX(var(--qm-offset));
+  opacity:0;
+  transition:transform var(--qm-duration) ease-in,opacity var(--qm-duration) ease-in;
 }
-@keyframes qm-slide-in {from {transform:translateX(calc(100% + 16px));opacity:.8} to {transform:translateX(0);opacity:1}}
-@keyframes qm-slide-out {to {transform:translateX(calc(100% + 16px));opacity:.8}}
-@keyframes qm-dim-in {from {opacity:0} to {opacity:1}}
-@keyframes qm-dim-out {to {opacity:0}}
 
 #cherriftQuickMenu .qm-header {
   display:flex;
@@ -145,12 +185,13 @@ html body #cherriftQuickMenu[open] {
 #cherriftQuickMenu .qm-sections {
   flex:1 1 auto;
   min-height:0;
-  overflow:auto;
+  overflow:hidden auto!important;
+  touch-action:pan-y;
   overscroll-behavior:contain;
   padding:12px 14px 16px;
-  scrollbar-width:thin;
-  scrollbar-color:#a774a1 transparent;
-  scrollbar-gutter:stable;
+  scrollbar-width:auto!important;
+  scrollbar-color:auto!important;
+  scroll-padding-block:10px;
 }
 #cherriftQuickMenu .qm-group {
   padding:10px;
@@ -233,3 +274,20 @@ html body #cherriftQuickMenu[open] {
 @media(prefers-reduced-motion:reduce) {
   #cherriftQuickMenu::backdrop,#cherriftQuickMenu .qm-sheet,#cherriftQuickMenu .qm-tile {animation:none!important;transition:none!important}
 }
+
+html #cherriftQuickMenu {
+  --qm-track:url("ui/sakura-elegance/medium/scroll/scroll-track-vertical.webp");
+  --qm-thumb:url("ui/sakura-elegance/medium/scroll/scroll-thumb-vertical.webp");
+}
+html[data-crystal-quality="high"] #cherriftQuickMenu {
+  --qm-track:url("ui/sakura-elegance/high/scroll/scroll-track-vertical.webp");
+  --qm-thumb:url("ui/sakura-elegance/high/scroll/scroll-thumb-vertical.webp");
+}
+html[data-crystal-quality="low"] #cherriftQuickMenu {
+  --qm-track:url("ui/sakura-elegance/low/scroll/scroll-track-vertical.webp");
+  --qm-thumb:url("ui/sakura-elegance/low/scroll/scroll-thumb-vertical.webp");
+}
+#cherriftQuickMenu .qm-sections.cu-scroll::-webkit-scrollbar { display:block!important;width:12px!important }
+#cherriftQuickMenu .qm-sections.cu-scroll::-webkit-scrollbar-track { background:var(--qm-track) center/100% 100% no-repeat!important }
+#cherriftQuickMenu .qm-sections.cu-scroll::-webkit-scrollbar-thumb { background:var(--qm-thumb) center/100% 100% no-repeat!important;min-height:32px }
+#cherriftQuickMenu .qm-header { flex-shrink:0 }
