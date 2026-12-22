@@ -26,7 +26,13 @@ test('all new UI art resolves to actual budgeted WebP files, including Mage and 
    const assets=dom.window.CHERRIFT_SKIN_UI.assetsForSkin(id);
    assert(assets.splash.startsWith('assets/player/skins/'));
    assert(statSync(new URL(assets.splash,root)).size>0);
-   assert(!assets.cutout);
+   const cutout=id==='cake_deliver_cherry'?'full':'transp_1';
+   for(const [key,suffix] of [['cutout',cutout],['banner','banner']]){
+    assert.equal(assets[key],`assets/ui/skins/cherry_ui_skins/optimized/${id}_${suffix}.webp`,`${id}.${key}`);
+    const data=readFileSync(new URL(assets[key],root));
+    assert.equal(data.toString('ascii',0,4),'RIFF',assets[key]);
+    assert.equal(data.toString('ascii',8,12),'WEBP',assets[key]);
+   }
   }
   assert.equal(dom.window.CHERRIFT_SKIN_UI.assetsForSkin('unknown_skin'),null);
  }finally{dom.window.close();}
