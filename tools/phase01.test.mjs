@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import vm from "node:vm";
 import {parse,walk} from "css-tree";
-import {expandSmokeCss} from "./helpers/smoke_css.mjs";
+import {expandSmokeCss,nestedSmokeStyles} from "./helpers/smoke_css.mjs";
 
 test("only unambiguous desktop Home and Gear routes bypass computed styles",()=>{
   const src=readFileSync(new URL("../src/cherrift_app.js",import.meta.url),"utf8");
@@ -72,8 +72,8 @@ test("Preview redraws visible Gear once per committed swap and leaves closed Gea
 });
 
 test("smoke CSS expands nested selectors without dropping declarations",()=>{
-  for(const name of ["details","polish"]){
-    const source=readFileSync(new URL("../assets/cherrift_desktop_"+name+".css",import.meta.url),"utf8");
+  for(const name of nestedSmokeStyles){
+    const source=readFileSync(new URL("../assets/"+name,import.meta.url),"utf8");
     const expanded=expandSmokeCss(source);
     const declarations=css=>{
       const values=[];

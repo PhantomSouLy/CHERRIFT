@@ -3,7 +3,7 @@ import vm from "node:vm";
 import {stripTypeScriptTypes} from "node:module";
 import {applyGameAction,canonicalSkinId,prepareSave,serverPower,catalog} from "../supabase/functions/_shared/gameplay.mjs";
 import { checkPcMenuCleanup } from "./pc_cleanup_checks.mjs";
-import { expandSmokeCss } from "./helpers/smoke_css.mjs";
+import { expandSmokeCss, nestedSmokeStyles } from "./helpers/smoke_css.mjs";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
@@ -186,7 +186,7 @@ const server = createServer(async (request, response) => {
       "cache-control": "no-store"
     });
     const data=await readFile(target);
-    response.end(/^cherrift_desktop_(details|polish)\.css$/.test(path.basename(target))
+    response.end(nestedSmokeStyles.has(path.basename(target))
       ? expandSmokeCss(data.toString("utf8")) : data);
   } catch (_) {
     missingLocalRequests.push(String(request.url || ""));
@@ -625,22 +625,25 @@ function installBrowserStubs(window) {
     };
   };
 
-  class FakeImage extends window.EventTarget {
-    constructor() {
-      super();
-      this.width = 192;
-      this.height = 192;
-      this.naturalWidth = 192;
-      this.naturalHeight = 192;
-      this.complete = false;
-      this.onload = null;
-      this.onerror = null;
-      this.decoding = "async";
-      this._src = "";
+  // Preloaded portraits are inserted into the DOM. Keep a real img and mock loading only.
+  const NativeImage = window.Image;
+  class FakeImage extends window.HTMLImageElement {
+    constructor(width=192,height=192) {
+      const img = new NativeImage(width,height);
+      Object.setPrototypeOf(img, FakeImage.prototype);
+      Object.defineProperties(img,{
+        naturalWidth:{value:192,writable:true},
+        naturalHeight:{value:192,writable:true},
+        complete:{value:false,writable:true}
+      });
+      img.decoding = "async";
+      img._src = "";
+      return img;
     }
 
     set src(value) {
       this._src = String(value);
+      this.setAttribute("src",this._src);
 
       const strip = this._src.match(
         /_(idle2|walk_attack_ranged|attack_ranged|attack_melee|idle|walk|ranged|skill|attack|melee|dash)_(?:down|up|left|right)\.png/i
@@ -667,7 +670,6 @@ function installBrowserStubs(window) {
       queueMicrotask(() => {
         this.complete = true;
         const event = new window.Event("load");
-        this.onload?.(event);
         this.dispatchEvent(event);
       });
     }
