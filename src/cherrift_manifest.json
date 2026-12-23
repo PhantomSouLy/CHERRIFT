@@ -1,7 +1,7 @@
 {
   "runtimeVersion": "0.9.8.3-structured-runtime",
   "gameVersion": "0.9.5-prebeta.1",
-  "buildId": "1223-pc-menu",
+  "buildId": "1223-pc-menu2",
   "entrypoints": {
     "layout": "src/cherrift_layout.js",
     "sharedUi": "src/cherrift_ui.js",

@@ -1,7 +1,8 @@
 /* PC foreground. Keep the frame fixed and animate only its ornaments. */
 (() => {
   'use strict';
-  if (window.CHERRIFT_LAYOUT?.isPhone) return;
+  // Keep the static CSS foreground when the canvas path API is unavailable.
+  if (window.CHERRIFT_LAYOUT?.isPhone || typeof window.Path2D !== 'function') return;
 
   const artPath = 'assets/ui/main-menu-quality/high/foreground.webp';
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -146,8 +147,8 @@
     profile = enabled;
     if (target !== canvas) {
       stop();
-      target = canvas;
       contexts = setup(canvas);
+      target = canvas;
     }
     if (!frame) {
       lastPaint = performance.now();
