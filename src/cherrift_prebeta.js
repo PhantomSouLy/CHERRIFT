@@ -251,6 +251,7 @@
       if (!stage.training && rewards && index>=1 && index<=5) {
         stage.repeatReward=convertLegacyChestReward({...(stage.repeatReward||{}),coins:rewards.repeat[index-1]});
         stage.firstClearReward=convertLegacyChestReward({...(stage.firstClearReward||{}),coins:rewards.first[index-1]});
+        if(world===1&&index!==1&&index!==5)delete stage.firstClearReward.chests;
         stage.accountXp=stageXp(world,index);
       }
     }
@@ -300,14 +301,14 @@
 
   function titleStats(save = window.UI?.save) {
     const total = {maxHp:0,damage:0,allStats:0,coinGain:0,chestLuck:0};
-    for (const title of B.titles.filter(entry=>save?.ownedTitles?.includes(entry.id))) for (const [key,value] of Object.entries(title.stats||{})) total[key]=(total[key]||0)+Number(value||0);
+    for (const title of B.titles.filter(entry=>save?.ownedTitles?.includes(entry.id)&&save?.profile?.activeTitle===entry.id)) for (const [key,value] of Object.entries(title.stats||{})) total[key]=(total[key]||0)+Number(value||0);
     return total;
   }
 
   function calculatePower(save = window.UI?.save) {
     if(!save)return 0;
     const ranks=save.account?.skillTreeV082?.ranks||{};
-    const values={damage:.03,maxHp:.05,movementSpeed:.02,critChance:.015,attackSpeed:.025,critDamage:.08,damageReduction:.02,pickupRange:8,hpRegen:.35,cooldownReduction:.04};
+    const values={damage:.02,maxHp:.04,movementSpeed:.02,critChance:.015,attackSpeed:.02,critDamage:.08,damageReduction:.02,pickupRange:8,hpRegen:.35,cooldownReduction:.04};
     const skill=Object.fromEntries(Object.entries(values).map(([k,v])=>[k,n(ranks[k])*v]));
     return window.CHERRIFT_GEAR_REWORK.power(save,titleStats(save),skill,B.gear);
   }
@@ -401,8 +402,8 @@
     const save=normalizeSave(window.UI.save); modal.innerHTML=`<article class="prebeta-frame-dialog prebeta-card"><header><h2><img class="currency-inline-icon" src="assets/ui/currency/medium/energy.webp" alt="" draggable="false"> Energy</h2><button class="prebeta-button" data-prebeta-close>×</button></header><p><b>${save.energy}/${save.energyState.max}</b> · óránként +${B.energy.naturalPerHour}</p><div class="prebeta-energy-refill"><article class="prebeta-card"><h3><img class="currency-inline-icon" src="assets/ui/currency/medium/ccoin.webp" alt="" draggable="false"> CCoin refill</h3><p>+${B.energy.refills.coins.amount} Energy · ${B.energy.refills.coins.cost} Coin</p><button class="prebeta-button primary" data-prebeta-refill="coins">Refill</button></article><article class="prebeta-card"><h3><img class="currency-inline-icon" src="assets/ui/currency/medium/bloom-shard.webp" alt="" draggable="false"> Bloom Shard refill</h3><p>+${B.energy.refills.bloomGems.amount} Energy · ${B.energy.refills.bloomGems.cost} Gem</p><button class="prebeta-button primary" data-prebeta-refill="bloomGems">Refill</button></article>${Object.entries(B.energy.drinks).map(([key,amount])=>`<article class="prebeta-card"><h3><img class="currency-inline-icon" src="assets/ui/currency/medium/energy-drink-${key==="standard"?"medium":key}.webp" alt="">${key} Energy Drink</h3><p>+${amount} Energy · Owned ${n(save.energyState.drinks[key])}</p><button class="prebeta-button" data-prebeta-drink="${key}" ${n(save.energyState.drinks[key])<1?"disabled":""}>Use</button></article>`).join("")}</div></article>`;modal.classList.remove("hidden");
   }
 
-  function refillEnergy(type){const save=normalizeSave(window.UI.save),def=B.energy.refills[type],used=n(save.energyState.refills[type]);if(!def||used>=def.dailyLimit)return UI.toast?.("A napi refill limit elfogyott.");if(type==="coins"&&save.coins<def.cost)return UI.toast?.("Nincs elég Coin.");if(type==="bloomGems"&&save.bloomGems<def.cost)return UI.toast?.("Nincs elég Bloom Gem.");if(type==="coins")save.coins-=def.cost;else{save.bloomGems-=def.cost;save.blossomGems=save.bloomGems;}save.energy=Math.min(B.energy.manualOvercap,save.energy+def.amount);save.energyState.refills[type]=used+1;CherriftStorage.save(save);UI.refreshMenu?.();showEnergyModal();}
-  function useEnergyDrink(type){const save=normalizeSave(window.UI.save),amount=B.energy.drinks[type];if(!amount||n(save.energyState.drinks[type])<1)return;save.energyState.drinks[type]--;save.energy=Math.min(B.energy.manualOvercap,save.energy+amount);CherriftStorage.save(save);UI.refreshMenu?.();showEnergyModal();}
+  function refillEnergy(type){const save=normalizeSave(window.UI.save),def=B.energy.refills[type],used=n(save.energyState.refills[type]);if(!def||used>=def.dailyLimit||save.energy+def.amount>B.energy.manualOvercap)return UI.toast?.("A napi refill limit elfogyott.");if(type==="coins"&&save.coins<def.cost)return UI.toast?.("Nincs elég Coin.");if(type==="bloomGems"&&save.bloomGems<def.cost)return UI.toast?.("Nincs elég Bloom Gem.");if(type==="coins")save.coins-=def.cost;else{save.bloomGems-=def.cost;save.blossomGems=save.bloomGems;}save.energy=Math.min(B.energy.manualOvercap,save.energy+def.amount);save.energyState.refills[type]=used+1;CherriftStorage.save(save);UI.refreshMenu?.();showEnergyModal();}
+  function useEnergyDrink(type){const save=normalizeSave(window.UI.save),amount=B.energy.drinks[type];if(!amount||n(save.energyState.drinks[type])<1||save.energy+amount>B.energy.manualOvercap)return;save.energyState.drinks[type]--;save.energy=Math.min(B.energy.manualOvercap,save.energy+amount);CherriftStorage.save(save);UI.refreshMenu?.();showEnergyModal();}
 
   function avatarMarkup(profile,size="") { const frame=B.frames.find(entry=>entry.id===(profile?.frame_id||profile?.frameId||"frame0lvl"))||B.frames[0]; const image=profile?.avatar_url||profile?.avatarUrl||"assets/ui/skins/cherry_ui_skins/optimized/base_cherry_icon_1.webp"; return `<span class="prebeta-avatar ${size}" data-frame-id="${escapeHtml(frame.id)}"><img src="${escapeHtml(image)}" alt=""><img class="prebeta-avatar-frame" src="${escapeHtml(frame.asset)}" alt=""></span>`; }
   function accountAvatar(fallback=""){const account=window.CHERRIFT_AUTH?.getState?.().account||{};return account.avatar||account.avatarUrl||account.avatar_url||fallback;}

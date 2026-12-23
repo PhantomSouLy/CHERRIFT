@@ -33,7 +33,7 @@ function starter() {
 const act = (s, operation, params = {}, now = NOW) =>
   applyGameAction(s, operation, params, {
     now,
-    random: () => 0.5,
+    random: () => operation === "open_chest" ? 0.3 : 0.5,
     id: () => "server-id",
   });
 test("server opening charges an owned chest and creates its own item", () => {
@@ -192,10 +192,10 @@ test("aborting before the first checkpoint grants no progression", () => {
 });
 test("server login and event claims are once per server day", () => {
   let s = act(starter(), "claim_login").save;
-  assert.equal(s.coins, 800);
+  assert.equal(s.coins, 650);
   assert.throws(() => act(s, "claim_login"));
   s = act(s, "event_login", { day: 1 }).save;
-  assert.equal(s.coins, 1100);
+  assert.equal(s.coins, 950);
   assert.throws(() => act(s, "event_login", { day: 1 }));
   assert.throws(() => act(s, "event_login", { day: 7 }));
 });
@@ -211,7 +211,7 @@ test("refills use server dates, costs and limits", () => {
   s.coins = 5000;
   s.energy = 20;
   s = act(s, "refill_energy", { kind: "coins" }).save;
-  assert.equal(s.coins, 4200);
+  assert.equal(s.coins, 4400);
   assert.equal(s.energy, 30);
   s = act(s, "refill_energy", { kind: "coins" }).save;
   assert.throws(() => act(s, "refill_energy", { kind: "coins" }));
@@ -913,3 +913,97 @@ test("Sakura Dance canonicalizes owned online skins without creating a duplicate
  const css=readFileSync("assets/cherrift_desktop_gear.css","utf8");
  for(const q of ["low","medium","high"])assert(css.includes("sakura-elegance/"+q+"/panels/panel-plain.webp"));
  });
+
+test("balance catalog: all gacha probabilities sum to 100 and gear is deliberately reduced",()=>{
+  for(const [tier,expected] of Object.entries({common:45,rare:52,epic:61})){
+    const table=catalog.balance.gachaTables[tier];
+    assert.equal(table.reduce((sum,row)=>sum+row[0],0),100);
+    assert.equal(table.filter(row=>row[1]==="gear").reduce((sum,row)=>sum+row[0],0),expected);
+  }
+  assert.equal(catalog.stages.length,30);
+});
+test("new pacing releases early mobs gradually and applies a cumulative cap",()=>{
+  const source=readFileSync("src/cherrift_app.js","utf8");
+  const start=source.indexOf("  proto.spawn = function spawnV041e(");
+  const end=source.indexOf("\n  };",start)+5;
+  const proto={};
+  const context=vm.createContext({proto,window:{CHERRIFT_BALANCE:catalog.balance},goal:g=>g.stage.goalKills,spawnState:g=>g.stageState,trim:()=>{}});
+  vm.runInContext(source.slice(start,end),context);
+  for(const stage of catalog.stages){
+    const game={stage,stageState:{spawnedCount:0,spawnTimer:0,nextRaidAt:stage.raidEvery||99999},player:{},mode:"playing",enemies:[],kills:0,time:0,spawnEnemy(){this.enemies.push({});this.stageState.spawnedCount++;return true;}};
+    // Simulate unlimited damage; the pacing budget (not DPS) limits releases.
+    for(let i=1;i<=3600;i++){
+      game.time=i/10;
+      proto.spawn.call(game,.1);
+      const cap=catalog.balance.pacing.maxCaps[stage.world-1][stage.index-1];
+      assert.ok(game.enemies.length<=cap);
+      game.kills+=game.enemies.length;game.enemies=[];
+      if(i===205&&stage.id==="world_1_1")assert.equal(game.kills,4);
+      if(i===605&&stage.id==="world_1_1")assert.equal(game.kills,20);
+      if(game.kills>=stage.goalKills-(stage.boss?1:0))break;
+    }
+    assert.equal(game.kills,stage.goalKills-(stage.boss?1:0),stage.id);
+  }
+});
+test("balance-aware tickets reject premature clears; first/repeat XP and reward receipts are distinct",()=>{
+  const start=(save,now)=>act(save,"start_run",{stage_id:"world_1_1",balance_version:catalog.balance.gearRoll.version},now).save;
+  let s=start(starter(),NOW);
+  assert.throws(()=>act(s,"end_run",{run_id:"server-id",star:3,kills:120},NOW+60000),/invalid_run_progress/);
+  const before=s.coins;
+  s=act(s,"checkpoint_run",{run_id:"server-id",star:1,kills:20},NOW+65000).save;
+  const checkpoint=s.coins;
+  assert.equal(checkpoint-before,20);
+  s=act(s,"checkpoint_run",{run_id:"server-id",star:1,kills:20},NOW+66000).save;
+  assert.equal(s.coins,checkpoint);
+  s=act(s,"end_run",{run_id:"server-id",star:3,kills:120},NOW+185000).save;
+  assert.equal(s.account.totalXp,168);
+  assert.equal(s.coins,before+380);
+  assert.equal(s.stats.bosses,0);
+  assert.equal(s.energy,45);
+  const firstGear=s.inventory.length;
+  assert.ok(firstGear>=1);
+  s=start(s,NOW+200000);
+  s=act(s,"end_run",{run_id:"server-id",star:3,kills:120},NOW+385000).save;
+  assert.equal(s.account.totalXp,266);
+  assert.equal(s.stats.bosses,0);
+  assert.equal(s.coins,before+380+230);
+});
+test("authoritative food snapshot preserves the last use, then consumes exactly once",()=>{
+  let s=starter();s.bag.items.coin_cookie=1;
+  s=act(s,"use_food",{food_id:"coin_cookie"}).save;
+  assert.equal(s.buffs.active[0].value,.12);
+  s.buffs.active[0].runs=1;
+  s=act(s,"start_run",{stage_id:"world_1_1",balance_version:catalog.balance.gearRoll.version}).save;
+  assert.equal(s.buffs.active.length,0);
+  assert.equal(s.security.online.run.buffSnapshot.coin,.12);
+  const r=act(s,"end_run",{run_id:"server-id",star:3,kills:120},NOW+185000).save;
+  assert.equal(r.coins,500+380+Math.floor(230*.12));
+});
+test("existing gear is rebalanced once without changing ID, lock, slot or inventory ownership",()=>{
+  const save=starter();
+  save.inventory=[{id:"old-gear",slot:"Weapon",rarity:"Epic",sourceWorld:1,itemLevel:1,locked:true,stats:{damage:90},baseStats:{damage:90}}];
+  const next=prepareSave(save,NOW,()=>.5),item=next.inventory[0];
+  assert.equal(item.id,"old-gear");assert.equal(item.locked,true);assert.equal(item.slot,"Weapon");
+  assert.ok(item.stats.damage<6);
+  assert.equal(item.preBalance1223Stats.damage,90);
+  assert.deepEqual(prepareSave(next,NOW,()=>.8).inventory[0],item);
+});
+test("Gacha outcomes can award coin, food, energy and guarantee unowned skin or essence",()=>{
+  const roll=(x,save=starter())=>applyGameAction(save,"open_chest",{tier:"common",count:1},{now:NOW,random:()=>x,id:()=>crypto.randomUUID()});
+  assert.equal(roll(.50).rewards[0].kind,"coins");
+  assert.equal(roll(.75).rewards[0].kind,"food");
+  assert.equal(roll(.93).rewards[0].kind,"energy");
+  const s=starter();s.unlockedSkins=catalog.skins.map(x=>x.id);s.gacha.pity={common:9};
+  assert.equal(roll(.5,s).rewards[0].kind,"essence");
+});
+test("Arsenal consumes actual world materials and prevents partial energy waste",()=>{
+  const s=starter();s.energy=95;s.energyState.drinks.small=1;
+  assert.throws(()=>act(s,"drink_energy",{kind:"small"}),/drink_unavailable/);
+  s.account.level=12;s.coins=10000;s.bag.materials.gearScrap=100;
+  for(const slot of catalog.balance.slotOrder)s.arsenal.slots[slot].level=10;
+  s.bag.materials.stones.copper=3;s.bag.materials.stones.iron=0;
+  assert.throws(()=>act(s,"upgrade_arsenal",{slot:"Weapon"}),/not_enough_materials/);
+  s.bag.materials.stones.iron=1;
+  const r=act(s,"upgrade_arsenal",{slot:"Weapon"}).save;
+  assert.equal(r.bag.materials.stones.iron,0);assert.equal(r.bag.materials.stones.copper,1);
+});

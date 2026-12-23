@@ -323,8 +323,7 @@
     const rows=[
       ['coins','Coin',save.coins],
       ['scrap','Gear Scrap',materials?.gearScrap],
-      ['copper','Ironveil',materials?.stones?.copper],
-      ['silver','Primaheart',materials?.stones?.silver]
+      ...['copper','iron','steel','silver','royal'].map(key=>[key,window.CHERRIFT_STONE_ART?.label(key)||key,materials?.stones?.[key]])
     ].filter(([key])=>cost[key]>0).map(([key,label,amount])=>{
       const have=Math.floor(Number(amount)||0),need=cost[key];
       return {id:key==='scrap'?'gearScrap':key,label,have,need,missing:Math.max(0,need-have)};

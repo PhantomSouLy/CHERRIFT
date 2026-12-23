@@ -6,9 +6,9 @@
   const VERSION = "2.2.0-routed-equipment-chests";
   const TIERS = ["common", "rare", "epic"];
   const DEF = {
-    common: { name: "Common Chest", names:{hu:"Common láda",en:"Common Chest"}, itemText:{hu:"Common / Rare gear és skin",en:"Common / Rare gear and skins"}, pity: 10, rarity: "Common", asset: "assets/items/chests/common_chest.png" },
-    rare: { name: "Rare Chest", names:{hu:"Rare láda",en:"Rare Chest"}, itemText:{hu:"Common / Rare / Epic gear · Common / Rare skin",en:"Common / Rare / Epic gear · Common / Rare skins"}, pity: 15, rarity: "Rare", asset: "assets/items/chests/rare_chest.png" },
-    epic: { name: "Epic Chest", names:{hu:"Epic láda",en:"Epic Chest"}, itemText:{hu:"Rare / Epic / Legendary gear · Rare / Epic skin",en:"Rare / Epic / Legendary gear · Rare / Epic skins"}, pity: 25, rarity: "Epic", asset: "assets/items/chests/epic_chest.png" }
+    common: { name: "Common Chest", names:{hu:"Common láda",en:"Common Chest"}, itemText:{hu:"Gear 45% · Coin 25% · Buff 22% · Energy 3% · Skin 5%",en:"Gear 45% · Coin 25% · Buff 22% · Energy 3% · Skin 5%"}, pity: 10, rarity: "Common", asset: "assets/items/chests/common_chest.png" },
+    rare: { name: "Rare Chest", names:{hu:"Rare láda",en:"Rare Chest"}, itemText:{hu:"Gear 52% · Coin 15% · Buff 18% · Energy 5% · Skin 10%",en:"Gear 52% · Coin 15% · Buff 18% · Energy 5% · Skin 10%s"}, pity: 15, rarity: "Rare", asset: "assets/items/chests/rare_chest.png" },
+    epic: { name: "Epic Chest", names:{hu:"Epic láda",en:"Epic Chest"}, itemText:{hu:"Gear 61% · Coin 10% · Buff 14% · Energy 5% · Skin 10%",en:"Gear 61% · Coin 10% · Buff 14% · Energy 5% · Skin 10%s"}, pity: 25, rarity: "Epic", asset: "assets/items/chests/epic_chest.png" }
   };
   // Timings include a short hold on the fully opened chest, after server success.
   const OPENING_MS = Object.freeze({common:1600, rare:1900, epic:2200});
@@ -132,10 +132,9 @@
     return source.filter(skin => String(skin.rarity || "Common").toLowerCase() === String(rarity).toLowerCase());
   }
 
-  function grantSkin(save, rarity) {
+  function grantSkin(save, rarity, guaranteed=false) {
     const exactPool = skinPool(rarity);
-    const allSkins = Array.isArray(window.CHERRIFT_DATA?.skins) ? window.CHERRIFT_DATA.skins : [];
-    const pool = exactPool.length ? exactPool : allSkins;
+    const pool = guaranteed ? exactPool.filter(skin=>!save.unlockedSkins.includes(skin.id)) : exactPool;
     const skin = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
     if (!skin) {
       const amount = window.CHERRIFT_BALANCE?.gacha?.duplicateEssence?.[rarity] || 5;
@@ -177,29 +176,32 @@
     const guaranteed = save.gacha.pity[tier] >= def.pity;
     if (guaranteed) {
       save.gacha.pity[tier] = 0;
-      return grantSkin(save, def.rarity);
+      return grantSkin(save, def.rarity,true);
     }
-    const luck = Math.max(0,Math.min(.15,Number(window.CHERRIFT_PREBETA?.titleStats?.(save)?.chestLuck)||0));
-    const random = Math.min(.999999,Math.random()+luck);
-    if (tier === "common") {
-      if (random < .66) return grantGear(save, "Common");
-      if (random < .88) return grantGear(save, "Common");
-      if (random < .96) return grantSkin(save, "Common");
-      if (random < .995) return grantGear(save, "Rare");
-      return grantSkin(save, "Rare");
+    let random=Math.random()*100;
+    const table=window.CHERRIFT_BALANCE.gachaTables[tier];
+    const [,kind,rarity]=table.find(([weight])=>{random-=weight;return random<0;})||table.at(-1);
+    if(kind==="gear")return grantGear(save,rarity);
+    if(kind==="skin")return grantSkin(save,rarity);
+    if(kind==="coins"){
+      const [lo,hi]=({Common:[100,160],Rare:[260,400],Epic:[650,950]})[rarity];
+      const amount=lo+Math.floor(Math.random()*(hi-lo+1));
+      save.coins+=amount;
+      return {kind:"coins",rarity,amount,label:amount+" Coin",asset:"assets/ui/currency/medium/ccoin.webp"};
     }
-    if (tier === "rare") {
-      if (random < .25) return grantGear(save, "Common");
-      if (random < .80) return grantGear(save, "Rare");
-      if (random < .88) return grantSkin(save, "Common");
-      if (random < .98) return grantSkin(save, "Rare");
-      return grantGear(save, "Epic");
+    if(kind==="food"){
+      const choices=({Common:["coin_cookie","carrot_soup","lucky_sakura_tea"],Rare:["treasure_bento","warrior_steak","spicy_noodles","healing_mochi"],Epic:["cherry_cake","magic_macaron","golden_dumpling"]})[rarity];
+      const available=choices.filter(key=>number(save.bag?.items?.[key])<99);
+      if(!available.length){const amount=({Common:35,Rare:80,Epic:150})[rarity];save.coins+=amount;return {kind:"coins",rarity,amount,label:amount+" Coin",asset:"assets/ui/currency/medium/ccoin.webp"};}
+      const key=available[Math.floor(Math.random()*available.length)];
+      const food=window.CHERRIFT_V080?.food?.[key]||window.CHERRIFT_V080?.foodCatalog?.[key];
+      save.bag ||= {};save.bag.items ||= {};save.bag.items[key]=number(save.bag.items[key])+1;
+      return {kind:"food",itemId:key,rarity:food?.rarity||rarity,amount:1,label:food?.name||key.replaceAll("_"," "),asset:food?.asset||""};
     }
-    if (random < .48) return grantGear(save, "Rare");
-    if (random < .84) return grantGear(save, "Epic");
-    if (random < .85) return grantGear(save, "Legendary");
-    if (random < .90) return grantSkin(save, "Rare");
-    return grantSkin(save, "Epic");
+    const key=rarity==="Common"?"small":rarity==="Rare"?(Math.random()<.75?"small":"standard"):(Math.random()<.9?"standard":"large");
+    save.energyState ||= {};save.energyState.drinks ||= {};
+    save.energyState.drinks[key]=number(save.energyState.drinks[key])+1;
+    return {kind:"energy",rarity,amount:1,label:"Energy Drink +"+window.CHERRIFT_BALANCE.energy.drinks[key],asset:"assets/ui/currency/medium/energy-drink-"+(key==="standard"?"medium":key)+".webp"};
   }
 
   function resourcePath(resourceId) {

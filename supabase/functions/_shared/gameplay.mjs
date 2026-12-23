@@ -184,7 +184,7 @@ function createGearProgression() {
     const gear=Object.values(save.equipped||{}).filter(Boolean).reduce((sum,item)=>sum+Math.round(statPower(item.stats)),0);
     const bonus=bonusStats(save,config);
     // Initial BP conversion uses existing combat stat weights, not a new final balance.
-    const upgrade={damage:20*(skill.damage||0),maxHp:100*(skill.maxHp||0),moveSpeed:235*(skill.movementSpeed||0),
+    const upgrade={damage:16*(skill.damage||0),maxHp:100*(skill.maxHp||0),moveSpeed:235*(skill.movementSpeed||0),
       crit:100*(skill.critChance||0),critDamage:100*(skill.critDamage||0),attackSpeed:100*(skill.attackSpeed||0),
       pickup:skill.pickupRange||0,regen:skill.hpRegen||0,cooldownReduction:100*(skill.cooldownReduction||0),
       damageReduction:100*(skill.damageReduction||0)};
@@ -234,24 +234,24 @@ const allItems = (save) => [
   ...Object.values(save.equipped).filter(Boolean),
 ];
 const QUESTS = [
-  ["kills", 150, 180, "Slime Cleanup", "⚔"],
-  ["runs", 3, 200, "Keep Moving", "▶"],
-  ["clears", 2, 230, "Stage Hunter", "🗺"],
-  ["coins", 200, 150, "Treasure Trail", "🪙"],
-  ["chests", 2, 220, "Open Sesame", "📦"],
-  ["gear", 4, 190, "Gear Collector", "🛡"],
-  ["bosses", 1, 300, "Boss Breaker", "👑"],
+  ["kills", 150, 100, "Slime Cleanup", "⚔"],
+  ["runs", 3, 100, "Keep Moving", "▶"],
+  ["clears", 2, 150, "Stage Hunter", "🗺"],
+  ["coins", 200, 80, "Treasure Trail", "🪙"],
+  ["chests", 1, 80, "Open Sesame", "📦"],
+  ["gear", 2, 80, "Gear Collector", "🛡"],
+  ["bosses", 1, 150, "Boss Breaker", "👑"],
 ];
 const stat = (save, key) =>
   n(save.stats[{ coins: "coinsEarned", gear: "gearFound" }[key] || key]);
 const loginRewards = [
-  { coins: 300 },
+  { coins: 150 },
   { chests: { common: 1 } },
-  { coins: 400, drinks: { small: 1 } },
+  { coins: 200, drinks: { small: 1 } },
   { bloomGems: 10 },
-  { coins: 600 },
+  { coins: 300 },
   { chests: { rare: 1 } },
-  { coins: 1000, bloomGems: 20, drinks: { standard: 1 } },
+  { coins: 500, bloomGems: 20, drinks: { standard: 1 } },
 ];
 const eventLogin = [
   { coins: 300 },
@@ -291,12 +291,12 @@ const eventShop = {
 };
 
 function makeQuests(save, now, random) {
-  const pool = [...QUESTS];
+  const pool = QUESTS.slice(3).filter(q=>q[0]!=="bosses"||n(save.stats?.bosses)>0);
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-  return pool.slice(0, 5).map(([type, target, coins, title, icon], i) => ({
+  return [...QUESTS.slice(0,3),...pool.slice(0,2)].map(([type, target, coins, title, icon], i) => ({
     id: `${day(now)}_${i}_${type}`,
     type,
     target,
@@ -492,7 +492,7 @@ function stageAllowed(s, stage) {
 }
 function titleStats(s) {
   const total = {};
-  for (const title of B.titles.filter((t) => s.ownedTitles.includes(t.id)))
+  for (const title of B.titles.filter((t) => s.ownedTitles.includes(t.id) && s.profile?.activeTitle===t.id))
     for (const [key, value] of Object.entries(title.stats || {}))
       total[key] = (total[key] || 0) + value;
   return total;
@@ -576,16 +576,39 @@ function awardXp(s, amount) {
   return CHERRIFT_GEAR_REWORK.awardAccountXp(s.account,amount);
 }
 
+function balanceNewGear(item, config) {
+  if (!item || item.balanceVersion === config.version) return item;
+  const rarity = item.rarity === "Uncommon" ? "Common" : item.rarity;
+  const pool = config.pools[item.slot];
+  if (!pool || !config.budgets[rarity]) return item;
+  let seed = 2166136261;
+  for (const ch of String(item.id || item.gearId || item.slot)) seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const world = Math.min(6, Math.max(1, Number(item.gearTier || item.sourceWorld || item.itemLevel) || 1));
+  const stats = {};
+  const quality = .95 + (seed % 1001) / 10000;
+  for (const [i, weight] of config.weights[rarity].entries()) {
+    const key = pool[i];
+    stats[key] = Math.round(config.base[key] * weight * config.budgets[rarity] * config.world[world-1] * quality * 10) / 10;
+  }
+  item.preBalance1223Stats ||= {...(item.baseStats || item.stats || {})};
+  item.baseStats = stats;
+  item.stats = {...stats};
+  item.balanceVersion = config.version;
+  return item;
+}
+
+
 function syncGear(s) {
   for (const item of allItems(s)) {
     if (!item || !B.slotOrder.includes(item.slot)) continue;
     const level = n(s.arsenal.slots[item.slot]?.level) || 1;
     item.baseStats ||= clone(item.stats || {});
     CHERRIFT_GEAR_REWORK.migrateRarity(item);
+    balanceNewGear(item,B.gearRoll);
     item.stats = Object.fromEntries(
       Object.entries(item.baseStats).map(([key, v]) => [
         key,
-        Math.round(Number(v) * (1 + (level - 1) * 0.025) * 10) / 10,
+        Math.round(Number(v) * (1 + (level - 1) * B.arsenal.levelMultiplier) * 10) / 10,
       ]),
     );
     item.arsenalLevel = level;
@@ -690,6 +713,7 @@ function gear(s, rarity, random, id, sourceWorld, forcedSlot = null, rollOnly = 
   };
   CHERRIFT_GEAR_REWORK.assign(item,world,random);
   item.itemLevel=world;
+  balanceNewGear(item,B.gearRoll);
   if (rollOnly) return item;
   if (s.inventory.length >= 80) {
     const amount = sellValue(item);
@@ -708,9 +732,16 @@ function gear(s, rarity, random, id, sourceWorld, forcedSlot = null, rollOnly = 
     asset: item.asset,
   };
 }
-function skin(s, rarity, random) {
-  const pool = catalog.skins.filter((x) => x.rarity === rarity);
-  const selected = pick(pool.length ? pool : catalog.skins, random),
+function skin(s, rarity, random, guaranteed=false) {
+  const exact = catalog.skins.filter(x=>x.rarity===rarity);
+  const available=exact.filter(x=>!s.unlockedSkins.includes(x.id));
+  const pool=guaranteed?available:exact;
+  if(!pool.length){
+    const amount=B.gacha.duplicateEssence[rarity]||5;
+    grant(s,{sakuraEssence:amount});
+    return {kind:"essence",rarity,amount,label:amount+" Sakura Essence",asset:"assets/ui/currency/medium/rift-essence.webp"};
+  }
+  const selected = pick(pool, random),
     duplicate = s.unlockedSkins.includes(selected.id),
     amount = duplicate ? B.gacha.duplicateEssence[rarity] : 0;
   if (duplicate) grant(s, { sakuraEssence: amount });
@@ -725,27 +756,47 @@ function skin(s, rarity, random) {
     asset: selected.splash || selected.icon,
   };
 }
-function arsenalCost(target) {
-  if (target <= 5)
-    return {
-      coins: 100 + 50 * (target - 2),
-      scrap: target,
-      copper: 0,
-      silver: 0,
-    };
-  if (target <= 15)
-    return {
-      coins: 350 + 75 * (target - 6),
-      scrap: target,
-      copper: 1 + Math.floor((target - 6) / 4),
-      silver: 0,
-    };
-  return {
-    coins: 1100 + 140 * (target - 16),
-    scrap: target,
-    copper: 3 + Math.floor((target - 16) / 4),
-    silver: [18, 21, 24, 27, 30].includes(target) ? 1 : 0,
-  };
+function arsenalCost(targetLevel) {
+    const target = Math.min(30,Math.max(2,Math.floor(Number(targetLevel)||2)));
+    const cost={target,coins:0,scrap:target,copper:0,iron:0,steel:0,silver:0,royal:0};
+    if(target<=5)cost.coins=90+45*(target-2);
+    else if(target<=10){cost.coins=320+70*(target-6);cost.copper=1;}
+    else if(target<=15){cost.coins=650+90*(target-11);cost.copper=2;cost.iron=1;}
+    else if(target<=20){cost.coins=1100+130*(target-16);cost.iron=2;cost.steel=1;cost.silver=target===20?1:0;}
+    else if(target<=25){cost.coins=1800+170*(target-21);cost.steel=2;cost.silver=1;}
+    else {cost.coins=2700+230*(target-26);cost.silver=2;cost.royal=1;}
+    return cost;
+  }
+
+function buffSnapshot(save) {
+  const out = {coin:0,chestDrop:0,itemDrop:0,damage:0,attackSpeed:0,crit:0,moveSpeed:0,maxHp:0,cooldown:0,xp:0};
+  for (const active of save.buffs.active) {
+    const food=catalog.food[active.id];
+    if (!food || n(active.runs)<=0) continue;
+    if(food.effect==="bundle"){out.coin+=food.value;out.chestDrop+=.05;out.itemDrop+=.05;}
+    else out[food.effect]+=food.value;
+  }
+  if(Object.values(save.achievements||{}).filter(Boolean).length>=5)out.coin+=.03;
+  if(Object.values(save.clearedStages||{}).filter(Boolean).length>=10)out.itemDrop+=.02;
+  if(n(save.account.level)>=25)out.crit+=.01;
+  return out;
+}
+function worldGearRarity(world,random) {
+  const w=Math.min(5,Math.max(0,world-1)),r=random(),p=B.pacing;
+  return r<p.gearEpic[w]?"Epic":r<p.gearEpic[w]+p.gearRare[w]?"Rare":"Common";
+}
+function bonusRunCoin(s,run,coins){
+  const remaining=Math.max(0,100-n(run.bonusCoins));
+  const skill=n(ranks(s).coinGain)*Number(catalog.skills.nodes.coinGain?.value||0);
+  run.eligibleCoins=n(run.eligibleCoins)+coins;
+  const total=Math.floor(run.eligibleCoins*Math.min(.25,(run.buffSnapshot?.coin||0)+skill+(titleStats(s).coinGain||0)));
+  const bonus=Math.min(remaining,Math.max(0,total-n(run.bonusCoins)));
+  run.bonusCoins=n(run.bonusCoins)+bonus;
+  grant(s,{coins:coins+bonus});
+}
+function chestReward(s,rewards,tier){
+  grant(s,{chests:{[tier]:1}});
+  rewards.push({kind:"chest",rarity:{common:"Common",rare:"Rare",epic:"Epic"}[tier],amount:1,label:tier[0].toUpperCase()+tier.slice(1)+" Chest",asset:"assets/items/chests/"+tier+"_chest.png"});
 }
 
 export function applyGameAction(current, operation, params = {}, options = {}) {
@@ -781,6 +832,11 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
       star: 0,
       kills: 0,
       ended: false,
+      balanceVersion: B.gearRoll.version,
+      pacingVersion: params.balance_version===B.gearRoll.version ? B.gearRoll.version : null,
+      firstClear: !s.firstClearClaimed[stage.id],
+      priorStageStar: n(s.stageStars[stage.id]),
+      buffSnapshot: training ? null : buffSnapshot(s),
       ...(training ? {training:true} : {}),
     };
     s.selectedStageId = stage.id;
@@ -815,13 +871,22 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
       star > 3
     )
       fail("invalid_run_progress");
+    // Older cached clients retain the previous timing gate until page refresh.
+    if(run.pacingVersion){
+      const duration=B.pacing.durations[stage.world-1][stage.index-1];
+      const times=[0,20,60,120,duration],points=[0,4/120,20/120,60/120,1];
+      const phase=elapsed<20?0:elapsed<60?1:elapsed<120?2:3;
+      const fraction=Math.min(1,Math.max(0,(elapsed-times[phase])/(times[phase+1]-times[phase])));
+      const maxKills=Math.min(stage.goalKills,Math.floor(stage.goalKills*(points[phase]+fraction*(points[phase+1]-points[phase])))+3);
+      if(kills>maxKills)fail("invalid_run_progress");
+    }
     const threshold =
       star === 3
         ? stage.goalKills
         : star === 2
           ? Math.ceil(stage.goalKills * 0.5)
           : stage.id === "world_1_1"
-            ? 0
+            ? (run.pacingVersion ? 20 : 0)
             : Math.min(
                 stage.raidEvery || Math.ceil(stage.goalKills * 0.25),
                 stage.goalKills,
@@ -829,7 +894,7 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
     if (
       star > 0 &&
       (kills < threshold ||
-        (stage.id === "world_1_1" && star === 1 && elapsed < 60))
+        (stage.id === "world_1_1" && (run.pacingVersion || star === 1) && elapsed < 60))
     )
       fail("checkpoint_not_reached");
     if (star > run.star) {
@@ -840,11 +905,25 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
       }
       const delta = kills - run.kills;
       s.stats.kills += delta;
-      grant(s, { coins: delta * (1 + stage.world) });
-      awardXp(
-        s,
-        CHERRIFT_GEAR_REWORK.checkpointXp(CHERRIFT_GEAR_REWORK.stageXp(stage.world,stage.index,CHERRIFT_GEAR_REWORK.xpCost) || stage.accountXp || 100,run.star,star),
-      );
+      const world=stage.world,w=Math.min(5,world-1);
+      const coins=delta*B.pacing.coinPerKill[w];
+      bonusRunCoin(s,run,coins);
+      // Authoritative gear roll per credited kill. Elite-adjusted expected rate without trusting a client loot claim.
+      const mobRate=B.pacing.mobDrop[w], eliteRate=B.pacing.eliteDrop[w];
+      const chance=(1-B.pacing.elite[w])*mobRate+B.pacing.elite[w]*eliteRate;
+      if(run.balanceVersion){
+        for(let i=0;i<delta;i++)if(random()<chance){
+          rewards.push(gear(s,worldGearRarity(world,random),random,id(),world));
+          run.gearDrops=n(run.gearDrops)+1;
+        }
+      }
+      const xpBase=CHERRIFT_GEAR_REWORK.stageXp(world,stage.index,CHERRIFT_GEAR_REWORK.xpCost)||stage.accountXp||100;
+      let xp=0;
+      for(let step=run.star+1;step<=star;step++){
+        const rate=run.balanceVersion?(step>n(run.priorStageStar)?.60:.35):1;
+        xp+=CHERRIFT_GEAR_REWORK.checkpointXp(Math.round(xpBase*rate),step-1,step);
+      }
+      awardXp(s,xp);
       s.stageStars[stage.id] = Math.max(n(s.stageStars[stage.id]), star);
       s.stageStats[stage.id] ||= { clears: 0, bestTime: 0, bestKills: 0 };
       s.stageStats[stage.id].stars = s.stageStars[stage.id];
@@ -853,14 +932,15 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
       if (star === 3) {
         if (stage.index===5 && CHERRIFT_GEAR_REWORK.claimRiftStone(s,stage.world)) rewards.push({kind:"riftStone",world:stage.world,amount:1,label:["","Meadowbloom","Moonveil","Sunfang","Crimson","Mirage","Runebound"][stage.world]+" Rift Stone",rarity:"Epic",asset:"assets/ui/stones/medium/"+["","meadowbloom","moonveil","sunfang","crimson","mirage","runebound"][stage.world]+"-rift-stone.webp"});
         const first = !s.firstClearClaimed[stage.id];
-        grant(s, stage.repeatReward || {});
+        bonusRunCoin(s,run,n(stage.repeatReward?.coins));
+        grant(s,{...(stage.repeatReward||{}),coins:0});
         if (first) {
           grant(s, stage.firstClearReward || {});
           s.firstClearClaimed[stage.id] = true;
         }
         s.clearedStages[stage.id] = true;
         s.stats.clears++;
-        s.stats.bosses++;
+        if(stage.boss)s.stats.bosses++;
         s.stageStats[stage.id].clears++;
         s.stageStats[stage.id].bestKills = Math.max(
           n(s.stageStats[stage.id].bestKills),
@@ -878,14 +958,23 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
           if(!s.unlockedStages.includes(next.id))s.unlockedStages.push(next.id);
           s.selectedStageId = next.id;
         }
-        rewards.push(
-          gear(
-            s,
-            CHERRIFT_GEAR_REWORK.worldRarity(random),
-            random,
-            id(),stage.world,
-          ),
-        );
+        const world=stage.world,w=Math.min(5,world-1),buff=run.buffSnapshot||{};
+        const skill=key=>n(ranks(s)[key])*Number(catalog.skills.nodes[key]?.value||0);
+        const pity=(s.economy.gearDryRuns||={});
+        const guarantee=first||!!stage.boss||!run.balanceVersion;
+        if(guarantee || random()<Math.min(.35,.20+Math.min(.15,(buff.itemDrop||0)+skill("itemDrop"))) || (!n(run.gearDrops)&&n(pity[world])>=2)){
+          const rarity=stage.boss&&first?"Rare":worldGearRarity(world,random);
+          rewards.push(gear(s,rarity,random,id(),world));
+          run.gearDrops=n(run.gearDrops)+1;
+        }
+        pity[world]=run.gearDrops?0:n(pity[world])+1;
+        if(run.balanceVersion){
+          if(random()<Math.min(.30,B.pacing.chestCommon[w]+(buff.chestDrop||0)+skill("chestDrop")+(titleStats(s).chestLuck||0)))chestReward(s,rewards,"common");
+          if(random()<B.pacing.chestRare[w])chestReward(s,rewards,"rare");
+          if(random()<B.pacing.chestEpic[w])chestReward(s,rewards,"epic");
+          // First-clear chests already come from the stage reward table.
+          s.bag.materials.gearScrap+=world===1?1+Math.floor(random()*2):world<=3?2+Math.floor(random()*2):3+Math.floor(random()*3);
+        }
         const stone = ["copper", "iron", "steel", "silver", "royal"][
           Math.min(4, stage.world - 1)
         ];
@@ -935,42 +1024,36 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
         reward = skin(
           s,
           { common: "Common", rare: "Rare", epic: "Epic" }[tier],
-          random,
+          random,true,
         );
       else {
-        const roll = Math.min(
-          0.999999,
-          random() + Math.min(0.15, titleStats(s).chestLuck || 0),
-        );
-        const table =
-          tier === "common"
-            ? [
-                [0.66, "gear", "Common"],
-                [0.88, "gear", "Common"],
-                [0.96, "skin", "Common"],
-                [0.995, "gear", "Rare"],
-                [1, "skin", "Rare"],
-              ]
-            : tier === "rare"
-              ? [
-                  [0.25, "gear", "Common"],
-                  [0.8, "gear", "Rare"],
-                  [0.88, "skin", "Common"],
-                  [0.98, "skin", "Rare"],
-                  [1, "gear", "Epic"],
-                ]
-              : [
-                  [0.48, "gear", "Rare"],
-                  [0.84, "gear", "Epic"],
-                  [0.85, "gear", "Legendary"],
-                  [0.9, "skin", "Rare"],
-                  [1, "skin", "Epic"],
-                ];
-        const [, kind, rarity] = table.find((row) => roll < row[0]);
-        reward =
-          kind === "skin"
-            ? skin(s, rarity, random)
-            : gear(s, rarity, random, id(), CHERRIFT_GEAR_REWORK.gachaLevel(s));
+        let roll=random()*100;
+        const row=B.gachaTables[tier].find(([weight])=>{roll-=weight;return roll<0;})||B.gachaTables[tier].at(-1);
+        const [,kind,rarity]=row;
+        if(kind==="skin")reward=skin(s,rarity,random);
+        else if(kind==="gear")reward=gear(s,rarity,random,id(),CHERRIFT_GEAR_REWORK.gachaLevel(s));
+        else if(kind==="coins"){
+          const [lo,hi]=({Common:[100,160],Rare:[260,400],Epic:[650,950]})[rarity];
+          const amount=lo+Math.floor(random()*(hi-lo+1));
+          grant(s,{coins:amount});
+          reward={kind:"coins",rarity,amount,label:amount+" Coin",asset:"assets/ui/currency/medium/ccoin.webp"};
+        }else if(kind==="food"){
+          const choices=({Common:["coin_cookie","carrot_soup","lucky_sakura_tea"],Rare:["treasure_bento","warrior_steak","spicy_noodles","healing_mochi"],Epic:["cherry_cake","magic_macaron","golden_dumpling"]})[rarity];
+          const available=choices.filter(key=>n(s.bag.items[key])<99);
+          if(!available.length){
+            const amount=({Common:35,Rare:80,Epic:150})[rarity];
+            grant(s,{coins:amount});
+            reward={kind:"coins",rarity,amount,label:amount+" Coin",asset:"assets/ui/currency/medium/ccoin.webp"};
+          }else{
+            const key=pick(available,random),food=catalog.food[key];
+            s.bag.items[key]=n(s.bag.items[key])+1;
+            reward={kind:"food",itemId:key,rarity:food.rarity,amount:1,label:food.name,asset:food.asset};
+          }
+        }else{
+          const key=rarity==="Common"?"small":rarity==="Rare"?(random()<.75?"small":"standard"):(random()<.9?"standard":"large");
+          grant(s,{drinks:{[key]:1}});
+          reward={kind:"energy",rarity,amount:1,label:"Energy Drink +"+B.energy.drinks[key],asset:"assets/ui/currency/medium/energy-drink-"+(key==="standard"?"medium":key)+".webp"};
+        }
       }
       rewards.push(reward);
       s.gacha.history.unshift({ type: tier, reward, at: now });
@@ -1097,14 +1180,12 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
       m = s.bag.materials;
     if (
       m.gearScrap < cost.scrap ||
-      n(m.stones.copper) < cost.copper ||
-      n(m.stones.silver) < cost.silver
+      ["copper","iron","steel","silver","royal"].some(key=>n(m.stones[key])<cost[key])
     )
       fail("not_enough_materials");
     pay(s, { coins: cost.coins });
     m.gearScrap -= cost.scrap;
-    m.stones.copper = n(m.stones.copper) - cost.copper;
-    m.stones.silver = n(m.stones.silver) - cost.silver;
+    for(const key of ["copper","iron","steel","silver","royal"])m.stones[key]=n(m.stones[key])-cost[key];
     state.level = target;
     state.stars = target <= 10 ? 1 : target <= 20 ? 2 : 3;
     syncGear(s);
@@ -1128,7 +1209,7 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
     if (!Object.values(ranks(s)).some((rank) => n(rank) > 0))
       fail("nothing_to_reset");
     const used = n(s.account.skillTreeV082.resetCount);
-    pay(s, { coins: used === 0 ? 0 : 500 + used * 500 });
+    pay(s, { coins: used < 2 ? 0 : Math.min(1500,500+(used-2)*250) });
     s.account.skillTreeV082 = { ranks: {}, resetCount: used + 1 };
   } else if (operation === "refill_energy") {
     const kind = params.kind,
@@ -1138,7 +1219,7 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
       !rule ||
       kind === "ad" ||
       n(s.energyState.refills[kind]) >= rule.dailyLimit ||
-      s.energy >= 100
+      s.energy + rule.amount > 100
     )
       fail("refill_unavailable");
     pay(s, { [kind]: rule.cost });
@@ -1146,7 +1227,7 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
     s.energyState.refills[kind] = n(s.energyState.refills[kind]) + 1;
   } else if (operation === "drink_energy") {
     const amount = B.energy.drinks[params.kind];
-    if (!amount || !n(s.energyState.drinks[params.kind]) || s.energy >= 100)
+    if (!amount || !n(s.energyState.drinks[params.kind]) || s.energy + amount > 100)
       fail("drink_unavailable");
     s.energyState.drinks[params.kind]--;
     s.energy = Math.min(100, s.energy + amount);
@@ -1154,6 +1235,7 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
     const food = catalog.food[params.food_id];
     if (!food) fail("invalid_food");
     if (operation === "buy_food") {
+      if(n(s.bag.items[params.food_id])>=99)fail("inventory_full");
       pay(s, food.price.gems ? { bloomGems: food.price.gems } : food.price);
       s.bag.items[params.food_id] = n(s.bag.items[params.food_id]) + 1;
     } else {
@@ -1162,11 +1244,12 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
         (x) => catalog.food[x.id]?.effect === food.effect,
       );
       if (!old && s.buffs.active.length >= 3) fail("buff_limit");
+      if(old && n(old.runs)+food.runs>10)fail("buff_limit");
       s.bag.items[params.food_id]--;
       if (old) {
         old.id = params.food_id;
-        old.value = Math.max(old.value, food.value);
-        old.runs += food.runs;
+        old.value = food.value;
+        old.runs = Math.min(10,old.runs + food.runs);
       } else
         s.buffs.active.push({
           id: params.food_id,
@@ -1206,7 +1289,7 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
     if (s.daily.claimedBonus || !s.daily.quests.every((q) => q.claimed))
       fail("quest_not_ready");
     s.daily.claimedBonus = true;
-    grant(s, { coins: 500, chests: { common: 1 }, energy: 15 });
+    grant(s, { coins: 180, chests: { common: 1 }, energy: 5 });
   } else if (operation === "reroll_daily") {
     if (!n(s.daily.rerolls) || s.daily.quests.some((q) => q.claimed))
       fail("reroll_unavailable");
@@ -1215,14 +1298,14 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
   } else if (operation === "claim_weekly") {
     if (
       s.weekly.claimed ||
-      !Object.entries({ runs: 5, clears: 3, kills: 300 }).every(
+      !Object.entries({ runs: 12, clears: 8, kills: 1000 }).every(
         ([key, goal]) => stat(s, key) - n(s.weekly.start[key]) >= goal,
       )
     )
       fail("weekly_not_ready");
     s.weekly.claimed = true;
     grant(s, {
-      coins: 3500,
+      coins: 1800,
       bloomGems: 20,
       chests: { rare: 1 },
       drinks: { standard: 1 },
@@ -1333,7 +1416,7 @@ export function applyGameAction(current, operation, params = {}, options = {}) {
       pay(s, {
         bloomGems:
           n(e.resetsUsed) < 2
-            ? 0
+            ? (run.pacingVersion ? 20 : 0)
             : Math.min(100, Math.ceil((10 + spent * 2) / 5) * 5),
       });
       e.points = e.totalEarned;

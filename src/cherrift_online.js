@@ -171,7 +171,7 @@
     if(op==="reset_skills"){
       const tree=save.account?.skillTreeV082,used=Number(tree?.resetCount||0);
       const points=Object.values(tree?.ranks||{}).reduce((sum,n)=>sum+Number(n),0);
-      return price(copy(`${points} pont visszaosztása`,`Refund ${points} points`),"coins",used?500+used*500:0,copy("Képességek visszaállítása","Reset skills"));
+      return price(copy(`${points} pont visszaosztása`,`Refund ${points} points`),"coins",used<2?0:Math.min(1500,500+(used-2)*250),copy("Képességek visszaállítása","Reset skills"));
     }
     const gear=window.CHERRIFT_V050, merge=op==="merge_gear", bySlot=merge||op==="salvage_gear";
     const ids=p.item_ids||[p.item_id];
@@ -498,7 +498,7 @@
         });
         if (!abandoned) return false;
       }
-      const result = await perform("start_run", { stage_id: requestedStageId });
+      const result = await perform("start_run", { stage_id: requestedStageId, balance_version:window.CHERRIFT_BALANCE?.gearRoll?.version });
       if (!result) return false;
       state.runId = result.save_data.security.online.run.id;
       state.lastStar = 0;

@@ -264,7 +264,7 @@ function createGearProgression() {
     const gear=Object.values(save.equipped||{}).filter(Boolean).reduce((sum,item)=>sum+Math.round(statPower(item.stats)),0);
     const bonus=bonusStats(save,config);
     // Initial BP conversion uses existing combat stat weights, not a new final balance.
-    const upgrade={damage:20*(skill.damage||0),maxHp:100*(skill.maxHp||0),moveSpeed:235*(skill.movementSpeed||0),
+    const upgrade={damage:16*(skill.damage||0),maxHp:100*(skill.maxHp||0),moveSpeed:235*(skill.movementSpeed||0),
       crit:100*(skill.critChance||0),critDamage:100*(skill.critDamage||0),attackSpeed:100*(skill.attackSpeed||0),
       pickup:skill.pickupRange||0,regen:skill.hpRegen||0,cooldownReduction:100*(skill.cooldownReduction||0),
       damageReduction:100*(skill.damageReduction||0)};
@@ -921,8 +921,8 @@ class CherriftGame {
       hp:100 + (gear.maxHp || 0),
       maxHp:100 + (gear.maxHp || 0),
       speed:235 + (skin.stats.speed || 0) + (gear.moveSpeed || 0),
-      damage:20 + (skin.stats.damage || 0) + (gear.damage || 0),
-      fireInterval:Math.max(.18, .42 / (1 + (gear.attackSpeed || 0) / 100)),
+      damage:16 + (skin.stats.damage || 0) + (gear.damage || 0),
+      fireInterval:Math.max(.18, .50 / (1 + (gear.attackSpeed || 0) / 100)),
       fireTimer:0,
       bulletSpeed:560,
       pickup:110 + (gear.pickup || 0),
@@ -932,7 +932,7 @@ class CherriftGame {
       regen:gear.regen || 0,
       level:1,
       xp:0,
-      xpNext:18,
+      xpNext:28,
       skillTimer:0,
       skillCooldown:8,
       skillCastTimer:0,
@@ -1158,8 +1158,15 @@ class CherriftGame {
       e.dead = true;
       this.kills++;
       this.pickups.push({ type:"xp", x:e.x, y:e.y, value:e.xp, r:e.xp >= 5 ? 13 : 10 });
-      if (Math.random() < .18) this.pickups.push({ type:"coin", x:e.x + (Math.random() - .5) * 24, y:e.y + (Math.random() - .5) * 24, value:1, r:8 });
-      if (Math.random() < .018) this.pickups.push({ type:"key", x:e.x, y:e.y, value:1, r:11 });
+      const world=Math.max(1,Math.min(6,this.stage?.world||1));
+      const coins=window.CHERRIFT_BALANCE?.pacing?.coinPerKill?.[world-1]||1;
+      this.runCoins=(this.runCoins||0)+coins;
+      if(!window.CHERRIFT_AUTH?.getState?.().onlinePolicy){
+        this.save.coins=(this.save.coins||0)+coins;
+        if(this.save.stats)this.save.stats.coinsEarned=(this.save.stats.coinsEarned||0)+coins;
+      }
+      if (Math.random() < .10) this.pickups.push({ type:"coin", x:e.x + (Math.random() - .5) * 24, y:e.y + (Math.random() - .5) * 24, value:0, visualOnly:true,r:8 });
+      if (!window.CHERRIFT_AUTH?.getState?.().onlinePolicy && Math.random() < .0015) this.pickups.push({ type:"key", x:e.x, y:e.y, value:1, r:11 });
       this.effects.push({ type:"death", family:e.enemyType || e.type, x:e.x, y:e.y, t:0, life:.34 });
     }
   }
@@ -1204,7 +1211,7 @@ class CherriftGame {
       if (d < p.r + o.r + 6) {
         o.dead = true;
         if (o.type === "xp") this.gainXp(o.value);
-        if (o.type === "coin") { this.runCoins += o.value; this.save.coins += o.value; UI.toast("+1 coin"); }
+        if (o.type === "coin" && !o.visualOnly) { this.runCoins += o.value; this.save.coins += o.value; UI.toast("+1 coin"); }
         if (o.type === "key") { this.save.keys += 1; UI.toast("+1 chest key"); }
       }
     }
@@ -1222,7 +1229,7 @@ class CherriftGame {
     while (p.xp >= p.xpNext) {
       p.xp -= p.xpNext;
       p.level++;
-      p.xpNext = Math.floor(p.xpNext * 1.22 + 9);
+      p.xpNext = Math.floor(p.xpNext * 1.22 + 10);
       // Run XP still counts towards the summary, but a completed chapter
       // must never reopen the in-run skill picker.
       if (!finishing) {
@@ -2149,7 +2156,7 @@ window.UI = {
       const skin=this.activeSkinData(), skinCfg=this.activeSkinConfig(), gear=UI.totalGearStats(this.save);
       this.stage=stage; this.stageState={spawnTimer:0,nextRaidAt:stage.raidEvery,raidBannerTimer:0,raidText:"",raidBoss:false,bossSpawned:false,cleared:false};
       this.mode="playing"; this.runCoins=0; this.time=0; this.kills=0;
-      this.player={x:0,y:0,r:18,hp:100+(gear.maxHp||0),maxHp:100+(gear.maxHp||0),speed:235+(skin.stats.speed||0)+(gear.moveSpeed||0),damage:20+(skin.stats.damage||0)+(gear.damage||0),fireInterval:Math.max(.18,.42/(1+(gear.attackSpeed||0)/100)),fireTimer:0,bulletSpeed:560,pickup:110+(gear.pickup||0),crit:.05+(gear.crit||0)/100,critDamage:1.5+(gear.critDamage||0)/100,armor:gear.armor||0,regen:gear.regen||0,level:1,xp:0,xpNext:18,skillTimer:0,skillCooldown:8,skillCastTimer:0,skillCastDuration:0,dashTimer:0,skin:skin.id,attackType:skinCfg.attackType||"ranged",attackCastTimer:0,attackCastDuration:0,skillBuff:0,projectileCount:1,projectileSpread:.13,meleeRangeMult:1,meleeConeBonus:0,auraDps:0,lastDir:"down",moving:false};
+      this.player={x:0,y:0,r:18,hp:100+(gear.maxHp||0),maxHp:100+(gear.maxHp||0),speed:235+(skin.stats.speed||0)+(gear.moveSpeed||0),damage:16+(skin.stats.damage||0)+(gear.damage||0),fireInterval:Math.max(.18,.50/(1+(gear.attackSpeed||0)/100)),fireTimer:0,bulletSpeed:560,pickup:110+(gear.pickup||0),crit:.05+(gear.crit||0)/100,critDamage:1.5+(gear.critDamage||0)/100,armor:gear.armor||0,regen:gear.regen||0,level:1,xp:0,xpNext:28,skillTimer:0,skillCooldown:8,skillCastTimer:0,skillCastDuration:0,dashTimer:0,skin:skin.id,attackType:skinCfg.attackType||"ranged",attackCastTimer:0,attackCastDuration:0,skillBuff:0,projectileCount:1,projectileSpread:.13,meleeRangeMult:1,meleeConeBonus:0,auraDps:0,lastDir:"down",moving:false};
       this.enemies=[]; this.bullets=[]; this.pickups=[]; this.effects=[]; this.obstacles=this.generateMap(); this.spawnTimer=0; this.camera={x:this.player.x,y:this.player.y}; this.zoom=computeZoom(this); this.last=performance.now();
       setTimeout(()=>{UI.hideStageLoading();UI.showGame();UI.updateHUD(this);this.resize();},160);
     };
@@ -2814,8 +2821,8 @@ window.UI = {
         hp:100 + (gear.maxHp || 0),
         maxHp:100 + (gear.maxHp || 0),
         speed:235 + (skin.stats.speed || 0) + (gear.moveSpeed || 0),
-        damage:20 + (skin.stats.damage || 0) + (gear.damage || 0),
-        fireInterval:Math.max(.18, .42 / (1 + (gear.attackSpeed || 0) / 100)),
+        damage:16 + (skin.stats.damage || 0) + (gear.damage || 0),
+        fireInterval:Math.max(.18, .50 / (1 + (gear.attackSpeed || 0) / 100)),
         fireTimer:0,
         bulletSpeed:560,
         pickup:110 + (gear.pickup || 0),
@@ -2825,7 +2832,7 @@ window.UI = {
         regen:gear.regen || 0,
         level:1,
         xp:0,
-        xpNext:18,
+        xpNext:28,
         skillTimer:0,
         skillCooldown:8,
         skillCastTimer:0,
@@ -3115,7 +3122,7 @@ window.UI = {
     const spec = specFor(type);
     const a = Math.random() * Math.PI * 2;
     const d = Math.max(game.w, game.h) / (game.zoom || 1) * .62 + 160;
-    const scale = 1 + Math.min(.9, game.time / 220) + ((stage.index || 1) - 1) * .06 + ((stage.world || 1) - 1) * .18;
+    const scale = 1 + Math.min(.45, game.time / 360) + ((stage.index || 1) - 1) * .06 + ((stage.world || 1) - 1) * .10;
     const speedScale = 1 + Math.min(.35, game.time / 260);
     return {
       enemyType:type, type, name:spec.name, spec,
@@ -3593,7 +3600,7 @@ window.UI = {
     const spec = specFor(type);
     const a = Math.random() * Math.PI * 2;
     const d = Math.max(game.w, game.h) / (game.zoom || 1) * .62 + 160;
-    const scale = 1 + Math.min(.9, game.time / 220) + ((stage.index || 1) - 1) * .06 + ((stage.world || 1) - 1) * .18;
+    const scale = 1 + Math.min(.45, game.time / 360) + ((stage.index || 1) - 1) * .06 + ((stage.world || 1) - 1) * .10;
     const speedScale = 1 + Math.min(.35, game.time / 260);
     return {
       enemyType: type, type, name: spec.name, spec,
@@ -3645,19 +3652,34 @@ window.UI = {
 
     const remainingSpawn = Math.max(0, g - st.spawnedCount);
     const remainingAlive = Math.max(0, g - (this.kills || 0));
-    const aliveCap = Math.min(this.stage.maxEnemies || 32, remainingAlive);
+    const pace = window.CHERRIFT_BALANCE.pacing;
+    const w = Math.max(0, Math.min(5, (this.stage.world || 1)-1));
+    const c = Math.max(0, Math.min(4, (this.stage.index || 1)-1));
+    const duration = pace.durations[w][c];
+    const elapsed = Math.max(0, this.time || 0);
+    const times = [0,20,60,120,duration];
+    const budgets = [0,4/120,20/120,60/120,1];
+    let phase = elapsed<20?0:elapsed<60?1:elapsed<120?2:3;
+    const fraction = Math.min(1,Math.max(0,(elapsed-times[phase])/(times[phase+1]-times[phase])));
+    // Budget is cumulative, so a cap delays spawning but never discards enemies.
+    const release = Math.min(g,Math.floor(g*(budgets[phase]+fraction*(budgets[phase+1]-budgets[phase]))));
+    const lastCap = pace.maxCaps[w][c];
+    const cap = [Math.min(5+c,8),Math.min(9+c,12),Math.min(15+c,lastCap),lastCap][phase];
+    const aliveCap = Math.min(cap, this.stage.maxEnemies || lastCap, remainingAlive);
     const aliveSlots = Math.max(0, aliveCap - this.enemies.length);
     if (remainingSpawn <= 0 || aliveSlots <= 0) return;
 
     if (st.spawnTimer <= 0) {
-      const pressure = 1 + this.time / 160;
-      st.spawnTimer = Math.max(.20, .78 / pressure);
-      let count = Math.min(aliveSlots, remainingSpawn, 1 + Math.floor(this.time / 50));
+      st.spawnTimer = phase===0 ? .25 : phase===1 ? .35 : .45;
+      const available = Math.max(0, release-st.spawnedCount);
+      // Reserve the final slot for a real chapter boss rather than letting a normal mob end the run.
+      const normalRemaining = this.stage.boss && !this.__v042BossSpawned ? Math.max(0,remainingSpawn-1) : remainingSpawn;
+      let count = Math.min(aliveSlots, normalRemaining, available, phase<2?1:phase===2?2:3);
 
-      const raid=this.kills >= (st.nextRaidAt || 99999) && this.kills < g - 5;
+      const raid=elapsed>=60 && count>0 && this.kills >= (st.nextRaidAt || 99999) && this.kills < g - 5;
       if (raid) {
         st.nextRaidAt += this.stage.raidEvery || 99999;
-        count = Math.min(aliveSlots, remainingSpawn, this.stage.raidCount || 8);
+        count = Math.min(aliveSlots, normalRemaining, available, this.stage.raidCount || 8, phase===2?7:12+c);
         st.raidText = `Raid wave · ${count} enemies`;
         st.raidBoss = false;
         st.raidBannerTimer = 1.5;
@@ -4162,6 +4184,11 @@ window.UI = {
     }
 
     if (remaining <= 3 && game.enemies.length < remaining) {
+      if(game.stage.boss && !game.__v042BossSpawned) {
+        if(remaining===1 && game.enemies.length===0 && game.spawnEnemy(game.stage.boss,true))game.__v042BossSpawned=true;
+        window.CHERRIFT_ENCOUNTER?.recover(game);
+        return;
+      }
       st.spawnedCount = Math.min(st.spawnedCount, kills + game.enemies.length);
       while (game.enemies.length < remaining && st.spawnedCount < g) {
         if (!game.spawnEnemy()) break;
@@ -4542,11 +4569,11 @@ console.info(`[CHERRIFT] ${VERSION} loaded. Mode: ${enabled ? "ON" : "OFF"}`);
   const enemies = CHERRIFT_V040.enemies;
 
   const RARITIES = {
-    Common:    { mult:1.00, stats:1, sell:4,   color:"#f0f0f0", weight:60 },
+    Common:    { mult:1.00, stats:1, sell:12,   color:"#f0f0f0", weight:60 },
     Uncommon:  { mult:1.35, stats:2, sell:8,   color:"#79ee96", weight:25 },
-    Rare:      { mult:1.80, stats:3, sell:16,  color:"#68c8ff", weight:10 },
-    Epic:      { mult:2.40, stats:3, sell:35,  color:"#c882ff", weight:4 },
-    Legendary: { mult:3.15, stats:4, sell:80,  color:"#ffbc54", weight:1 }
+    Rare:      { mult:1.35, stats:2, sell:40,  color:"#68c8ff", weight:10 },
+    Epic:      { mult:1.70, stats:3, sell:100,  color:"#c882ff", weight:4 },
+    Legendary: { mult:2.10, stats:3, sell:250,  color:"#ffbc54", weight:1 }
   };
 
   Object.assign(CHERRIFT_DATA.rarities, RARITIES);
@@ -4636,7 +4663,7 @@ console.info(`[CHERRIFT] ${VERSION} loaded. Mode: ${enabled ? "ON" : "OFF"}`);
   };
 
   function weightedRarity(world = 1, boss = false) {
-    return window.CHERRIFT_GEAR_REWORK.worldRarity(Math.random);
+    const p=window.CHERRIFT_BALANCE.pacing,w=Math.max(0,Math.min(5,world-1)),r=Math.random();return r<p.gearEpic[w]?"Epic":r<p.gearEpic[w]+p.gearRare[w]?"Rare":"Common";
   }
 
   const BASE_STATS = {
@@ -4814,7 +4841,7 @@ console.info(`[CHERRIFT] ${VERSION} loaded. Mode: ${enabled ? "ON" : "OFF"}`);
     if (this.player) {
       const level = this.save.account.level;
       const hpBonus = (level - 1) * 2;
-      const damageBonus = (level - 1) * 0.45;
+      const damageBonus = (level - 1) * 0.25;
       this.player.maxHp += hpBonus;
       this.player.hp += hpBonus;
       this.player.damage += damageBonus;
@@ -4834,7 +4861,9 @@ console.info(`[CHERRIFT] ${VERSION} loaded. Mode: ${enabled ? "ON" : "OFF"}`);
     const world = Number(this.stage?.world || 1);
     const isBoss = !!enemy.isBoss;
     const isElite = !!enemy.eliteV088;
-    const chance = isBoss ? 1 : isElite ? 0.075 : 0.012 + Math.max(1, world) * 0.003;
+    if (window.CHERRIFT_AUTH?.getState?.().onlinePolicy) return;
+    const pace=window.CHERRIFT_BALANCE.pacing, w=Math.min(5,world-1);
+    const chance = isBoss ? 1 : isElite ? pace.eliteDrop[w] : pace.mobDrop[w];
     if (Math.random() > chance) return;
 
     let rarity = weightedRarity(world, isBoss);
@@ -4865,7 +4894,7 @@ console.info(`[CHERRIFT] ${VERSION} loaded. Mode: ${enabled ? "ON" : "OFF"}`);
     const result = oldStageClear.apply(this, args);
 
     const xpBase = Number(stageBefore.accountXp || (stageBefore.world * 25 + stageBefore.index * 10 + 30));
-    const xp = Math.max(1, Math.round(xpBase * (wasFirst ? 1 : 0.35)));
+    const xp = Math.max(1, Math.round(xpBase * (wasFirst ? .60 : 0.35)));
     grantAccountXp(this.save, xp);
 
     if (stageBefore.boss && !(this.__v050Drops || []).some(item => item.sourceWorld === stageBefore.world && rarityIndex(item.rarity) >= rarityIndex("Rare"))) {
@@ -5271,17 +5300,17 @@ document.documentElement.dataset.v055Css='bundled';
 const dayKey=(date=new Date())=>date.toISOString().slice(0,10);
 const dayNumber=key=>{const [year,month,day]=String(key).split('-').map(Number);return Date.UTC(year,month-1,day)/86400000};
 const POOL=[
- {type:'kills',title:'Slime Cleanup',target:150,icon:'⚔️',reward:{coins:180}},
- {type:'runs',title:'Keep Moving',target:3,icon:'▶️',reward:{coins:200}},
- {type:'clears',title:'Stage Hunter',target:2,icon:'🗺️',reward:{coins:230}},
- {type:'coins',title:'Treasure Trail',target:200,icon:'🪙',reward:{coins:150}},
- {type:'chests',title:'Open Sesame',target:2,icon:'📦',reward:{coins:220}},
- {type:'gear',title:'Gear Collector',target:4,icon:'🛡️',reward:{coins:190}},
- {type:'bosses',title:'Boss Breaker',target:1,icon:'👑',reward:{coins:300}}
+ {type:'kills',title:'Slime Cleanup',target:150,icon:'⚔️',reward:{coins:100}},
+ {type:'runs',title:'Keep Moving',target:3,icon:'▶️',reward:{coins:100}},
+ {type:'clears',title:'Stage Hunter',target:2,icon:'🗺️',reward:{coins:150}},
+ {type:'coins',title:'Treasure Trail',target:200,icon:'🪙',reward:{coins:80}},
+ {type:'chests',title:'Open Sesame',target:1,icon:'📦',reward:{coins:80}},
+ {type:'gear',title:'Gear Collector',target:2,icon:'🛡️',reward:{coins:80}},
+ {type:'bosses',title:'Boss Breaker',target:1,icon:'👑',reward:{coins:150}}
 ];
 function panel(pid,title,sub,body){if(id(pid))return;id('app').insertAdjacentHTML('beforeend',`<section id="${pid}" class="panel hidden v055-panel"><header class="panel-head"><button class="back" data-v055-back>←</button><div><h2>${title}</h2><p>${sub}</p></div></header>${body}</section>`)}
 function questStat(type,stats={}){return Number({kills:stats.kills,runs:stats.runs,clears:stats.clears,coins:stats.coinsEarned,chests:stats.chests,gear:stats.gearFound,bosses:stats.bosses}[type])||0}
-function makeDaily(stats={}){return [...POOL].sort(()=>Math.random()-.5).slice(0,5).map((x,i)=>({...x,id:`${dayKey()}_${i}_${x.type}`,start:questStat(x.type,stats),claimed:false}))}
+function makeDaily(stats={}){return [...POOL.slice(0,3),...POOL.slice(3).filter(q=>q.type!=="bosses"||(stats.bosses||0)>0).sort(()=>Math.random()-.5).slice(0,2)].map((x,i)=>({...x,id:`${dayKey()}_${i}_${x.type}`,start:questStat(x.type,stats),claimed:false}))}
 function normalize(s){s.daily=s.daily||{};s.login=s.login||{};s.shop=s.shop||{};s.stats={kills:0,runs:0,clears:0,coinsEarned:0,chests:0,gearFound:0,bosses:0,...(s.stats||{})};if(s.daily.key!==dayKey())s.daily={key:dayKey(),quests:makeDaily(s.stats),claimedBonus:false,rerolls:1};if(!s.daily.quests?.length)s.daily.quests=makeDaily(s.stats);s.login.firstDay=s.login.firstDay||dayKey();s.login.claimed=s.login.claimed||{};if(s.shop.key!==dayKey())s.shop={key:dayKey(),claims:{}};s.shop.claims=s.shop.claims||{};return s}
 function progress(q,s){return Math.max(0,questStat(q.type,s.stats)-(q.start||0))}
 function reward(r){UI.save.coins+=(r.coins||0);UI.save.keys+=(r.keys||0);UI.save.bloomGems=(UI.save.bloomGems||UI.save.blossomGems||0)+(r.bloomGems||0);UI.save.blossomGems=UI.save.bloomGems;UI.save.chests=UI.save.chests||{common:0,rare:0,epic:0};for(const [key,value] of Object.entries(r.chests||{}))UI.save.chests[key]=(UI.save.chests[key]||0)+value;if(r.energy)UI.save.energy=Math.min(100,(UI.save.energy||0)+r.energy);if(r.drink){UI.save.energyState=UI.save.energyState||{};UI.save.energyState.drinks=UI.save.energyState.drinks||{};UI.save.energyState.drinks[r.drink]=(UI.save.energyState.drinks[r.drink]||0)+1}}
@@ -5293,10 +5322,10 @@ function ensure(){
  const nav=q('.menu-left .main-nav');if(nav&&!id('dailyBtnV055'))[['dailyQuests','📅','DAILY'],['shopV082','🛒','SHOP'],['loginRewards','🎁','LOGIN REWARD']].forEach(([p,i,t],n)=>{const b=document.createElement('button');b.className='menu-btn';if(!n)b.id='dailyBtnV055';b.dataset.open=p;b.innerHTML=`<span>${i}</span><i>${t}</i><em>NEW</em><b>›</b>`;nav.appendChild(b)});
  let more=id('mobileMoreV055');if(!more){more=document.createElement('div');more.id='mobileMoreV055';more.className='mobile-more-v055';more.innerHTML=`<button data-v055-open="dailyQuests">📅<b>Daily</b></button><button data-v055-open="shopV082">🛒<b>Shop</b></button><button data-v055-open="loginRewards">🎁<b>Login</b></button>`;document.body.appendChild(more)}
 }
-function renderDaily(){const s=normalize(UI.save);id('dailyListV055').innerHTML=s.daily.quests.map(x=>{const p=Math.min(x.target,progress(x,s)),done=p>=x.target;return `<article class="glass v055-card"><span>${x.icon}</span><div><h3>${x.title}</h3><p>${p}/${x.target}</p><div class="v055-progress"><i style="width:${p/x.target*100}%"></i></div><small>${x.reward.coins||0} coins</small></div><button data-daily-claim="${x.id}" ${!done||x.claimed?'disabled':''}>${x.claimed?'CLAIMED':'CLAIM'}</button></article>`}).join('');const c=s.daily.quests.filter(x=>x.claimed).length;id('dailyBonusV055').innerHTML=`<h3>Daily Completion Chest</h3><p>${c}/5 quests claimed</p><button id="dailyBonusClaimV055" ${c<5||s.daily.claimedBonus?'disabled':''}>${s.daily.claimedBonus?'CLAIMED':'CLAIM 500 COIN + 1 COMMON CHEST + 15 ENERGY'}</button>`;id('dailyRerollV055').textContent=`REROLL (${s.daily.rerolls||0})`}
-function renderLogin(){const R=[{coins:300},{chests:{common:1}},{coins:400,drink:'small'},{bloomGems:10},{coins:600},{chests:{rare:1}},{coins:1000,bloomGems:20,drink:'standard'}],s=normalize(UI.save),d=Math.max(0,dayNumber(dayKey())-dayNumber(s.login.firstDay))%7;id('loginListV055').innerHTML=R.map((r,i)=>`<article class="glass v055-login ${i===d?'today':''}"><span>DAY ${i+1}</span><b>${r.coins?`${r.coins} <img class="currency-inline-icon" src="assets/ui/currency/medium/ccoin.webp" alt="" draggable="false">`:''}${r.bloomGems?` ${r.bloomGems} <img class="currency-inline-icon" src="assets/ui/currency/medium/bloom-shard.webp" alt="" draggable="false">`:''}${r.chests?.common?' 1 🟢 Chest':''}${r.chests?.rare?' 1 🔵 Chest':''}${r.drink?` <img class="currency-inline-icon" src="assets/ui/currency/medium/energy-drink-${r.drink==="standard"?"medium":r.drink}.webp" alt=""> ${r.drink}`:''}</b><button data-login-day="${i}" ${i!==d||s.login.claimed[dayKey()]?'disabled':''}>${s.login.claimed[dayKey()]&&i===d?'CLAIMED':i===d?'CLAIM':'LOCKED'}</button></article>`).join('')}
+function renderDaily(){const s=normalize(UI.save);id('dailyListV055').innerHTML=s.daily.quests.map(x=>{const p=Math.min(x.target,progress(x,s)),done=p>=x.target;return `<article class="glass v055-card"><span>${x.icon}</span><div><h3>${x.title}</h3><p>${p}/${x.target}</p><div class="v055-progress"><i style="width:${p/x.target*100}%"></i></div><small>${x.reward.coins||0} coins</small></div><button data-daily-claim="${x.id}" ${!done||x.claimed?'disabled':''}>${x.claimed?'CLAIMED':'CLAIM'}</button></article>`}).join('');const c=s.daily.quests.filter(x=>x.claimed).length;id('dailyBonusV055').innerHTML=`<h3>Daily Completion Chest</h3><p>${c}/5 quests claimed</p><button id="dailyBonusClaimV055" ${c<5||s.daily.claimedBonus?'disabled':''}>${s.daily.claimedBonus?'CLAIMED':'CLAIM 180 COIN + 1 COMMON CHEST + 5 ENERGY'}</button>`;id('dailyRerollV055').textContent=`REROLL (${s.daily.rerolls||0})`}
+function renderLogin(){const R=[{coins:150},{chests:{common:1}},{coins:200,drink:'small'},{bloomGems:10},{coins:300},{chests:{rare:1}},{coins:500,bloomGems:20,drink:'standard'}],s=normalize(UI.save),d=Math.max(0,dayNumber(dayKey())-dayNumber(s.login.firstDay))%7;id('loginListV055').innerHTML=R.map((r,i)=>`<article class="glass v055-login ${i===d?'today':''}"><span>DAY ${i+1}</span><b>${r.coins?`${r.coins} <img class="currency-inline-icon" src="assets/ui/currency/medium/ccoin.webp" alt="" draggable="false">`:''}${r.bloomGems?` ${r.bloomGems} <img class="currency-inline-icon" src="assets/ui/currency/medium/bloom-shard.webp" alt="" draggable="false">`:''}${r.chests?.common?' 1 🟢 Chest':''}${r.chests?.rare?' 1 🔵 Chest':''}${r.drink?` <img class="currency-inline-icon" src="assets/ui/currency/medium/energy-drink-${r.drink==="standard"?"medium":r.drink}.webp" alt=""> ${r.drink}`:''}</b><button data-login-day="${i}" ${i!==d||s.login.claimed[dayKey()]?'disabled':''}>${s.login.claimed[dayKey()]&&i===d?'CLAIMED':i===d?'CLAIM':'LOCKED'}</button></article>`).join('')}
 const custom=['dailyQuests','loginRewards'],prevOpen=UI.open.bind(UI);UI.open=function(p,...a){if(custom.includes(p)){['menu','skins','gear','chests','settings','worlds','playerUpgrade','achievements',...custom].forEach(x=>id(x)?.classList.toggle('hidden',x!==p));document.body.classList.remove('is-playing');if(p==='dailyQuests')renderDaily();if(p==='loginRewards')renderLogin();return}prevOpen(p,...a);custom.forEach(x=>id(x)?.classList.add('hidden'))};
-document.addEventListener('click',e=>{const o=e.target.closest('[data-v055-open]');if(o){UI.open(o.dataset.v055Open);return}const c=e.target.closest('[data-daily-claim]');if(c){const x=UI.save.daily.quests.find(v=>v.id===c.dataset.dailyClaim);if(x&&!x.claimed&&progress(x,UI.save)>=x.target)captureItemReward('daily',()=>{x.claimed=true;reward(x.reward);save();renderDaily();UI.refreshMenu()});return}if(e.target.id==='dailyBonusClaimV055'){const s=UI.save;if(s.daily.quests.every(x=>x.claimed)&&!s.daily.claimedBonus)captureItemReward('daily',()=>{s.daily.claimedBonus=true;reward({coins:500,chests:{common:1},energy:15});save();renderDaily();UI.refreshMenu()});return}if(e.target.id==='dailyClaimAllV055'){captureItemReward('daily',()=>{UI.save.daily.quests.forEach(x=>{if(!x.claimed&&progress(x,UI.save)>=x.target){x.claimed=true;reward(x.reward)}});save();renderDaily();UI.refreshMenu()});return}if(e.target.id==='dailyRerollV055'){const s=UI.save;if(s.daily.rerolls>0){s.daily.rerolls--;s.daily.quests=makeDaily(s.stats);save();renderDaily()}return}const l=e.target.closest('[data-login-day]');if(l){const R=[{coins:300},{chests:{common:1}},{coins:400,drink:'small'},{bloomGems:10},{coins:600},{chests:{rare:1}},{coins:1000,bloomGems:20,drink:'standard'}],i=+l.dataset.loginDay;if(!UI.save.login.claimed[dayKey()])captureItemReward('login_reward',()=>{reward(R[i]);UI.save.login.claimed[dayKey()]=true;UI.save.stats.loginDays=(UI.save.stats.loginDays||0)+1;save();renderLogin();UI.refreshMenu()});return}});
+document.addEventListener('click',e=>{const o=e.target.closest('[data-v055-open]');if(o){UI.open(o.dataset.v055Open);return}const c=e.target.closest('[data-daily-claim]');if(c){const x=UI.save.daily.quests.find(v=>v.id===c.dataset.dailyClaim);if(x&&!x.claimed&&progress(x,UI.save)>=x.target)captureItemReward('daily',()=>{x.claimed=true;reward(x.reward);save();renderDaily();UI.refreshMenu()});return}if(e.target.id==='dailyBonusClaimV055'){const s=UI.save;if(s.daily.quests.every(x=>x.claimed)&&!s.daily.claimedBonus)captureItemReward('daily',()=>{s.daily.claimedBonus=true;reward({coins:180,chests:{common:1},energy:5});save();renderDaily();UI.refreshMenu()});return}if(e.target.id==='dailyClaimAllV055'){captureItemReward('daily',()=>{UI.save.daily.quests.forEach(x=>{if(!x.claimed&&progress(x,UI.save)>=x.target){x.claimed=true;reward(x.reward)}});save();renderDaily();UI.refreshMenu()});return}if(e.target.id==='dailyRerollV055'){const s=UI.save;if(s.daily.rerolls>0){s.daily.rerolls--;s.daily.quests=makeDaily(s.stats);save();renderDaily()}return}const l=e.target.closest('[data-login-day]');if(l){const R=[{coins:150},{chests:{common:1}},{coins:200,drink:'small'},{bloomGems:10},{coins:300},{chests:{rare:1}},{coins:500,bloomGems:20,drink:'standard'}],i=+l.dataset.loginDay;if(!UI.save.login.claimed[dayKey()])captureItemReward('login_reward',()=>{reward(R[i]);UI.save.login.claimed[dayKey()]=true;UI.save.stats.loginDays=(UI.save.stats.loginDays||0)+1;save();renderLogin();UI.refreshMenu()});return}});
 const gp=CherriftGame.prototype,oldD=gp.damageEnemy;gp.damageEnemy=function(e,d){const a=e&&!e.dead;oldD.call(this,e,d);if(a&&e.dead){normalize(this.save).stats.kills++;if(e.isBoss)this.save.stats.bosses++}};const oldC=gp.stageClear;gp.stageClear=function(...a){normalize(this.save).stats.clears++;return oldC.apply(this,a)};const oldS=gp.start;gp.start=async function(...a){normalize(this.save).stats.runs++;return oldS.apply(this,a)};const oldChest=UI.openChest?.bind(UI);if(oldChest)UI.openChest=function(...a){const n=this.save.inventory.length,r=oldChest(...a);if(this.save.inventory.length>n){normalize(this.save).stats.chests++;this.save.stats.gearFound++}return r};
 ensure();const oldInit=UI.init.bind(UI);UI.init=function(s,g){normalize(s);const r=oldInit(s,g);ensure();return r};window.CHERRIFT_V055A={version:'0.5.5a',normalize};console.info('[CHERRIFT] v0.5.5a loaded');
 })();
@@ -8529,7 +8558,7 @@ function renderSummary() {
   for (const [key,value] of [
     ["gearPowerV0560", Math.round(totalPower())],
     ["gearHpV0560", Math.ceil(100 + (stats.maxHp || 0))],
-    ["gearAtkV0560", Math.ceil(20 + (stats.damage || 0))],
+    ["gearAtkV0560", Math.ceil(16 + (stats.damage || 0))],
     ["gearSkinNameV0560", skin?.name || "Cherry"]
   ]) {
     const label = id(key);
@@ -12369,7 +12398,7 @@ function computedStats(save = UI.save) {
   return {
     power: Math.round(power),
     hp: Math.ceil(100 + Number(gearStats.maxHp || 0)),
-    atk: Math.ceil(20 + Number(gearStats.damage || 0))
+    atk: Math.ceil(16 + Number(gearStats.damage || 0))
   };
 }
 
@@ -13095,10 +13124,32 @@ function captureIntrinsicStats(item) {
   if (!item.rollLevel) item.rollLevel = Math.max(1, Math.floor(Number(item.itemLevel) || 1));
   return item;
 }
+function balanceNewGear(item, config) {
+  if (!item || item.balanceVersion === config.version) return item;
+  const rarity = item.rarity === "Uncommon" ? "Common" : item.rarity;
+  const pool = config.pools[item.slot];
+  if (!pool || !config.budgets[rarity]) return item;
+  let seed = 2166136261;
+  for (const ch of String(item.id || item.gearId || item.slot)) seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const world = Math.min(6, Math.max(1, Number(item.gearTier || item.sourceWorld || item.itemLevel) || 1));
+  const stats = {};
+  const quality = .95 + (seed % 1001) / 10000;
+  for (const [i, weight] of config.weights[rarity].entries()) {
+    const key = pool[i];
+    stats[key] = Math.round(config.base[key] * weight * config.budgets[rarity] * config.world[world-1] * quality * 10) / 10;
+  }
+  item.preBalance1223Stats ||= {...(item.baseStats || item.stats || {})};
+  item.baseStats = stats;
+  item.stats = {...stats};
+  item.balanceVersion = config.version;
+  return item;
+}
+
 function syncItemToArsenal(item, save) {
   if (!item || !SLOT_ORDER.includes(item.slot)) return item;
   captureIntrinsicStats(item);
   window.CHERRIFT_GEAR_REWORK.migrateRarity(item);
+  balanceNewGear(item,window.CHERRIFT_BALANCE.gearRoll);
   const state = save.arsenal.slots[item.slot];
   const multiplier = arsenalMultiplier(state);
   item.stats = Object.fromEntries(Object.entries(item.baseStats).map(([key, value]) => [key, round1(Number(value || 0) * multiplier)]));
@@ -13554,17 +13605,23 @@ const CHEST_DEFS = {
   epic:{ name:"Epic Chest", color:"purple", pity:25, asset:"assets/items/chests/epic_chest.png" }
 };
 const FOOD_CATALOG = {
-  coin_cookie:{ name:"Coin Cookie", rarity:"Common", effect:"coin", value:0.05, runs:2, icon:"🍪", asset:"assets/ui/shop-food/medium/coin-cookie.webp", price:{ coins:220 } },
-  lucky_sakura_tea:{ name:"Lucky Sakura Tea", rarity:"Common", effect:"chestDrop", value:0.05, runs:2, icon:"🍵", asset:"assets/ui/shop-food/medium/lucky-sakura-tea.webp", price:{ coins:260 } },
-  treasure_bento:{ name:"Treasure Bento", rarity:"Rare", effect:"itemDrop", value:0.10, runs:3, icon:"🍱", asset:"assets/ui/shop-food/medium/treasure-bento.webp", price:{ gems:35 } },
-  warrior_steak:{ name:"Warrior Steak", rarity:"Rare", effect:"damage", value:0.08, runs:3, icon:"🥩", asset:"assets/ui/shop-food/medium/warrior-steak.webp", price:{ coins:520 } },
-  spicy_noodles:{ name:"Spicy Noodles", rarity:"Rare", effect:"attackSpeed", value:0.08, runs:3, icon:"🍜", asset:"assets/ui/shop-food/medium/spicy-noodles.webp", price:{ coins:540 } },
-  cherry_cake:{ name:"Cherry Cake", rarity:"Epic", effect:"crit", value:0.06, runs:4, icon:"🍰", asset:"assets/ui/shop-food/medium/cherry-cake.webp", price:{ gems:70 } },
-  carrot_soup:{ name:"Bunny Carrot Soup", rarity:"Common", effect:"moveSpeed", value:0.05, runs:2, icon:"🥕", asset:"assets/ui/shop-food/medium/bunny-carrot-soup.webp", price:{ coins:260 } },
-  healing_mochi:{ name:"Healing Mochi", rarity:"Rare", effect:"maxHp", value:0.10, runs:3, icon:"🍡", asset:"assets/ui/shop-food/medium/healing-mochi.webp", price:{ coins:500 } },
-  magic_macaron:{ name:"Magic Macaron", rarity:"Epic", effect:"cooldown", value:0.10, runs:4, icon:"🧁", asset:"assets/ui/shop-food/medium/magic-macaron.webp", price:{ gems:80 } },
-  golden_dumpling:{ name:"Golden Dumpling", rarity:"Legendary", effect:"bundle", value:0.12, runs:5, icon:"🥟", asset:"assets/ui/shop-food/medium/golden-dumpling.webp", price:{ gems:150 } }
+  coin_cookie:{ name:"Coin Cookie", rarity:"Common", effect:"coin", value:0.12, runs:2, icon:"🍪", asset:"assets/ui/shop-food/medium/coin-cookie.webp", price:{ coins:35 } },
+  lucky_sakura_tea:{ name:"Lucky Sakura Tea", rarity:"Common", effect:"chestDrop", value:0.08, runs:3, icon:"🍵", asset:"assets/ui/shop-food/medium/lucky-sakura-tea.webp", price:{ coins:90 } },
+  treasure_bento:{ name:"Treasure Bento", rarity:"Rare", effect:"itemDrop", value:0.07, runs:3, icon:"🍱", asset:"assets/ui/shop-food/medium/treasure-bento.webp", price:{ gems:15 } },
+  warrior_steak:{ name:"Warrior Steak", rarity:"Rare", effect:"damage", value:0.08, runs:3, icon:"🥩", asset:"assets/ui/shop-food/medium/warrior-steak.webp", price:{ coins:200 } },
+  spicy_noodles:{ name:"Spicy Noodles", rarity:"Rare", effect:"attackSpeed", value:0.08, runs:3, icon:"🍜", asset:"assets/ui/shop-food/medium/spicy-noodles.webp", price:{ coins:200 } },
+  cherry_cake:{ name:"Cherry Cake", rarity:"Epic", effect:"crit", value:0.05, runs:4, icon:"🍰", asset:"assets/ui/shop-food/medium/cherry-cake.webp", price:{ gems:25 } },
+  carrot_soup:{ name:"Bunny Carrot Soup", rarity:"Common", effect:"moveSpeed", value:0.05, runs:2, icon:"🥕", asset:"assets/ui/shop-food/medium/bunny-carrot-soup.webp", price:{ coins:95 } },
+  healing_mochi:{ name:"Healing Mochi", rarity:"Rare", effect:"maxHp", value:0.1, runs:3, icon:"🍡", asset:"assets/ui/shop-food/medium/healing-mochi.webp", price:{ coins:180 } },
+  magic_macaron:{ name:"Magic Macaron", rarity:"Epic", effect:"cooldown", value:0.1, runs:4, icon:"🧁", asset:"assets/ui/shop-food/medium/magic-macaron.webp", price:{ gems:25 } },
+  golden_dumpling:{ name:"Golden Dumpling", rarity:"Legendary", effect:"bundle", value:0.1, runs:3, icon:"🥟", asset:"assets/ui/shop-food/medium/golden-dumpling.webp", price:{ gems:50 } }
 };
+function foodEffectText(food) {
+  if(food.effect==="bundle")return "+10% Coin · +5 pp Chest · +5 pp Gear";
+  const prefix=food.effect==="cooldown"?"−":"+";
+  const unit=["itemDrop","chestDrop","crit"].includes(food.effect)?" pp":"%";
+  return prefix+Math.round(food.value*100)+unit+" "+(EFFECT_LABELS[food.effect]||food.effect);
+}
 const EFFECT_LABELS = {
   coin:"Coin earned", chestDrop:"Chest drop chance", itemDrop:"Item drop chance", damage:"Damage",
   attackSpeed:"Attack Speed", crit:"Critical Chance", moveSpeed:"Movement Speed", maxHp:"Max HP",
@@ -13645,7 +13702,7 @@ function normalize(save){
   out.bag ||= {};
   out.bag.items = normalizeCountMap(out.bag.items);
   out.buffs = out.buffs && typeof out.buffs === "object" ? out.buffs : {};
-  out.buffs.active = Array.isArray(out.buffs.active) ? out.buffs.active.filter(entry => FOOD_CATALOG[entry?.id] && Number(entry.runs)>0).map(entry => ({ id:entry.id, runs:Math.max(1,Math.floor(Number(entry.runs)||1)), value:Number(entry.value)||FOOD_CATALOG[entry.id].value })) : [];
+  out.buffs.active = Array.isArray(out.buffs.active) ? out.buffs.active.filter(entry => FOOD_CATALOG[entry?.id] && Number(entry.runs)>0).map(entry => ({ id:entry.id, runs:Math.max(1,Math.floor(Number(entry.runs)||1)), value:FOOD_CATALOG[entry.id].value })) : [];
   out.buffs.permanent = out.buffs.permanent && typeof out.buffs.permanent === "object" ? out.buffs.permanent : {};
   out.buffs.external = out.buffs.external && typeof out.buffs.external === "object" ? out.buffs.external : {};
   out.buffs.external.supporter = out.buffs.external.supporter && typeof out.buffs.external.supporter === "object" ? out.buffs.external.supporter : { verified:false, verifiedAt:"" };
@@ -13688,8 +13745,8 @@ function aggregateBuffs(save = UI.save){
   for (const active of normalized.buffs.active){
     const food = FOOD_CATALOG[active.id];
     if (!food) continue;
-    const value = Number(active.value)||food.value;
-    if (food.effect === "bundle") { totals.coin += value; totals.chestDrop += value; totals.itemDrop += value; }
+    const value = food.value;
+    if (food.effect === "bundle") { totals.coin += value; totals.chestDrop += .05; totals.itemDrop += .05; }
     else totals[food.effect] = (totals[food.effect]||0) + value;
   }
   if (normalized.buffs.permanent.coinBloom) totals.coin += 0.03;
@@ -13785,8 +13842,9 @@ function activateFood(foodId){
   if(!food || (save.bag.items[foodId]||0)<=0) return false;
   const existing=save.buffs.active.find(entry => FOOD_CATALOG[entry.id]?.effect === food.effect);
   if(!existing && save.buffs.active.length>=3){ UI.toast?.(t("activeLimit")); return false; }
+  if(existing && existing.runs+food.runs>10){UI.toast?.("Maximum 10 runs");return false;}
   save.bag.items[foodId]--;
-  if(existing){ existing.id=foodId; existing.value=Math.max(existing.value||0,food.value); existing.runs+=food.runs; }
+  if(existing){ existing.id=foodId; existing.value=food.value; existing.runs+=food.runs; }
   else save.buffs.active.push({id:foodId,runs:food.runs,value:food.value});
   save.economy.totalFoodUsed++;
   saveProgress(existing?t("replaced"):t("activated"));
@@ -13831,7 +13889,9 @@ function patchGameplayBuffs(){
   proto.start=async function startV080(...args){
     const result=await previousStart.apply(this,args);
     if(!this.player) return result;
-    const buffs=aggregateBuffs(this.save);
+    const onlineRun=this.save.security?.online?.run;
+    const online=!!window.CHERRIFT_AUTH?.getState?.().onlinePolicy;
+    const buffs=online && onlineRun?.buffSnapshot ? onlineRun.buffSnapshot : aggregateBuffs(this.save);
     this.player.damage*=1+buffs.damage;
     this.player.fireInterval/=1+buffs.attackSpeed;
     this.player.crit=(Number(this.player.crit)||0)+buffs.crit;
@@ -13841,7 +13901,7 @@ function patchGameplayBuffs(){
     if(buffs.cooldown && Number(this.player.skillCooldown)>0) this.player.skillCooldown*=1-buffs.cooldown;
     this.__v080BuffSnapshot=buffs;
     this.__v080BuffAppliedRun=Date.now();
-    decrementRunBuffs(this.save);
+    if(!online && !this.stage?.training) decrementRunBuffs(this.save);
     CherriftStorage.save(this.save);
     return result;
   };
@@ -13853,16 +13913,16 @@ function patchGameplayBuffs(){
     const coinsBefore=Number(save.coins)||0;
     const xpBefore=Number(save.account?.totalXp)||0;
     const result=previousStageClear.apply(this,args);
-    if(already || !this.stageState?.cleared || !stage) return result;
+    if(already || !this.stageState?.cleared || !stage || window.CHERRIFT_AUTH?.getState?.().onlinePolicy) return result;
     const buffs=this.__v080BuffSnapshot||aggregateBuffs(save);
     const baseGain=Math.max(0,(Number(save.coins)||0)-coinsBefore);
-    const bonusCoins=Math.floor(baseGain*buffs.coin);
+    const bonusCoins=Math.min(100,Math.floor(((stage.repeatReward?.coins||0)+(this.runCoins||0))*Math.min(.25,buffs.coin)));
     if(bonusCoins>0) save.coins+=bonusCoins;
     const baseXp=Math.max(0,(Number(save.account?.totalXp)||0)-xpBefore);
     const bonusXp=Math.floor(baseXp*(buffs.xp||0));
     if(bonusXp>0) grantBonusAccountXp(save,bonusXp);
     grantStageChests(save,stage,buffs,wasFirst);
-    if(Math.random()<clamp(0.02+buffs.itemDrop,0,0.45)){
+    if(!stage.boss && (wasFirst || Math.random()<clamp(0.20+buffs.itemDrop,0,0.35))){
       const rarity=stage.world>=4&&Math.random()<0.18?"Epic":stage.world>=2?"Rare":"Common";
       grantGear(save,rarity,stage.world);
     }
@@ -13882,19 +13942,14 @@ function grantBonusAccountXp(save,amount){
 
 function grantStageChests(save,stage,buffs,wasFirst){
   const world=Math.max(1,Number(stage.world)||1); const out={common:0,rare:0,epic:0,gems:0};
-  const modifier=1+(buffs.chestDrop||0);
-  const commonChance=clamp((0.07+world*0.018)*modifier,0,0.24);
-  const rareChance=world>=2?clamp((0.002+world*0.004)*modifier,0,0.045):0;
-  const epicChance=world>=4?clamp((world===4?0.0015:0.003)*modifier,0,0.012):0;
+  const pace=window.CHERRIFT_BALANCE.pacing,w=Math.min(5,world-1);
+  const commonChance=clamp(pace.chestCommon[w]+(buffs.chestDrop||0),0,.30);
+  const rareChance=pace.chestRare[w];
+  const epicChance=pace.chestEpic[w];
   if(Math.random()<commonChance){out.common++;save.chests.common++;}
   if(Math.random()<rareChance){out.rare++;save.chests.rare++;}
   if(Math.random()<epicChance){out.epic++;save.chests.epic++;}
-  if(wasFirst){
-    if(world===1){out.common++;save.chests.common++;}
-    else if(world<=3){out.rare++;save.chests.rare++;}
-    else {out.epic++;save.chests.epic++;}
-    out.gems=0;
-  }
+  // First clear reward chests are granted by the canonical stage table.
   save.economy.stageChestDrops+=out.common+out.rare+out.epic;
   return out;
 }
@@ -13972,7 +14027,7 @@ function renderBag(save){
 }
 function foodCard(key,food,save,usable){
   const count=save.bag.items[key]||0;const percent=Math.round(food.value*100);
-  return `<article class="food-card-v080 rarity-${food.rarity.toLowerCase()}">${imageOrFallback(food.asset,food.icon,food.name)}<small>${escapeHtml(food.rarity)}</small><h3>${escapeHtml(food.name)}</h3><p>+${percent}% ${escapeHtml(EFFECT_LABELS[food.effect]||food.effect)} · ${food.runs} ${escapeHtml(t("runs"))}</p><b>${count} ${escapeHtml(t("owned"))}</b>${usable?`<button type="button" data-v080-use-food="${key}" ${count<=0?"disabled":""}>${escapeHtml(t("use"))}</button>`:""}</article>`;
+  return `<article class="food-card-v080 rarity-${food.rarity.toLowerCase()}">${imageOrFallback(food.asset,food.icon,food.name)}<small>${escapeHtml(food.rarity)}</small><h3>${escapeHtml(food.name)}</h3><p>${escapeHtml(foodEffectText(food))} · ${food.runs} ${escapeHtml(t("runs"))}</p><b>${count} ${escapeHtml(t("owned"))}</b>${usable?`<button type="button" data-v080-use-food="${key}" ${count<=0?"disabled":""}>${escapeHtml(t("use"))}</button>`:""}</article>`;
 }
 function renderBuffs(save){
   const totals=aggregateBuffs(save);const permanent=[{id:"coinBloom",name:"Treasure Hunter I",effect:"+3% Coin",condition:"5 Achievements"},{id:"treasureTrail",name:"World Explorer",effect:"+2% Item Drop",condition:"10 Stage Clears"},{id:"veteranFocus",name:"Veteran Focus",effect:"+1% Crit",condition:"Player Lv.25"}];
@@ -13981,7 +14036,7 @@ function renderBuffs(save){
   const conditions={coinBloom:"5 eredmény",treasureTrail:"10 teljesített pálya",veteranFocus:"25. játékosszint"};
   const effects={coinBloom:"+3% érme",treasureTrail:"+2% tárgyesély",veteranFocus:"+1% kritikus esély"};
   const empty=message=>`<p class="empty-v080">${escapeHtml(message)}</p>`;
-  return `<section class="buff-summary-v080"><h2>${escapeHtml(hu?"Aktív bónuszok":t("accountBonus"))}</h2><div>${Object.entries(totals).filter(([,value])=>value>0).map(([key,value])=>`<span>${escapeHtml(labels[key]||key)} <b>+${Math.ceil(Number((value*100).toPrecision(12)))}%</b></span>`).join("")||empty(hu?"Nincs aktív bónusz.":"No active bonuses.")}</div></section><section class="bag-section-v080"><header><h2>${escapeHtml(hu?"Ideiglenes buffok":t("temporary"))}</h2></header><div class="active-buffs-v080">${save.buffs.active.length?save.buffs.active.map(entry=>{const food=FOOD_CATALOG[entry.id];return `<article>${imageOrFallback(food.asset,food.icon,food.name)}<div><small>${escapeHtml(t("active"))}</small><h3>${escapeHtml(food.name)}</h3><p>+${Math.round((entry.value||food.value)*100)}% ${escapeHtml(labels[food.effect])} · ${entry.runs} ${escapeHtml(t("runs"))}</p></div></article>`;}).join(""):empty(hu?"Nincs aktív ideiglenes buff.":"No temporary buffs active.")}</div></section><section class="bag-section-v080"><header><h2>${escapeHtml(hu?"Állandó buffok":t("permanent"))}</h2></header><div class="permanent-grid-v080">${permanent.map(buff=>{const unlocked=!!save.buffs.permanent[buff.id];return `<article class="${unlocked?"unlocked":"locked"}"><span>${unlocked?"✓":"🔒"}</span><div><h3>${escapeHtml(buff.name)}</h3><p>${escapeHtml(hu?effects[buff.id]:buff.effect)}</p><small>${escapeHtml(hu?conditions[buff.id]:buff.condition)} · ${escapeHtml(unlocked?t("completed"):t("locked"))}</small></div></article>`;}).join("")}<article class="supporter-v080 ${save.buffs.external.supporter?.verified?"unlocked":"locked"}"><span>💜</span><div><h3>${escapeHtml(t("supporter"))}</h3><p>${hu?"+5% érme · +3% XP · +3% ládaesély":"+5% Coin · +3% XP · +3% Chest Drop"}</p><small>${escapeHtml(save.buffs.external.supporter?.verified?t("completed"):hu?"Discord-előfizetés ellenőrzésére vár.":t("supporterPending"))}</small></div></article></div></section>`;
+  return `<section class="buff-summary-v080"><h2>${escapeHtml(hu?"Aktív bónuszok":t("accountBonus"))}</h2><div>${Object.entries(totals).filter(([,value])=>value>0).map(([key,value])=>`<span>${escapeHtml(labels[key]||key)} <b>+${Math.ceil(Number((value*100).toPrecision(12)))}%</b></span>`).join("")||empty(hu?"Nincs aktív bónusz.":"No active bonuses.")}</div></section><section class="bag-section-v080"><header><h2>${escapeHtml(hu?"Ideiglenes buffok":t("temporary"))}</h2></header><div class="active-buffs-v080">${save.buffs.active.length?save.buffs.active.map(entry=>{const food=FOOD_CATALOG[entry.id];return `<article>${imageOrFallback(food.asset,food.icon,food.name)}<div><small>${escapeHtml(t("active"))}</small><h3>${escapeHtml(food.name)}</h3><p>${escapeHtml(foodEffectText(food))} · ${entry.runs} ${escapeHtml(t("runs"))}</p></div></article>`;}).join(""):empty(hu?"Nincs aktív ideiglenes buff.":"No temporary buffs active.")}</div></section><section class="bag-section-v080"><header><h2>${escapeHtml(hu?"Állandó buffok":t("permanent"))}</h2></header><div class="permanent-grid-v080">${permanent.map(buff=>{const unlocked=!!save.buffs.permanent[buff.id];return `<article class="${unlocked?"unlocked":"locked"}"><span>${unlocked?"✓":"🔒"}</span><div><h3>${escapeHtml(buff.name)}</h3><p>${escapeHtml(hu?effects[buff.id]:buff.effect)}</p><small>${escapeHtml(hu?conditions[buff.id]:buff.condition)} · ${escapeHtml(unlocked?t("completed"):t("locked"))}</small></div></article>`;}).join("")}<article class="supporter-v080 ${save.buffs.external.supporter?.verified?"unlocked":"locked"}"><span>💜</span><div><h3>${escapeHtml(t("supporter"))}</h3><p>${hu?"+5% érme · +3% XP · +3% ládaesély":"+5% Coin · +3% XP · +3% Chest Drop"}</p><small>${escapeHtml(save.buffs.external.supporter?.verified?t("completed"):hu?"Discord-előfizetés ellenőrzésére vár.":t("supporterPending"))}</small></div></article></div></section>`;
 }
 function shopPriceMarkup(price) {
   const gems = Math.max(0, Number(price?.gems) || 0);
@@ -14031,7 +14086,7 @@ function shopInfoData(kind,key) {
   if(kind==="food"){
     const food=FOOD_CATALOG[key];if(!food)return null;
     const percent=Math.round(Number(food.value||0)*100);
-    return {name:food.name,rarity:food.rarity||"Common",asset:food.asset||"",fallback:food.icon||"✦",description:`+${percent}% ${EFFECT_LABELS[food.effect]||food.effect} · ${food.runs||0} ${t("runs")}`,price:shopPriceMarkup(food.price)};
+    return {name:food.name,rarity:food.rarity||"Common",asset:food.asset||"",fallback:food.icon||"✦",description:`${foodEffectText(food)} · ${food.runs||0} ${t("runs")}`,price:shopPriceMarkup(food.price)};
   }
   return null;
 }
@@ -14315,8 +14370,8 @@ const MATERIAL_SOURCES = {
 
 const SKILL_TIERS = [
   {level:0,nodes:[
-    {id:"damage",icon:"⚔",nameHu:"Sebzés",nameEn:"Damage",max:5,value:.03,unit:"%",descHu:"+3% sebzés rangonként.",descEn:"+3% damage per rank."},
-    {id:"maxHp",icon:"♥",nameHu:"Max HP",nameEn:"Max HP",max:5,value:.05,unit:"%",descHu:"+5% maximális HP rangonként.",descEn:"+5% maximum HP per rank."},
+    {id:"damage",icon:"⚔",nameHu:"Sebzés",nameEn:"Damage",max:5,value:.02,unit:"%",descHu:"+2% sebzés rangonként.",descEn:"+2% damage per rank."},
+    {id:"maxHp",icon:"♥",nameHu:"Max HP",nameEn:"Max HP",max:5,value:.04,unit:"%",descHu:"+4% maximális HP rangonként.",descEn:"+4% maximum HP per rank."},
     {id:"orbXp",icon:"✦",nameHu:"Orb XP",nameEn:"Orb XP Gain",max:5,value:.04,unit:"%",descHu:"+4% XP az orbokból rangonként.",descEn:"+4% orb XP per rank."}
   ]},
   {level:5,nodes:[
@@ -14325,7 +14380,7 @@ const SKILL_TIERS = [
     {id:"luckChance",icon:"♧",nameHu:"Szerencse",nameEn:"Luck Chance",max:3,value:.02,unit:"%",descHu:"+2% általános drop-szerencse rangonként.",descEn:"+2% general drop luck per rank."}
   ]},
   {level:10,nodes:[
-    {id:"attackSpeed",icon:"⚡",nameHu:"Támadási sebesség",nameEn:"Attack Speed",max:4,value:.025,unit:"%",descHu:"+2,5% támadási sebesség rangonként.",descEn:"+2.5% attack speed per rank."},
+    {id:"attackSpeed",icon:"⚡",nameHu:"Támadási sebesség",nameEn:"Attack Speed",max:4,value:.02,unit:"%",descHu:"+2% támadási sebesség rangonként.",descEn:"+2% attack speed per rank."},
     {id:"critDamage",icon:"✹",nameHu:"Kritikus sebzés",nameEn:"Critical Damage",max:5,value:.08,unit:"%",descHu:"+8% kritikus sebzés rangonként.",descEn:"+8% critical damage per rank."},
     {id:"damageReduction",icon:"⬡",nameHu:"Sebzéscsökkentés",nameEn:"Damage Reduction",max:4,value:.02,unit:"%",descHu:"+2% bejövő sebzéscsökkentés rangonként.",descEn:"+2% incoming damage reduction per rank."}
   ]},
@@ -14345,7 +14400,7 @@ const SKILL_TIERS = [
     {id:"chestDrop",icon:"◇",nameHu:"Chest drop",nameEn:"Chest Drop",max:2,value:.015,unit:"%",descHu:"+1,5% extra ládaesély rangonként.",descEn:"+1.5% extra chest chance per rank."}
   ]}
 ];
-SKILL_TIERS.push({level:10,nodes:[{"id":"uniqueDoubleShot","icon":"⇉","nameHu":"Double Shot","nameEn":"Double Shot","max":10,"value":0.05,"unit":"%","base":0.7,"rankLevels":[10,10,10,20,20,20,30,30,30,35],"descHu":"70% → 120% második lövés sebzése","descEn":"70% → 120% follow-up damage"},{"id":"uniqueRicochet","icon":"↪","nameHu":"Ricochet","nameEn":"Ricochet","max":10,"value":-0.03,"unit":"%","base":0.3,"rankLevels":[10,10,10,20,20,20,30,30,30,35],"descHu":"30% → 0% sebzésvesztés pattanásonként","descEn":"30% → 0% damage loss per bounce"},{"id":"uniqueLightning","icon":"ϟ","nameHu":"Lightning Strike","nameEn":"Lightning Strike","max":10,"value":0.03,"unit":"%","base":0.3,"rankLevels":[10,10,10,20,20,20,30,30,30,35],"descHu":"30% → 60% továbbadott sebzés","descEn":"30% → 60% chain damage"},{"id":"uniquePiercing","icon":"➤","nameHu":"Piercing Shot","nameEn":"Piercing Shot","max":10,"value":-0.025,"unit":"%","base":0.3,"rankLevels":[10,10,10,20,20,20,30,30,30,35],"descHu":"30% → 5% sebzésvesztés találatonként","descEn":"30% → 5% damage loss per hit"},{"id":"uniqueExplosive","icon":"✹","nameHu":"Explosive Shot","nameEn":"Explosive Shot","max":10,"value":0.035,"unit":"%","base":0.25,"rankLevels":[10,10,10,20,20,20,30,30,30,35],"descHu":"25% → 60% területi sebzés","descEn":"25% → 60% area damage"},{"id":"uniqueExecution","icon":"✕","nameHu":"Execution","nameEn":"Execution","max":10,"value":0.01,"unit":"%","base":0.05,"rankLevels":[10,10,10,20,20,20,30,30,30,35],"descHu":"5% → 15% kivégzési HP-küszöb","descEn":"5% → 15% execute threshold"},{"id":"uniqueSecondChance","icon":"♥","nameHu":"Second Chance","nameEn":"Second Chance","max":10,"value":0.035,"unit":"%","base":0.15,"rankLevels":[10,10,10,20,20,20,30,30,30,35],"descHu":"15% → 50% újjáéledési HP","descEn":"15% → 50% revive HP"}]});
+SKILL_TIERS.push({level:10,nodes:[{"id":"uniqueDoubleShot","icon":"⇉","nameHu":"Double Shot","nameEn":"Double Shot","max":10,"value":0.05,"unit":"%","base":0.7,"rankLevels":[10,10,10,20,20,20,30,30,30,30],"descHu":"70% → 120% második lövés sebzése","descEn":"70% → 120% follow-up damage"},{"id":"uniqueRicochet","icon":"↪","nameHu":"Ricochet","nameEn":"Ricochet","max":10,"value":-0.03,"unit":"%","base":0.3,"rankLevels":[10,10,10,20,20,20,30,30,30,30],"descHu":"30% → 0% sebzésvesztés pattanásonként","descEn":"30% → 0% damage loss per bounce"},{"id":"uniqueLightning","icon":"ϟ","nameHu":"Lightning Strike","nameEn":"Lightning Strike","max":10,"value":0.03,"unit":"%","base":0.3,"rankLevels":[10,10,10,20,20,20,30,30,30,30],"descHu":"30% → 60% továbbadott sebzés","descEn":"30% → 60% chain damage"},{"id":"uniquePiercing","icon":"➤","nameHu":"Piercing Shot","nameEn":"Piercing Shot","max":10,"value":-0.025,"unit":"%","base":0.3,"rankLevels":[10,10,10,20,20,20,30,30,30,30],"descHu":"30% → 5% sebzésvesztés találatonként","descEn":"30% → 5% damage loss per hit"},{"id":"uniqueExplosive","icon":"✹","nameHu":"Explosive Shot","nameEn":"Explosive Shot","max":10,"value":0.035,"unit":"%","base":0.25,"rankLevels":[10,10,10,20,20,20,30,30,30,30],"descHu":"25% → 60% területi sebzés","descEn":"25% → 60% area damage"},{"id":"uniqueExecution","icon":"✕","nameHu":"Execution","nameEn":"Execution","max":10,"value":0.01,"unit":"%","base":0.05,"rankLevels":[10,10,10,20,20,20,30,30,30,30],"descHu":"5% → 15% kivégzési HP-küszöb","descEn":"5% → 15% execute threshold"},{"id":"uniqueSecondChance","icon":"♥","nameHu":"Second Chance","nameEn":"Second Chance","max":10,"value":0.035,"unit":"%","base":0.15,"rankLevels":[10,10,10,20,20,20,30,30,30,30],"descHu":"15% → 50% újjáéledési HP","descEn":"15% → 50% revive HP"}]});
 const SKILL_NODES = Object.fromEntries(SKILL_TIERS.flatMap(tier => tier.nodes.map(node => [node.id,{...node,unlock:tier.level}])));
 const SKILL_BRANCHES = Object.freeze([
   Object.freeze({id:"attack",icon:"⚔",nameHu:"Támadás",nameEn:"Attack",color:"#ff6f9f",glow:"#ffb8d0",nodes:Object.freeze(["damage","attackSpeed","critChance","critDamage","skillDamage","bossDamage"])}),
@@ -14571,7 +14626,7 @@ function upgradeSkill(nodeId){
 function resetSkillTree(){
   const save=normalize(UI.save),spent=spentSkillPoints(save);
   if(!spent)return;
-  const count=save.account.skillTreeV082.resetCount,cost=count===0?0:500+count*500;
+  const count=save.account.skillTreeV082.resetCount,cost=count<2?0:Math.min(1500,500+(count-2)*250);
   if(save.coins<cost){UI.toast?.(`${t("notEnoughPoints")} CCoin ${cost}`);return;}
   showConfirm(`${t("resetConfirm")}${cost?` · 🪙 ${cost}`:` · ${t("freeReset")}`}`,()=>{
     save.coins-=cost;save.account.skillPoints+=spent;
@@ -14914,8 +14969,7 @@ function compactArsenal(){
     const costHtml=!cost?"—":[
       `<span><img class="currency-inline-icon" src="assets/ui/currency/medium/ccoin.webp" alt="" draggable="false"> ${cost.coins}</span>`,
       cost.stone?`<button type="button" data-v082-material="${cost.stone}">${escapeHtml(window.CHERRIFT_STONE_ART.label(cost.stone))} ×${cost.stones}</button>`:"",
-      cost.copper?`<button type="button" data-v082-material="copper">Ironveil ×${cost.copper}</button>`:"",
-      cost.silver?`<button type="button" data-v082-material="silver">Primaheart ×${cost.silver}</button>`:"",
+      ...["copper","iron","steel","silver","royal"].filter(key=>cost[key]).map(key=>`<button type="button" data-v082-material="${key}">${escapeHtml(window.CHERRIFT_STONE_ART.label(key))} ×${cost[key]}</button>`),
       cost.scrap?`<button type="button" data-v082-material="gearScrap">Gear Scrap ×${cost.scrap}</button>`:"",
       cost.cores?`<button type="button" data-v082-material="slotCore">${escapeHtml(slot)} Core ×${cost.cores}</button>`:""
     ].filter(Boolean).join("");
@@ -15063,23 +15117,23 @@ function renderWeekly(){
   const panel=id("weeklyV082"),body=q(".v082-panel-body",panel);if(!body||!UI.save)return;
   const save=normalize(UI.save),weekly=normalizeWeekly(save),stats=save.stats||{};
   const goals=[
-    {key:"runs",label:t("runs"),value:Math.max(0,(stats.runs||0)-weekly.start.runs),target:5,icon:"▶"},
-    {key:"clears",label:t("clears"),value:Math.max(0,(stats.clears||0)-weekly.start.clears),target:3,icon:"▣"},
-    {key:"kills",label:t("kills"),value:Math.max(0,(stats.kills||0)-weekly.start.kills),target:300,icon:"⚔"}
+    {key:"runs",label:t("runs"),value:Math.max(0,(stats.runs||0)-weekly.start.runs),target:12,icon:"▶"},
+    {key:"clears",label:t("clears"),value:Math.max(0,(stats.clears||0)-weekly.start.clears),target:8,icon:"▣"},
+    {key:"kills",label:t("kills"),value:Math.max(0,(stats.kills||0)-weekly.start.kills),target:1000,icon:"⚔"}
   ];
   const ready=goals.every(goal=>goal.value>=goal.target);
   const markup = `${panelHeader(t("weekly"),t("weeklyIntro"))}
     <main class="weekly-main-v082">
       <div class="weekly-goals-v082">${goals.map(goal=>`<article><span>${goal.icon}</span><div><small>${escapeHtml(goal.label)}</small><b>${Math.min(goal.target,goal.value)} / ${goal.target}</b><i><em style="width:${Math.min(100,goal.value/goal.target*100)}%"></em></i></div></article>`).join("")}</div>
-      <section class="weekly-reward-v082"><small>${escapeHtml(t("weeklyReward"))}</small><h2><img class="currency-inline-icon" src="assets/ui/currency/medium/ccoin.webp" alt="" draggable="false"> 3500 · <img class="currency-inline-icon" src="assets/ui/currency/medium/bloom-shard.webp" alt="" draggable="false"> 20 · 🔵 Rare Chest ×1 · <img class="currency-inline-icon" src="assets/ui/currency/medium/energy-drink-medium.webp" alt="" draggable="false"> Standard Energy</h2><button type="button" data-v082-claim-weekly ${!ready||weekly.claimed?"disabled":""}>${weekly.claimed?t("claimed"):t("claim")}</button></section>
+      <section class="weekly-reward-v082"><small>${escapeHtml(t("weeklyReward"))}</small><h2><img class="currency-inline-icon" src="assets/ui/currency/medium/ccoin.webp" alt="" draggable="false"> 1800 · <img class="currency-inline-icon" src="assets/ui/currency/medium/bloom-shard.webp" alt="" draggable="false"> 20 · 🔵 Rare Chest ×1 · <img class="currency-inline-icon" src="assets/ui/currency/medium/energy-drink-medium.webp" alt="" draggable="false"> Standard Energy</h2><button type="button" data-v082-claim-weekly ${!ready||weekly.claimed?"disabled":""}>${weekly.claimed?t("claimed"):t("claim")}</button></section>
     </main>`;
   window.CHERRIFT_UI_LIFECYCLE.replaceMarkup(body,markup,".weekly-main-v082",false);
 }
 function claimWeekly(){
   const save=normalize(UI.save),weekly=normalizeWeekly(save),stats=save.stats||{};
-  const ready=(stats.runs||0)-weekly.start.runs>=5&&(stats.clears||0)-weekly.start.clears>=3&&(stats.kills||0)-weekly.start.kills>=300;
+  const ready=(stats.runs||0)-weekly.start.runs>=12&&(stats.clears||0)-weekly.start.clears>=8&&(stats.kills||0)-weekly.start.kills>=1000;
   if(!ready||weekly.claimed)return;
-  const grant=()=>{weekly.claimed=true;save.coins+=3500;save.bloomGems=(save.bloomGems||save.blossomGems||0)+20;save.blossomGems=save.bloomGems;save.chests.rare+=1;save.energyState=save.energyState||{};save.energyState.drinks=save.energyState.drinks||{};save.energyState.drinks.standard=(save.energyState.drinks.standard||0)+1;saveProgress(t("claimed"));};
+  const grant=()=>{weekly.claimed=true;save.coins+=1800;save.bloomGems=(save.bloomGems||save.blossomGems||0)+20;save.blossomGems=save.bloomGems;save.chests.rare+=1;save.energyState=save.energyState||{};save.energyState.drinks=save.energyState.drinks||{};save.energyState.drinks.standard=(save.energyState.drinks.standard||0)+1;saveProgress(t("claimed"));};
   if(window.CHERRIFT_OBTAINED?.capture)CHERRIFT_OBTAINED.capture("weekly",grant);else grant();
 }
 
@@ -15135,7 +15189,7 @@ function estimateStats(save=UI.save){
   const gear=UI.totalGearStats?.(normalized)||{};
   const titles=window.CHERRIFT_PREBETA?.titleStats?.(normalized)||{damage:0,maxHp:0,allStats:0};
   const skin=CHERRIFT_DATA.skins.find(entry=>entry.id===normalized.selectedSkin)||CHERRIFT_DATA.skins[0]||{stats:{}};
-  const baseDamage=20+Number(skin.stats?.damage||0)+Number(gear.damage||0)+Number(titles.damage||0)+Number(titles.allStats||0),baseHp=100+Number(gear.maxHp||0)+Number(titles.maxHp||0)+Number(titles.allStats||0);
+  const baseDamage=16+Number(skin.stats?.damage||0)+Number(gear.damage||0)+Number(titles.damage||0)+Number(titles.allStats||0),baseHp=100+Number(gear.maxHp||0)+Number(titles.maxHp||0)+Number(titles.allStats||0);
   const damage=baseDamage*(1+(tree.damage||0)+(buff.damage||0)),hp=baseHp*(1+(tree.maxHp||0)+(buff.maxHp||0));
   const move=(235+Number(skin.stats?.speed||0)+Number(gear.moveSpeed||0)+Number(titles.allStats||0))*(1+(tree.movementSpeed||0)+(buff.moveSpeed||0));
   const crit=.05+Number(gear.crit||0)/100+(tree.critChance||0)+(buff.crit||0);
@@ -15294,7 +15348,7 @@ function patchGameplay(){
   proto.stageClear=function stageClearV082(...args){
     const already=!!this.stageState?.cleared,save=normalize(this.save),coinsBefore=Number(save.coins)||0;
     const result=stageClear.apply(this,args);
-    if(already||!this.stageState?.cleared)return result;
+    if(already||!this.stageState?.cleared||window.CHERRIFT_AUTH?.getState?.().onlinePolicy)return result;
     const b=skillBonuses(save),baseCoin=Math.max(0,(Number(save.coins)||0)-coinsBefore);
     const bonusCoin=Math.floor(baseCoin*(b.coinGain||0));if(bonusCoin)save.coins+=bonusCoin;
     const luck=b.luckChance||0,world=Math.max(1,Number(this.stage?.world)||1);
@@ -15330,7 +15384,7 @@ function arsenalAffordable(save){
 }
 function weeklyReady(save){
   const weekly=normalizeWeekly(save),stats=save.stats||{};
-  return !weekly.claimed&&(stats.runs||0)-weekly.start.runs>=5&&(stats.clears||0)-weekly.start.clears>=3&&(stats.kills||0)-weekly.start.kills>=300;
+  return !weekly.claimed&&(stats.runs||0)-weekly.start.runs>=12&&(stats.clears||0)-weekly.start.clears>=8&&(stats.kills||0)-weekly.start.kills>=1000;
 }
 function updateNotices(){
   if(!UI.save)return;
@@ -18270,7 +18324,7 @@ proto.spawnEnemy=function spawnEnemyV088(forcedType=null,boss=false,...rest) {
   if (enemy.isBoss) {
     enemy.__bossAbilityV088=3.8;
     enemy.__bossPhaseV088=enemy.maxHp>0?enemy.hp/enemy.maxHp:1;
-  } else if (!forcedType && Math.random()<.075) {
+  } else if (!forcedType && (this.time||0)>=45 && Math.random()<(window.CHERRIFT_BALANCE.pacing.elite[Math.max(0,Math.min(5,(this.stage?.world||1)-1))])) {
     enemy.eliteV088=true;
     enemy.maxHp*=1.65;enemy.hp=enemy.maxHp;enemy.speed*=1.08;enemy.xp=Math.ceil((enemy.xp||1)*1.75);
     enemy.name=`Elite ${enemy.name||"Enemy"}`;
@@ -18401,9 +18455,9 @@ proto.damageEnemy=function damageEnemyV089(enemy,damage){
   if(!wasDead&&enemy?.dead){
     const added=(this.pickups||[]).slice(beforePickups);
     added.forEach((pickup,index)=>{pickup.bornV089=this.t;pickup.phaseV089=Math.random()*Math.PI*2+index;});
-    if(enemy.isBoss&&!added.some(pickup=>pickup.type==="key")){
+    if(!window.CHERRIFT_AUTH?.getState?.().onlinePolicy && enemy.isBoss&&!added.some(pickup=>pickup.type==="key")){
       this.pickups.push({type:"key",x:enemy.x,y:enemy.y,value:1,r:11,bornV089:this.t,phaseV089:0,bossDropV089:true});
-    }else if(enemy.eliteV088&&Math.random()<.22&&!added.some(pickup=>pickup.type==="key")){
+    }else if(!window.CHERRIFT_AUTH?.getState?.().onlinePolicy && enemy.eliteV088&&Math.random()<.015&&!added.some(pickup=>pickup.type==="key")){
       this.pickups.push({type:"key",x:enemy.x,y:enemy.y,value:1,r:11,bornV089:this.t,phaseV089:0});
     }
   }
@@ -21201,7 +21255,7 @@ function downgradeGearItem(item, rarity) {
 }
 
 function balanceGearItem(item) {
-  if (!item || item.balanceVersion === CACHE_VERSION) return item;
+  if (!item || item.balanceVersion === CACHE_VERSION || item.balanceVersion === window.CHERRIFT_BALANCE.gearRoll.version) return item;
   const tierRoll = Math.random();
   const multipliers = {
     Common: .86 + tierRoll * .08,
@@ -21262,7 +21316,7 @@ function arsenalCost(state) {
 }
 
 function arsenalCostText(cost) {
-  return `CCoin ${cost.coins} · Scrap ×${cost.scrap}${cost.copper ? ` · Ironveil ×${cost.copper}` : ""}${cost.silver ? ` · Primaheart ×${cost.silver}` : ""}`;
+  return `CCoin ${cost.coins} · Scrap ×${cost.scrap}`+["copper","iron","steel","silver","royal"].filter(key=>cost[key]).map(key=>` · ${window.CHERRIFT_STONE_ART.label(key)} ×${cost[key]}`).join("");
 }
 
 function decorateArsenalCosts() {
@@ -21292,13 +21346,12 @@ function upgradeArsenalHotfix(slot) {
     return false;
   }
   const materials = save.bag.materials;
-  if (count(save.coins) < cost.coins || count(materials.stones?.copper) < cost.copper || count(materials.stones?.silver) < cost.silver || count(materials.gearScrap) < cost.scrap) {
-    UI.toast?.(copy("Nincs elég CCoin, Scrap, Ironveil vagy Primaheart.", "Not enough CCoin, Scrap, Ironveil or Primaheart."));
+  if (count(save.coins) < cost.coins || ["copper","iron","steel","silver","royal"].some(key=>count(materials.stones?.[key])<cost[key]) || count(materials.gearScrap) < cost.scrap) {
+    UI.toast?.(copy("Nincs elég Coin vagy alapanyag.", "Not enough Coin or materials."));
     return false;
   }
   save.coins -= cost.coins;
-  materials.stones.copper -= cost.copper;
-  materials.stones.silver -= cost.silver;
+  for(const key of ["copper","iron","steel","silver","royal"])materials.stones[key]=count(materials.stones[key])-cost[key];
   materials.gearScrap -= cost.scrap;
   state.level = cost.target;
   state.stars = state.level <= 10 ? 1 : state.level <= 20 ? 2 : 3;
@@ -21541,7 +21594,7 @@ function restoreRewardSnapshot(save, snapshot) {
 function firstStarReached(game) {
   const stage = game.stage;
   if (!stage) return false;
-  if (stage.id === "world_1_1") return Number(game.time) >= 60;
+  if (stage.id === "world_1_1") return Number(game.time) >= 60 && Number(game.kills)>=20;
   const raidTarget = Math.max(1, Number(stage.raidEvery) || Math.ceil(Number(stage.goalKills || 1) * .25));
   return Number(game.kills) >= Math.min(raidTarget, Number(stage.goalKills || raidTarget));
 }
@@ -21661,7 +21714,7 @@ function patchRunAndPacing() {
     if (!this.stage) return previousSpawn.call(this, dt);
     const originalMax = this.stage.maxEnemies;
     this.stage.maxEnemies = Math.max(12, Math.round((Number(originalMax) || 36) * .88));
-    try { return previousSpawn.call(this, Math.max(0, dt) * .90); }
+    try { return previousSpawn.call(this, Math.max(0, dt)); }
     finally { this.stage.maxEnemies = originalMax; }
   };
 
@@ -22301,7 +22354,7 @@ function bagItem(itemId) {
   if (itemId.startsWith("buff:")) {
     const key=itemId.slice(5), food=window.CHERRIFT_V080?.foodCatalog?.[key];
     if (!food) return null;
-    return {id:itemId,itemId:key,name:food.name,rarity:food.rarity||"Common",count:count(save.bag?.items?.[key]),asset:food.asset,desc:`+${Math.round(Number(food.value||0)*100)}% · ${food.runs||0} ${copy("kör","runs")}`,action:"use"};
+    return {id:itemId,itemId:key,name:food.name,rarity:food.rarity||"Common",count:count(save.bag?.items?.[key]),asset:food.asset,desc:`${food.effect==="bundle"?"+10% Coin · +5 pp Chest · +5 pp Gear":(food.effect==="cooldown"?"−":"+")+Math.round(Number(food.value||0)*100)+(["itemDrop","chestDrop","crit"].includes(food.effect)?" pp":"%")} · ${food.runs||0} ${copy("kör","runs")}`,action:"use"};
   }
   if (itemId.startsWith("energyDrink:")) {
     const type=itemId.slice(12),rarity={small:"Common",standard:"Uncommon",large:"Rare"}[type]||"Common";

@@ -40,7 +40,7 @@ test("Unique upgrade data matches the server catalog; Life Drain stays run-only"
   assert.equal(d.max,1);
   const node=catalog.skills.nodes[d.account];assert.equal(node.max,10);
   near(node.base,d.base);near(node.value,d.step);
-  assert.deepEqual(node.rankLevels,[10,10,10,20,20,20,30,30,30,35]);
+  assert.deepEqual(node.rankLevels,[10,10,10,20,20,20,30,30,30,30]);
   g.save.account.skillTreeV082.ranks[d.account]=10;
   near(api.value(g.save,id),d.base+d.step*10);
  }

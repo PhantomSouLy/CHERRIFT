@@ -95,7 +95,7 @@
     text(q('p', display), claimed ? copy('A bónuszjutalmat már átvetted.', 'Completion reward already claimed.') : weekly ? copy('Teljesítsd mindhárom heti célt a közös jutalomért.', 'Complete all three weekly goals to claim the shared reward.') : copy('Vedd át az összes napi cél jutalmát a bónusz feloldásához.', 'Claim every daily mission reward to unlock this bonus.'));
     const image = `url("assets/ui/gacha/${weekly ? 'rare' : 'common'}-states-pc.webp")`;
     const chest = q('.bx-chest', display); if (chest.style.backgroundImage !== image) chest.style.backgroundImage = image;
-    rewards(q('.bx-bonus-rewards', display), rewardList(weekly ? {coins:3500,bloomGems:20,chests:{rare:1},drinks:{standard:1}} : {coins:500,chests:{common:1},energy:15}));
+    rewards(q('.bx-bonus-rewards', display), rewardList(weekly ? {coins:1800,bloomGems:20,chests:{rare:1},drinks:{standard:1}} : {coins:180,chests:{common:1},energy:5}));
     const button = weekly ? q('[data-v082-claim-weekly]', bonus) : q('#dailyBonusClaimV055', bonus);
     attr(button, 'data-bx-label', claimed ? copy('✓ ÁTVÉVE', '✓ CLAIMED') : completed < total ? copy('◇ BÓNUSZ ZÁROLVA', '◇ BONUS LOCKED') : copy('BÓNUSZ ÁTVÉTELE', 'CLAIM BONUS'));
     attr(button, 'aria-label', button?.dataset.bxLabel || '');

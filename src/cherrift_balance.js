@@ -23,28 +23,43 @@
     manualOvercap: 100,
     drinks: Object.freeze({ small: 10, standard: 25, large: 50 }),
     refills: Object.freeze({
-      coins: Object.freeze({ cost: 800, amount: 10, dailyLimit: 2 }),
-      bloomGems: Object.freeze({ cost: 40, amount: 25, dailyLimit: 3 }),
+      coins: Object.freeze({ cost: 600, amount: 10, dailyLimit: 2 }),
+      bloomGems: Object.freeze({ cost: 35, amount: 25, dailyLimit: 2 }),
       ad: Object.freeze({ amount: 10, dailyLimit: 3, enabled: false })
     })
   });
 
   const WORLD_PROGRESSION = Object.freeze({
     1: Object.freeze({ unlockLevel: 1, completionLevel: 5, recommendedPower: [100, 850], hp: 1, damage: 1, speed: 1 }),
-    2: Object.freeze({ unlockLevel: 6, completionLevel: 9, recommendedPower: [800, 1400], hp: 1.55, damage: 1.35, speed: 1.04 }),
-    3: Object.freeze({ unlockLevel: 10, completionLevel: 14, recommendedPower: [1350, 2100], hp: 2.25, damage: 1.8, speed: 1.08 }),
-    4: Object.freeze({ unlockLevel: 15, completionLevel: 20, recommendedPower: [2000, 2900], hp: 3.2, damage: 2.4, speed: 1.12 }),
-    5: Object.freeze({ unlockLevel: 21, completionLevel: 23, recommendedPower: [2800, 4200], hp: 4.6, damage: 3.2, speed: 1.16 }),
-    6: Object.freeze({ unlockLevel: 24, completionLevel: 27, recommendedPower: [4100, 5600], hp: 6.2, damage: 4.2, speed: 1.2 })
+    2: Object.freeze({ unlockLevel: 6, completionLevel: 9, recommendedPower: [800, 1400], hp: 1.35, damage: 1.25, speed: 1.04 }),
+    3: Object.freeze({ unlockLevel: 10, completionLevel: 14, recommendedPower: [1350, 2100], hp: 1.75, damage: 1.50, speed: 1.08 }),
+    4: Object.freeze({ unlockLevel: 15, completionLevel: 20, recommendedPower: [2000, 2900], hp: 2.20, damage: 1.80, speed: 1.12 }),
+    5: Object.freeze({ unlockLevel: 21, completionLevel: 23, recommendedPower: [2800, 4200], hp: 2.75, damage: 2.15, speed: 1.16 }),
+    6: Object.freeze({ unlockLevel: 24, completionLevel: 27, recommendedPower: [4100, 5600], hp: 3.40, damage: 2.50, speed: 1.2 })
   });
 
+  // Shared numbers exported to the server catalog by build_game_catalog.mjs.
+  const PACING = Object.freeze({ durations: [[180,195,210,240,270],[210,225,240,255,285],[225,240,255,270,300],[240,255,270,285,315],[255,270,285,300,330],[270,285,300,315,345]],
+    maxCaps:[[22,24,28,30,32],[14,14,14,14,14],[28,30,32,34,36],[32,34,36,38,40],[32,34,36,38,40],[34,36,38,40,44]],
+    elite:[.03,.04,.05,.05,.06,.06], mobDrop:[.0035,.004,.0045,.005,.0055,.006],
+    eliteDrop:[.03,.04,.05,.05,.06,.06], gearRare:[.075,.10,.125,.14,.155,.17], gearEpic:[.005,.01,.015,.02,.025,.03],
+    coinPerKill:[1,1,2,2,3,3], chestCommon:[.12,.14,.16,.17,.18,.20], chestRare:[0,.01,.02,.03,.04,.05], chestEpic:[0,0,0,.003,.005,.008] });
+  const GEAR_ROLL = Object.freeze({version:"balance1223", budgets:{Common:1,Rare:1.35,Epic:1.7,Legendary:2.1}, world:[1,1.2,1.44,1.73,2.07,2.49],
+    weights:{Common:[1],Rare:[.75,.25],Epic:[.65,.20,.15],Legendary:[.60,.22,.18]},
+    base:{damage:3,maxHp:12,armor:3,attackSpeed:3,crit:2,critDamage:5,moveSpeed:5,regen:.3,pickup:10},
+    pools:{Weapon:["damage","crit","attackSpeed"],Helmet:["maxHp","armor","regen"],Armor:["maxHp","armor","regen"],Gloves:["attackSpeed","crit","critDamage"],Boots:["moveSpeed","maxHp","pickup"],Ring:["crit","critDamage","damage"],Necklace:["critDamage","regen","pickup"]} });
+  const GACHA_TABLES = Object.freeze({
+    common:[[42,"gear","Common"],[3,"gear","Rare"],[25,"coins","Common"],[22,"food","Common"],[3,"energy","Common"],[4,"skin","Common"],[1,"skin","Rare"]],
+    rare:[[15,"gear","Common"],[35,"gear","Rare"],[2,"gear","Epic"],[15,"coins","Rare"],[18,"food","Rare"],[5,"energy","Rare"],[3,"skin","Common"],[7,"skin","Rare"]],
+    epic:[[30,"gear","Rare"],[30,"gear","Epic"],[1,"gear","Legendary"],[10,"coins","Epic"],[14,"food","Epic"],[5,"energy","Epic"],[5,"skin","Rare"],[5,"skin","Epic"]]
+  });
   const STAGE_REWARDS = Object.freeze({
-    1: Object.freeze({ repeat: [90, 100, 110, 125, 150], first: [250, 320, 390, 470, 600] }),
-    2: Object.freeze({ repeat: [140, 155, 170, 190, 230], first: [400, 500, 610, 740, 900] }),
-    3: Object.freeze({ repeat: [200, 220, 245, 270, 330], first: [650, 770, 900, 1040, 1200] }),
-    4: Object.freeze({ repeat: [280, 310, 345, 385, 470], first: [900, 1080, 1280, 1480, 1700] }),
-    5: Object.freeze({ repeat: [400, 450, 500, 560, 680], first: [1300, 1550, 1820, 2100, 2400] }),
-    6: Object.freeze({ repeat: [560, 630, 700, 780, 950], first: [1900, 2250, 2620, 3000, 3400] })
+    1: Object.freeze({ repeat: [110, 120, 130, 145, 160], first: [150, 180, 210, 240, 300] }),
+    2: Object.freeze({ repeat: [150, 170, 190, 210, 240], first: [400, 500, 610, 740, 900] }),
+    3: Object.freeze({ repeat: [220, 240, 260, 290, 330], first: [650, 770, 900, 1040, 1200] }),
+    4: Object.freeze({ repeat: [320, 350, 390, 430, 470], first: [900, 1080, 1280, 1480, 1700] }),
+    5: Object.freeze({ repeat: [450, 500, 550, 610, 680], first: [1300, 1550, 1820, 2100, 2400] }),
+    6: Object.freeze({ repeat: [650, 710, 780, 860, 950], first: [1900, 2250, 2620, 3000, 3400] })
   });
 
   const GEAR = Object.freeze({
@@ -56,8 +71,8 @@
       Common: Object.freeze({ multiplier: 1, color: "#f5ebf1" }),
       Uncommon: Object.freeze({ multiplier: 1.18, color: "#86ed9d" }),
       Rare: Object.freeze({ multiplier: 1.35, color: "#77c8ff" }),
-      Epic: Object.freeze({ multiplier: 1.8, color: "#d591ff" }),
-      Legendary: Object.freeze({ multiplier: 2.4, color: "#ffd36e" })
+      Epic: Object.freeze({ multiplier: 1.7, color: "#d591ff" }),
+      Legendary: Object.freeze({ multiplier: 2.1, color: "#ffd36e" })
     }),
     rollQuality: Object.freeze([0.9, 1.1]),
     slotStats: Object.freeze({
@@ -73,34 +88,27 @@
       Common: Object.freeze({ scrap: 3, copper: 0, silver: 0 }),
       Uncommon: Object.freeze({ scrap: 5, copper: 0, silver: 0 }),
       Rare: Object.freeze({ scrap: 8, copper: 1, silver: 0 }),
-      Epic: Object.freeze({ scrap: 20, copper: 2, silver: 0, silverChance: 0.08 }),
-      Legendary: Object.freeze({ scrap: 55, copper: 0, silver: 3 })
+      Epic: Object.freeze({ scrap: 18, copper: 2, silver: 0, silverChance: 0.10 }),
+      Legendary: Object.freeze({ scrap: 40, copper: 0, silver: 2 })
     })
   });
 
   const ARSENAL = Object.freeze({
     maxLevel: 30,
-    levelMultiplier: 0.025,
+    levelMultiplier: 0.015,
     stars: Object.freeze({ 1: 10, 2: 20, 3: 30 })
   });
 
   function arsenalCost(targetLevel) {
-    const target = clamp(Math.floor(targetLevel), 2, ARSENAL.maxLevel);
-    if (target <= 5) return { target, coins: 100 + 50 * (target - 2), scrap: target, copper: 0, silver: 0 };
-    if (target <= 15) return {
-      target,
-      coins: 350 + 75 * (target - 6),
-      scrap: target,
-      copper: 1 + Math.floor((target - 6) / 4),
-      silver: 0
-    };
-    return {
-      target,
-      coins: 1100 + 140 * (target - 16),
-      scrap: target,
-      copper: 3 + Math.floor((target - 16) / 4),
-      silver: [18, 21, 24, 27, 30].includes(target) ? 1 : 0
-    };
+    const target = Math.min(30,Math.max(2,Math.floor(Number(targetLevel)||2)));
+    const cost={target,coins:0,scrap:target,copper:0,iron:0,steel:0,silver:0,royal:0};
+    if(target<=5)cost.coins=90+45*(target-2);
+    else if(target<=10){cost.coins=320+70*(target-6);cost.copper=1;}
+    else if(target<=15){cost.coins=650+90*(target-11);cost.copper=2;cost.iron=1;}
+    else if(target<=20){cost.coins=1100+130*(target-16);cost.iron=2;cost.steel=1;cost.silver=target===20?1:0;}
+    else if(target<=25){cost.coins=1800+170*(target-21);cost.steel=2;cost.silver=1;}
+    else {cost.coins=2700+230*(target-26);cost.silver=2;cost.royal=1;}
+    return cost;
   }
 
   function xpToNext(level) {
@@ -123,8 +131,8 @@
     { id:"senior_gm", name:"Senior Game Master", nameHu:"Senior Game Master", nameEn:"Senior Game Master", rarity:"Epic", gmOnly:true, requirement:{ type:"gmOnly" } },
     { id:"head_gm", name:"Head Game Master", nameHu:"Head Game Master", nameEn:"Head Game Master", rarity:"Legendary", gmOnly:true, requirement:{ type:"gmOnly" } },
     { id:"rookie_bunny", name:"Rookie Bunny", rarity:"Rare", requirement:{ type:"level", value:5 } },
-    { id:"meadow_explorer", name:"Meadow Explorer", rarity:"Rare", stats:{ maxHp:50 }, requirement:{ type:"worldStars", world:1 } },
-    { id:"night_hunter", name:"Night Hunter", rarity:"Rare", stats:{ damage:10 }, requirement:{ type:"worldStars", world:2 } },
+    { id:"meadow_explorer", name:"Meadow Explorer", rarity:"Rare", stats:{ maxHp:5 }, requirement:{ type:"worldStars", world:1 } },
+    { id:"night_hunter", name:"Night Hunter", rarity:"Rare", stats:{ damage:1 }, requirement:{ type:"worldStars", world:2 } },
     { id:"safari_bunny", name:"Safari Bunny", rarity:"Rare", stats:{ maxHp:10 }, requirement:{ type:"worldStars", world:3 } },
     { id:"hard_rock", name:"Hard Rock", rarity:"Rare", stats:{ damage:5 }, requirement:{ type:"worldStars", world:4 } },
     { id:"desert_explorer", name:"Desert Explorer", rarity:"Rare", stats:{ maxHp:10 }, requirement:{ type:"worldStars", world:5 } },
@@ -142,8 +150,8 @@
     { id:"arsenal_hunter", name:"Arsenal Hunter", rarity:"Epic", postBeta:true, requirement:{ type:"allArsenal", value:90 } },
     { id:"one_hundred_army", name:"One Hundred Army", rarity:"Legendary", stats:{ allStats:5 }, postBeta:true, requirement:{ type:"allArsenal", value:100 } },
     { id:"rare_bunny", name:"Rare Bunny", rarity:"Rare", requirement:{ type:"fullGearRarity", value:"Rare" } },
-    { id:"epic_bunny", name:"Epic Bunny", rarity:"Epic", stats:{ maxHp:50 }, requirement:{ type:"fullGearRarity", value:"Epic" } },
-    { id:"legendary_bunny", name:"Legendary Bunny", rarity:"Legendary", stats:{ damage:20 }, requirement:{ type:"fullGearRarity", value:"Legendary" } },
+    { id:"epic_bunny", name:"Epic Bunny", rarity:"Epic", stats:{ maxHp:5 }, requirement:{ type:"fullGearRarity", value:"Epic" } },
+    { id:"legendary_bunny", name:"Legendary Bunny", rarity:"Legendary", stats:{ damage:2 }, requirement:{ type:"fullGearRarity", value:"Legendary" } },
     { id:"cute_bunny", name:"Cute Bunny", rarity:"Rare", requirement:{ type:"skinRarity", rarity:"Common", value:5 } },
     { id:"pro_bunny", name:"Pro Bunny", rarity:"Rare", requirement:{ type:"skinRarity", rarity:"Rare", value:5 } },
     { id:"cutest_bunny", name:"Cutest Bunny", rarity:"Epic", requirement:{ type:"skinRarity", rarity:"Epic", value:5 } },
@@ -155,7 +163,7 @@
     { id:"sharpbun", name:"SharpBun", rarity:"Rare", requirement:{ type:"kills", value:3500 } },
     { id:"fighter", name:"Fighter", rarity:"Rare", requirement:{ type:"kills", value:5000 } },
     { id:"monster_hunter", name:"Monster Hunter", rarity:"Rare", requirement:{ type:"kills", value:7500 } },
-    { id:"killer_bunny", name:"Killer Bunny", rarity:"Epic", stats:{ maxHp:50 }, requirement:{ type:"kills", value:10000 } },
+    { id:"killer_bunny", name:"Killer Bunny", rarity:"Epic", stats:{ maxHp:5 }, requirement:{ type:"kills", value:10000 } },
     { id:"hitbun", name:"HitBun", rarity:"Epic", requirement:{ type:"kills", value:15000 } },
     { id:"killer_master", name:"Killer Master", rarity:"Epic", requirement:{ type:"kills", value:30000 } },
     { id:"legendary_slayer", name:"Legendary Slayer", rarity:"Legendary", stats:{ allStats:5 }, requirement:{ type:"kills", value:50000 } },
@@ -197,14 +205,15 @@
     energy: ENERGY,
     worlds: WORLD_PROGRESSION,
     stageRewards: STAGE_REWARDS,
+    pacing: PACING, gearRoll: GEAR_ROLL, gachaTables: GACHA_TABLES,
     gear: GEAR,
     arsenal: ARSENAL,
     gacha: GACHA,
     titles: TITLES,
     frames: FRAMES,
     social: Object.freeze({ baseFriendSlots:30, level20Bonus:5, outgoingPerSlot:1, incomingPerSlot:1 }),
-    daily: Object.freeze({ questCount:5, questCoinMin:150, questCoinMax:300, completionCoins:500, completionCommonChests:1, completionEnergy:15 }),
-    weekly: Object.freeze({ coins:3500, bloomGems:20, rareChests:1, energyDrink:"standard" }),
+    daily: Object.freeze({ questCount:5, questCoinMin:50, questCoinMax:150, completionCoins:180, completionCommonChests:1, completionEnergy:5 }),
+    weekly: Object.freeze({ coins:1800, bloomGems:20, rareChests:1, energyDrink:"standard" }),
     xpToNext,
     arsenalCost,
     integer

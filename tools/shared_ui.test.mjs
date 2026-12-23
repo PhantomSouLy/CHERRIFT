@@ -114,7 +114,7 @@ test('Gear and Arsenal share exact level previews, wallet deficits and max-level
   Object.assign(save,{coins:100,arsenal:{slots:{Weapon:{level:1}}},account:{level:25},bag:{materials:{gearScrap:0,stones:{}}}});
   const before=JSON.stringify(save);
   const plan=ui.arsenalPlan('Weapon');
-  assert.equal(plan.projected,'102.5%');
+  assert.equal(plan.projected,'101.5%');
   assert.equal(plan.rows[1].missing,2);
   assert.equal(plan.affordable,false);
   assert.equal(JSON.stringify(save),before);
@@ -130,7 +130,7 @@ test('Gear and Arsenal share exact level previews, wallet deficits and max-level
   assert.equal(action.disabled,false);
   save.arsenal.slots.Weapon.level=17;sync();
   assert.equal(action.disabled,true);
-  assert.equal(ui.arsenalPlan('Weapon').rows.find(row=>row.id==='silver').missing,1);
+  assert.equal(ui.arsenalPlan('Weapon').rows.find(row=>row.id==='steel').missing,1);
   save.arsenal.slots.Weapon.level=30;sync();
   assert.equal(action.disabled,true);
   assert.equal(ui.arsenalPlan('Weapon').rows.length,0);
