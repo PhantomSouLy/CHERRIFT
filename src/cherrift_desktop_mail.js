@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   if (window.CHERRIFT_DESKTOP_MAIL) return;
-  const localPreview = Boolean(window.CHERRIFT_PREVIEW && location.hostname === '127.0.0.1');
+  const pcPresentation = !window.CHERRIFT_LAYOUT?.isPhone;
   const q = (s, r = document) => r?.querySelector(s);
   const qa = (s, r = document) => Array.from(r?.querySelectorAll(s) || []);
   const desktop = () => window.CHERRIFT_DESKTOP_MENU?.isDesktop?.() ?? (innerWidth >= 821 && !((navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches) && innerHeight <= 600));
@@ -49,9 +49,9 @@
     text(q('h1', bar), copy('LEVELEK', 'MAIL')); text(q('[data-cm-action=back]', bar), copy('‹ FŐMENÜ', '‹ LOBBY')); text(q('[data-cm-action=close]', bar), copy('Bezárás ×', 'Close ×'));
     let filters = q('.cm-filters', root);
     if (!filters) {
-      const inbox = localPreview ? q('#mailBugfixBody', root) || root : root;
+      const inbox = pcPresentation ? q('#mailBugfixBody', root) || root : root;
       filters = own('nav', 'cm-filters', inbox);
-      if (localPreview) {
+      if (pcPresentation) {
         const toolbar = q('.mail-toolbar-bf', inbox);
         if (toolbar) toolbar.after(filters);
         else inbox.prepend(filters);
@@ -72,7 +72,7 @@
     const reading=visible(q('#mailDetailModalV096'));
     if(empty.hidden!==reading)empty.hidden=reading;
     let noMatch = q('.cm-no-match', root);
-    if (!noMatch) noMatch = own('p', 'cm-no-match', (localPreview && q('.mail-list-bf', root)) || root);
+    if (!noMatch) noMatch = own('p', 'cm-no-match', (pcPresentation && q('.mail-list-bf', root)) || root);
     text(noMatch, copy('Nincs a szűrőnek megfelelő levél.', 'No messages match this filter.'));
   }
   function rows(root) {
@@ -85,7 +85,7 @@
       const match = state.filter === 'all' || (state.filter === 'unread' ? row.classList.contains('unread') : mark === '✦' || mark === '✓');
       attr(row, 'hidden', match ? null : ''); if (match) matched++;
       attr(b, 'aria-current', detailOpen && b?.dataset.mailId === state.selected ? 'true' : null);
-      if (!q('.cm-envelope', row)) { const image = own('img', 'cm-envelope', (localPreview && b) || row); image.loading='lazy';image.decoding='async';image.src = 'assets/ui/mail_icon.png'; image.alt = ''; image.draggable = false; }
+      if (!q('.cm-envelope', row)) { const image = own('img', 'cm-envelope', (pcPresentation && b) || row); image.loading='lazy';image.decoding='async';image.src = 'assets/ui/mail_icon.png'; image.alt = ''; image.draggable = false; }
     }
     const hasRows = allRows.length > 0;
     const counter = q('.mail-toolbar-bf small', root);
@@ -94,7 +94,7 @@
       text(total, ' / ' + allRows.length);
     }
     const noMatch = q('.cm-no-match', root);
-    if (localPreview && list && noMatch.parentElement !== list) list.append(noMatch);
+    if (pcPresentation && list && noMatch.parentElement !== list) list.append(noMatch);
     const hideNotice=!hasRows||matched>0;
     if(noMatch.hidden!==hideNotice)noMatch.hidden=hideNotice;
   }
@@ -143,7 +143,7 @@
     }
     const first = !state.active; state.active = true;
     if (!document.body.classList.contains('crystal-mail')) document.body.classList.add('crystal-mail');
-    if(localPreview&&!document.body.classList.contains('cm-local'))document.body.classList.add('cm-local');
+    if(pcPresentation&&!document.body.classList.contains('cm-local'))document.body.classList.add('cm-local');
     chrome(root); rows(root); detail(root); if (first) animate(q('#mailBugfixBody'));
   }
   function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (!state.queued) { state.queued = true; queueMicrotask(() => { state.queued = false; sync(); }); } }

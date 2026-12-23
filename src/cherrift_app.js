@@ -324,9 +324,9 @@ window.CHERRIFT_GEAR_REWORK = createGearProgression();
    */
   if (!window.__CHERRIFT_MENU_OBSERVER_GUARD__ && typeof window.MutationObserver === "function") {
     const NativeMutationObserver = window.MutationObserver;
-    // Local desktop route visibility must commit before paint. Decorative
+    // Desktop route visibility must commit before paint. Decorative
     // observers still use the batched class below.
-    if (window.CHERRIFT_PREVIEW && location.hostname === "127.0.0.1" && !window.CHERRIFT_LAYOUT?.isPhone) {
+    if (!window.CHERRIFT_LAYOUT?.isPhone) {
       window.CHERRIFT_LOCAL_ROUTE_OBSERVER = NativeMutationObserver;
     }
     const observedRoots = new WeakMap();
@@ -10132,7 +10132,7 @@ function ensureMenuDashboard() {
   if (!menu) return;
   // The Sakura news card also reads this copy.
   preparePatchCard(menu);
-  if (window.CHERRIFT_PREVIEW && location.hostname === "127.0.0.1" && !window.CHERRIFT_LAYOUT?.isPhone) {
+  if (!window.CHERRIFT_LAYOUT?.isPhone) {
     menu.dataset.localCrystalHome = "";
     return;
   }

@@ -6,7 +6,7 @@
   const desktop = () => window.CHERRIFT_LAYOUT?.isDesktop() ?? (!document.documentElement.classList.contains('android-lobby-device') && matchMedia('(min-width:821px)').matches &&
     !((navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches) && innerHeight <= 600));
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const localPreview = () => !!window.CHERRIFT_PREVIEW && location.hostname === '127.0.0.1';
+  const pcPresentation = () => !window.CHERRIFT_LAYOUT?.isPhone;
   const menuQuality = () => {
     const quality = window.UI?.save?.settings?.effectQuality;
     return quality === 'low' || quality === 'medium' ? quality : 'high';
@@ -43,7 +43,7 @@
     ).join('')}</div>`;
   }
   function localMotion() {
-    return root.hasAttribute('data-local-lobby') && !reduced() && !window.UI?.save?.settings?.reducedMotion && menuQuality() !== 'low';
+    return typeof root.animate === 'function' && typeof root.getAnimations === 'function' && root.hasAttribute('data-local-lobby') && !reduced() && !window.UI?.save?.settings?.reducedMotion && menuQuality() !== 'low';
   }
   function blossom() {
     const flower = document.createElement('span');
@@ -88,10 +88,10 @@
     root.dataset.quality = menuQuality();
     root.dataset.sakuraMenu = '2.0';
     root.dataset.sakuraArt = sakuraPackReady ? 'ready' : 'fallback';
-    root.toggleAttribute('data-local-lobby', localPreview());
+    root.toggleAttribute('data-local-lobby', pcPresentation());
     root.innerHTML = `
       <div class="crystal-scenery" aria-hidden="true"></div>
-      ${localPreview() ? `<canvas class="crystal-foreground-surface" aria-hidden="true"></canvas>${riftMarkup()}` : ''}
+      ${pcPresentation() ? `<canvas class="crystal-foreground-surface" aria-hidden="true"></canvas>${riftMarkup()}` : ''}
       <div class="crystal-atmosphere" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="--n:${i};--x:${(i*47+9)%100}%;--delay:-${i*1.7}s;--duration:${15+i%6*2}s"></i>`).join('')}</div>
       <header class="crystal-brand"><img data-menu-art="logo" alt="CHERRIFT"><p>SAKURA ✦ RIFT <span>ALWAYS WITH YOU.</span></p></header>
       <div class="crystal-world-poem" aria-hidden="true">Different<br>Worlds<br><em>Same Wishes.</em><span>✧</span></div>
@@ -113,7 +113,7 @@
       </section>
       <footer class="crystal-footer"><nav aria-label="Community and support"><button data-crystal-route="socialV082">COMMUNITY</button><button data-crystal-route="loginRewards">LOGIN REWARDS</button><button data-crystal-route="playerUpgrade">UPGRADE</button><button data-crystal-route="bagV082">INVENTORY</button><button data-r5-menu-tool="twitch">TWITCH</button><button data-r5-menu-tool="web">WEB</button><button data-r5-menu-tool="feedback">FEEDBACK</button><button data-r5-menu-tool="bug">BUG REPORT</button></nav><span>© 2026 CHERRIFT · <b data-crystal-value="build"></b></span></footer>
       <dialog class="crystal-update-dialog" aria-labelledby="crystalUpdateTitle"><button class="crystal-dialog-close" aria-label="Close">×</button><small>LATEST UPDATES</small><h2 id="crystalUpdateTitle"></h2><strong data-crystal-dialog-version></strong><p data-crystal-dialog-copy></p></dialog>`;
-    if (localPreview()) {
+    if (pcPresentation()) {
       for (const button of root.querySelectorAll('.crystal-navigation button, .crystal-footer button')) {
         button.append(blossom());
       }
@@ -326,7 +326,7 @@
       if (!records.some(r => r.target === app || r.target.parentElement === app)) return;
       // A route change can happen inside a frame callback. Commit the lobby
       // before paint instead of waiting for the following animation frame.
-      if (localPreview() && desktop() && records.some(r =>
+      if (pcPresentation() && desktop() && records.some(r =>
         r.target === app || (r.target.parentElement === app && r.type === 'attributes') || !root?.isConnected
       )) sync();
       else queue(true);

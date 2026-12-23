@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   if (window.CHERRIFT_DESKTOP_COLLECTION) return;
-  const localPreview = Boolean(window.CHERRIFT_PREVIEW && location.hostname === '127.0.0.1');
+  const pcPresentation = !window.CHERRIFT_LAYOUT?.isPhone;
   const q = (s, r = document) => r?.querySelector(s);
   const qa = (s, r = document) => Array.from(r?.querySelectorAll(s) || []);
   const desktop = () => window.CHERRIFT_DESKTOP_MENU?.isDesktop?.() ??
@@ -50,7 +50,7 @@
     let bar = q('.rg-chrome', root);
     if (!bar) {
       own('div', 'rg-scenery', root).setAttribute('aria-hidden', 'true');
-      if (localPreview) own('div', 'rg-workspace', root).setAttribute('aria-hidden', 'true');
+      if (pcPresentation) own('div', 'rg-workspace', root).setAttribute('aria-hidden', 'true');
       bar = own('header', 'rg-chrome', root);
       bar.innerHTML = '<img src="assets/ui/cherrift_logo.png" alt="CHERRIFT"><div><small></small><h1></h1></div><button type="button" data-rg-back></button>';
       const filters = own('nav', 'rg-filters', root);
@@ -82,7 +82,7 @@
       const b = q(`[data-library-tab=${tab}]`, root); attr(b, 'aria-current', state.tab === tab ? 'page' : null); attr(b, 'aria-label', label(tab));
       if (b && !q('.rg-nav-icon', b)) {
         const icon = own('i', 'rg-nav-icon', b); icon.setAttribute('aria-hidden', 'true');
-        if (!localPreview) {
+        if (!pcPresentation) {
           const paths = { skins: '<path d="M7 12C3 1 8 0 10 11M14 11C16 0 21 1 17 12M5 15c0-7 14-7 14 0s-14 9-14 0Z"/><path d="M9 15h.1M15 15h.1M11 18h2"/>', gear: '<path d="m12 2 3 3-1 10 5 2-2 2-4-3-4 6-2-2 4-5-6-1 1-3 6 2Z"/>', enemies: '<path d="m4 3 4 5 4-2 4 2 4-5-2 12-6 7-6-7Z"/><path d="m7 12 3 2m7-2-3 2m-4 4h4"/>', worlds: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/>' };
           icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${paths[tab]}</svg>`;
         }
@@ -174,10 +174,10 @@
     }
     const info = document.createElement('section'); info.className = 'rg-information';
     const rarity = document.createElement('small');
-    rarity.textContent = (localPreview && state.tab === 'skins' && selected.subtitle) || selected.rarity || label(state.tab);
+    rarity.textContent = (pcPresentation && state.tab === 'skins' && selected.subtitle) || selected.rarity || label(state.tab);
     const name = document.createElement('h2'); name.textContent = selected.title;
     const description = document.createElement('p');
-    const descriptionKey = localPreview && state.tab === 'skins' && selected.data?.id ? `skins.${selected.data.id}.desc` : '';
+    const descriptionKey = pcPresentation && state.tab === 'skins' && selected.data?.id ? `skins.${selected.data.id}.desc` : '';
     const descriptionCopy = descriptionKey && window.CHERRIFT_LOCALIZATION?.t?.(descriptionKey);
     description.textContent = (descriptionCopy !== descriptionKey && descriptionCopy) || selected.data?.desc || selected.data?.description || selected.subtitle;
     info.append(rarity, name, description);
@@ -187,9 +187,9 @@
     info.append(facts);
     const button = document.createElement('button'); button.type = 'button'; button.dataset.rgPreview = ''; button.textContent = copy('ELŐNÉZET  ›', 'PREVIEW  ›'); button.disabled = !selected.card.matches('[data-v084-skin],[data-v084-enemy]');
     if (state.tab === 'worlds' || state.tab === 'gear') { button.hidden = true; }
-    if (!localPreview) info.append(button);
+    if (!pcPresentation) info.append(button);
     side.append(art, info);
-    if (localPreview && !button.hidden) side.append(button);
+    if (pcPresentation && !button.hidden) side.append(button);
     animate(side);
   }
   function dialog(root) {
@@ -210,7 +210,7 @@
     if (!desktop() || !visible(root)) { if (state.active) restore(); return; }
     const first = !state.active; state.active = true;
     if (!document.body.classList.contains('rift-gallery')) document.body.classList.add('rift-gallery');
-    if(localPreview&&!document.body.classList.contains('rg-local'))document.body.classList.add('rg-local');
+    if(pcPresentation&&!document.body.classList.contains('rg-local'))document.body.classList.add('rg-local');
     for (const [n, values] of state.attrs) if (!n.isConnected) { restoreAttrs(n, values); state.attrs.delete(n); }
     let tab = q('[data-library-tab].active', root)?.dataset.libraryTab;
     if (!tabs.includes(tab)) { q('[data-library-tab=skins]', root)?.click(); tab = 'skins'; }

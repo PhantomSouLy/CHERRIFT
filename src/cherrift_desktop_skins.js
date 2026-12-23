@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   if (window.CHERRIFT_DESKTOP_SKINS) return;
-  const localPreview = Boolean(window.CHERRIFT_PREVIEW && location.hostname === '127.0.0.1');
+  const pcPresentation = !window.CHERRIFT_LAYOUT?.isPhone;
   const $ = id => document.getElementById(id);
   const q = (s,r=document) => r?.querySelector(s);
   const qa = (s,r=document) => Array.from(r?.querySelectorAll(s)||[]);
@@ -105,12 +105,12 @@
       for(const value of ['all',...rarities]){const name=value==='all'?copy('Mind','All'):value[0].toUpperCase()+value.slice(1);const o=document.createElement('option');o.value=value;o.textContent=value==='all'?copy('Minden ritkaság','All rarities'):name;select.append(o);button(bar,'sp-pill',name,'spFilter',value);}
       const empty=make('p','sp-empty',chrome);empty.hidden=true;empty.textContent=copy('Nincs ilyen skin.','No matching skins.');
       const tabs=make('nav','sp-bottom-tabs',chrome);tabs.setAttribute('aria-label','Skin details');
-      const entries = localPreview
+      const entries = pcPresentation
         ? [['skin','Skin'],['dye','Skin Dye'],['upgrade','Skin Upgrade'],['soon','Coming Soon...']]
         : [['skin','Skin'],['weapon','Weapon'],['skill','Skill'],['effect','Effect']];
       for (const [key,label] of entries) {
         const control = button(tabs,'sp-tab',label,'spTabButton',key);
-        control.disabled = localPreview && key !== 'skin';
+        control.disabled = pcPresentation && key !== 'skin';
       }
       const tools=make('div','sp-preview-tools',chrome);button(tools,'sp-round','＋','spZoom');button(tools,'sp-round','↗','spExpand');
       q('[data-sp-zoom]',tools).setAttribute('aria-label','Zoom');q('[data-sp-expand]',tools).setAttribute('aria-label','Expand artwork');
@@ -358,26 +358,26 @@
     const description=desc?.textContent?.trim()||skin.desc||'';
     const hybrid = config?.hybridAttack || config?.attackType === 'hybrid' ||
       (config?.attackType === 'ranged' && config.meleeTriggerRange > 0);
-    const style = localPreview
+    const style = pcPresentation
       ? hybrid ? copy('Hibrid','Hybrid') : config?.attackType === 'melee' ? copy('Közelharc','Melee') : config?.attackType === 'ranged' ? copy('Távolsági harc','Ranged') : ''
       : config?.attackType==='melee'?copy('Közelharc','Melee'):config?.attackType==='ranged'?copy('Távolsági harc','Ranged combat'):'';
     const passive=q('.cr-desktop-passive-card p',details)?.textContent||skin.passive||'—';
     const skillName=q('.cr-desktop-skill-title b',details)?.textContent||skin.skill||'Skill';
     const skillDesc=q('.cr-desktop-skill-card p',details)?.textContent||skin.skillDesc||'';
-    const firstTitle = localPreview ? copy('Passzív','Passive') : copy('Leírás','Description');
-    const firstValue = localPreview ? (passive==='—'?copy('Nincs külön passzív bónusz.','No additional passive bonus.'):passive) : description;
+    const firstTitle = pcPresentation ? copy('Passzív','Passive') : copy('Leírás','Description');
+    const firstValue = pcPresentation ? (passive==='—'?copy('Nincs külön passzív bónusz.','No additional passive bonus.'):passive) : description;
     text(q('.sp-combat-style',summary),style);
     text(q('.sp-description-title',summary),firstTitle);
     text(q('.sp-description',summary),firstValue);
     q('.sp-combat-style',summary).hidden=!style;
     q('.sp-description-title',summary).hidden=!firstValue;
     q('.sp-description',summary).hidden=!firstValue;
-    const summaryTitle=localPreview ? (skillName === 'Skill' ? skillName : `Skill · ${skillName}`)
+    const summaryTitle=pcPresentation ? (skillName === 'Skill' ? skillName : `Skill · ${skillName}`)
       : tab==='skin'?copy('Skin információk','Skin information'):tab==='weapon'?copy('Fegyver','Weapon'):tab==='skill'?skillName:copy('Elementális affinitás és passzív','Elemental affinity and passive');
-    const summaryValue=localPreview ? (skillDesc || '—')
+    const summaryValue=pcPresentation ? (skillDesc || '—')
       : tab==='skin'?passive:tab==='weapon'?(skin.weapon||'—'):tab==='skill'?(skillDesc||skillName):[element?.name,passive].filter(Boolean).join(' · ');
     text(q('.sp-summary-title',summary),summaryTitle);
-    text(q('.sp-summary-value',summary),!localPreview&&tab==='skin'&&summaryValue!=='—'?copy('Passzív: ','Passive: ')+summaryValue:summaryValue);
+    text(q('.sp-summary-value',summary),!pcPresentation&&tab==='skin'&&summaryValue!=='—'?copy('Passzív: ','Passive: ')+summaryValue:summaryValue);
     if(!q('.sp-details-list',details)){
       const tools=make('div','sp-detail-tools',details);
       button(tools,'sp-details-list',copy('Skinlista','Skin List'),'spList');
@@ -395,7 +395,7 @@
     const root=$('skins');const active=desktop() && visible(root) && !document.body.classList.contains('is-playing');
     if(!active){if(state.visible || document.body.classList.contains('sakura-skins'))restore();return;}
     if(!document.body.classList.contains('sakura-skins'))document.body.classList.add('sakura-skins');
-    if(localPreview)root.toggleAttribute('data-sp-local',true);
+    if(pcPresentation)root.toggleAttribute('data-sp-local',true);
     const skin=window.CHERRIFT_SKIN_UI?.selectedSkin?.();if(!skin)return;
     const currentView=q('[data-v093-skin-view].active',root)?.dataset.v093SkinView || 'splash';
     if(currentView==='game'){q('[data-v093-skin-view="splash"]',root)?.click();return;}
@@ -418,7 +418,7 @@
       const skins = $('skins');
       const needsSync = records.some(({target,type,addedNodes}) => {
         if (target === skins || target === app || target.parentElement === app) return true;
-        if (!localPreview || type !== 'childList') return false;
+        if (!pcPresentation || type !== 'childList') return false;
         const infoCard = '.cr-desktop-skin-info';
         return target.matches?.(infoCard) || Array.from(addedNodes).some(node => node.matches?.(infoCard));
       });

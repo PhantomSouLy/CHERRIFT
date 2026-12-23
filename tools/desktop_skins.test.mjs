@@ -4,10 +4,11 @@ import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 const source=readFileSync(new URL('../src/cherrift_desktop_skins.js',import.meta.url),'utf8');
 const markup=()=>`<header class="panel-head"><button data-v093-back>←</button></header><section class="skin-selector-v093"><nav class="skin-list-v093"><button class="skin-icon-v093 active" data-v093-skin="cherry_default" aria-label="Base Cherry"><img src="base.png"><em class="skin-equipped-v093">Equipped</em></button><button class="skin-icon-v093 locked" data-v093-skin="other" aria-label="Other"><img src="other.png"><i class="skin-lock-v093">🔒</i></button></nav><article class="skin-showcase-v093"><div class="skin-view-tabs-v093" role="tablist"><button class="active" data-v093-skin-view="splash">Splash art</button></div><div class="skin-art-v093"></div></article><aside class="skin-details-v093"><button data-v093-equip disabled>Equipped</button></aside></section>`;
-function fixture(width=1920,height=1080,touch=false,localPreview=false){
- const dom=new JSDOM(`<style>.hidden{display:none}</style><body><main id="app"><section id="menu" class="screen hidden"></section><section id="skins" class="panel">${markup()}</section></main></body>`,{runScripts:'outside-only',pretendToBeVisual:true,url:localPreview?'http://127.0.0.1:5178/':'about:blank'});
+function fixture(width=1920,height=1080,touch=false,localPreview=false,phone=false){
+ const dom=new JSDOM(`<style>.hidden{display:none}</style><body><main id="app"><section id="menu" class="screen hidden"></section><section id="skins" class="panel">${markup()}</section></main></body>`,{runScripts:'outside-only',pretendToBeVisual:true,url:localPreview?'http://127.0.0.1:5178/':'https://phantomsouly.github.io/CHERRIFT/'});
  const w=dom.window,observers=[],calls=[];const Observer=w.MutationObserver;w.MutationObserver=class extends Observer{constructor(cb){super(cb);observers.push(this);}};
  if(localPreview)w.CHERRIFT_PREVIEW={};
+ if(phone)w.CHERRIFT_LAYOUT={isPhone:true};
  Object.defineProperty(w,'innerWidth',{value:width,writable:true});Object.defineProperty(w,'innerHeight',{value:height,writable:true});Object.defineProperty(w.navigator,'maxTouchPoints',{value:touch?1:0});
  w.matchMedia=q=>({matches:q.includes('min-width')?w.innerWidth>=821:q.includes('pointer:coarse')?touch:q.includes('reduced-motion')});
  const skins=[{id:'cherry_default',name:'Base Cherry',weapon:'Actual weapon',rarity:'Common',splash:'base.png'},{id:'other',name:'Other',weapon:'Other weapon',rarity:'Rare',splash:'other.png'}];
@@ -81,8 +82,8 @@ test('Sakura roster filters native buttons and the separate Skin List dialog wit
   assert.equal(JSON.stringify(f.w.UI.save),before);
  }finally{f.close();}
 });
-test('Sakura details tabs and independent background do not replace the native equip action',()=>{
- const f=fixture();try{
+test('Phone landscape Sakura details tabs and independent background do not replace the native equip action',()=>{
+ const f=fixture(1024,680,true,false,true);try{
   const equip=f.root.querySelector('[data-v093-equip]');
   const scene=f.root.querySelector('.sp-scene-image');
   assert(scene);assert(!f.root.querySelector('.skin-art-v093').contains(scene));
@@ -94,8 +95,8 @@ test('Sakura details tabs and independent background do not replace the native e
  }finally{f.close();}
 });
 
-test('PC Local shows fixed passive and active skill text and the three combat styles',()=>{
- const f=fixture(1863,880,false,true);
+for(const preview of [true,false])test((preview?'PC Local':'GitHub Pages')+' shows fixed passive and active skill text and the three combat styles',()=>{
+ const f=fixture(1863,880,false,preview);
  try{
   const {w,root}=f;
   const skin=w.CHERRIFT_DATA.skins[0];
@@ -253,8 +254,8 @@ test('legacy crystal panel frame does not apply to Sakura skins',()=>{
  const css=readFileSync(new URL('../assets/cherrift_cherry_crystal.css',import.meta.url),'utf8');assert(css.includes('body:not(.sakura-skins) #app #skins .skin-details-v093 {'));
 });
 
- test('polished summary has no duplicated native action and uses localized source text',()=>{
- const f=fixture();try{const entry=f.w.CHERRIFT_DATA.skins[0];entry.desc='Short description';entry.passive='Actual passive';f.w.CHERRIFT_CONFIG={player:{skins:{cherry_default:{attackType:'ranged'}}}};f.w.CHERRIFT_DESKTOP_SKINS.sync();assert.equal(f.root.querySelector('.sp-description').textContent,'Short description');assert.equal(f.root.querySelector('.sp-combat-style').textContent,'Ranged combat');assert.equal(f.root.querySelector('.sp-summary-value').textContent,'Passive: Actual passive');assert.equal(f.root.querySelectorAll('[data-v093-equip]').length,1);}finally{f.close();}
+ test('phone landscape summary has no duplicated native action and uses localized source text',()=>{
+ const f=fixture(1024,680,true,false,true);try{const entry=f.w.CHERRIFT_DATA.skins[0];entry.desc='Short description';entry.passive='Actual passive';f.w.CHERRIFT_CONFIG={player:{skins:{cherry_default:{attackType:'ranged'}}}};f.w.CHERRIFT_DESKTOP_SKINS.sync();assert.equal(f.root.querySelector('.sp-description').textContent,'Short description');assert.equal(f.root.querySelector('.sp-combat-style').textContent,'Ranged combat');assert.equal(f.root.querySelector('.sp-summary-value').textContent,'Passive: Actual passive');assert.equal(f.root.querySelectorAll('[data-v093-equip]').length,1);}finally{f.close();}
  });
 
  test('cinematic roster keeps original portrait and left-side status without elemental icon',()=>{

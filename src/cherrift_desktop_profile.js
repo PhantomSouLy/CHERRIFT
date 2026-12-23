@@ -3,8 +3,8 @@
 (() => {
   'use strict';
   if (window.CHERRIFT_DESKTOP_PROFILE) return;
-  const localPreview = Boolean(window.CHERRIFT_PREVIEW && location.hostname === '127.0.0.1');
-  if(localPreview)document.documentElement.classList.add('local-details');
+  const pcPresentation = !window.CHERRIFT_LAYOUT?.isPhone;
+  if(pcPresentation)document.documentElement.classList.add('local-details');
   const q = (s, r = document) => r?.querySelector(s);
   const qa = (s, r = document) => Array.from(r?.querySelectorAll(s) || []);
   const desktop = () => window.CHERRIFT_DESKTOP_MENU?.isDesktop?.() ??
@@ -402,7 +402,7 @@
     if (valid) { text(q('small', xp), 'LVL '+(account.level||1)); text(q('b', xp), `${Math.floor(current)} / ${Math.floor(nativeNeed)} XP`); const progress = q('progress', xp); progress.max = nativeNeed; progress.value = Math.min(current, nativeNeed); progress.setAttribute('aria-label', copy('Szintlépési haladás', 'Level progress')); }
     const grid = q('.profile-stats-bf', root);
     if(grid){
-      if (localPreview) {
+      if (pcPresentation) {
         const heading = q('.cp-overview-heading', grid) || make('h2', 'cp-overview-heading', grid);
         text(heading, copy('Profilösszesítő', 'Profile overview'));
       }
@@ -464,7 +464,7 @@
     for(const node of state.attrs.keys())if(!node.isConnected)state.attrs.delete(node);
     state.active = true;
     if(!document.body.classList.contains('crystal-profile'))document.body.classList.add('crystal-profile');
-    if(localPreview&&!document.body.classList.contains('cp-local'))document.body.classList.add('cp-local');
+    if(pcPresentation&&!document.body.classList.contains('cp-local'))document.body.classList.add('cp-local');
     chrome(root); details(root); modalState(root);
   }
   function schedule(){if(window.CHERRIFT_LAYOUT?.isPhone && !desktop())return; if (state.queued) return; state.queued = true; queueMicrotask(() => { state.queued = false; if(!window.document?.body)return; sync(); }); }

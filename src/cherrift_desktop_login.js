@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   if (window.CHERRIFT_DESKTOP_LOGIN) return;
-  const localPreview = Boolean(window.CHERRIFT_PREVIEW && location.hostname === '127.0.0.1');
+  const pcPresentation = !window.CHERRIFT_LAYOUT?.isPhone;
   const q = (selector, root = document) => root?.querySelector(selector);
   const qa = (selector, root = document) => Array.from(root?.querySelectorAll(selector) || []);
   const desktop = () => window.CHERRIFT_DESKTOP_MENU?.isDesktop?.() ??
@@ -57,7 +57,7 @@
     footer.innerHTML = '<div><small data-lr-current></small><p data-lr-note></p></div><div class="lr-action"></div>';
     const reset = own('p', 'lr-reset', root);
     reset.innerHTML = '<span></span> <time></time>';
-    own('p', 'lr-progress', localPreview ? header : root);
+    own('p', 'lr-progress', pcPresentation ? header : root);
   }
   // Illustrations follow the native reward label; quantities are never duplicated.
   function artwork(card) {
@@ -68,15 +68,15 @@
     const display = reward?.cloneNode(true);
     for (const img of display?.querySelectorAll('img') || []) {
       const file = img.getAttribute('src').split('/').pop();
-      const separator = localPreview && ['ccoin.webp','bloom-shard.webp'].includes(file) ? ' · ' : ' ';
+      const separator = pcPresentation && ['ccoin.webp','bloom-shard.webp'].includes(file) ? ' · ' : ' ';
       img.replaceWith(document.createTextNode(' ' + (names[file] || img.alt || '') + separator));
     }
     let art = q('.lr-art', card);
     if (!art) { art = own('div', 'lr-art', card); art.setAttribute('aria-hidden', 'true'); }
     let label = q('.lr-reward-label', card); if (!label) label = own('p', 'lr-reward-label', card);
     const coin = copy('érme', 'CCoin');
-    const description = (display?.textContent || value).replaceAll('🪙', localPreview ? coin + ' ·' : coin)
-      .replaceAll('💎', localPreview ? 'Bloom Shard ·' : 'Bloom Shard')
+    const description = (display?.textContent || value).replaceAll('🪙', pcPresentation ? coin + ' ·' : coin)
+      .replaceAll('💎', pcPresentation ? 'Bloom Shard ·' : 'Bloom Shard')
       .replaceAll('🟢 Chest', 'Common Chest').replaceAll('🔵 Chest', 'Rare Chest')
       .replaceAll('🧪 small', copy('· Kis energiaital', '· Small Energy Drink')).replaceAll('🧪 standard', copy('· Normál energiaital', '· Medium Energy Drink'))
       .replace(/\s+(small|standard|large)\b/g,'').replace(/(?:\s*·\s*){2,}/g,' · ').replace(/\s*·\s*$/,'').replace(/\s+/g,' ').trim();
@@ -111,7 +111,7 @@
     if (active && firstDay !== currentFirst) { firstDay = currentFirst; window.UI?.open?.('loginRewards'); schedule(); return; }
     firstDay = currentFirst; calendarDay = dayKey(); active = true;
     if(!document.body.classList.contains('crystal-login'))document.body.classList.add('crystal-login');
-    if(localPreview&&!document.body.classList.contains('lr-local'))document.body.classList.add('lr-local');
+    if(pcPresentation&&!document.body.classList.contains('lr-local'))document.body.classList.add('lr-local');
     window.CHERRIFT_DESKTOP_MENU?.sync?.();
     for (const node of modified.keys()) if (!node.isConnected) modified.delete(node);
     if (moved && !moved.parent.isConnected) returnButton();

@@ -1,7 +1,7 @@
-/* PC Local foreground. Keep the frame fixed and animate only its ornaments. */
+/* PC foreground. Keep the frame fixed and animate only its ornaments. */
 (() => {
   'use strict';
-  if (!window.CHERRIFT_PREVIEW || location.hostname !== '127.0.0.1') return;
+  if (window.CHERRIFT_LAYOUT?.isPhone) return;
 
   const artPath = 'assets/ui/main-menu-quality/high/foreground.webp';
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
